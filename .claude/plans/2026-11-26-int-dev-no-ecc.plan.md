@@ -192,7 +192,7 @@ Session: one fresh session, opus/high (plan/standard override in the rubric). Re
   - Add: plan files over 40 KB ⚠️; CLAUDE.md over 2 KB / AGENTS.md over 8 KB ⚠️; ticked stories not in `- [x] **<ID>` form ⚠️.
   - Allowed-tools: add `Bash(wc *)` and `Bash(grep *)`.
   - Check: validate green. Run doctor (`claude -p --plugin-dir …`) in the S6 scratch dir (no ECC ❌) and in a scratch copy `cp -R ~/projects/int-system-template/{.claude,CLAUDE.md,AGENTS.md}` (lists the ECC leftovers). Never run it inside the real repo.
-- [ ] **S8 Housekeeping M1: OPEN-QUESTIONS, README, CLAUDE.md, version** (S)
+- [x] **S8 Housekeeping M1: OPEN-QUESTIONS, README, CLAUDE.md, version** (S)
   - Fix `source/21-rules-nextjs/nextjs.md:4` first (drop the `rules/ecc/` line), then re-copy to the template.
   - OPEN-QUESTIONS:
     - close: #1, #2, #6, #7, #8, #10, #11, #12, #13
