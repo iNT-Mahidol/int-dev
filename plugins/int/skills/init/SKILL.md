@@ -1,7 +1,7 @@
 ---
 description: วางไฟล์มาตรฐาน INT ลงในโปรเจกต์ปัจจุบัน ถามก่อนทับไฟล์ที่ต่างจากเดิมทุกไฟล์
 disable-model-invocation: true
-argument-hint: "[stack=nextjs|none] [design=int|client]"
+argument-hint: "[stack=nextjs|none] [addon=supabase] [design=int|client]"
 ---
 
 # /int:init
@@ -22,6 +22,8 @@ argument-hint: "[stack=nextjs|none] [design=int|client]"
 ## 2. รับ stack และ design
 
 อ่าน `stack=` และ `design=` จากอาร์กิวเมนต์ ค่าที่รับคือ `stack`: `nextjs` หรือ `none` และ `design`: `int` หรือ `client` ถ้าไม่ระบุหรือค่าไม่ถูกต้องให้ถามผู้ใช้
+
+`addon=supabase` ใช้ได้กับ `stack=nextjs` เท่านั้น ถ้าไม่ระบุแต่ `jq -e '((.dependencies // {}) + (.devDependencies // {})) | has("@supabase/supabase-js")' package.json` สำเร็จ ให้ถามว่าจะเพิ่ม supabase หรือไม่ เมื่อมี addon ค่า `STACK` ที่ใส่ใน AGENTS.md คือ `nextjs+supabase`
 
 `design=client` คือโปรเจกต์ลูกค้า จะไม่คัด DESIGN ของ INT แต่สร้าง `.claude/design/DESIGN.md` เปล่าให้กรอกแบรนด์ลูกค้า
 
@@ -47,6 +49,12 @@ echo "$STAGE"
 
 ```bash
 cp -R "${CLAUDE_PLUGIN_ROOT}/templates/stacks/nextjs/." "$STAGE/"
+```
+
+ถ้า `addon=supabase`:
+
+```bash
+cp -R "${CLAUDE_PLUGIN_ROOT}/templates/stacks/supabase/.claude" "$STAGE/"
 ```
 
 ถ้า `stack=none` ให้ตัดงาน `lint` ออกจาก lefthook เพราะผูกกับ pnpm และ eslint:
