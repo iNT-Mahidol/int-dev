@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1
+
+- `/int:init` รันซ้ำใน repo ที่มี `.claude/settings.json` แล้วจะรวม (merge) แทนการทับหรือข้าม: allow/deny ของโปรเจกต์อยู่ครบตามลำดับเดิมแล้วต่อด้วยกฎของ template และ stack ที่ยังไม่มี, เปิด `int@int-dev`, `hooks` `env` และ key อื่นใช้ค่าของโปรเจกต์ เพิ่มเฉพาะ key ที่ขาด เตือนกฎที่อยู่ทั้ง allow และ deny และ key ของ ECC (ไม่ลบ) แสดง diff ถามก่อน และสำรองเป็น `.claude/settings.json.bak-int`
+- ถ้าโปรเจกต์ห้าม Claude แก้ `.claude/settings.json` init แสดง JSON ที่รวมแล้วให้คนวางเอง ไม่หาทางเขียนอ้อม
+- script `skills/init/merge-settings.sh` พร้อม self-check `merge-settings.test.sh`
+
 ## 0.5.0
 
 - stack ใหม่: `wp-theme`, `wp-plugin`, `event-landing` และ addon `supabase` (`stack=nextjs addon=supabase`) แต่ละ stack มี `stack.json` บอกชั้น rules, คำสั่ง Check/Test/Build เริ่มต้น และ `permissions.allow`

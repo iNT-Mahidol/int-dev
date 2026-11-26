@@ -164,7 +164,8 @@ done
 | --- | --- | --- |
 | `NEW` | `mkdir -p` โฟลเดอร์ปลายทาง แล้ว `cp` จาก staging | สร้าง |
 | `SAME` | ไม่แตะ | ข้าม (เหมือนเดิม) |
-| `DIFF` | รัน `diff -u <ไฟล์เดิม> <ไฟล์ใหม่>` แล้วถาม "ทับ" หรือ "ข้าม" ตามกติกาด้านล่าง | ทับ หรือ ข้าม (ผู้ใช้เลือก) |
+| `DIFF` ของ `.claude/settings.json` | รวมตามหัวข้อ "รวม settings.json" ห้ามทับ | รวม หรือ ข้าม (ผู้ใช้เลือก) |
+| `DIFF` ไฟล์อื่น | รัน `diff -u <ไฟล์เดิม> <ไฟล์ใหม่>` แล้วถาม "ทับ" หรือ "ข้าม" ตามกติกาด้านล่าง | ทับ หรือ ข้าม (ผู้ใช้เลือก) |
 
 กติกาการถามไฟล์ `DIFF` (ผู้ใช้ไม่เห็นผลของ tool และไม่เห็นข้อความก่อนหน้าขณะ dialog เปิด):
 
@@ -173,6 +174,35 @@ done
 - ถ้าไม่มี AskUserQuestion ให้พิมพ์ diff เป็น code block แล้วถามในข้อความ
 
 วางไฟล์ด้วย `cp` เท่านั้น ห้ามพิมพ์เนื้อหาใหม่ เพื่อให้ไฟล์ตรงกับ template ทุกไบต์
+
+### รวม settings.json
+
+โปรเจกต์มี `.claude/settings.json` อยู่แล้ว ทับจะลบ hook และ allow ของโปรเจกต์ ข้ามจะทำให้ allow ของ stack ไม่เข้า จึงรวมด้วย script เดียวนี้ ห้ามเขียน `jq` รวมเอง
+
+```bash
+cd "ROOT" && bash "${CLAUDE_PLUGIN_ROOT}/skills/init/merge-settings.sh" .claude/settings.json "$STAGE/.claude/settings.json" > "$STAGE/settings.merged.json" 2> "$STAGE/settings.warn"; echo "rc=$?"
+cat "$STAGE/settings.warn"
+diff -u <(jq . .claude/settings.json) "$STAGE/settings.merged.json"
+```
+
+script รวมแบบนี้: `permissions.allow` และ `deny` เอาของโปรเจกต์ขึ้นก่อนตามลำดับเดิม ต่อด้วยกฎของ template ที่ยังไม่มี ไม่ลบกฎของโปรเจกต์, `enabledPlugins["int@int-dev"]` เป็น `true`, key อื่นทุกตัว (`hooks`, `env`, `enabledPlugins` ตัวอื่น ฯลฯ) ใช้ค่าของโปรเจกต์ เพิ่มเฉพาะ key ที่โปรเจกต์ยังไม่มี diff เทียบกับ `jq .` ของไฟล์เดิมเพื่อให้เห็นเฉพาะสิ่งที่เปลี่ยน ไม่ใช่การจัดรูปแบบ
+
+| ผล | ทำอย่างไร |
+| --- | --- |
+| `rc` ไม่ใช่ 0 | หยุดและรายงาน (ไฟล์เดิมไม่ใช่ JSON object) |
+| diff ว่าง | ไม่แตะ ลงตารางเป็นข้าม (มีครบแล้ว) |
+| `settings.warn` มี `WARN write-denied` หรือ `cp` ด้านล่างถูกปฏิเสธ หรือ deny ใน `.claude/settings.local.json` / `~/.claude/settings.json` ห้ามแก้ไฟล์นี้ | ห้ามเขียนด้วยวิธีอื่น แสดง `$STAGE/settings.merged.json` ทั้งไฟล์ใน code block พร้อม diff และ `WARN` ทุกบรรทัด บอกให้ผู้ใช้วางเอง ลงตารางเป็นข้าม (ผู้ใช้วางเอง) |
+| อื่นๆ | ถาม "รวม" หรือ "ข้าม" ตามกติกาการถามไฟล์ `DIFF` (preview ของ "รวม" คือ diff ข้างบน ใส่บรรทัด `WARN` ไว้ต้น preview) |
+
+ถ้าผู้ใช้เลือก "รวม" สำรองไฟล์เดิมก่อนแล้วจึงวาง:
+
+```bash
+cd "ROOT" && cp .claude/settings.json .claude/settings.json.bak-int && cp "$STAGE/settings.merged.json" .claude/settings.json
+```
+
+ลงตารางเป็นรวม ทุกบรรทัด `WARN` ต้องอยู่ในสรุป: `conflict` คือกฎอยู่ทั้ง allow และ deny (deny ชนะ) ให้ผู้ใช้เลือกเอาออกเอง, `ecc` คือของ ECC ที่ไม่ลบให้ ให้รัน `/int:init migrate`, `int` คือ `int@int-dev` เดิมเป็น `false`
+
+ตรวจ script ด้วย `bash "${CLAUDE_PLUGIN_ROOT}/skills/init/merge-settings.test.sh"` (ต้องจบด้วย `ALL OK`)
 
 ### ต่อท้าย .gitignore
 
@@ -205,7 +235,7 @@ diff -u package.json "$STAGE/package.json.new"
 
 ## 7. สรุป
 
-แสดงตาราง `ไฟล์ | ผล` โดยผลเป็น สร้าง, ทับ, แก้ไข หรือ ข้าม พร้อมจำนวนรวมแต่ละแบบ แล้วบอกขั้นตอนที่ผู้ใช้ต้องทำเองตามลำดับนี้:
+แสดงตาราง `ไฟล์ | ผล` โดยผลเป็น สร้าง, ทับ, รวม, แก้ไข หรือ ข้าม พร้อมจำนวนรวมแต่ละแบบ และบรรทัด `WARN` ของ settings.json ถ้าลงเป็นรวม ให้บอกว่าตรวจ `git diff .claude/settings.json` แล้วลบ `.claude/settings.json.bak-int` เอง จากนั้นบอกขั้นตอนที่ผู้ใช้ต้องทำเองตามลำดับนี้:
 
 1. ติดตั้ง `gitleaks` ให้เรียกได้จาก PATH (https://github.com/gitleaks/gitleaks)
 2. `pnpm add -D lefthook --allow-build=lefthook` ต้องทำก่อน `pnpm install` เพราะ script `prepare` เรียก `lefthook` และ pnpm บล็อก build script ถ้าไม่ระบุ flag นี้

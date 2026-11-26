@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# Self-check for merge-settings.sh. Run: bash plugins/int/skills/init/merge-settings.test.sh
+set -euo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+merge="$here/merge-settings.sh"
+tpl_dir="$here/../../templates"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+fail=0
+ok() { echo "ok   $1"; }
+bad() { echo "FAIL $1"; fail=1; }
+check() { if eval "$2"; then ok "$1"; else bad "$1"; fi; }
+
+# staged template = base settings + nextjs stack allow, built the way /int:init step 4 does
+jq --slurpfile s "$tpl_dir/stacks/nextjs/stack.json" '.permissions.allow += ($s[0].allow - .permissions.allow)' \
+  "$tpl_dir/base/.claude/settings.json" > "$tmp/template.json"
+
+cat > "$tmp/project.json" <<'JSON'
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "extraKnownMarketplaces": { "ecc": { "source": { "source": "github", "repo": "affaan-m/everything-claude-code" } } },
+  "enabledPlugins": { "ecc@ecc": true, "int@int-dev": false, "superpowers@claude-plugins-official": true },
+  "env": { "ECC_HOOK_PROFILE": "standard", "FOO": "1" },
+  "sandbox": { "enabled": true },
+  "permissions": {
+    "allow": ["Bash(make lint)", "Bash(git status)", "Bash(git push --force *)"],
+    "deny": ["Edit(./.claude/settings.json)", "Bash(rm -rf *)"]
+  },
+  "hooks": { "PreToolUse": [ { "matcher": "Bash", "hooks": [ { "type": "command", "command": "node guard.mjs" } ] } ] }
+}
+JSON
+
+bash "$merge" "$tmp/project.json" "$tmp/template.json" > "$tmp/out.json" 2> "$tmp/warn.txt"
+o="$tmp/out.json"; p="$tmp/project.json"; t="$tmp/template.json"
+
+check "output is valid JSON" "jq -e . '$o' >/dev/null"
+check "existing hooks kept" "[ \"\$(jq -c .hooks '$o')\" = \"\$(jq -c .hooks '$p')\" ]"
+check "other project keys kept (sandbox, \$schema)" "jq -e '.sandbox.enabled == true and has(\"\$schema\")' '$o' >/dev/null"
+check "env kept, nothing added or removed" "[ \"\$(jq -c .env '$o')\" = \"\$(jq -c .env '$p')\" ]"
+check "project allow kept, in order, first" "jq -e '.permissions.allow[0:3] == [\"Bash(make lint)\", \"Bash(git status)\", \"Bash(git push --force *)\"]' '$o' >/dev/null"
+check "stack allow added" "jq -e '.permissions.allow | index([\"Bash(pnpm check:*)\"]) and index([\"Bash(pnpm build)\"])' '$o' >/dev/null"
+check "duplicate allow not repeated" "jq -e '[.permissions.allow[] | select(. == \"Bash(git status)\")] | length == 1' '$o' >/dev/null"
+check "every project rule still there" "jq -e --slurpfile p '$p' '(\$p[0].permissions.allow - .permissions.allow) == [] and (\$p[0].permissions.deny - .permissions.deny) == []' '$o' >/dev/null"
+check "every template rule added" "jq -e --slurpfile t '$t' '(\$t[0].permissions.allow - .permissions.allow) == [] and (\$t[0].permissions.deny - .permissions.deny) == []' '$o' >/dev/null"
+check "project deny first, template deny appended" "jq -e '.permissions.deny[0:3] == [\"Edit(./.claude/settings.json)\", \"Bash(rm -rf *)\", \"Read(./.env)\"]' '$o' >/dev/null"
+check "allow/deny conflict warned" "grep -qF 'WARN conflict Bash(git push --force *)' '$tmp/warn.txt'"
+check "ECC plugin warned, not removed" "grep -qF 'WARN ecc enabledPlugins.ecc@ecc' '$tmp/warn.txt' && jq -e '.enabledPlugins[\"ecc@ecc\"] == true' '$o' >/dev/null"
+check "ECC marketplace + env warned, not removed" "grep -qF 'WARN ecc extraKnownMarketplaces.ecc' '$tmp/warn.txt' && grep -qF 'WARN ecc env.ECC_HOOK_PROFILE' '$tmp/warn.txt' && jq -e '.extraKnownMarketplaces.ecc and .env.ECC_HOOK_PROFILE' '$o' >/dev/null"
+check "int-dev marketplace added beside ecc" "jq -e '.extraKnownMarketplaces[\"int-dev\"].source.repo == \"iNT-Mahidol/int-dev\"' '$o' >/dev/null"
+check "int@int-dev set true, false warned" "jq -e '.enabledPlugins[\"int@int-dev\"] == true' '$o' >/dev/null && grep -qF 'WARN int' '$tmp/warn.txt'"
+check "project superpowers=true not flipped" "jq -e '.enabledPlugins[\"superpowers@claude-plugins-official\"] == true' '$o' >/dev/null"
+check "write-denied warned" "grep -qF 'WARN write-denied Edit(./.claude/settings.json)' '$tmp/warn.txt'"
+check "project key order kept" "[ \"\$(jq -c keys_unsorted '$o')\" = \"\$(jq -c keys_unsorted '$p')\" ]"
+
+bash "$merge" "$o" "$t" > "$tmp/again.json" 2>/dev/null
+check "merge is idempotent" "cmp -s '$o' '$tmp/again.json'"
+
+bash "$merge" "$tmp/missing.json" "$t" > "$tmp/copy.json" 2> "$tmp/warn2.txt"
+check "missing file -> plain copy, byte for byte" "cmp -s '$t' '$tmp/copy.json' && [ ! -s '$tmp/warn2.txt' ]"
+
+echo '[1]' > "$tmp/array.json"
+check "non-object project rejected" "! bash '$merge' '$tmp/array.json' '$t' >/dev/null 2>&1"
+echo '{' > "$tmp/broken.json"
+check "broken JSON rejected" "! bash '$merge' '$tmp/broken.json' '$t' >/dev/null 2>&1"
+
+echo '{"permissions":{"allow":["Bash(make x)"]}}' > "$tmp/minimal.json"
+bash "$merge" "$tmp/minimal.json" "$t" > "$tmp/min.json" 2> "$tmp/warn3.txt"
+check "minimal project: no warnings, template deny + int added" "[ ! -s '$tmp/warn3.txt' ] && jq -e '(.permissions.deny | length) > 0 and .enabledPlugins[\"int@int-dev\"] == true and .permissions.allow[0] == \"Bash(make x)\"' '$tmp/min.json' >/dev/null"
+
+[ $fail -eq 0 ] && echo "ALL OK" || { echo "SOME FAILED"; exit 1; }
