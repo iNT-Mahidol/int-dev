@@ -2,103 +2,123 @@
 
 ## หลักการ
 
-มาตรฐานนี้กำหนดว่าทุกระบบของ INT พัฒนาด้วย Claude Code อย่างไร **SDLC ตาม AI-Native SDLC Playbook ของ Anthropic เป็นกระบวนการ** ที่บอกว่าต้องผ่านด่านไหน ส่งมอบอะไร และใครอนุมัติ ส่วน **ECC (Everything Claude Code) เป็นเครื่องมือทำงานแบบเต็มรูปแบบ** INT ไม่เขียน agent, skill หรือ hook ของตัวเอง เพราะไม่มีคนดูแลระยะยาว INT ดูแลแค่ไฟล์กติกาไม่กี่ไฟล์ในแต่ละ repo
+มาตรฐานนี้กำหนดว่าทุกระบบของ INT พัฒนาด้วย Claude Code อย่างไร **SDLC ตาม AI-Native SDLC Playbook ของ Anthropic เป็นกระบวนการ** ที่บอกว่าต้องผ่านด่านไหน ส่งมอบอะไร และใครอนุมัติ ส่วน **งานประจำวันเดินตาม 5 ขั้น Plan → TDD → Review → Verify → Commit** plugin `int` ส่งไฟล์กติกาไม่กี่ไฟล์และ subagent 3 ตัวให้ทุก repo INT ดูแลแค่ไฟล์เหล่านี้
 
 1. **ทุกระยะจบด้วย artifact ที่ commit ลง git** ระยะถัดไปเริ่มจากการอ่าน artifact นั้น ห่วงโซ่ของ commit คือ audit trail ว่าใครขออะไร agent ทำอะไร และใครอนุมัติ
 2. **คนยืนอยู่เหนือวงจร** คนเป็นผู้เริ่ม กำกับ และอนุมัติที่ gate ส่วนงานระหว่าง gate ให้ agent ทำ
 3. **กฎที่ต้องเป็นจริงเสมอบังคับด้วยเครื่องมือ** git hook (lefthook) บังคับทุกคน permission ใน `settings.json` บังคับ Claude ส่วน `CLAUDE.md`, rule และ skill เป็นคำแนะนำ
 4. **Agent ทำได้ถึงประตู production แต่ผ่านเองไม่ได้** การ release ขึ้น production ต้องมีคนอนุมัติและกดเองทุกครั้ง
-5. **ใช้ของ ECC ก่อนเสมอ** ถ้า ECC มีของที่ทำงานนั้นแล้ว ห้ามเขียนของ INT ซ้ำ
+5. **แต่ละโปรเจกต์เก็บเฉพาะมาตรฐานของตัวเอง และทำตาม best practice ของ Claude Code** ไม่คัดลอก rule, agent หรือ hook ชุดใหญ่จากภายนอกมาไว้ใน repo
 
 มาตรฐานนี้ใช้กับทุกระบบของ INT คู่กับแท็บ Profile ของ stack ที่กำหนดโครงสร้างโค้ดและคำสั่งตรวจ
 
-## วงจร 6 ระยะ
+## วงจร 5 ขั้น
 
-SDLC แบบ AI-native เป็นวงวน ไม่ใช่เส้นตรง ปัญหาที่พบในระยะ Maintain จะเริ่ม `/ecc:plan` รอบใหม่ แล้ววงจรเริ่มรอบถัดไปเอง
+ทุกงานเดินตาม 5 ขั้นนี้ ขั้นไหนทำแค่ไหนขึ้นกับขนาดงาน ปัญหาที่พบหลัง release จะเริ่ม Plan รอบใหม่ วงจรจึงเป็นวงวน ไม่ใช่เส้นตรง
 
-&#91;embedded content: วงจร SDLC · 6 ระยะ\]
-
-| ระยะ | Artifact ที่ commit | ผู้อนุมัติที่ gate | ระยะถัดไปเริ่มเมื่อ |
+| ขั้น | ทำอะไร | Artifact | Gate |
 | --- | --- | --- | --- |
-| 1. Plan | plan ใน `.claude/plans/` (หัวข้อ Requirements) | ผู้ขอยืนยัน Requirements แล้ว Product Owner อนุมัติ (Gate 1) | Product Owner commit plan ที่อนุมัติแล้ว |
-| 2. Design | ADR ใน `docs/adr/`, mockup (เฉพาะงานที่ต้องมี) | Product Owner | ADR และ mockup ได้รับอนุมัติ |
-| 3. Build | test ที่ fail, โค้ด | ไม่มี gate ใหม่ ทำตาม plan ที่ผ่าน Gate 1 | test ผ่านทั้งหมด |
-| 4. Test | ผล review และผลรันจริง | git hook ผ่าน แล้วผู้พัฒนายืนยัน (Gate 2) | push ได้ |
-| 5. Deploy | release, เอกสารที่อัปเดต | ผู้รับผิดชอบ release อนุมัติและกดเอง | release สำเร็จ |
-| 6. Maintain | `docs/lessons/`, plan รอบใหม่ | ผู้ดูแลระบบคัดกรอง | กลับไปที่ Plan |
+| 1. Plan | ทวน requirement แตก story ประเมินความเสี่ยง | plan ใน `.claude/plans/` (งาน M อยู่ในแชทได้) | Gate 1: Product Owner อนุมัติ plan |
+| 2. TDD | เขียน test ที่ fail ก่อน แล้วเขียนโค้ดให้ผ่าน | test, โค้ด | ไม่มี gate ใหม่ ทำตาม plan ที่ผ่าน Gate 1 |
+| 3. Review | reviewer ที่ context สะอาดอ่าน diff | findings ของ reviewer | แก้ CRITICAL และ HIGH ก่อน Gate 2 |
+| 4. Verify | รันคำสั่ง Check, Test, Build จริง | ผลรันจริงที่ยกมาในรายงาน | Gate 2: Product Owner อ่าน findings และผลรันจริง |
+| 5. Commit | commit ทีละ story บน branch แล้วติ๊ก story ใน plan | commit ที่มี story id | merge เมื่อ Product Owner พูดว่า "merge" เท่านั้น |
 
-**บทบาท:** หม่อนเป็น Product Owner ของทุกระบบ ผู้ขอระบบยืนยันว่าหัวข้อ Requirements ของ plan ตรงกับที่ต้องการก่อน Product Owner อนุมัติที่ Gate 1 เมื่อ Product Owner เป็นผู้พัฒนาด้วย ให้ git hook และ `/ecc:code-review` เป็นผู้ตรวจที่ไม่ได้เขียนงาน และให้ release ขึ้น production มีผู้อนุมัติอย่างน้อยหนึ่งคนที่ไม่ใช่ผู้พัฒนา
+**บทบาท:** หม่อนเป็น Product Owner ของทุกระบบ ผู้ขอระบบยืนยันว่าหัวข้อ Requirements ของ plan ตรงกับที่ต้องการก่อน Product Owner อนุมัติที่ Gate 1 เมื่อ Product Owner เป็นผู้พัฒนาด้วย ให้ git hook และ `int:reviewer` เป็นผู้ตรวจที่ไม่ได้เขียนงาน และให้ release ขึ้น production มีผู้อนุมัติอย่างน้อยหนึ่งคนที่ไม่ใช่ผู้พัฒนา
 
-### ECC ในแต่ละระยะ
+### ขนาดงาน S/M/L
 
-| ระยะ | ใช้จาก ECC |
+| ขนาด | ตัวอย่าง | Plan | Review |
+| --- | --- | --- | --- |
+| S | แก้คำผิด, แก้ไฟล์เดียว, ปรับ style | ไม่มีไฟล์ plan ไม่มี Gate 1 | ไม่มี review ทำแค่ Verify |
+| M | ฟีเจอร์เล็กในโดเมนเดียว | plan ในแชทหรือไฟล์ + Gate 1 | review ครั้งเดียวตอนจบ |
+| L | ฟีเจอร์ข้ามโดเมน, migration, auth, หน้าจอใหม่ | ไฟล์ plan แบ่งเป็น milestone + Gate 1 | 1 milestone = 1 session, review ครั้งเดียวต่อ milestone |
+
+ตัดสินขนาดก่อนเริ่มทุกครั้ง ถ้าไม่แน่ใจระหว่างสองขนาด ให้เลือกขนาดที่ใหญ่กว่า แล้วเขียนเหตุผลหนึ่งบรรทัดใน plan ไม่ต้องถาม Product Owner
+
+### Gate และการ merge
+
+- **Gate 1:** Product Owner อนุมัติ plan ไม่มีโค้ดก่อน Gate 1 (ยกเว้นงาน S)
+- **Gate 2:** Product Owner อ่าน findings ของ reviewer และผลรันจริงที่ยกมา ไม่ใช่คำสรุปว่า "ผ่าน"
+- **Merge:** commit ทีละ story บน branch ของงาน merge เข้า main เมื่อ Product Owner พูดว่า "merge" เท่านั้น การ release ขึ้น production ใช้กติกาในหัวข้อ Deploy
+
+### Test ก่อน ตามชนิดงาน
+
+| ชนิดงาน | เขียนอะไรก่อน |
 | --- | --- |
-| 1. Plan | `/ecc:plan`, งานใหญ่ `/ecc:plan-prd` แล้ว `/ecc:plan <prd>`, skill `intent-driven-development`, `search-first` |
-| 2. Design | agent `architect`, skill `architecture-decision-records`, `design-system` (audit token), `accessibility` และ agent `a11y-architect` |
-| 3. Build | skill `tdd-workflow`, `/ecc:build-fix`, `/ecc:ck` |
-| 4. Test | `/ecc:code-review` (เรียก `security-reviewer`, `database-reviewer`, `typescript-reviewer`, `react-reviewer` ตามเงื่อนไข), skill `verification-loop`, `/ecc:test-coverage`, skill `e2e-testing`, `/ecc:security-scan` |
-| 5. Deploy | `/ecc:update-docs`, `/ecc:pr` (เมื่อใช้ remote) |
-| 6. Maintain | `/ecc:learn`, `/ecc:evolve`, `/ecc:refactor-clean` |
+| logic, function | unit test ที่ fail |
+| API, server action, handler | integration test ที่เรียกผ่าน interface จริง |
+| หน้าจอ, component | component test หรือ e2e ของ flow หลัก |
+| bug | test ที่ทำให้ bug เกิดซ้ำได้ ก่อนแก้ |
+| style (CSS, SCSS), ข้อความ | ไม่มี test อัตโนมัติ เทียบ screenshot หรืออ่านตรวจ แล้วเขียน "ไม่ได้วัด" พร้อมเหตุผล |
+| config, เอกสาร | คำสั่งตรวจ (validate, lint) แทน test |
 
-ใช้ชื่อเต็มที่มี `ecc:` นำหน้าเสมอ เพราะ `/plan` และ `/code-review` ชนกับคำสั่งของ Claude Code เอง ใน ECC 2.2.3 คำสั่ง `/tdd`, `/verify`, `/e2e` และ `/orchestrate` ถูกเลิกแล้ว ให้ใช้ skill ตามตารางแทน ห้ามเปิด legacy shim หลังติดตั้งให้พิมพ์ `/ecc:` ดูรายการจริง ถ้าชื่อใดไม่ตรง ให้แก้เอกสารนี้
+rule ของแต่ละ stack ปรับตารางนี้ให้ตรงกับเครื่องมือของ stack นั้น
 
-## รายละเอียดแต่ละระยะ
+**Coverage:** โค้ดที่แก้ต้องมี test ครอบ 80% ขึ้นไป วัดเฉพาะส่วนที่แก้ ไม่ใช่ทั้งโปรเจกต์ ถ้าวัดไม่ได้ เช่น SCSS หรือข้อความ ให้เขียนว่า "ไม่ได้วัด" พร้อมเหตุผล ห้ามเขียน test หลอกเพื่อให้ได้ตัวเลข
+
+## รายละเอียดแต่ละขั้น
 
 ### 1. Plan: requirement อยู่ใน plan
 
-- ผู้ขอเล่าปัญหาด้วยภาษาของตัวเองให้ Claude ฟัง แล้วรัน `/ecc:plan "<ความต้องการ>"` planner ทวน requirement ประเมินความเสี่ยง แตก phase และเขียน Success Criteria แล้วหยุดรอยืนยัน
-- requirement กำกวมหรือเสี่ยงสูง (เงิน ข้อมูลส่วนบุคคล migration) ใช้ skill `intent-driven-development` ก่อน
-- งานใหญ่ที่ส่งมอบหลายรอบ ใช้ `/ecc:plan-prd` ได้ `.claude/prds/<name>.prd.md` แล้วรัน `/ecc:plan .claude/prds/<name>.prd.md` ECC จะบันทึก plan ลง `.claude/plans/` ให้เอง
+- ผู้ขอเล่าปัญหาด้วยภาษาของตัวเองให้ Claude ฟัง Claude ทวน requirement ประเมินความเสี่ยง แตก story เขียน Check ของแต่ละ story แล้วหยุดรอ Gate 1
+- requirement กำกวมหรือเสี่ยงสูง (เงิน ข้อมูลส่วนบุคคล migration) ซักให้ชัดก่อนเขียน plan
+- งานใหญ่ที่ส่งมอบหลายรอบ เขียน PRD ที่ `.claude/prds/<name>.prd.md` ก่อน แล้วแตกเป็น plan
 - ซักถาม plan: อะไรอาจพัง ขั้นไหนเสี่ยงที่สุด และทางเลือกที่ไม่เลือก วนจนคนที่ไม่เคยเห็นบทสนทนาลงมือตามได้
-- ผู้ขอยืนยัน Requirements แล้ว Product Owner อนุมัติ บันทึกเป็น `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` พร้อมบรรทัดสถานะ แล้ว Product Owner เป็นคน commit (Gate 1) ไม่มีโค้ดก่อน commit นี้
-- งานที่อธิบาย diff ได้ในประโยคเดียว เช่น แก้คำผิด ข้าม plan ได้
+- คำถามถึง Product Owner ใช้รูปแบบการถามใน `rules/int.md` และรวมไว้ที่หัวข้อ Gate 1 ของ plan
+- ผู้ขอยืนยัน Requirements แล้ว Product Owner อนุมัติ บันทึกเป็น `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` พร้อมบรรทัดสถานะ แล้ว commit (Gate 1) ไม่มีโค้ดก่อน commit นี้
 
 ```markdown
-# Implementation Plan: <ชื่อเรื่อง>
+# <ชื่อเรื่อง>
 สถานะ: draft | approved | done · ขนาด: S | M | L · อนุมัติโดย: <PO> <วันที่> · ผู้ขอยืนยัน: <ชื่อ> · Task: <ลิงก์>
 ## Overview
 ## Requirements
-## Architecture Changes
-## Implementation Steps
-### Phase 1: <ตามลำดับใน Stack Profile>
-## Testing Strategy
-## Risks & Mitigations
-## Success Criteria
-- [ ] Check ผ่าน
-- [ ] Test ผ่าน, coverage 80% ขึ้นไป
+## Milestone M1: <ชื่อ>
+- [ ] **S1 <ชื่อ story>** (S | M | L)
+  - ทำอะไร ไฟล์ไหน
+  - Check: <คำสั่ง> → <ผลที่คาด>
+- [ ] **G2-M1** Gate 2
+## Risks
+## Gate 1 questions
 ```
 
-Phase ที่ไม่มีงานให้ลบทิ้ง ไม่ต้องเก็บหัวข้อว่างไว้
+- บรรทัด story เขียนเป็น `- [ ] **<ID> <ชื่อ>**` เสมอ ติ๊กเป็น `- [x]` หลัง commit ของ story นั้น ไม่ติ๊กก่อน และไม่รวมติ๊กตอนจบ
+- งาน L แบ่ง story เป็น milestone ที่จบได้ใน session เดียว หัวข้อที่ไม่มีเนื้อหาให้ลบทิ้ง
 
 ### 2. Design: ADR และ mockup
 
-- ใช้ agent `architect` เมื่อมีการตัดสินใจเชิงโครงสร้าง แล้วบันทึกเป็น ADR ด้วย skill `architecture-decision-records` (`docs/adr/NNNN-*.md`, สถานะ proposed → accepted → superseded) ถ้า plan เปลี่ยนการตัดสินใจเดิม ให้เขียน ADR ใหม่ที่ supersede ฉบับเดิมใน commit เดียวกัน
+- เมื่อมีการตัดสินใจเชิงโครงสร้าง บันทึกเป็น ADR (`docs/adr/NNNN-*.md`, สถานะ proposed → accepted → superseded) ถ้า plan เปลี่ยนการตัดสินใจเดิม ให้เขียน ADR ใหม่ที่ supersede ฉบับเดิมใน commit เดียวกัน
 - งานที่มีผู้ใช้: ใช้ ISO 9241-210 เป็นแกน เริ่มด้วย Jobs To Be Done และ Service Blueprint แล้วเขียนผลลงหัวข้อ Requirements
-- งานหน้าจอ: ทำ mockup ตาม `.claude/design/DESIGN.md` ตรวจกับ Nielsen's 10 Heuristics แล้วให้ Product Owner ยืนยันก่อนเข้า Build
+- งานหน้าจอ: ทำ mockup ตาม `.claude/design/DESIGN.md` ตรวจกับ Nielsen's 10 Heuristics แล้วให้ Product Owner ยืนยันก่อนลงมือ
 - จุดที่น่ากังวลหรือนโยบายขัดกัน ระบุในหัวข้อ Risks และปิดกับเจ้าของนโยบายก่อนลงมือ
 - ถ้า design ทำให้ Requirements เปลี่ยน ให้แก้ plan แล้วขอ Gate 1 ใหม่
 
-### 3. Build: test ก่อน แล้วทำตาม plan
+### 3. TDD: test ก่อน แล้วทำตาม plan
 
-- เริ่ม session ด้วย `/ecc:ck resume`
-- skill `tdd-workflow`: test ที่ fail ต้อง commit ก่อน แล้วจึงเขียนโค้ดให้ผ่าน ห้ามแก้หรือลบ test เพื่อให้ผ่าน
-- ลงมือทีละ phase ตามลำดับใน plan จบแต่ละ phase ให้ `/ecc:ck save` ถ้า build พังใช้ `/ecc:build-fix`
-- ทำต่างจาก plan ต้องแก้ plan ใน commit เดียวกัน
+- เริ่ม session ด้วยการอ่าน plan แล้วหา story แรกที่ยังไม่ติ๊ก (`grep -n '^\s*- \[ \]' <plan>`) plan คือสิ่งที่ส่งต่อระหว่าง session
+- เขียน test ที่ fail ก่อนตามตาราง "Test ก่อน ตามชนิดงาน" แล้วจึงเขียนโค้ดให้ผ่าน ห้ามแก้หรือลบ test เพื่อให้ผ่าน ถ้า test fail ให้แก้โค้ด
+- ลงมือทีละ story ตามลำดับใน plan ทำต่างจาก plan ต้องแก้ plan ใน commit เดียวกัน
 - UI ใช้ token และ component ตาม `.claude/design/DESIGN.md` เท่านั้น
 
-### 4. Test: ตรวจด้วยหลักฐาน ไม่ใช่คำยืนยัน
+### 4. Review และ Verify: ตรวจด้วยหลักฐาน ไม่ใช่คำยืนยัน
 
 - คำสั่ง Check, Test, Build ต้องรันได้ด้วยคำสั่งเดียวและคืนค่า non-zero เมื่อพัง (กำหนดใน AGENTS.md และแท็บ Profile)
-- ทุกข้อใน Success Criteria ต้องตรวจด้วยคำสั่งได้
-- `/ecc:code-review` ใน context ใหม่ แก้ CRITICAL และ HIGH ทั้งหมด ถ้าแตะ auth, API หรือข้อมูลส่วนบุคคล เพิ่ม `/ecc:security-scan`
-- skill `verification-loop` และ `/ecc:test-coverage` (80% ขึ้นไป) งานหน้าจอใช้ skill `e2e-testing` และเทียบ screenshot ทั้ง light และ dark กับ mockup
-- Gate 2: git hook ตอน push ผ่าน และผู้พัฒนาอ่านผล review กับผลรันจริงก่อน push รายงานว่าเสร็จได้เมื่อแนบผลการรันจริงเท่านั้น
+- Check ของทุก story และทุกข้อใน Success Criteria ต้องตรวจด้วยคำสั่งได้
+- Review: `int:reviewer` ใน context ใหม่ อ่านเฉพาะส่วนของ plan ที่ตรวจ กับ `git diff <base>...HEAD` แก้ CRITICAL และ HIGH ทั้งหมด ที่เหลือแจ้งที่ Gate 2 ถ้า diff แตะ auth, ข้อมูลส่วนบุคคล, input จากภายนอก, secret หรือ upload เพิ่ม `int:security-reviewer`
+- Verify: รัน Check, Test, Build จริงและดู coverage ตามเกณฑ์ งานหน้าจอเทียบ screenshot ทั้ง light และ dark กับ mockup ผ่าน `int:screenshot-verdict`
+- Gate 2: git hook ผ่าน และ Product Owner อ่าน findings กับผลรันจริง รายงานว่าเสร็จได้เมื่อแนบผลการรันจริงเท่านั้น
 
-### 5. Deploy: คนกดเอง
+### 5. Commit: ทีละ story
+
+- commit ทีละ story บน branch ของงาน ใส่ story id ใน subject เช่น `feat: S3 <สรุป>` แล้วติ๊ก story นั้นใน plan หลัง commit
+- git hook ต้องผ่าน ห้ามข้ามด้วย `--no-verify`
+- merge เข้า main เมื่อ Product Owner พูดว่า "merge" เท่านั้น
+
+### Deploy: คนกดเอง
 
 - คำสั่ง deploy production ถูก deny ไว้ใน `settings.json` Claude เตรียม release ได้ แต่ผู้รับผิดชอบ release เป็นคนอนุมัติและรันเอง
 - rollback ต้องเป็นคำสั่งเดียวที่ซ้อมบน staging แล้ว
-- หลัง release ใช้ `/ecc:update-docs` ทำเอกสารให้ตรงกับโค้ด อัปเดต Decision Log หรือ ADR และเปลี่ยนสถานะ plan เป็น done
+- หลัง release ทำเอกสารให้ตรงกับโค้ด อัปเดต Decision Log หรือ ADR และเปลี่ยนสถานะ plan เป็น done
 
 | สภาพแวดล้อม | Agent ทำได้ |
 | --- | --- |
@@ -106,12 +126,11 @@ Phase ที่ไม่มีงานให้ลบทิ้ง ไม่ต�
 | Staging | deploy ได้เมื่อ check ทั้งหมดผ่าน |
 | Production | เตรียม release ได้ แต่คนเป็นผู้อนุมัติและกด |
 
-### 6. Maintain: ปิดวงจร
+### Maintain: ปิดวงจร
 
-- เหตุการณ์ (error, ticket ใน SC - IT Request Tracking) ให้ Claude วินิจฉัยแบบอ่านอย่างเดียว แล้วเริ่ม `/ecc:plan` รอบใหม่จากผลนั้น
-- แก้ได้เฉพาะผ่าน plan ใหม่ หรือ runbook ที่อนุมัติไว้ล่วงหน้า เช่น rollback
-- บันทึกบทเรียนใน `docs/lessons/` แล้วใช้ `/ecc:learn` สกัด pattern และ `/ecc:evolve` ยกระดับเป็น skill ถ้าเกิดจาก Claude ทำผิดซ้ำ ให้เพิ่มกฎใต้ `## Things Claude gets wrong` ใน AGENTS.md
-- ทุกเดือนใช้ `/ecc:refactor-clean` ลบโค้ดที่ไม่ใช้
+- เหตุการณ์ (error, ticket ใน SC - IT Request Tracking) ให้ Claude วินิจฉัยแบบอ่านอย่างเดียว แล้วเริ่ม Plan รอบใหม่ แก้ได้เฉพาะผ่าน plan ใหม่ หรือ runbook ที่อนุมัติไว้ล่วงหน้า เช่น rollback
+- บันทึกบทเรียนที่ `docs/lessons/<YYYY-MM-DD>-<slug>.md`: เกิดอะไร สาเหตุ วิธีแก้ และกฎ (ถ้ามี) การลบโค้ดที่ไม่ใช้ทุกเดือนเป็น plan ขนาด S หรือ M ตามปกติ
+- Claude ทำผิดเรื่องเดียวกันครั้งที่สอง: Claude เสนอกฎหนึ่งบรรทัดในรายงานท้ายงาน แล้วเพิ่มใต้ `## Things Claude gets wrong` ใน AGENTS.md หลัง Product Owner ตอบโอเคเท่านั้น
 
 ## Quality gate บนเครื่อง
 

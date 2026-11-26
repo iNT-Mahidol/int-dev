@@ -1,7 +1,7 @@
 # int-dev: remove ECC and adopt the house workflow
 - [x] **PLAN** plan + Gate 1 questions written
 
-สถานะ: draft · ขนาด: L · อนุมัติโดย: <PO> <วันที่> · ผู้ขอยืนยัน: หม่อน · Task: kanban t_9b4a6b61
+สถานะ: approved · ขนาด: L · อนุมัติโดย: หม่อน (ผ่านแอมมี่) 26 Nov 2026 · ผู้ขอยืนยัน: หม่อน · Task: kanban t_9b4a6b61
 
 ## Overview
 
@@ -299,3 +299,12 @@ Session: one fresh session after the M1 merge (or after a Gate 2 approval to con
 6. **ภาษาของไฟล์กฎที่ส่งให้โปรเจกต์** (ตอนนี้เป็นไทย)
    - A (แนะนำ) คงภาษาไทยไว้ ทีมอ่านและแก้เองได้ ข้อเสียคือภาษาไทยใช้ token มากกว่าอังกฤษ แต่ไฟล์กฎสั้นจึงต่างไม่มาก
    - B เปลี่ยนไฟล์ที่ Claude อ่าน (rules, agents) เป็นอังกฤษ ส่วนเอกสารสำหรับคนเป็นไทย ประหยัด token กว่า แต่มีสองภาษาให้ดูแล
+
+### คำตอบ Gate 1 (หม่อน ผ่านแอมมี่, 26 Nov 2026)
+
+1. "A เปิดแค่ int และปิด superpowers ไว้" = templates enable only `int`; keep `superpowers@claude-plugins-official: false`; doctor keeps the superpowers check.
+2. "ตามแนะนำข้อที่เหลือทั้งหมด" (ข้อ 2–6 = A ทั้งหมด) = the migration tool is built in M2 and tried only on scratch copies; the real int-system-template migration is a separate later card (not in this plan). INT-Flow, INT-Gateway, ra-tracking later, one card each.
+3. A = "two mistakes" rule: Claude proposes a one-line rule in its final report; it is added only after หม่อน says OK.
+4. A = changed code must reach 80% coverage; where it can't be measured (SCSS, copy) write "ไม่ได้วัด" + reason.
+5. A = unsure between S/M/L → pick the bigger size and write a one-line reason in the plan.
+6. A = rule files shipped to projects stay in Thai.
