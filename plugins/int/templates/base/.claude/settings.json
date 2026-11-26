@@ -7,7 +7,7 @@
     "int@int-dev": true
   },
   "permissions": {
-    "allow": ["Read(./.env.example)", "Bash(pnpm check:*)", "Bash(pnpm test *)", "Bash(pnpm build)", "Bash(git status)", "Bash(git diff *)", "Bash(git log *)"],
+    "allow": ["Read(./.env.example)", "Bash(git status)", "Bash(git diff *)", "Bash(git log *)"],
     "deny": [
       "Read(./.env)", "Read(./.env.*)", "Read(./secrets/**)",
       "Edit(./.env)", "Edit(./.env.*)", "Edit(./secrets/**)",

@@ -83,13 +83,15 @@ jq -n --slurpfile tpl "${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/settings.jso
 
 ### 6. stack rules
 
-เมื่อ `stack: nextjs`: รัน `ls "${CLAUDE_PLUGIN_ROOT}/templates/stacks/nextjs/.claude/rules/stack/"` แล้วเทียบทุกไฟล์ที่ได้ทีละไฟล์
+แยก `stack:` ด้วย `+` ค่าแรกคือ `STACK_DIR` ค่าที่เหลือคือ addon ชั้นที่ต้องเทียบคือ `.layers` ใน `${CLAUDE_PLUGIN_ROOT}/templates/stacks/<STACK_DIR>/stack.json` ต่อด้วย addon (เช่น `supabase`)
+
+ใช้ Glob หา `${CLAUDE_PLUGIN_ROOT}/templates/stacks/<ชั้น>/.claude/rules/stack/**/*.md` ของแต่ละชั้น แล้วเทียบทุกไฟล์ที่ได้กับ path เดียวกันใต้ `.claude/rules/stack/`
 
 ```bash
-diff -u "${CLAUDE_PLUGIN_ROOT}/templates/stacks/nextjs/.claude/rules/stack/<ไฟล์>" ".claude/rules/stack/<ไฟล์>"
+diff -u "${CLAUDE_PLUGIN_ROOT}/templates/stacks/<ชั้น>/.claude/rules/stack/<ไฟล์>" ".claude/rules/stack/<ไฟล์>"
 ```
 
-ไฟล์ขาดหรือถูกแก้เป็น ⚠️ แสดง diff ไม่เกิน 10 บรรทัดต่อไฟล์ วิธีแก้: รัน `/int:init` ซ้ำแล้วเลือกทับ กรณี `stack: none` แสดง ✅ พร้อมหมายเหตุว่าไม่เกี่ยว
+ไฟล์ขาดหรือถูกแก้เป็น ⚠️ แสดง diff ไม่เกิน 10 บรรทัดต่อไฟล์ วิธีแก้: รัน `/int:init` ซ้ำแล้วเลือกทับ ไม่มี stack.json ของ `STACK_DIR` เป็น ❌ กรณี `stack: none` แสดง ✅ พร้อมหมายเหตุว่าไม่เกี่ยว
 
 ### 7. plan ที่อนุมัติแล้ว
 
@@ -115,9 +117,29 @@ diff -u "${CLAUDE_PLUGIN_ROOT}/templates/stacks/nextjs/.claude/rules/stack/<ไ�
 
 ไม่มี plan หรือทุกบรรทัดตรงรูปแบบแสดง ✅
 
+### 10. stack ตรงกับโปรเจกต์
+
+รันทีละคำสั่ง คำสั่งที่ไม่เจอไฟล์ถือว่าไม่ตรง
+
+```bash
+jq -r '((.dependencies // {}) + (.devDependencies // {})) | [has("next"), has("@supabase/supabase-js")] | @tsv' package.json
+grep -lE '^[[:space:]*#/]*Theme Name:' style.css
+grep -lE '^[[:space:]*#/]*Plugin Name:' *.php
+ls astro.config.*
+```
+
+| ผลที่ได้ | stack |
+| --- | --- |
+| `jq` ช่องแรกเป็น `true` (มี `next`) | `nextjs` ถ้าช่องที่สองเป็น `true` ด้วยคือ `nextjs+supabase` |
+| `grep` พิมพ์ `style.css` | `wp-theme` |
+| `grep` พิมพ์ชื่อไฟล์ `.php` | `wp-plugin` |
+| `ls` พบ `astro.config.*` | `event-landing` |
+
+ไม่ตรงข้อใดคือ `none` ค่าที่ตรวจพบตรงกับ `stack:` เป็น ✅ ถ้าไม่ตรงเป็น ⚠️ แสดงทั้งสองค่า วิธีแก้: ถ้าค่าที่ตรวจพบถูก รัน `/int:init stack=<ค่าที่ตรวจพบ>` ถ้าตรงหลายข้อให้แสดงทุกค่า
+
 ## รายงาน
 
-แสดงตารางเดียว เรียงตามข้อ 1 ถึง 9 แล้วปิดท้ายด้วยจำนวน ✅ / ⚠️ / ❌
+แสดงตารางเดียว เรียงตามข้อ 1 ถึง 10 แล้วปิดท้ายด้วยจำนวน ✅ / ⚠️ / ❌
 
 ```markdown
 | รายการ | ผล | รายละเอียดและวิธีแก้ |

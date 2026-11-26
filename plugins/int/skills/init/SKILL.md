@@ -1,7 +1,7 @@
 ---
 description: วางไฟล์มาตรฐาน INT ลงในโปรเจกต์ปัจจุบัน ถามก่อนทับไฟล์ที่ต่างจากเดิมทุกไฟล์
 disable-model-invocation: true
-argument-hint: "[stack=nextjs|none] [addon=supabase] [design=int|client]"
+argument-hint: "[stack=nextjs|wp-theme|wp-plugin|event-landing|none] [addon=supabase] [design=int|client]"
 ---
 
 # /int:init
@@ -21,15 +21,33 @@ argument-hint: "[stack=nextjs|none] [addon=supabase] [design=int|client]"
 
 ## 2. รับ stack และ design
 
-อ่าน `stack=` และ `design=` จากอาร์กิวเมนต์ ค่าที่รับคือ `stack`: `nextjs` หรือ `none` และ `design`: `int` หรือ `client` ถ้าไม่ระบุหรือค่าไม่ถูกต้องให้ถามผู้ใช้
+ค่าที่รับ: `stack` คือ `nextjs`, `wp-theme`, `wp-plugin`, `event-landing` หรือ `none`, `addon=supabase` (ใช้กับ `nextjs` เท่านั้น) และ `design` คือ `int` หรือ `client`
 
-`addon=supabase` ใช้ได้กับ `stack=nextjs` เท่านั้น ถ้าไม่ระบุแต่ `jq -e '((.dependencies // {}) + (.devDependencies // {})) | has("@supabase/supabase-js")' package.json` สำเร็จ ให้ถามว่าจะเพิ่ม supabase หรือไม่ เมื่อมี addon ค่า `STACK` ที่ใส่ใน AGENTS.md คือ `nextjs+supabase`
+ตรวจชนิดโปรเจกต์ที่ `ROOT` รันทีละคำสั่ง คำสั่งที่ไม่เจอไฟล์ถือว่าไม่ตรง
+
+```bash
+jq -r '((.dependencies // {}) + (.devDependencies // {})) | [has("next"), has("@supabase/supabase-js")] | @tsv' package.json
+grep -lE '^[[:space:]*#/]*Theme Name:' style.css
+grep -lE '^[[:space:]*#/]*Plugin Name:' *.php
+ls astro.config.*
+```
+
+| ผลที่ได้ | stack |
+| --- | --- |
+| `jq` ช่องแรกเป็น `true` (มี `next`) | `nextjs` ถ้าช่องที่สองเป็น `true` ด้วยคือ `nextjs+supabase` |
+| `grep` พิมพ์ `style.css` | `wp-theme` |
+| `grep` พิมพ์ชื่อไฟล์ `.php` | `wp-plugin` |
+| `ls` พบ `astro.config.*` | `event-landing` |
+
+ไม่ตรงข้อใดคือ `none` แล้วถามยืนยันด้วย AskUserQuestion ครั้งเดียว ตัวเลือกแรกคือค่าที่ตรวจพบ (ใส่ "(แนะนำ)") ถ้าตรงหลายข้อให้ทุกค่าที่ตรงเป็นตัวเลือก ถ้าอาร์กิวเมนต์ระบุ `stack=` และตรงกับที่ตรวจพบไม่ต้องถาม ถ้าไม่ตรงให้ถามโดยแสดงทั้งสองค่า ถ้าไม่ระบุ `design=` ให้ถามในการเรียกเดียวกัน
+
+เมื่อมี addon ค่า `STACK` ที่ใส่ใน AGENTS.md คือ `nextjs+supabase` ส่วน `STACK_DIR` คือ stack หลัก (เช่น `nextjs`)
 
 `design=client` คือโปรเจกต์ลูกค้า จะไม่คัด DESIGN ของ INT แต่สร้าง `.claude/design/DESIGN.md` เปล่าให้กรอกแบรนด์ลูกค้า
 
 ## 3. ถามคำสั่ง Check, Test, Build
 
-ถามผู้ใช้ทั้งสามคำสั่ง ถ้า `stack=nextjs` เสนอค่าเริ่มต้น `pnpm check:all`, `pnpm test`, `pnpm build`
+ถามผู้ใช้ทั้งสามคำสั่ง ค่าเริ่มต้นที่เสนอคือ `.check`, `.test`, `.build` ใน `${CLAUDE_PLUGIN_ROOT}/templates/stacks/<STACK_DIR>/stack.json` (`stack=none` ไม่มีค่าเริ่มต้น)
 
 แต่ละค่าต้องไม่ว่าง เป็นบรรทัดเดียว ไม่มี `'`, `: ` หรือ ` #` และไม่ขึ้นต้นด้วยอักขระพิเศษของ YAML (`{ [ & * ! | > " % @` และ backtick) เพราะค่าจะถูกใส่ในคำสั่ง shell แบบ single quote และวางลงใน `lefthook.yml` ถ้าไม่ผ่านให้ขอให้ห่อเป็น script ใน `package.json` แล้วถามใหม่
 
@@ -45,11 +63,16 @@ cp -R "${CLAUDE_PLUGIN_ROOT}/templates/docs/." "$STAGE/docs/"
 echo "$STAGE"
 ```
 
-ถ้า `stack=nextjs`:
+ถ้า `stack` ไม่ใช่ `none` ให้คัด rule ทุกชั้นใน `.layers` ของ stack.json (เช่น `wp-theme` คือ `wordpress` แล้ว `wp-theme`) และรวม `.allow` เข้า `permissions.allow` แทน `<STACK_DIR>` ด้วยค่าจริง
 
 ```bash
-cp -R "${CLAUDE_PLUGIN_ROOT}/templates/stacks/nextjs/." "$STAGE/"
+SJ="${CLAUDE_PLUGIN_ROOT}/templates/stacks/<STACK_DIR>/stack.json"
+for l in $(jq -r '.layers[]' "$SJ"); do cp -R "${CLAUDE_PLUGIN_ROOT}/templates/stacks/$l/.claude" "$STAGE/"; done
+jq --slurpfile s "$SJ" '.permissions.allow += ($s[0].allow - .permissions.allow)' "$STAGE/.claude/settings.json" > "$STAGE/settings.json.new"
+jq -e . "$STAGE/settings.json.new" > /dev/null && mv "$STAGE/settings.json.new" "$STAGE/.claude/settings.json"
 ```
+
+ถ้า `jq -e` ไม่ผ่านให้หยุดและรายงาน
 
 ถ้า `addon=supabase`:
 
@@ -57,7 +80,7 @@ cp -R "${CLAUDE_PLUGIN_ROOT}/templates/stacks/nextjs/." "$STAGE/"
 cp -R "${CLAUDE_PLUGIN_ROOT}/templates/stacks/supabase/.claude" "$STAGE/"
 ```
 
-ถ้า `stack=none` ให้ตัดงาน `lint` ออกจาก lefthook เพราะผูกกับ pnpm และ eslint:
+ถ้า `stack=none` หรือ `.lint` ใน stack.json เป็น `false` ให้ตัดงาน `lint` ออกจาก lefthook เพราะผูกกับ pnpm และ eslint:
 
 ```bash
 perl -0pi -e 's/^    lint:\n(      .*\n)+//m' "$STAGE/lefthook.yml"

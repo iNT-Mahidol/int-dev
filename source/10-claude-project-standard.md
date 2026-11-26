@@ -190,7 +190,8 @@ pre-push:
 │   ├── rules/
 │   │   ├── int.md            # ✏️ 5 ขั้น, ขนาดงาน, gate, รูปแบบ plan, Corporate Identity, ข้อตรวจตอน review
 │   │   ├── agents.md         # ✏️ subagent ไหนใช้เมื่อไร, model และ effort
-│   │   └── stack/            # ✏️ rule ของ stack (ถ้ามี)
+│   │   ├── ux-writing.md     # ✏️ ข้อความบนหน้าจอ ภาษาไทย
+│   │   └── stack/            # ✏️ rule ของ stack (ถ้ามี) addon supabase อยู่ใน stack/supabase/
 │   ├── design/DESIGN.md      # ✏️ Corporate Identity ของ repo นี้
 │   ├── prds/                 # 🤖 PRD ของงานใหญ่
 │   └── plans/                # 🤖 1 change = 1 ไฟล์
@@ -229,7 +230,7 @@ subagent ของ INT (`int:reviewer`, `int:security-reviewer`, `int:screenshot
     "int@int-dev": true
   },
   "permissions": {
-    "allow": ["Read(./.env.example)", "Bash(pnpm check:*)", "Bash(pnpm test *)", "Bash(pnpm build)", "Bash(git status)", "Bash(git diff *)", "Bash(git log *)"],
+    "allow": ["Read(./.env.example)", "Bash(git status)", "Bash(git diff *)", "Bash(git log *)"],
     "deny": [
       "Read(./.env)", "Read(./.env.*)", "Read(./secrets/**)",
       "Edit(./.env)", "Edit(./.env.*)", "Edit(./secrets/**)",
@@ -240,6 +241,15 @@ subagent ของ INT (`int:reviewer`, `int:security-reviewer`, `int:screenshot
   }
 }
 ```
+
+`allow` ของคำสั่ง Check, Test, Build มาจาก stack (`templates/stacks/<stack>/stack.json`) `/int:init` รวมเข้าให้
+
+| ชนิดโปรเจกต์ | ตรวจจาก | stack |
+| --- | --- | --- |
+| Next.js | `next` ใน package.json (มี `@supabase/supabase-js` เพิ่ม addon supabase) | `nextjs` |
+| WordPress theme | `style.css` มี `Theme Name:` | `wp-theme` |
+| WordPress plugin | ไฟล์ PHP ที่รากมี `Plugin Name:` | `wp-plugin` |
+| Event landing (Astro) | `astro.config.*` | `event-landing` |
 
 1. commit `.claude/settings.json` คนที่ clone repo จะได้ plugin `int` และ deny ชุดเดียวกันโดยไม่ต้องตั้งเอง
 2. รัน `/int:init` ครั้งเดียวต่อ repo เพื่อคัดลอกไฟล์ตามโครงสร้างข้างบน แล้วใช้ `/int:doctor` ตรวจว่ายังตรงมาตรฐาน
