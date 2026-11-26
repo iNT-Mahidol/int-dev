@@ -47,10 +47,11 @@ allowed-tools:
 
 ```bash
 test -d .claude/rules/ecc
+test -f .claude/rules/ecc-agents.md
 jq '.enabledPlugins // {} | has("ecc@ecc")' .claude/settings.json
 jq '.extraKnownMarketplaces // {} | has("ecc")' .claude/settings.json
 jq '.env // {} | has("ECC_HOOK_PROFILE")' .claude/settings.json
-jq '[.hooks // {} | .. | .command? // empty | select(test("ck-|ecc"; "i"))]' .claude/settings.json
+jq '[.hooks // {} | .. | .command? // empty | select(test("\\bck-|\\becc\\b"; "i"))]' .claude/settings.json
 grep -niE '\becc\b|/ck\b' CLAUDE.md AGENTS.md
 jq '.enabledPlugins["superpowers@claude-plugins-official"]' .claude/settings.json
 ```
@@ -58,8 +59,9 @@ jq '.enabledPlugins["superpowers@claude-plugins-official"]' .claude/settings.jso
 | ตรวจ | ไม่ผ่านเมื่อ | ผล |
 | --- | --- | --- |
 | โฟลเดอร์ `.claude/rules/ecc/` | `test -d` สำเร็จ | ❌ |
+| ไฟล์ `.claude/rules/ecc-agents.md` (จาก 0.3.0) | `test -f` สำเร็จ | ❌ วิธีแก้: ลบไฟล์ แทนด้วย `.claude/rules/agents.md` |
 | `enabledPlugins["ecc@ecc"]`, `extraKnownMarketplaces.ecc`, `env.ECC_HOOK_PROFILE` | `jq` ตอบ `true` | ❌ ทีละรายการ |
-| hook ที่มี `ck-` หรือ `ecc` | `jq` ไม่ใช่ `[]` | ❌ แสดงคำสั่งที่เจอ |
+| hook ที่มีคำ `ck-` หรือ `ecc` (ไม่นับ `check-` เป็นต้น) | `jq` ไม่ใช่ `[]` | ❌ แสดงคำสั่งที่เจอ |
 | บรรทัด `ecc` หรือ `/ck` ใน CLAUDE.md, AGENTS.md | `grep` เจอบรรทัด | ❌ แสดง `file:line` ไม่เกิน 10 บรรทัด |
 | superpowers | ไม่ใช่ `false` | ❌ วิธีแก้: ตั้ง `"superpowers@claude-plugins-official": false` ใน `.claude/settings.json` |
 

@@ -12,6 +12,7 @@
 | 15 | grep หาคำว่า ECC ทั้ง repo เจอไฟล์ที่ต้องมีคำนี้จริง | คำขอ | grep โดยยกเว้นส่วน migrate ของ skill doctor และ init, ประวัติใน `source/10`, `CHANGELOG.md` และ `int-dev-source-2026-11-09/` |
 | 16 | ชื่อ deploy ใน deny คือ `pnpm deploy:prod` แต่ source ให้เปลี่ยนตามระบบ | `source/10` | init เตือนในสรุปให้ปรับ `.claude/settings.json` ตามคำสั่งจริง |
 | 17 | `nextjs.md` มีหัวข้อ "ยังไม่ได้ตัดสิน" (env schema, cache, naming, timezone/พ.ศ., logging/PDPA, git workflow, deployment/migration, lint/format) | `21-rules-nextjs/nextjs.md` | ไม่ตัดสินแทน คัด verbatim |
+| 18 | deny `Read(./.env.*)` ชนะ allow `Read(./.env.example)` เพราะ deny มาก่อน allow ทำให้ Read tool อ่าน `.env.example` ไม่ได้ | M1 review | คง deny ไว้เพื่อความปลอดภัย ถ้าต้องอ่านให้คนเปิดให้ หรือย้ายตัวอย่างไปไฟล์ที่ไม่ขึ้นต้น `.env` |
 
 ## ปิดแล้ว
 
@@ -21,7 +22,7 @@
 | 2 | CLAUDE.md 6 หัวข้อ กับ AGENTS.md ตาม source | Product Owner เลือกตาม source: CLAUDE.md มี `@AGENTS.md` + Subagents + Session |
 | 6 | `source/10` อ้าง "แท็บ Profile" ที่ไม่อยู่ใน source | ใช้ `21-rules-nextjs/nextjs.md` เป็น Profile ของ stack |
 | 7 | marketplace ของ ECC ใน source ต่างจากที่เครื่องใช้ | 0.4.0 เอา ECC ออกทั้งหมด |
-| 8 | deny กันแค่ `Read(.env)` ไม่กัน Edit/Write | 0.4.0 เพิ่ม `Edit` และ `Write` ของ `.env` และ `secrets/` ใน source และ template |
+| 8 | deny กันแค่ `Read(.env)` ไม่กัน Edit/Write | 0.4.0 เพิ่ม `Edit` ของ `.env` และ `secrets/` ใน source และ template (กฎ `Edit` ครอบทุก tool ที่แก้ไฟล์ จึงไม่ต้องมี `Write`) |
 | 10 | ขนาด S ไม่มี plan แต่หัว plan มีช่องขนาด S | 0.4.0 เขียนตารางขนาดใหม่ใน `source/10` และ `rules/int.md` |
 | 11 | "บรรทัด Complexity" ไม่มีใน template ของ plan | ใช้ช่อง `ขนาด` ในบรรทัดหัว plan |
 | 12 | สถานะ `approved` กับ "อนุมัติ" | doctor ตรวจทั้งสองคำ |

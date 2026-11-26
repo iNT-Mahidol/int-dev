@@ -232,7 +232,7 @@ subagent ของ INT (`int:reviewer`, `int:security-reviewer`, `int:screenshot
     "allow": ["Read(./.env.example)", "Bash(pnpm check:*)", "Bash(pnpm test *)", "Bash(pnpm build)", "Bash(git status)", "Bash(git diff *)", "Bash(git log *)"],
     "deny": [
       "Read(./.env)", "Read(./.env.*)", "Read(./secrets/**)",
-      "Edit(./.env)", "Edit(./.env.*)", "Write(./.env)", "Write(./.env.*)", "Edit(./secrets/**)", "Write(./secrets/**)",
+      "Edit(./.env)", "Edit(./.env.*)", "Edit(./secrets/**)",
       "Bash(git commit --no-verify *)", "Bash(git commit -n *)", "Bash(git push --no-verify *)",
       "Bash(git push * main)", "Bash(git push --force *)", "Bash(git push -f *)", "Bash(git reset --hard *)",
       "Bash(pnpm deploy:prod *)"

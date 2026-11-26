@@ -5,10 +5,11 @@
 | --- | --- |
 | `int:reviewer` | งาน M ตอนจบ, งาน L ทุก milestone |
 | `int:security-reviewer` | diff แตะ auth, ข้อมูลส่วนบุคคล, input จากภายนอก, secret, upload |
-| `int:screenshot-verdict` | ต้องดูภาพ session หลักห้ามเปิด `.png` เอง |
+| `int:screenshot-verdict` | ต้องดูภาพ (session หลักห้ามเปิด `.png` เอง) |
 | Explore | ค้น codebase |
 
-- model อยู่ใน frontmatter ของ agent reviewer ของ stack เป็นของ repo (`.claude/agents/`) ประกาศเพิ่มในตารางนี้
+- model อยู่ใน frontmatter ของ agent
+- reviewer ของ stack เป็นของ repo อยู่ใน `.claude/agents/` และต้องประกาศเพิ่มในตารางนี้
 - ห้ามเรียก subagent นอกตาราง
 
 ## Session หลัก

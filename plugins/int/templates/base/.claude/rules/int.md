@@ -3,17 +3,17 @@
 กฎการทำงานของ INT และข้อตรวจของ `int:reviewer`
 
 ## 5 ขั้น
-Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน ห้ามแก้ test ให้ผ่าน) → Review (`int:reviewer` แก้ CRITICAL/HIGH) → Verify (รัน Check, Test, Build จริง ยกผลจริงมา) → Commit (ทีละ story มี story id ใน subject)
+Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน ห้ามแก้ test ให้ผ่าน) → Review (`int:reviewer` แก้ CRITICAL/HIGH) → Verify (รัน Check, Test, Build ยกผลจริงมา) → Commit (ทีละ story มี story id ใน subject)
 
 ## Gate
 - Gate 1: Product Owner (PO) อนุมัติ plan ไม่มีโค้ดก่อน Gate 1 (ยกเว้นงาน S)
 - Gate 2: PO อ่าน findings ของ reviewer และผลรันจริง ไม่ใช่คำสรุป
 - Merge: เข้า main เมื่อ PO พูดว่า "merge" เท่านั้น
 - Production: Agent เตรียม release ได้ คนอนุมัติและกดเอง ถ้า PO เป็นผู้พัฒนาด้วย ต้องมีผู้อนุมัติอีกคน
-- Requirements เปลี่ยนหลัง Gate 1 ให้แก้ plan แล้วขอ Gate 1 ใหม่ ทำต่างจาก plan ต้องแก้ plan ใน commit เดียวกัน
+- Requirements เปลี่ยนหลัง Gate 1 ให้แก้ plan แล้วขอ Gate 1 ใหม่ ทำต่างจาก plan ให้แก้ plan ใน commit เดียวกัน
 
 ## ขนาดงาน
-ตัดสินก่อนเริ่ม ไม่แน่ใจให้เลือกขนาดที่ใหญ่กว่า แล้วเขียนเหตุผลหนึ่งบรรทัดใน plan
+ตัดสินก่อนเริ่ม ไม่แน่ใจให้เลือกขนาดที่ใหญ่กว่า เขียนเหตุผลหนึ่งบรรทัดใน plan
 
 | ขนาด | ตัวอย่าง | Plan | Review |
 | --- | --- | --- | --- |
@@ -24,13 +24,13 @@ Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน �
 ## Plan
 - ที่เก็บ: `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` 1 change = 1 ไฟล์
 - บรรทัดหัว: `สถานะ: draft | approved | done · ขนาด: S | M | L · อนุมัติโดย: <PO> <วันที่> · ผู้ขอยืนยัน: <ชื่อ> · Task: <ลิงก์>`
-- บรรทัด story: `- [ ] **S1 <ชื่อ>**` ติ๊กเป็น `- [x]` หลัง commit ของ story นั้น ไม่ติ๊กก่อน ไม่รวมติ๊กตอนจบ
+- บรรทัด story: `- [ ] **S1 <ชื่อ>**` ติ๊กเป็น `- [x]` หลัง commit ของ story ไม่ติ๊กก่อน ไม่รวมติ๊กตอนจบ
 - plan เกิน 40 KB: ย้ายเนื้อ story ที่เสร็จไป `.claude/plans/completed/<plan>-history.md` เหลือ `- [x] **<ID> <ชื่อ>** → history`
 
 ## รูปแบบการถาม (Gate 1)
-- ข้อเท็จจริงเป็นหน้าที่ของ AI ต้องเปิดไฟล์ grep หรือรันคำสั่งเองก่อนถาม
+- ข้อเท็จจริงเป็นหน้าที่ของ AI ต้องเปิดไฟล์หรือรันคำสั่งก่อนถาม
 - ถามคนเฉพาะ design, scope, data model และ content ส่วน tooling, ชื่อ class, ค่า default ให้ AI ตัดสินเองและบอกในบรรทัดเดียว
-- ทุกข้อมีคำตอบที่แนะนำพร้อมเหตุผลสั้น ผลที่ตามมาเป็นภาษาคน และทางเลือก A / B / C ห้ามถามปลายเปิดเชิงเทคนิค
+- ทุกข้อมีคำตอบที่แนะนำพร้อมเหตุผลสั้น ผลที่ตามมาเป็นภาษาคน และทางเลือก A/B/C ห้ามถามปลายเปิดเชิงเทคนิค
 - ผู้ใช้ตอบ "ตามที่แนะนำ" คือยืนยันคำตอบที่แนะนำทั้งชุด บันทึกใน plan ว่าใครตัดสิน
 
 ## คนเขียนทีละคน
@@ -47,7 +47,7 @@ Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน �
 
 ## Corporate Identity
 - ลำดับแหล่งอ้างอิง: INT Brand Guidelines → INT System Standard → `.claude/design/DESIGN.md` ถ้าขัดกัน ชั้นบนชนะ
-- UI ใช้ token และ component ตาม `.claude/design/DESIGN.md` เท่านั้น ห้ามใส่ค่าสี ฟอนต์ หรือระยะตรงๆ และตรวจกับ Nielsen's 10 Heuristics
+- UI ใช้ token และ component ตาม `DESIGN.md` เท่านั้น ห้ามใส่ค่าสี ฟอนต์ หรือระยะตรงๆ และตรวจกับ Nielsen's 10 Heuristics
 - pattern หน้าจอใหม่ที่ยังไม่มีในมาตรฐาน ทำ mockup ให้ PO อนุมัติก่อน ระบบที่จะออกนอก Corporate Identity ต้องมี ADR
 - งานของลูกค้าภายนอกใช้ `DESIGN.md` ตามแบรนด์ลูกค้า
 

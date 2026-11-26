@@ -209,6 +209,14 @@ Session: one fresh session, opus/high (plan/standard override in the rubric). Re
 
 Session: one fresh session after the M1 merge (or after a Gate 2 approval to continue on the branch). Opus/high for S10, S12, S15 (auth/PII/migration); sonnet/high for the rest. Split the brief if the tiers differ. Review once at the end.
 
+- [ ] **S18 M1 review fixes** (S)
+  - doctor §3 hook regex `ck-|ecc` → word-bounded (`\bck-|\becc\b`) so `check-types` is not flagged.
+  - doctor §3 also flags a leftover `.claude/rules/ecc-agents.md` (repos init'ed with 0.3.0).
+  - `CHANGELOG.md` 0.4.0: drop the denies that already existed in 0.3.0.
+  - `rules/agents.md:8,11`: split run-on sentences so each rule reads alone.
+  - Remove `Write(./.env)`, `Write(./.env.*)`, `Write(./secrets/**)` from `source/10` and the template (Edit rules cover every file-edit tool); keep Read and Edit denies. Keep `Read(./.env.*)` even though it shadows the `.env.example` allow; note in OPEN-QUESTIONS.
+  - `int.md` ≤ 7000 bytes.
+  - Decided by แอมมี่ (technical). Check: validate both; `wc -c` int.md ≤ 7000; `jq -e` settings.
 - [ ] **S9 Base lift + nextjs gains data-model** (M)
   - `source/20-rules-base/ux-writing.md` comes from `int-system-template/.claude/rules/stack/ux-writing.md`, minus Next.js specifics, plus "never invent intro/help/marketing text; use the approved copy or leave it empty and ask".
   - `source/21-rules-nextjs/data-model.md` comes from int-system-template.
