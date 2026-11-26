@@ -244,7 +244,7 @@ Session: one fresh session after the M1 merge (or after a Gate 2 approval to con
   - Sources: int-forms + int-registration.
   - Uses the wordpress layer from S11.
   - Check: diff -r; scratch with `Plugin Name: x` → wp-plugin.
-- [ ] **S13 event-landing stack** (M)
+- [x] **S13 event-landing stack** (M)
   - `source/26-rules-event-landing/`: i18n (TH+EN in the same change, BE/CE dates, never guess titles), wordpress-export (one CSS + one IIFE JS, `BASE_URL`), content-source (every fact traceable to the brief, no lorem), no-forms (smoke test asserts no form/fetch).
   - Source: mahidol-longevity-frontier-2027, with event names removed.
   - Check: diff -r; scratch with `astro.config.mjs` → event-landing.
