@@ -18,7 +18,7 @@ allowed-tools:
 
 **ห้ามแก้ไฟล์ใดๆ** ห้ามใช้ Write หรือ Edit ห้ามรันคำสั่งที่เปลี่ยนสถานะ และห้ามอ่าน `.env` รันทีละคำสั่ง ไม่ใช้ pipe หรือ `&&`
 
-ถ้าคำสั่ง Bash ถูก hook หรือ permission บล็อก ห้ามลองซ้ำ ให้ใช้ Read, Grep หรือ Glob อ่านไฟล์แทน (เช่นอ่าน `.claude/settings.json` แล้วดูค่าเอง) และเขียนในช่องรายละเอียดว่า "ตรวจด้วยการอ่านไฟล์ เพราะคำสั่งถูกบล็อก"
+ถ้าคำสั่ง Bash ถูก hook หรือ permission บล็อก ห้ามลองซ้ำ ให้ใช้ Read, Grep หรือ Glob อ่านไฟล์แทน (เช่นอ่าน `.claude/settings.json` แล้วดูค่าเอง ห้ามอ่าน `.env` และ `secrets/`) และเขียนในช่องรายละเอียดว่า "ตรวจด้วยการอ่านไฟล์ เพราะคำสั่งถูกบล็อก"
 
 รัน `git rev-parse --show-toplevel` ถ้าไม่สำเร็จให้แจ้งว่า "ต้องรันใน git repo" แล้วหยุด ทุก path ด้านล่างนับจากรากของ repo
 
@@ -61,7 +61,7 @@ jq '.enabledPlugins["superpowers@claude-plugins-official"]' .claude/settings.jso
 jq '.enabledPlugins["int@int-dev"]' .claude/settings.json
 ```
 
-แล้วใช้ Glob หา `.claude/hooks/ck-*` และ `.claude/hooks/*ecc*`
+แล้วใช้ Glob หา `.claude/hooks/ck-*` และ `.claude/hooks/ecc-*` และ `.claude/hooks/*-ecc.*`
 
 | ตรวจ | ไม่ผ่านเมื่อ | ผล |
 | --- | --- | --- |
@@ -72,7 +72,7 @@ jq '.enabledPlugins["int@int-dev"]' .claude/settings.json
 | `enabledPlugins["ecc@ecc"]`, `extraKnownMarketplaces.ecc`, `env.ECC_HOOK_PROFILE` | `jq` ตอบ `true` | ❌ ทีละรายการ |
 | hook ที่มีคำ `ck-`, `/ck` หรือ `ecc` (ไม่นับ `check-` เป็นต้น) | `jq` ไม่ใช่ `[]` | ❌ แสดงคำสั่งที่เจอ |
 | บรรทัด `ecc` หรือ `/ck` ใน CLAUDE.md, AGENTS.md | `grep` เจอบรรทัด | ❌ แสดง `file:line` ไม่เกิน 10 บรรทัด |
-| `int@int-dev` | เป็น `false` | ❌ วิธีแก้: ตั้ง `"int@int-dev": true` |
+| `int@int-dev` | เป็น `false` (❌) หรือไม่มี key (⚠️) | วิธีแก้: ตั้ง `"int@int-dev": true` |
 | superpowers | ไม่ใช่ `false` | ❌ วิธีแก้: ตั้ง `"superpowers@claude-plugins-official": false` ใน `.claude/settings.json` |
 
 วิธีแก้ของแถว ECC และ ck ทุกแถว: ดู "ข้อเสนอการย้าย" ท้ายรายงาน แล้วรัน `/int:init migrate` บน branch ที่สร้างเอง
@@ -81,16 +81,18 @@ jq '.enabledPlugins["int@int-dev"]' .claude/settings.json
 
 ทำเมื่อข้อ 3 มี ❌ ของ ECC หรือ ck อย่างน้อยหนึ่งแถว เขียนเป็นรายการคำสั่งจริงที่ `/int:init migrate` จะทำ ห้ามทำเอง ใส่เฉพาะข้อที่เจอ
 
-1. `git rm -r -q .claude/rules/ecc`
-2. `git rm -q .claude/rules/ecc-agents.md` แล้ววาง `.claude/rules/agents.md` จาก template (ถ้ายังไม่มี)
+ข้อ 1, 2, 4 และ 5: ถ้า `git ls-files -- "<path>"` ไม่มีไฟล์ (ไม่ได้ track) ให้เขียนว่า "ลบเองถ้าไม่ใช้แล้ว" แทนคำสั่ง `git rm` ใส่ `--` และครอบ path ด้วย `"` ทุกครั้ง
+
+1. `git rm -r -q -- .claude/rules/ecc`
+2. `git rm -q -- .claude/rules/ecc-agents.md` แล้ววาง `.claude/rules/agents.md` จาก template (ถ้ายังไม่มี)
 3. `.claude/settings.json`: ลบ key ที่เจอ ลบ hook entry ที่ `command` ตรง `\bck-|\becc\b|/ck\b` และตั้ง `int@int-dev` เป็น `true` ด้วยคำสั่งนี้ (ลบ `env` ที่ว่าง และกลุ่ม hook ที่ว่างด้วย)
 
 ```bash
 jq 'del(.enabledPlugins["ecc@ecc"], .extraKnownMarketplaces.ecc, .env.ECC_HOOK_PROFILE) | if .env == {} then del(.env) else . end | .enabledPlugins["int@int-dev"] = true | if .hooks then .hooks |= (with_entries(.value |= (map(.hooks |= map(select((.command // "") | test("\\bck-|\\becc\\b|/ck\\b"; "i") | not))) | map(select(.hooks | length > 0)))) | with_entries(select(.value | length > 0))) else . end' .claude/settings.json
 ```
 
-4. ไฟล์ hook ของ ck หรือ ECC ที่ Glob เจอ: `git rm -q <ไฟล์>` ทีละไฟล์
-5. `.claude/ecc/`, `.claude/ck/`: ถ้า `git ls-files <โฟลเดอร์>` มีไฟล์ใช้ `git rm -r -q <โฟลเดอร์>` ถ้าไม่มี (ไม่ได้ track) ให้เขียนว่า "ลบเองถ้าไม่ใช้แล้ว"
+4. ไฟล์ hook ของ ck หรือ ECC ที่ Glob เจอ: `git rm -q -- "<ไฟล์>"` ทีละไฟล์
+5. `.claude/ecc/`, `.claude/ck/`: `git rm -r -q -- "<โฟลเดอร์>"`
 6. บรรทัดใน CLAUDE.md และ AGENTS.md ที่ grep เจอ: `file:line` พร้อมข้อความเดิม เสนอให้ลบบรรทัดหรือเขียนใหม่โดยไม่อ้าง ECC หรือ ck
 7. ไฟล์ของ repo ที่ยังอ้าง ECC หรือ ck: ใช้ Grep หา `\becc\b|/ck\b` (ไม่สนตัวพิมพ์) ใน `.claude/` ยกเว้น `.claude/rules/ecc/`, `.claude/plans/`, `.claude/prds/`, `.claude/ck/` และไฟล์ที่อยู่ในข้อ 1–6 แล้ว แสดงเป็นรายชื่อไฟล์เท่านั้น ไม่แก้อัตโนมัติ
 
@@ -162,7 +164,7 @@ ls astro.config.*
 | `grep` พิมพ์ชื่อไฟล์ `.php` | `wp-plugin` |
 | `ls` พบ `astro.config.*` | `event-landing` |
 
-ไม่ตรงข้อใดคือ `none` ค่าที่ตรวจพบตรงกับ `stack:` เป็น ✅ ถ้าไม่ตรงเป็น ⚠️ แสดงทั้งสองค่า วิธีแก้: ถ้าค่าที่ตรวจพบถูก รัน `/int:init stack=<ค่าที่ตรวจพบ>` ถ้าตรงหลายข้อให้แสดงทุกค่า
+ไม่ตรงข้อใดคือ `none` ค่าที่ตรวจพบตรงกับ `stack:` เป็น ✅ ถ้าไม่ตรงเป็น ⚠️ แสดงทั้งสองค่า วิธีแก้: ถ้าค่าที่ตรวจพบถูก รัน `/int:init stack=<ค่าที่ตรวจพบ>` (ถ้าเป็น `nextjs+supabase` ใช้ `stack=nextjs addon=supabase`) ถ้าตรงหลายข้อให้แสดงทุกค่า
 
 ## รายงาน
 

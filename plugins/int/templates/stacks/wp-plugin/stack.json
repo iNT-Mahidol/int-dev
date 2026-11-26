@@ -4,5 +4,5 @@
   "test": "pnpm e2e:quiet",
   "build": "pnpm build",
   "lint": false,
-  "allow": ["Bash(composer *)", "Bash(pnpm e2e:quiet)", "Bash(pnpm build)"]
+  "allow": ["Bash(composer checkpoint)", "Bash(pnpm e2e:quiet)", "Bash(pnpm build)"]
 }

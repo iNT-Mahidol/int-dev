@@ -30,9 +30,9 @@ argument-hint: "[migrate] [stack=nextjs|wp-theme|wp-plugin|event-landing|none] [
 
 | action | preview | วิธีทำ |
 | --- | --- | --- |
-| ลบ (ข้อเสนอข้อ 1, 2, 4, 5) | รายชื่อไฟล์จาก `git ls-files <path>` | `git rm` เท่านั้น ห้ามใช้ `rm` ห้ามลบ path ที่ไม่อยู่ในข้อเสนอ |
+| ลบ (ข้อเสนอข้อ 1, 2, 4, 5) | รายชื่อไฟล์จาก `git ls-files <path>` | `git rm -q -- "<path>"` เท่านั้น ห้ามใช้ `rm` ห้ามลบ path ที่ไม่อยู่ในข้อเสนอ |
 | `agents.md` (ข้อ 2) | ไฟล์ใหม่ | `cp "${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/rules/agents.md" .claude/rules/agents.md` เมื่อยังไม่มีไฟล์ |
-| settings (ข้อ 3) | `diff -u .claude/settings.json "$STAGE/settings.json"` | เขียนผล `jq` ลง `$STAGE/settings.json` ผ่าน `jq -e .` แล้วจึง `cp` ทับ ถ้า `jq` ถูกบล็อก ให้ใช้ Edit ลบ key และ hook entry เดียวกันใน `.claude/settings.json` แล้ว Read ตรวจว่า JSON ยังถูกต้อง ถ้า Edit ก็ถูกบล็อก ให้ข้ามและบอก key ที่ต้องลบให้ผู้ใช้แก้เอง |
+| settings (ข้อ 3) | `diff -u .claude/settings.json "$STAGE/settings.json"` | เขียนผล `jq` ลง `$STAGE/settings.json` ผ่าน `jq -e .` แล้วจึง `cp` ทับ ถ้า `jq` ถูกบล็อก ห้ามแก้ไฟล์ด้วยวิธีอื่น ให้ข้ามและบอก key ที่ต้องลบให้ผู้ใช้แก้เอง |
 | บรรทัดใน CLAUDE.md, AGENTS.md (ข้อ 6) | `diff -u <ไฟล์> "$STAGE/<ไฟล์>"` | หนึ่งไฟล์ถามครั้งเดียว คัดไฟล์ไป `$STAGE` ลบบรรทัดที่เจอจากล่างขึ้นบน (`sed -i '<n>d'`) แล้วจึง `cp` กลับ ถ้าลบแล้วประโยคขาดความหมาย ให้เสนอข้อความใหม่ที่ไม่อ้าง ECC แทนการลบ |
 | ไฟล์ของ repo ที่อ้าง ECC (ข้อ 7) | รายชื่อไฟล์ | แสดงเท่านั้น ไม่แก้ |
 
@@ -59,7 +59,7 @@ ls astro.config.*
 | `grep` พิมพ์ชื่อไฟล์ `.php` | `wp-plugin` |
 | `ls` พบ `astro.config.*` | `event-landing` |
 
-ไม่ตรงข้อใดคือ `none` แล้วถามยืนยันด้วย AskUserQuestion ครั้งเดียว ตัวเลือกแรกคือค่าที่ตรวจพบ (ใส่ "(แนะนำ)") ถ้าตรงหลายข้อให้ทุกค่าที่ตรงเป็นตัวเลือก ถ้าอาร์กิวเมนต์ระบุ `stack=` และตรงกับที่ตรวจพบไม่ต้องถาม ถ้าไม่ตรงให้ถามโดยแสดงทั้งสองค่า ถ้าไม่ระบุ `design=` ให้ถามในการเรียกเดียวกัน
+ไม่ตรงข้อใดคือ `none` แล้วถามยืนยันด้วย AskUserQuestion ครั้งเดียว ตัวเลือกแรกคือค่าที่ตรวจพบ (ใส่ "(แนะนำ)") ถ้าตรงหลายข้อให้ทุกค่าที่ตรงเป็นตัวเลือก ถ้าอาร์กิวเมนต์ระบุ `stack=` (รวม `addon=` เช่น `stack=nextjs addon=supabase` คือ `nextjs+supabase`) และตรงกับที่ตรวจพบไม่ต้องถาม ถ้าไม่ตรงให้ถามโดยแสดงทั้งสองค่า ถ้าไม่ระบุ `design=` ให้ถามในการเรียกเดียวกัน
 
 เมื่อมี addon ค่า `STACK` ที่ใส่ใน AGENTS.md คือ `nextjs+supabase` ส่วน `STACK_DIR` คือ stack หลัก (เช่น `nextjs`)
 
