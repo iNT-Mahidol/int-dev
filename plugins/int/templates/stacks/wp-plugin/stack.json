@@ -1,0 +1,8 @@
+{
+  "layers": ["wordpress", "wp-plugin"],
+  "check": "composer checkpoint",
+  "test": "pnpm e2e:quiet",
+  "build": "pnpm build",
+  "lint": false,
+  "allow": ["Bash(composer checkpoint)", "Bash(pnpm e2e:quiet)", "Bash(pnpm build)"]
+}

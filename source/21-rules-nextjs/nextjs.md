@@ -1,7 +1,6 @@
 # Stack: Next.js (ที่มา: Profile: Next.js)
 
 สถาปัตยกรรม Domain-oriented Modular Monolith with per-domain Clean Architecture ใช้โครงสร้างเต็มทุกระบบ ไม่มีระดับ Lite
-กฎใน .claude/rules/stack/ ชนะ .claude/rules/ecc/ เมื่อขัดกัน
 
 ## Stack (ห้ามเปลี่ยนโดยไม่มี ADR)
 - Next.js App Router, React 19, TypeScript strict; Next.js 16+ ใช้ proxy.ts ไม่ใช่ middleware.ts

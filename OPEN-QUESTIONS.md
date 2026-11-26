@@ -4,20 +4,28 @@
 
 | # | เรื่อง | ที่มา | ทางที่เลือกไว้ก่อน |
 | --- | --- | --- | --- |
-| 1 | `source/10` บรรทัด 5 บอกว่า INT ไม่เขียน skill ของตัวเอง แต่ plugin นี้มี 2 skill | `source/10` หลักการ | ทำตามคำขอสร้าง plugin เพราะ 2 skill นี้ไม่ซ้ำกับ ECC ควรแก้ถ้อยคำใน source |
-| 2 | คำขอให้ CLAUDE.md มี 6 หัวข้อ แต่ source ให้ Commands, Verifying, Workflow, Things Claude gets wrong อยู่ใน AGENTS.md | `source/10` ส่วนบังคับ | Product Owner เลือกตาม source: CLAUDE.md มี `@AGENTS.md` + Subagents + Session |
 | 3 | lefthook ตัวอย่างใช้ `pnpm test:coverage` แต่ AGENTS.md ใช้ `pnpm test` ทั้งที่บอกว่าเป็นคำสั่งชุดเดียวกัน | `source/10` Quality gate, `21-rules-nextjs/testing.md` | ใช้ `{{TEST_CMD}}` ค่าเริ่มต้น `pnpm test` เพราะ `testing.md` ระบุว่า coverage threshold อยู่ใน c8 |
 | 4 | `actions.md` อ้าง "Golden reference ใน AGENTS.md" แต่ source ไม่มีเนื้อหานี้ | `21-rules-nextjs/actions.md` | ไม่แต่งเพิ่ม ต้องเติมใน AGENTS.md ของแต่ละระบบ หรือแก้ rule |
 | 5 | `DESIGN.md` อ้าง `tokens.css`, `components/src/*` และ `bundle.js` ซึ่งไม่อยู่ใน source | `30-design-int/DESIGN.md` | คัดเฉพาะ DESIGN.md และ design-tokens.json ตามคำขอ ต้องหาแหล่งของไฟล์เหล่านี้ |
-| 6 | `source/10` อ้าง "แท็บ Profile" และ "Stack Profile" ซึ่งไม่อยู่ใน source | `source/10` | ใช้ `21-rules-nextjs/nextjs.md` แทน |
-| 7 | marketplace ของ ECC ใน source คือ `affaan-m/everything-claude-code` แต่เครื่องที่สร้าง plugin ลงจาก `affaan-m/ECC.git` | `source/10` การติดตั้ง | คงตาม source เพราะ repo นี้ยังเข้าถึงได้ |
-| 8 | deny กันแค่ `Read(.env)` ไม่กัน Edit/Write ทั้งที่กฎบอกห้ามแตะ `.env` | `source/10` การติดตั้ง | คง template ตาม source เพื่อไม่แต่งกฎเพิ่ม แนะนำให้เพิ่ม `Edit` และ `Write` ใน source |
-| 9 | `permissions` และ lefthook ผูกกับ pnpm แต่ `stack=none` อาจไม่ใช้ pnpm | `source/10` | `settings.json` คงเดิมทุก key ส่วน lefthook ตัดงาน `lint` เมื่อ `stack=none` |
-| 10 | ขนาด S: ตารางบอก "ไม่มี plan" แต่หัว plan มีช่องขนาด S และระยะ Plan ให้ข้าม plan เฉพาะงานที่อธิบาย diff ได้ในประโยคเดียว | `source/10` | `rules/int.md` ใช้เงื่อนไขที่แคบกว่า: ข้าม plan ได้เฉพาะงานที่อธิบาย diff ได้ในประโยคเดียว |
-| 11 | "ระบุขนาดไว้ในบรรทัด Complexity ของ plan" แต่ template ของ plan ไม่มีบรรทัด Complexity | `source/10` | ใช้ช่อง `ขนาด` ในบรรทัดหัว plan |
-| 12 | สถานะ plan ใน source คือ `approved` แต่คำขอ doctor เขียนว่า "อนุมัติ" | `source/10`, คำขอ | doctor ตรวจทั้งสองคำ |
-| 13 | คำขอให้ gitignore มีไฟล์ของ ck แต่ ck เก็บข้อมูลที่ `~/.claude/ck/` ไม่มีไฟล์ใน repo | `source/10` ck, skill `ck` ของ ECC 2.2.3 | ไม่เพิ่ม entry ของ ck |
-| 14 | ขั้นตอนหลัง init ในคำขอให้รัน `pnpm install` แต่ `lefthook` ไม่อยู่ใน dependencies ทำให้ `prepare` fail | คำขอ, `source/10` | init แจ้งให้รัน `pnpm add -D lefthook --allow-build=lefthook` และติดตั้ง `gitleaks` ก่อน `pnpm install` (ทดสอบกับ pnpm 12.10 ถ้าไม่มี flag จะ exit 1 และไม่ติดตั้ง hook) |
-| 15 | grep ข้อ 4 "ทั้ง repo" เจอชื่อคำสั่ง ECC แบบสั้นใน `source/10:43` ซึ่งห้ามแก้ และในไฟล์ PROMPT | คำขอ | grep โดยยกเว้น `source/` และ `int-dev-source-2026-11-09/` |
+| 15 | grep หาคำว่า ECC ทั้ง repo เจอไฟล์ที่ต้องมีคำนี้จริง | คำขอ | grep โดยยกเว้นส่วน migrate ของ skill doctor และ init, ประวัติใน `source/10`, `CHANGELOG.md` และ `int-dev-source-2026-11-09/` |
 | 16 | ชื่อ deploy ใน deny คือ `pnpm deploy:prod` แต่ source ให้เปลี่ยนตามระบบ | `source/10` | init เตือนในสรุปให้ปรับ `.claude/settings.json` ตามคำสั่งจริง |
 | 17 | `nextjs.md` มีหัวข้อ "ยังไม่ได้ตัดสิน" (env schema, cache, naming, timezone/พ.ศ., logging/PDPA, git workflow, deployment/migration, lint/format) | `21-rules-nextjs/nextjs.md` | ไม่ตัดสินแทน คัด verbatim |
+| 18 | deny `Read(./.env.*)` ชนะ allow `Read(./.env.example)` เพราะ deny มาก่อน allow ทำให้ Read tool อ่าน `.env.example` ไม่ได้ | M1 review | คง deny ไว้เพื่อความปลอดภัย ถ้าต้องอ่านให้คนเปิดให้ หรือย้ายตัวอย่างไปไฟล์ที่ไม่ขึ้นต้น `.env` |
+| 19 | `22-rules-supabase/rbac.md` เก็บ role และ grant เป็นแถวในฐานข้อมูล แต่ `21-rules-nextjs/authz.md` เก็บ role→permission ในโค้ด ติดตั้งคู่กันแล้วขัดกัน | S10 (ที่มา INT-Gateway) | แนะนำ: เมื่อมี addon supabase ให้ `rbac.md` ชนะ เพิ่มบรรทัดนี้หัวไฟล์หลัง PO ตอบ ตอนนี้คัด verbatim ไม่ตัดสินแทน |
+| 20 | `22-rules-supabase/data-access.md` ใช้ path `src/**/queries.ts`, `mutations.ts` ไม่ใช่ `src/domains/**/infrastructure` ของ nextjs | S10 | คงไว้ตามที่มา แก้ `paths:` เมื่อมีโปรเจกต์ nextjs+supabase ตัวแรกที่ใช้ layout ของ nextjs |
+
+## ปิดแล้ว
+
+| # | เรื่อง | เหตุที่ปิด |
+| --- | --- | --- |
+| 9 | `permissions.allow` ผูกกับ pnpm (`pnpm check:*`, `pnpm test *`, `pnpm build`) แต่บาง stack ไม่ใช้ pnpm | 0.5.0 ย้าย allow ของ pnpm ไปไว้ใน `stack.json` ของแต่ละ stack base เหลือแค่ git กับ `Read(./.env.example)` |
+| 14 | lefthook ผูกกับ pnpm และต้องรัน `pnpm add -D lefthook --allow-build=lefthook` ก่อน `pnpm install` ไม่เช่นนั้น `prepare` fail | 0.5.0 ทุก stack ยังใช้ pnpm (wp-theme, wp-plugin ใช้กับ e2e และ build) ลำดับติดตั้งในสรุปของ init ใช้ได้ทุก stack ถ้ามี stack ที่ไม่มี pnpm ให้เปิดข้อใหม่ |
+| 1 | `source/10` บอกว่า INT ไม่เขียน skill ของตัวเอง แต่ plugin มี 2 skill | 0.4.0 แก้หลักการข้อ 5 ใน `source/10` เป็น "แต่ละโปรเจกต์เก็บเฉพาะมาตรฐานของตัวเอง" |
+| 2 | CLAUDE.md 6 หัวข้อ กับ AGENTS.md ตาม source | Product Owner เลือกตาม source: CLAUDE.md มี `@AGENTS.md` + Subagents + Session |
+| 6 | `source/10` อ้าง "แท็บ Profile" ที่ไม่อยู่ใน source | ใช้ `21-rules-nextjs/nextjs.md` เป็น Profile ของ stack |
+| 7 | marketplace ของ ECC ใน source ต่างจากที่เครื่องใช้ | 0.4.0 เอา ECC ออกทั้งหมด |
+| 8 | deny กันแค่ `Read(.env)` ไม่กัน Edit/Write | 0.4.0 เพิ่ม `Edit` ของ `.env` และ `secrets/` ใน source และ template (กฎ `Edit` ครอบทุก tool ที่แก้ไฟล์ จึงไม่ต้องมี `Write`) |
+| 10 | ขนาด S ไม่มี plan แต่หัว plan มีช่องขนาด S | 0.4.0 เขียนตารางขนาดใหม่ใน `source/10` และ `rules/int.md` |
+| 11 | "บรรทัด Complexity" ไม่มีใน template ของ plan | ใช้ช่อง `ขนาด` ในบรรทัดหัว plan |
+| 12 | สถานะ `approved` กับ "อนุมัติ" | doctor ตรวจทั้งสองคำ |
+| 13 | ไฟล์ของ ck ใน gitignore | 0.4.0 เอา ck ออกทั้งหมด |

@@ -1,7 +1,7 @@
 ---
 description: วางไฟล์มาตรฐาน INT ลงในโปรเจกต์ปัจจุบัน ถามก่อนทับไฟล์ที่ต่างจากเดิมทุกไฟล์
 disable-model-invocation: true
-argument-hint: "[stack=nextjs|none] [design=int|client]"
+argument-hint: "[migrate] [stack=nextjs|wp-theme|wp-plugin|event-landing|none] [addon=supabase] [design=int|client]"
 ---
 
 # /int:init
@@ -13,21 +13,61 @@ argument-hint: "[stack=nextjs|none] [design=int|client]"
 - ห้าม commit, push หรือรัน install ใดๆ
 - ห้ามอ่านหรือแก้ `.env` และไฟล์ secret
 - ห้ามทับไฟล์เงียบ ไฟล์ที่ต่างจากเดิมต้องแสดง diff และถามทีละไฟล์ ถ้าถามไม่ได้ให้ข้ามและรายงาน
-- ค่าใน Bash ไม่ข้ามระหว่าง tool call ให้จำ path ของ `ROOT`, `STAGE`, `ECC` แล้วเขียนเต็มทุกครั้ง ทุก block ที่ใช้ `$STAGE` หรือ `$ECC` (ยกเว้น block ที่สร้าง `STAGE`) ต้องขึ้นต้นด้วยการกำหนดค่าเป็น path จริง ถ้าไม่ทราบค่าให้หยุด เพราะค่าว่างจะทำให้ path ชี้ไปที่ `/`
+- ค่าใน Bash ไม่ข้ามระหว่าง tool call ให้จำ path ของ `ROOT` และ `STAGE` แล้วเขียนเต็มทุกครั้ง ทุก block ที่ใช้ `$STAGE` (ยกเว้น block ที่สร้าง `STAGE`) ต้องขึ้นต้นด้วยการกำหนดค่าเป็น path จริง ถ้าไม่ทราบค่าให้หยุด เพราะค่าว่างจะทำให้ path ชี้ไปที่ `/`
 
 ## 1. ตรวจ git repo
 
 รัน `git rev-parse --show-toplevel` ถ้าไม่สำเร็จให้แจ้งว่า "ต้องรันใน git repo" แล้วหยุด ผลลัพธ์คือ `ROOT`
 
+## โหมด migrate (ย้ายออกจาก ECC)
+
+ทำเมื่ออาร์กิวเมนต์มี `migrate` แล้วจบที่หัวข้อนี้ ไม่ทำข้อ 2–7
+
+1. รัน `git rev-parse --abbrev-ref HEAD` ถ้าเป็น `main` หรือ `master` ให้แจ้งว่า "สร้าง branch ก่อน: `git switch -c chore/int-no-ecc`" แล้วหยุด ห้ามสร้าง branch เอง
+2. เก็บผล `git status --porcelain` ไว้เทียบตอนจบ และสร้าง `STAGE="$(mktemp -d)"`
+3. อ่าน `${CLAUDE_PLUGIN_ROOT}/skills/doctor/SKILL.md` แล้วทำข้อ 3 กับ "ข้อเสนอการย้าย" ตามนั้นเพื่อได้รายการ action ถ้าคำสั่งถูกบล็อกให้อ่านไฟล์แทนตามที่ doctor บอก ไม่มี action ให้แจ้งว่า "ไม่มีของเหลือจาก ECC" แล้วหยุด
+4. ทำทีละ action ตามลำดับ ก่อนทำแต่ละ action แสดงสิ่งที่จะเปลี่ยนแล้วถาม "ทำ" หรือ "ข้าม" ตามกติกาการถามไฟล์ `DIFF` ในข้อ 6
+
+| action | preview | วิธีทำ |
+| --- | --- | --- |
+| ลบ (ข้อเสนอข้อ 1, 2, 4, 5) | รายชื่อไฟล์จาก `git ls-files <path>` | `git rm -q -- "<path>"` เท่านั้น ห้ามใช้ `rm` ห้ามลบ path ที่ไม่อยู่ในข้อเสนอ |
+| `agents.md` (ข้อ 2) | ไฟล์ใหม่ | `cp "${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/rules/agents.md" .claude/rules/agents.md` เมื่อยังไม่มีไฟล์ |
+| settings (ข้อ 3) | `diff -u .claude/settings.json "$STAGE/settings.json"` | เขียนผล `jq` ลง `$STAGE/settings.json` ผ่าน `jq -e .` แล้วจึง `cp` ทับ ถ้า `jq` ถูกบล็อก ห้ามแก้ไฟล์ด้วยวิธีอื่น ให้ข้ามและบอก key ที่ต้องลบให้ผู้ใช้แก้เอง |
+| บรรทัดใน CLAUDE.md, AGENTS.md (ข้อ 6) | `diff -u <ไฟล์> "$STAGE/<ไฟล์>"` | หนึ่งไฟล์ถามครั้งเดียว คัดไฟล์ไป `$STAGE` ลบบรรทัดที่เจอจากล่างขึ้นบน (`sed -i '<n>d'`) แล้วจึง `cp` กลับ ถ้าลบแล้วประโยคขาดความหมาย ให้เสนอข้อความใหม่ที่ไม่อ้าง ECC แทนการลบ |
+| ไฟล์ของ repo ที่อ้าง ECC (ข้อ 7) | รายชื่อไฟล์ | แสดงเท่านั้น ไม่แก้ |
+
+5. ห้าม commit และห้ามแก้ไฟล์นอกตารางข้างบน
+6. จบด้วยการทำ `/int:doctor` ทุกข้อตามไฟล์ doctor แล้วแสดงตารางของ doctor, `git status --porcelain` ก่อนและหลัง และขั้นต่อไปของผู้ใช้: ตรวจ `git diff`, รัน `/int:init` เพื่ออัปเดตไฟล์มาตรฐานที่ยังต่าง, commit เอง
+
 ## 2. รับ stack และ design
 
-อ่าน `stack=` และ `design=` จากอาร์กิวเมนต์ ค่าที่รับคือ `stack`: `nextjs` หรือ `none` และ `design`: `int` หรือ `client` ถ้าไม่ระบุหรือค่าไม่ถูกต้องให้ถามผู้ใช้
+ค่าที่รับ: `stack` คือ `nextjs`, `wp-theme`, `wp-plugin`, `event-landing` หรือ `none`, `addon=supabase` (ใช้กับ `nextjs` เท่านั้น) และ `design` คือ `int` หรือ `client`
+
+ตรวจชนิดโปรเจกต์ที่ `ROOT` รันทีละคำสั่ง คำสั่งที่ไม่เจอไฟล์ถือว่าไม่ตรง
+
+```bash
+jq -r '((.dependencies // {}) + (.devDependencies // {})) | [has("next"), has("@supabase/supabase-js")] | @tsv' package.json
+grep -lE '^[[:space:]*#/]*Theme Name:' style.css
+grep -lE '^[[:space:]*#/]*Plugin Name:' *.php
+ls astro.config.*
+```
+
+| ผลที่ได้ | stack |
+| --- | --- |
+| `jq` ช่องแรกเป็น `true` (มี `next`) | `nextjs` ถ้าช่องที่สองเป็น `true` ด้วยคือ `nextjs+supabase` |
+| `grep` พิมพ์ `style.css` | `wp-theme` |
+| `grep` พิมพ์ชื่อไฟล์ `.php` | `wp-plugin` |
+| `ls` พบ `astro.config.*` | `event-landing` |
+
+ไม่ตรงข้อใดคือ `none` แล้วถามยืนยันด้วย AskUserQuestion ครั้งเดียว ตัวเลือกแรกคือค่าที่ตรวจพบ (ใส่ "(แนะนำ)") ถ้าตรงหลายข้อให้ทุกค่าที่ตรงเป็นตัวเลือก ถ้าอาร์กิวเมนต์ระบุ `stack=` (รวม `addon=` เช่น `stack=nextjs addon=supabase` คือ `nextjs+supabase`) และตรงกับที่ตรวจพบไม่ต้องถาม ถ้าไม่ตรงให้ถามโดยแสดงทั้งสองค่า ถ้าไม่ระบุ `design=` ให้ถามในการเรียกเดียวกัน
+
+เมื่อมี addon ค่า `STACK` ที่ใส่ใน AGENTS.md คือ `nextjs+supabase` ส่วน `STACK_DIR` คือ stack หลัก (เช่น `nextjs`)
 
 `design=client` คือโปรเจกต์ลูกค้า จะไม่คัด DESIGN ของ INT แต่สร้าง `.claude/design/DESIGN.md` เปล่าให้กรอกแบรนด์ลูกค้า
 
 ## 3. ถามคำสั่ง Check, Test, Build
 
-ถามผู้ใช้ทั้งสามคำสั่ง ถ้า `stack=nextjs` เสนอค่าเริ่มต้น `pnpm check:all`, `pnpm test`, `pnpm build`
+ถามผู้ใช้ทั้งสามคำสั่ง ค่าเริ่มต้นที่เสนอคือ `.check`, `.test`, `.build` ใน `${CLAUDE_PLUGIN_ROOT}/templates/stacks/<STACK_DIR>/stack.json` (`stack=none` ไม่มีค่าเริ่มต้น)
 
 แต่ละค่าต้องไม่ว่าง เป็นบรรทัดเดียว ไม่มี `'`, `: ` หรือ ` #` และไม่ขึ้นต้นด้วยอักขระพิเศษของ YAML (`{ [ & * ! | > " % @` และ backtick) เพราะค่าจะถูกใส่ในคำสั่ง shell แบบ single quote และวางลงใน `lefthook.yml` ถ้าไม่ผ่านให้ขอให้ห่อเป็น script ใน `package.json` แล้วถามใหม่
 
@@ -43,49 +83,30 @@ cp -R "${CLAUDE_PLUGIN_ROOT}/templates/docs/." "$STAGE/docs/"
 echo "$STAGE"
 ```
 
-ถ้า `stack=nextjs`:
+ถ้า `stack` ไม่ใช่ `none` ให้คัด rule ทุกชั้นใน `.layers` ของ stack.json (เช่น `wp-theme` คือ `wordpress` แล้ว `wp-theme`) และรวม `.allow` เข้า `permissions.allow` แทน `<STACK_DIR>` ด้วยค่าจริง
 
 ```bash
-cp -R "${CLAUDE_PLUGIN_ROOT}/templates/stacks/nextjs/." "$STAGE/"
+SJ="${CLAUDE_PLUGIN_ROOT}/templates/stacks/<STACK_DIR>/stack.json"
+for l in $(jq -r '.layers[]' "$SJ"); do cp -R "${CLAUDE_PLUGIN_ROOT}/templates/stacks/$l/.claude" "$STAGE/"; done
+jq --slurpfile s "$SJ" '.permissions.allow += ($s[0].allow - .permissions.allow)' "$STAGE/.claude/settings.json" > "$STAGE/settings.json.new"
+jq -e . "$STAGE/settings.json.new" > /dev/null && mv "$STAGE/settings.json.new" "$STAGE/.claude/settings.json"
 ```
 
-ถ้า `stack=none` ให้ตัดงาน `lint` ออกจาก lefthook เพราะผูกกับ pnpm และ eslint:
+ถ้า `jq -e` ไม่ผ่านให้หยุดและรายงาน
+
+ถ้า `addon=supabase`:
+
+```bash
+cp -R "${CLAUDE_PLUGIN_ROOT}/templates/stacks/supabase/.claude" "$STAGE/"
+```
+
+ถ้า `stack=none` หรือ `.lint` ใน stack.json เป็น `false` ให้ตัดงาน `lint` ออกจาก lefthook เพราะผูกกับ pnpm และ eslint:
 
 ```bash
 perl -0pi -e 's/^    lint:\n(      .*\n)+//m' "$STAGE/lefthook.yml"
 ```
 
-## 5. คัด rules ของ ECC
-
-หา path ที่ติดตั้ง (โปรเจกต์นี้ก่อน แล้ว user scope แล้วรายการแรก):
-
-```bash
-jq -r --arg root "ROOT" '(.plugins["ecc@ecc"] // []) as $e | (($e | map(select(.projectPath == $root)) | first) // ($e | map(select(.scope == "user")) | first) // ($e | first)) | .installPath // empty' "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/installed_plugins.json"
-```
-
-ผลลัพธ์คือ `ECC` ถ้าว่าง หรือ `ECC/rules` ไม่มีอยู่ ให้แจ้งวิธีติดตั้งต่อไปนี้ กำหนด `ECC_VERSION=not-installed` แล้วข้ามไปขั้น 6
-
-```text
-claude plugin marketplace add affaan-m/everything-claude-code
-claude plugin install ecc@ecc
-```
-
-ถ้าพบ ECC ให้อ่านเวอร์ชันจาก `ECC/.claude-plugin/plugin.json` เป็น `ECC_VERSION` แล้วคัด `common` เสมอ:
-
-```bash
-mkdir -p "$STAGE/.claude/rules/ecc"
-cp -R "$ECC/rules/common" "$STAGE/.claude/rules/ecc/"
-```
-
-ถ้า `stack=nextjs` คัดเพิ่ม `typescript`, `react` และ `web` โดยไม่เอา `web/design-quality.md` ในทุกกรณี:
-
-```bash
-cp -R "$ECC/rules/typescript" "$ECC/rules/react" "$STAGE/.claude/rules/ecc/"
-mkdir -p "$STAGE/.claude/rules/ecc/web"
-find "$ECC/rules/web" -maxdepth 1 -type f ! -name design-quality.md -exec cp {} "$STAGE/.claude/rules/ecc/web/" \;
-```
-
-## 6. Design
+## 5. Design
 
 ถ้า `design=int`:
 
@@ -116,15 +137,15 @@ Source:
 ## ห้าม
 ```
 
-## 7. แทนค่า เทียบ และวางไฟล์
+## 6. แทนค่า เทียบ และวางไฟล์
 
 ### แทน placeholder
 
 ใส่ค่าที่ได้ผ่านตัวแปรแวดล้อม เพื่อให้อักขระพิเศษในคำสั่งไม่ถูกตีความ `VERSION` อ่านจาก `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`
 
 ```bash
-VERSION='...' STACK='...' DESIGN='...' ECC_VERSION='...' CHECK_CMD='...' TEST_CMD='...' BUILD_CMD='...' \
-  perl -pi -e 's/\{\{(?<k>VERSION|STACK|DESIGN|ECC_VERSION|CHECK_CMD|TEST_CMD|BUILD_CMD)\}\}/$ENV{$+{k}}/g' "$STAGE/AGENTS.md" "$STAGE/lefthook.yml"
+VERSION='...' STACK='...' DESIGN='...' CHECK_CMD='...' TEST_CMD='...' BUILD_CMD='...' \
+  perl -pi -e 's/\{\{(?<k>VERSION|STACK|DESIGN|CHECK_CMD|TEST_CMD|BUILD_CMD)\}\}/$ENV{$+{k}}/g' "$STAGE/AGENTS.md" "$STAGE/lefthook.yml"
 grep -rn '{{' "$STAGE" --include='AGENTS.md' --include='lefthook.yml'
 ```
 
@@ -182,14 +203,12 @@ diff -u package.json "$STAGE/package.json.new"
 
 ถ้า diff เปลี่ยนเฉพาะส่วนของ `scripts` และ `prepare` ให้ `cp "$STAGE/package.json.new" package.json` ถ้ามีบรรทัดอื่นเปลี่ยนด้วย เช่น `jq` จัดรูปแบบไฟล์ใหม่ ให้ถามตามกติกาการถามไฟล์ `DIFF` ก่อน
 
-## 8. สรุป
+## 7. สรุป
 
 แสดงตาราง `ไฟล์ | ผล` โดยผลเป็น สร้าง, ทับ, แก้ไข หรือ ข้าม พร้อมจำนวนรวมแต่ละแบบ แล้วบอกขั้นตอนที่ผู้ใช้ต้องทำเองตามลำดับนี้:
 
 1. ติดตั้ง `gitleaks` ให้เรียกได้จาก PATH (https://github.com/gitleaks/gitleaks)
 2. `pnpm add -D lefthook --allow-build=lefthook` ต้องทำก่อน `pnpm install` เพราะ script `prepare` เรียก `lefthook` และ pnpm บล็อก build script ถ้าไม่ระบุ flag นี้
 3. `pnpm install`
-4. `/ecc:ck init`
-5. `claude plugin list` ตรวจว่า `ecc@ecc` เปิดอยู่
-6. ปรับ `pnpm deploy:prod` ใน `.claude/settings.json` ให้ตรงคำสั่ง deploy จริงของระบบ
-7. `/int:doctor`
+4. ปรับ `pnpm deploy:prod` ใน `.claude/settings.json` ให้ตรงคำสั่ง deploy จริงของระบบ
+5. `/int:doctor`

@@ -2,7 +2,7 @@
 
 Claude Code plugin marketplace ของ INT มี plugin เดียวชื่อ `int` ซึ่งทำแค่ 2 อย่าง คือวางไฟล์มาตรฐาน INT ลงในโปรเจกต์ และตรวจว่าโปรเจกต์ยังตรงมาตรฐาน
 
-plugin นี้ไม่ใช่ fork ของ ECC และไม่เพิ่ม agent, hook หรือ command ที่ซ้ำกับ ECC แหล่งข้อมูลของมาตรฐานอยู่ใน `source/` จุดที่ข้อมูลยังขัดกันอยู่ใน [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md)
+แหล่งข้อมูลของมาตรฐานอยู่ใน `source/` จุดที่ข้อมูลยังขัดกันอยู่ใน [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md)
 
 ## ติดตั้ง
 
@@ -11,7 +11,7 @@ claude plugin marketplace add iNT-Mahidol/int-dev
 claude plugin install int@int-dev
 ```
 
-หลังรัน `/int:init` และ commit `.claude/settings.json` แล้ว คนที่ clone repo จะได้รับการเสนอ marketplace `int-dev` และ `ecc` โดยไม่ต้องเพิ่มเอง
+หลังรัน `/int:init` และ commit `.claude/settings.json` แล้ว คนที่ clone repo จะได้รับการเสนอ marketplace `int-dev` โดยไม่ต้องเพิ่มเอง
 
 ## /int:init
 
@@ -21,10 +21,21 @@ claude plugin install int@int-dev
 
 | อาร์กิวเมนต์ | ค่า | ความหมาย |
 | --- | --- | --- |
-| `stack` | `nextjs` หรือ `none` | `nextjs` เพิ่ม stack rules และ ECC rules ของ typescript, react, web |
+| `stack` | ดูตาราง stack ข้างล่าง หรือ `none` | ไม่ระบุ skill จะตรวจชนิดโปรเจกต์แล้วถามยืนยัน |
+| `addon` | `supabase` | ใช้คู่กับ `stack=nextjs` เพิ่ม rules ของ Supabase |
 | `design` | `int` หรือ `client` | `int` คัด DESIGN ของ INT, `client` สร้าง `DESIGN.md` เปล่าให้กรอกแบรนด์ลูกค้า |
 
 ถ้าไม่ระบุ skill จะถาม และจะถามคำสั่ง Check, Test, Build เสมอ
+
+| stack | ตรวจจาก | rules ที่ได้ | Check เริ่มต้น |
+| --- | --- | --- | --- |
+| `nextjs` | `next` ใน `package.json` | `21-rules-nextjs` | `pnpm check:all` |
+| `nextjs+supabase` | `next` และ `@supabase/supabase-js` | nextjs + `22-rules-supabase` | `pnpm check:all` |
+| `wp-theme` | `style.css` มี `Theme Name:` | `23-rules-wordpress` + `24-rules-wp-theme` | `composer checkpoint` |
+| `wp-plugin` | `*.php` ที่ root มี `Plugin Name:` | `23-rules-wordpress` + `25-rules-wp-plugin` | `composer checkpoint` |
+| `event-landing` | `astro.config.*` | `26-rules-event-landing` | `pnpm check` |
+
+`/int:init migrate` ย้าย repo เก่าที่ยังมี ECC หรือ ck: ทำตามข้อเสนอของ `/int:doctor` ทีละรายการพร้อมถาม ใช้ `git rm` เท่านั้น ไม่ทำบน `main` และไม่ commit
 
 ไฟล์ที่มีอยู่แล้วและต่างจากเดิมจะแสดง diff แล้วถามทีละไฟล์ ไฟล์ที่เหมือนเดิมทุกไบต์จะไม่แตะ skill นี้ไม่ commit, push หรือรัน install และไม่อ่าน `.env`
 
@@ -33,10 +44,8 @@ claude plugin install int@int-dev
 1. ติดตั้ง [gitleaks](https://github.com/gitleaks/gitleaks)
 2. `pnpm add -D lefthook --allow-build=lefthook` (ต้องทำก่อน `pnpm install` เพราะ `prepare` เรียก `lefthook` และ pnpm บล็อก build script ถ้าไม่ระบุ flag นี้)
 3. `pnpm install`
-4. `/ecc:ck init`
-5. `claude plugin list` ตรวจว่า `ecc@ecc` เปิดอยู่
-6. ปรับ `pnpm deploy:prod` ใน `.claude/settings.json` ให้ตรงคำสั่งจริงของระบบ
-7. `/int:doctor`
+4. ปรับ `pnpm deploy:prod` ใน `.claude/settings.json` ให้ตรงคำสั่งจริงของระบบ
+5. `/int:doctor`
 
 ## /int:doctor
 
@@ -44,7 +53,7 @@ claude plugin install int@int-dev
 /int:doctor
 ```
 
-แสดงตาราง ✅ / ⚠️ / ❌ พร้อมวิธีแก้ ตรวจไฟล์บังคับ, เวอร์ชัน, การเปิดปิด plugin, `permissions.deny`, lefthook, `design-quality.md`, stack rules และช่องอนุมัติของ plan
+แสดงตาราง ✅ / ⚠️ / ❌ พร้อมวิธีแก้ ตรวจไฟล์บังคับ, เวอร์ชัน, ของเหลือจากเวอร์ชันก่อน 0.4.0 และการปิด superpowers, `permissions.deny`, lefthook, stack rules, ช่องอนุมัติของ plan, ขนาดไฟล์ และรูปแบบบรรทัด story
 
 `allowed-tools` ของ skill นี้แค่ข้ามการขอสิทธิ์ของคำสั่งอ่าน ไม่ได้จำกัดเครื่องมืออื่น การไม่แก้ไฟล์จึงบังคับด้วยคำสั่งใน skill เท่านั้น
 
@@ -57,7 +66,13 @@ claude plugin install int@int-dev
    ```bash
    claude plugin validate --strict plugins/int
    claude plugin validate --strict .
+   diff source/20-rules-base/ux-writing.md plugins/int/templates/base/.claude/rules/ux-writing.md
    diff -r source/21-rules-nextjs plugins/int/templates/stacks/nextjs/.claude/rules/stack
+   diff -r source/22-rules-supabase plugins/int/templates/stacks/supabase/.claude/rules/stack/supabase
+   diff -r source/23-rules-wordpress plugins/int/templates/stacks/wordpress/.claude/rules/stack
+   diff -r source/24-rules-wp-theme plugins/int/templates/stacks/wp-theme/.claude/rules/stack
+   diff -r source/25-rules-wp-plugin plugins/int/templates/stacks/wp-plugin/.claude/rules/stack
+   diff -r source/26-rules-event-landing plugins/int/templates/stacks/event-landing/.claude/rules/stack
    ```
 
 4. รวมเข้า `main` แล้วติด tag ด้วย `claude plugin tag plugins/int`

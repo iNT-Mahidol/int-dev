@@ -10,11 +10,15 @@ allowed-tools:
   - Bash(diff *)
   - Bash(ls *)
   - Bash(test *)
+  - Bash(wc *)
+  - Bash(grep *)
 ---
 
 # /int:doctor
 
 **ห้ามแก้ไฟล์ใดๆ** ห้ามใช้ Write หรือ Edit ห้ามรันคำสั่งที่เปลี่ยนสถานะ และห้ามอ่าน `.env` รันทีละคำสั่ง ไม่ใช้ pipe หรือ `&&`
+
+ถ้าคำสั่ง Bash ถูก hook หรือ permission บล็อก ห้ามลองซ้ำ ให้ใช้ Read, Grep หรือ Glob อ่านไฟล์แทน (เช่นอ่าน `.claude/settings.json` แล้วดูค่าเอง ห้ามอ่าน `.env` และ `secrets/`) และเขียนในช่องรายละเอียดว่า "ตรวจด้วยการอ่านไฟล์ เพราะคำสั่งถูกบล็อก"
 
 รัน `git rev-parse --show-toplevel` ถ้าไม่สำเร็จให้แจ้งว่า "ต้องรันใน git repo" แล้วหยุด ทุก path ด้านล่างนับจากรากของ repo
 
@@ -24,7 +28,7 @@ allowed-tools:
 
 ### 1. ไฟล์บังคับ
 
-`CLAUDE.md`, `AGENTS.md`, `lefthook.yml`, `.claude/settings.json`, `.claude/rules/int.md`, `.claude/rules/ecc-agents.md`, `.claude/design/DESIGN.md`
+`CLAUDE.md`, `AGENTS.md`, `lefthook.yml`, `.claude/settings.json`, `.claude/rules/int.md`, `.claude/rules/agents.md`, `.claude/rules/ux-writing.md`, `.claude/design/DESIGN.md`
 
 แต่ละไฟล์ที่ขาดเป็น ❌ วิธีแก้: รัน `/int:init`
 
@@ -39,17 +43,58 @@ allowed-tools:
 | ใน AGENTS.md ใหม่กว่า | ⚠️ | อัปเดต plugin ด้วย `claude plugin update int@int-dev` |
 | ไม่มี หรือยังเป็น `{{VERSION}}` | ❌ | รัน `/int:init` |
 
-### 3. ECC และ superpowers
+### 3. ของเหลือจาก ECC และ superpowers
 
-อ่าน `.claude/settings.json` และ `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/installed_plugins.json`
+รันทีละคำสั่ง (ไฟล์ settings ไม่มีให้ข้ามคำสั่ง `jq` และระบุว่าดูข้อ 1)
 
-| ตรวจ | ไม่ผ่าน | วิธีแก้ |
+```bash
+test -d .claude/rules/ecc
+test -f .claude/rules/ecc-agents.md
+test -d .claude/ecc
+test -d .claude/ck
+jq '.enabledPlugins // {} | has("ecc@ecc")' .claude/settings.json
+jq '.extraKnownMarketplaces // {} | has("ecc")' .claude/settings.json
+jq '.env // {} | has("ECC_HOOK_PROFILE")' .claude/settings.json
+jq '[.hooks // {} | .. | .command? // empty | select(test("\\bck-|\\becc\\b|/ck\\b"; "i"))]' .claude/settings.json
+grep -niE '\becc\b|/ck\b' CLAUDE.md AGENTS.md
+jq '.enabledPlugins["superpowers@claude-plugins-official"]' .claude/settings.json
+jq '.enabledPlugins["int@int-dev"]' .claude/settings.json
+```
+
+แล้วใช้ Glob หา `.claude/hooks/ck-*` และ `.claude/hooks/ecc-*` และ `.claude/hooks/*-ecc.*`
+
+| ตรวจ | ไม่ผ่านเมื่อ | ผล |
 | --- | --- | --- |
-| `enabledPlugins["ecc@ecc"]` เป็น `true` | ❌ | ตั้งค่าใน `.claude/settings.json` |
-| มี entry ของ `ecc@ecc` ใน `installed_plugins.json` | ❌ | `claude plugin marketplace add affaan-m/everything-claude-code` แล้ว `claude plugin install ecc@ecc` |
-| `enabledPlugins["superpowers@claude-plugins-official"]` เป็น `false` | ❌ | ตั้งค่าใน `.claude/settings.json` |
-| `env.ECC_HOOK_PROFILE` เป็น `standard` | ❌ | ตั้งค่าใน `.claude/settings.json` |
-| มี `.claude/rules/ecc/common/` | ⚠️ | ติดตั้ง ECC แล้วรัน `/int:init` ซ้ำ |
+| โฟลเดอร์ `.claude/rules/ecc/` | `test -d` สำเร็จ | ❌ |
+| ไฟล์ `.claude/rules/ecc-agents.md` (จาก 0.3.0) | `test -f` สำเร็จ | ❌ วิธีแก้: ลบไฟล์ แทนด้วย `.claude/rules/agents.md` |
+| โฟลเดอร์ `.claude/ecc/` (install state) หรือ `.claude/ck/` | `test -d` สำเร็จ | ❌ ทีละโฟลเดอร์ |
+| ไฟล์ hook ของ ck หรือ ECC ใน `.claude/hooks/` | Glob เจอไฟล์ | ❌ แสดงชื่อไฟล์ |
+| `enabledPlugins["ecc@ecc"]`, `extraKnownMarketplaces.ecc`, `env.ECC_HOOK_PROFILE` | `jq` ตอบ `true` | ❌ ทีละรายการ |
+| hook ที่มีคำ `ck-`, `/ck` หรือ `ecc` (ไม่นับ `check-` เป็นต้น) | `jq` ไม่ใช่ `[]` | ❌ แสดงคำสั่งที่เจอ |
+| บรรทัด `ecc` หรือ `/ck` ใน CLAUDE.md, AGENTS.md | `grep` เจอบรรทัด | ❌ แสดง `file:line` ไม่เกิน 10 บรรทัด |
+| `int@int-dev` | เป็น `false` (❌) หรือไม่มี key (⚠️) | วิธีแก้: ตั้ง `"int@int-dev": true` |
+| superpowers | ไม่ใช่ `false` | ❌ วิธีแก้: ตั้ง `"superpowers@claude-plugins-official": false` ใน `.claude/settings.json` |
+
+วิธีแก้ของแถว ECC และ ck ทุกแถว: ดู "ข้อเสนอการย้าย" ท้ายรายงาน แล้วรัน `/int:init migrate` บน branch ที่สร้างเอง
+
+### ข้อเสนอการย้าย
+
+ทำเมื่อข้อ 3 มี ❌ ของ ECC หรือ ck อย่างน้อยหนึ่งแถว เขียนเป็นรายการคำสั่งจริงที่ `/int:init migrate` จะทำ ห้ามทำเอง ใส่เฉพาะข้อที่เจอ
+
+ข้อ 1, 2, 4 และ 5: ถ้า `git ls-files -- "<path>"` ไม่มีไฟล์ (ไม่ได้ track) ให้เขียนว่า "ลบเองถ้าไม่ใช้แล้ว" แทนคำสั่ง `git rm` ใส่ `--` และครอบ path ด้วย `"` ทุกครั้ง
+
+1. `git rm -r -q -- .claude/rules/ecc`
+2. `git rm -q -- .claude/rules/ecc-agents.md` แล้ววาง `.claude/rules/agents.md` จาก template (ถ้ายังไม่มี)
+3. `.claude/settings.json`: ลบ key ที่เจอ ลบ hook entry ที่ `command` ตรง `\bck-|\becc\b|/ck\b` และตั้ง `int@int-dev` เป็น `true` ด้วยคำสั่งนี้ (ลบ `env` ที่ว่าง และกลุ่ม hook ที่ว่างด้วย)
+
+```bash
+jq 'del(.enabledPlugins["ecc@ecc"], .extraKnownMarketplaces.ecc, .env.ECC_HOOK_PROFILE) | if .env == {} then del(.env) else . end | .enabledPlugins["int@int-dev"] = true | if .hooks then .hooks |= (with_entries(.value |= (map(.hooks |= map(select((.command // "") | test("\\bck-|\\becc\\b|/ck\\b"; "i") | not))) | map(select(.hooks | length > 0)))) | with_entries(select(.value | length > 0))) else . end' .claude/settings.json
+```
+
+4. ไฟล์ hook ของ ck หรือ ECC ที่ Glob เจอ: `git rm -q -- "<ไฟล์>"` ทีละไฟล์
+5. `.claude/ecc/`, `.claude/ck/`: `git rm -r -q -- "<โฟลเดอร์>"`
+6. บรรทัดใน CLAUDE.md และ AGENTS.md ที่ grep เจอ: `file:line` พร้อมข้อความเดิม เสนอให้ลบบรรทัดหรือเขียนใหม่โดยไม่อ้าง ECC หรือ ck
+7. ไฟล์ของ repo ที่ยังอ้าง ECC หรือ ck: ใช้ Grep หา `\becc\b|/ck\b` (ไม่สนตัวพิมพ์) ใน `.claude/` ยกเว้น `.claude/rules/ecc/`, `.claude/plans/`, `.claude/prds/`, `.claude/ck/` และไฟล์ที่อยู่ในข้อ 1–6 แล้ว แสดงเป็นรายชื่อไฟล์เท่านั้น ไม่แก้อัตโนมัติ
 
 ### 4. permissions.deny
 
@@ -65,21 +110,19 @@ jq -n --slurpfile tpl "${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/settings.jso
 
 รัน `git rev-parse --git-path hooks/pre-commit` และ `git rev-parse --git-path hooks/pre-push` แล้วอ่านทั้งสองไฟล์ ทั้งคู่มีคำว่า `lefthook` คือ ✅ ถ้าไฟล์ใดไม่มีหรือไม่มีคำนี้เป็น ❌ พร้อมชื่อ hook วิธีแก้: `pnpm add -D lefthook --allow-build=lefthook` ถ้ามี lefthook อยู่แล้วใช้ `pnpm exec lefthook install`
 
-### 6. design-quality
+### 6. stack rules
 
-เมื่อ `design: int` เท่านั้น: ถ้ามี `.claude/rules/ecc/web/design-quality.md` เป็น ❌ วิธีแก้: ลบไฟล์นี้ เพราะขัดกับ Corporate Identity กรณี `design: client` แสดง ✅ พร้อมหมายเหตุว่าไม่เกี่ยว
+แยก `stack:` ด้วย `+` ค่าแรกคือ `STACK_DIR` ค่าที่เหลือคือ addon ชั้นที่ต้องเทียบคือ `.layers` ใน `${CLAUDE_PLUGIN_ROOT}/templates/stacks/<STACK_DIR>/stack.json` ต่อด้วย addon (เช่น `supabase`)
 
-### 7. stack rules
-
-เมื่อ `stack: nextjs`: เทียบทีละไฟล์ใน `${CLAUDE_PLUGIN_ROOT}/templates/stacks/nextjs/.claude/rules/stack/` ทั้ง 8 ไฟล์
+ใช้ Glob หา `${CLAUDE_PLUGIN_ROOT}/templates/stacks/<ชั้น>/.claude/rules/stack/**/*.md` ของแต่ละชั้น แล้วเทียบทุกไฟล์ที่ได้กับ path เดียวกันใต้ `.claude/rules/stack/`
 
 ```bash
-diff -u "${CLAUDE_PLUGIN_ROOT}/templates/stacks/nextjs/.claude/rules/stack/<ไฟล์>" ".claude/rules/stack/<ไฟล์>"
+diff -u "${CLAUDE_PLUGIN_ROOT}/templates/stacks/<ชั้น>/.claude/rules/stack/<ไฟล์>" ".claude/rules/stack/<ไฟล์>"
 ```
 
-ไฟล์ขาดหรือถูกแก้เป็น ⚠️ แสดง diff ไม่เกิน 10 บรรทัดต่อไฟล์ วิธีแก้: รัน `/int:init` ซ้ำแล้วเลือกทับ กรณี `stack: none` แสดง ✅ พร้อมหมายเหตุว่าไม่เกี่ยว
+ไฟล์ขาดหรือถูกแก้เป็น ⚠️ แสดง diff ไม่เกิน 10 บรรทัดต่อไฟล์ วิธีแก้: รัน `/int:init` ซ้ำแล้วเลือกทับ ไม่มี stack.json ของ `STACK_DIR` เป็น ❌ กรณี `stack: none` แสดง ✅ พร้อมหมายเหตุว่าไม่เกี่ยว
 
-### 8. plan ที่อนุมัติแล้ว
+### 7. plan ที่อนุมัติแล้ว
 
 หา `.claude/plans/*.plan.md` แล้วอ่านบรรทัดที่ขึ้นต้น `สถานะ:` ของแต่ละไฟล์ แยกช่องด้วย `·`
 
@@ -87,13 +130,49 @@ diff -u "${CLAUDE_PLUGIN_ROOT}/templates/stacks/nextjs/.claude/rules/stack/<ไ�
 
 ไม่มี plan หรือไม่มี plan ที่อนุมัติแล้วแสดง ✅
 
+### 8. ขนาดไฟล์
+
+รัน `wc -c` กับ `CLAUDE.md`, `AGENTS.md` และทุกไฟล์ `.claude/plans/*.plan.md`
+
+| ไฟล์ | เกิน | ผล | วิธีแก้ |
+| --- | --- | --- | --- |
+| `CLAUDE.md` | 2048 ไบต์ | ⚠️ | ตัดบรรทัดที่ Claude ไม่ทำผิดถ้าลบออก |
+| `AGENTS.md` | 8192 ไบต์ | ⚠️ | ตัดให้สั้น กฎที่ต้องเป็นจริงเสมอย้ายไป lefthook หรือ permission |
+| plan แต่ละไฟล์ | 40960 ไบต์ | ⚠️ | ย้ายเนื้อ story ที่เสร็จไป `.claude/plans/completed/<plan>-history.md` เหลือ `- [x] **<ID> <ชื่อ>** → history` |
+
+### 9. รูปแบบบรรทัด story
+
+ในทุกไฟล์ `.claude/plans/*.plan.md` รัน `grep -nE '^\s*- \[[xX]\] *(\*\*|[A-Z][A-Za-z0-9]*-?[A-Za-z0-9]*[0-9]\b|PLAN\b)' <ไฟล์>` เพื่อหาบรรทัด story ที่ติ๊กแล้ว บรรทัดที่ไม่ตรง `^\s*- \[x\] \*\*[A-Za-z0-9-]+\b` เป็น ⚠️ แสดง `file:line` ไม่เกิน 10 บรรทัด วิธีแก้: เขียนเป็น `- [x] **<ID> <ชื่อ>**` เพราะตัว sync จับเฉพาะรูปแบบนี้
+
+ไม่มี plan หรือทุกบรรทัดตรงรูปแบบแสดง ✅
+
+### 10. stack ตรงกับโปรเจกต์
+
+รันทีละคำสั่ง คำสั่งที่ไม่เจอไฟล์ถือว่าไม่ตรง
+
+```bash
+jq -r '((.dependencies // {}) + (.devDependencies // {})) | [has("next"), has("@supabase/supabase-js")] | @tsv' package.json
+grep -lE '^[[:space:]*#/]*Theme Name:' style.css
+grep -lE '^[[:space:]*#/]*Plugin Name:' *.php
+ls astro.config.*
+```
+
+| ผลที่ได้ | stack |
+| --- | --- |
+| `jq` ช่องแรกเป็น `true` (มี `next`) | `nextjs` ถ้าช่องที่สองเป็น `true` ด้วยคือ `nextjs+supabase` |
+| `grep` พิมพ์ `style.css` | `wp-theme` |
+| `grep` พิมพ์ชื่อไฟล์ `.php` | `wp-plugin` |
+| `ls` พบ `astro.config.*` | `event-landing` |
+
+ไม่ตรงข้อใดคือ `none` ค่าที่ตรวจพบตรงกับ `stack:` เป็น ✅ ถ้าไม่ตรงเป็น ⚠️ แสดงทั้งสองค่า วิธีแก้: ถ้าค่าที่ตรวจพบถูก รัน `/int:init stack=<ค่าที่ตรวจพบ>` (ถ้าเป็น `nextjs+supabase` ใช้ `stack=nextjs addon=supabase`) ถ้าตรงหลายข้อให้แสดงทุกค่า
+
 ## รายงาน
 
-แสดงตารางเดียว เรียงตามข้อ 1 ถึง 8 แล้วปิดท้ายด้วยจำนวน ✅ / ⚠️ / ❌
+แสดงตารางเดียว เรียงตามข้อ 1 ถึง 10 แล้วปิดท้ายด้วยจำนวน ✅ / ⚠️ / ❌
 
 ```markdown
 | รายการ | ผล | รายละเอียดและวิธีแก้ |
 | --- | --- | --- |
 ```
 
-ต่อด้วย diff จากข้อ 7 ถ้ามี
+ต่อด้วย diff จากข้อ 6 ถ้ามี และข้อเสนอการย้ายถ้ามี

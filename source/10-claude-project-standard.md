@@ -2,103 +2,123 @@
 
 ## หลักการ
 
-มาตรฐานนี้กำหนดว่าทุกระบบของ INT พัฒนาด้วย Claude Code อย่างไร **SDLC ตาม AI-Native SDLC Playbook ของ Anthropic เป็นกระบวนการ** ที่บอกว่าต้องผ่านด่านไหน ส่งมอบอะไร และใครอนุมัติ ส่วน **ECC (Everything Claude Code) เป็นเครื่องมือทำงานแบบเต็มรูปแบบ** INT ไม่เขียน agent, skill หรือ hook ของตัวเอง เพราะไม่มีคนดูแลระยะยาว INT ดูแลแค่ไฟล์กติกาไม่กี่ไฟล์ในแต่ละ repo
+มาตรฐานนี้กำหนดว่าทุกระบบของ INT พัฒนาด้วย Claude Code อย่างไร **SDLC ตาม AI-Native SDLC Playbook ของ Anthropic เป็นกระบวนการ** ที่บอกว่าต้องผ่านด่านไหน ส่งมอบอะไร และใครอนุมัติ ส่วน **งานประจำวันเดินตาม 5 ขั้น Plan → TDD → Review → Verify → Commit** plugin `int` ส่งไฟล์กติกาไม่กี่ไฟล์และ subagent 3 ตัวให้ทุก repo INT ดูแลแค่ไฟล์เหล่านี้
 
 1. **ทุกระยะจบด้วย artifact ที่ commit ลง git** ระยะถัดไปเริ่มจากการอ่าน artifact นั้น ห่วงโซ่ของ commit คือ audit trail ว่าใครขออะไร agent ทำอะไร และใครอนุมัติ
 2. **คนยืนอยู่เหนือวงจร** คนเป็นผู้เริ่ม กำกับ และอนุมัติที่ gate ส่วนงานระหว่าง gate ให้ agent ทำ
 3. **กฎที่ต้องเป็นจริงเสมอบังคับด้วยเครื่องมือ** git hook (lefthook) บังคับทุกคน permission ใน `settings.json` บังคับ Claude ส่วน `CLAUDE.md`, rule และ skill เป็นคำแนะนำ
 4. **Agent ทำได้ถึงประตู production แต่ผ่านเองไม่ได้** การ release ขึ้น production ต้องมีคนอนุมัติและกดเองทุกครั้ง
-5. **ใช้ของ ECC ก่อนเสมอ** ถ้า ECC มีของที่ทำงานนั้นแล้ว ห้ามเขียนของ INT ซ้ำ
+5. **แต่ละโปรเจกต์เก็บเฉพาะมาตรฐานของตัวเอง และทำตาม best practice ของ Claude Code** ไม่คัดลอก rule, agent หรือ hook ชุดใหญ่จากภายนอกมาไว้ใน repo
 
 มาตรฐานนี้ใช้กับทุกระบบของ INT คู่กับแท็บ Profile ของ stack ที่กำหนดโครงสร้างโค้ดและคำสั่งตรวจ
 
-## วงจร 6 ระยะ
+## วงจร 5 ขั้น
 
-SDLC แบบ AI-native เป็นวงวน ไม่ใช่เส้นตรง ปัญหาที่พบในระยะ Maintain จะเริ่ม `/ecc:plan` รอบใหม่ แล้ววงจรเริ่มรอบถัดไปเอง
+ทุกงานเดินตาม 5 ขั้นนี้ ขั้นไหนทำแค่ไหนขึ้นกับขนาดงาน ปัญหาที่พบหลัง release จะเริ่ม Plan รอบใหม่ วงจรจึงเป็นวงวน ไม่ใช่เส้นตรง
 
-&#91;embedded content: วงจร SDLC · 6 ระยะ\]
-
-| ระยะ | Artifact ที่ commit | ผู้อนุมัติที่ gate | ระยะถัดไปเริ่มเมื่อ |
+| ขั้น | ทำอะไร | Artifact | Gate |
 | --- | --- | --- | --- |
-| 1. Plan | plan ใน `.claude/plans/` (หัวข้อ Requirements) | ผู้ขอยืนยัน Requirements แล้ว Product Owner อนุมัติ (Gate 1) | Product Owner commit plan ที่อนุมัติแล้ว |
-| 2. Design | ADR ใน `docs/adr/`, mockup (เฉพาะงานที่ต้องมี) | Product Owner | ADR และ mockup ได้รับอนุมัติ |
-| 3. Build | test ที่ fail, โค้ด | ไม่มี gate ใหม่ ทำตาม plan ที่ผ่าน Gate 1 | test ผ่านทั้งหมด |
-| 4. Test | ผล review และผลรันจริง | git hook ผ่าน แล้วผู้พัฒนายืนยัน (Gate 2) | push ได้ |
-| 5. Deploy | release, เอกสารที่อัปเดต | ผู้รับผิดชอบ release อนุมัติและกดเอง | release สำเร็จ |
-| 6. Maintain | `docs/lessons/`, plan รอบใหม่ | ผู้ดูแลระบบคัดกรอง | กลับไปที่ Plan |
+| 1. Plan | ทวน requirement แตก story ประเมินความเสี่ยง | plan ใน `.claude/plans/` (งาน M อยู่ในแชทได้) | Gate 1: Product Owner อนุมัติ plan |
+| 2. TDD | เขียน test ที่ fail ก่อน แล้วเขียนโค้ดให้ผ่าน | test, โค้ด | ไม่มี gate ใหม่ ทำตาม plan ที่ผ่าน Gate 1 |
+| 3. Review | reviewer ที่ context สะอาดอ่าน diff | findings ของ reviewer | แก้ CRITICAL และ HIGH ก่อน Gate 2 |
+| 4. Verify | รันคำสั่ง Check, Test, Build จริง | ผลรันจริงที่ยกมาในรายงาน | Gate 2: Product Owner อ่าน findings และผลรันจริง |
+| 5. Commit | commit ทีละ story บน branch แล้วติ๊ก story ใน plan | commit ที่มี story id | merge เมื่อ Product Owner พูดว่า "merge" เท่านั้น |
 
-**บทบาท:** หม่อนเป็น Product Owner ของทุกระบบ ผู้ขอระบบยืนยันว่าหัวข้อ Requirements ของ plan ตรงกับที่ต้องการก่อน Product Owner อนุมัติที่ Gate 1 เมื่อ Product Owner เป็นผู้พัฒนาด้วย ให้ git hook และ `/ecc:code-review` เป็นผู้ตรวจที่ไม่ได้เขียนงาน และให้ release ขึ้น production มีผู้อนุมัติอย่างน้อยหนึ่งคนที่ไม่ใช่ผู้พัฒนา
+**บทบาท:** หม่อนเป็น Product Owner ของทุกระบบ ผู้ขอระบบยืนยันว่าหัวข้อ Requirements ของ plan ตรงกับที่ต้องการก่อน Product Owner อนุมัติที่ Gate 1 เมื่อ Product Owner เป็นผู้พัฒนาด้วย ให้ git hook และ `int:reviewer` เป็นผู้ตรวจที่ไม่ได้เขียนงาน และให้ release ขึ้น production มีผู้อนุมัติอย่างน้อยหนึ่งคนที่ไม่ใช่ผู้พัฒนา
 
-### ECC ในแต่ละระยะ
+### ขนาดงาน S/M/L
 
-| ระยะ | ใช้จาก ECC |
+| ขนาด | ตัวอย่าง | Plan | Review |
+| --- | --- | --- | --- |
+| S | แก้คำผิด, แก้ไฟล์เดียว, ปรับ style | ไม่มีไฟล์ plan ไม่มี Gate 1 | ไม่มี review ทำแค่ Verify |
+| M | ฟีเจอร์เล็กในโดเมนเดียว | plan ในแชทหรือไฟล์ + Gate 1 | review ครั้งเดียวตอนจบ |
+| L | ฟีเจอร์ข้ามโดเมน, migration, auth, หน้าจอใหม่ | ไฟล์ plan แบ่งเป็น milestone + Gate 1 | 1 milestone = 1 session, review ครั้งเดียวต่อ milestone |
+
+ตัดสินขนาดก่อนเริ่มทุกครั้ง ถ้าไม่แน่ใจระหว่างสองขนาด ให้เลือกขนาดที่ใหญ่กว่า แล้วเขียนเหตุผลหนึ่งบรรทัดใน plan ไม่ต้องถาม Product Owner
+
+### Gate และการ merge
+
+- **Gate 1:** Product Owner อนุมัติ plan ไม่มีโค้ดก่อน Gate 1 (ยกเว้นงาน S)
+- **Gate 2:** Product Owner อ่าน findings ของ reviewer และผลรันจริงที่ยกมา ไม่ใช่คำสรุปว่า "ผ่าน"
+- **Merge:** commit ทีละ story บน branch ของงาน merge เข้า main เมื่อ Product Owner พูดว่า "merge" เท่านั้น การ release ขึ้น production ใช้กติกาในหัวข้อ Deploy
+
+### Test ก่อน ตามชนิดงาน
+
+| ชนิดงาน | เขียนอะไรก่อน |
 | --- | --- |
-| 1. Plan | `/ecc:plan`, งานใหญ่ `/ecc:plan-prd` แล้ว `/ecc:plan <prd>`, skill `intent-driven-development`, `search-first` |
-| 2. Design | agent `architect`, skill `architecture-decision-records`, `design-system` (audit token), `accessibility` และ agent `a11y-architect` |
-| 3. Build | skill `tdd-workflow`, `/ecc:build-fix`, `/ecc:ck` |
-| 4. Test | `/ecc:code-review` (เรียก `security-reviewer`, `database-reviewer`, `typescript-reviewer`, `react-reviewer` ตามเงื่อนไข), skill `verification-loop`, `/ecc:test-coverage`, skill `e2e-testing`, `/ecc:security-scan` |
-| 5. Deploy | `/ecc:update-docs`, `/ecc:pr` (เมื่อใช้ remote) |
-| 6. Maintain | `/ecc:learn`, `/ecc:evolve`, `/ecc:refactor-clean` |
+| logic, function | unit test ที่ fail |
+| API, server action, handler | integration test ที่เรียกผ่าน interface จริง |
+| หน้าจอ, component | component test หรือ e2e ของ flow หลัก |
+| bug | test ที่ทำให้ bug เกิดซ้ำได้ ก่อนแก้ |
+| style (CSS, SCSS), ข้อความ | ไม่มี test อัตโนมัติ เทียบ screenshot หรืออ่านตรวจ แล้วเขียน "ไม่ได้วัด" พร้อมเหตุผล |
+| config, เอกสาร | คำสั่งตรวจ (validate, lint) แทน test |
 
-ใช้ชื่อเต็มที่มี `ecc:` นำหน้าเสมอ เพราะ `/plan` และ `/code-review` ชนกับคำสั่งของ Claude Code เอง ใน ECC 2.2.3 คำสั่ง `/tdd`, `/verify`, `/e2e` และ `/orchestrate` ถูกเลิกแล้ว ให้ใช้ skill ตามตารางแทน ห้ามเปิด legacy shim หลังติดตั้งให้พิมพ์ `/ecc:` ดูรายการจริง ถ้าชื่อใดไม่ตรง ให้แก้เอกสารนี้
+rule ของแต่ละ stack ปรับตารางนี้ให้ตรงกับเครื่องมือของ stack นั้น
 
-## รายละเอียดแต่ละระยะ
+**Coverage:** โค้ดที่แก้ต้องมี test ครอบ 80% ขึ้นไป วัดเฉพาะส่วนที่แก้ ไม่ใช่ทั้งโปรเจกต์ ถ้าวัดไม่ได้ เช่น SCSS หรือข้อความ ให้เขียนว่า "ไม่ได้วัด" พร้อมเหตุผล ห้ามเขียน test หลอกเพื่อให้ได้ตัวเลข
+
+## รายละเอียดแต่ละขั้น
 
 ### 1. Plan: requirement อยู่ใน plan
 
-- ผู้ขอเล่าปัญหาด้วยภาษาของตัวเองให้ Claude ฟัง แล้วรัน `/ecc:plan "<ความต้องการ>"` planner ทวน requirement ประเมินความเสี่ยง แตก phase และเขียน Success Criteria แล้วหยุดรอยืนยัน
-- requirement กำกวมหรือเสี่ยงสูง (เงิน ข้อมูลส่วนบุคคล migration) ใช้ skill `intent-driven-development` ก่อน
-- งานใหญ่ที่ส่งมอบหลายรอบ ใช้ `/ecc:plan-prd` ได้ `.claude/prds/<name>.prd.md` แล้วรัน `/ecc:plan .claude/prds/<name>.prd.md` ECC จะบันทึก plan ลง `.claude/plans/` ให้เอง
+- ผู้ขอเล่าปัญหาด้วยภาษาของตัวเองให้ Claude ฟัง Claude ทวน requirement ประเมินความเสี่ยง แตก story เขียน Check ของแต่ละ story แล้วหยุดรอ Gate 1
+- requirement กำกวมหรือเสี่ยงสูง (เงิน ข้อมูลส่วนบุคคล migration) ซักให้ชัดก่อนเขียน plan
+- งานใหญ่ที่ส่งมอบหลายรอบ เขียน PRD ที่ `.claude/prds/<name>.prd.md` ก่อน แล้วแตกเป็น plan
 - ซักถาม plan: อะไรอาจพัง ขั้นไหนเสี่ยงที่สุด และทางเลือกที่ไม่เลือก วนจนคนที่ไม่เคยเห็นบทสนทนาลงมือตามได้
-- ผู้ขอยืนยัน Requirements แล้ว Product Owner อนุมัติ บันทึกเป็น `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` พร้อมบรรทัดสถานะ แล้ว Product Owner เป็นคน commit (Gate 1) ไม่มีโค้ดก่อน commit นี้
-- งานที่อธิบาย diff ได้ในประโยคเดียว เช่น แก้คำผิด ข้าม plan ได้
+- คำถามถึง Product Owner ใช้รูปแบบการถามใน `rules/int.md` และรวมไว้ที่หัวข้อ Gate 1 ของ plan
+- ผู้ขอยืนยัน Requirements แล้ว Product Owner อนุมัติ บันทึกเป็น `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` พร้อมบรรทัดสถานะ แล้ว commit (Gate 1) ไม่มีโค้ดก่อน commit นี้
 
 ```markdown
-# Implementation Plan: <ชื่อเรื่อง>
+# <ชื่อเรื่อง>
 สถานะ: draft | approved | done · ขนาด: S | M | L · อนุมัติโดย: <PO> <วันที่> · ผู้ขอยืนยัน: <ชื่อ> · Task: <ลิงก์>
 ## Overview
 ## Requirements
-## Architecture Changes
-## Implementation Steps
-### Phase 1: <ตามลำดับใน Stack Profile>
-## Testing Strategy
-## Risks & Mitigations
-## Success Criteria
-- [ ] Check ผ่าน
-- [ ] Test ผ่าน, coverage 80% ขึ้นไป
+## Milestone M1: <ชื่อ>
+- [ ] **S1 <ชื่อ story>** (S | M | L)
+  - ทำอะไร ไฟล์ไหน
+  - Check: <คำสั่ง> → <ผลที่คาด>
+- [ ] **G2-M1** Gate 2
+## Risks
+## Gate 1 questions
 ```
 
-Phase ที่ไม่มีงานให้ลบทิ้ง ไม่ต้องเก็บหัวข้อว่างไว้
+- บรรทัด story เขียนเป็น `- [ ] **<ID> <ชื่อ>**` เสมอ ติ๊กเป็น `- [x]` หลัง commit ของ story นั้น ไม่ติ๊กก่อน และไม่รวมติ๊กตอนจบ
+- งาน L แบ่ง story เป็น milestone ที่จบได้ใน session เดียว หัวข้อที่ไม่มีเนื้อหาให้ลบทิ้ง
 
 ### 2. Design: ADR และ mockup
 
-- ใช้ agent `architect` เมื่อมีการตัดสินใจเชิงโครงสร้าง แล้วบันทึกเป็น ADR ด้วย skill `architecture-decision-records` (`docs/adr/NNNN-*.md`, สถานะ proposed → accepted → superseded) ถ้า plan เปลี่ยนการตัดสินใจเดิม ให้เขียน ADR ใหม่ที่ supersede ฉบับเดิมใน commit เดียวกัน
+- เมื่อมีการตัดสินใจเชิงโครงสร้าง บันทึกเป็น ADR (`docs/adr/NNNN-*.md`, สถานะ proposed → accepted → superseded) ถ้า plan เปลี่ยนการตัดสินใจเดิม ให้เขียน ADR ใหม่ที่ supersede ฉบับเดิมใน commit เดียวกัน
 - งานที่มีผู้ใช้: ใช้ ISO 9241-210 เป็นแกน เริ่มด้วย Jobs To Be Done และ Service Blueprint แล้วเขียนผลลงหัวข้อ Requirements
-- งานหน้าจอ: ทำ mockup ตาม `.claude/design/DESIGN.md` ตรวจกับ Nielsen's 10 Heuristics แล้วให้ Product Owner ยืนยันก่อนเข้า Build
+- งานหน้าจอ: ทำ mockup ตาม `.claude/design/DESIGN.md` ตรวจกับ Nielsen's 10 Heuristics แล้วให้ Product Owner ยืนยันก่อนลงมือ
 - จุดที่น่ากังวลหรือนโยบายขัดกัน ระบุในหัวข้อ Risks และปิดกับเจ้าของนโยบายก่อนลงมือ
 - ถ้า design ทำให้ Requirements เปลี่ยน ให้แก้ plan แล้วขอ Gate 1 ใหม่
 
-### 3. Build: test ก่อน แล้วทำตาม plan
+### 3. TDD: test ก่อน แล้วทำตาม plan
 
-- เริ่ม session ด้วย `/ecc:ck resume`
-- skill `tdd-workflow`: test ที่ fail ต้อง commit ก่อน แล้วจึงเขียนโค้ดให้ผ่าน ห้ามแก้หรือลบ test เพื่อให้ผ่าน
-- ลงมือทีละ phase ตามลำดับใน plan จบแต่ละ phase ให้ `/ecc:ck save` ถ้า build พังใช้ `/ecc:build-fix`
-- ทำต่างจาก plan ต้องแก้ plan ใน commit เดียวกัน
+- เริ่ม session ด้วยการอ่าน plan แล้วหา story แรกที่ยังไม่ติ๊ก (`grep -n '^\s*- \[ \]' <plan>`) plan คือสิ่งที่ส่งต่อระหว่าง session
+- เขียน test ที่ fail ก่อนตามตาราง "Test ก่อน ตามชนิดงาน" แล้วจึงเขียนโค้ดให้ผ่าน ห้ามแก้หรือลบ test เพื่อให้ผ่าน ถ้า test fail ให้แก้โค้ด
+- ลงมือทีละ story ตามลำดับใน plan ทำต่างจาก plan ต้องแก้ plan ใน commit เดียวกัน
 - UI ใช้ token และ component ตาม `.claude/design/DESIGN.md` เท่านั้น
 
-### 4. Test: ตรวจด้วยหลักฐาน ไม่ใช่คำยืนยัน
+### 4. Review และ Verify: ตรวจด้วยหลักฐาน ไม่ใช่คำยืนยัน
 
 - คำสั่ง Check, Test, Build ต้องรันได้ด้วยคำสั่งเดียวและคืนค่า non-zero เมื่อพัง (กำหนดใน AGENTS.md และแท็บ Profile)
-- ทุกข้อใน Success Criteria ต้องตรวจด้วยคำสั่งได้
-- `/ecc:code-review` ใน context ใหม่ แก้ CRITICAL และ HIGH ทั้งหมด ถ้าแตะ auth, API หรือข้อมูลส่วนบุคคล เพิ่ม `/ecc:security-scan`
-- skill `verification-loop` และ `/ecc:test-coverage` (80% ขึ้นไป) งานหน้าจอใช้ skill `e2e-testing` และเทียบ screenshot ทั้ง light และ dark กับ mockup
-- Gate 2: git hook ตอน push ผ่าน และผู้พัฒนาอ่านผล review กับผลรันจริงก่อน push รายงานว่าเสร็จได้เมื่อแนบผลการรันจริงเท่านั้น
+- Check ของทุก story และทุกข้อใน Success Criteria ต้องตรวจด้วยคำสั่งได้
+- Review: `int:reviewer` ใน context ใหม่ อ่านเฉพาะส่วนของ plan ที่ตรวจ กับ `git diff <base>...HEAD` แก้ CRITICAL และ HIGH ทั้งหมด ที่เหลือแจ้งที่ Gate 2 ถ้า diff แตะ auth, ข้อมูลส่วนบุคคล, input จากภายนอก, secret หรือ upload เพิ่ม `int:security-reviewer`
+- Verify: รัน Check, Test, Build จริงและดู coverage ตามเกณฑ์ งานหน้าจอเทียบ screenshot ทั้ง light และ dark กับ mockup ผ่าน `int:screenshot-verdict`
+- Gate 2: git hook ผ่าน และ Product Owner อ่าน findings กับผลรันจริง รายงานว่าเสร็จได้เมื่อแนบผลการรันจริงเท่านั้น
 
-### 5. Deploy: คนกดเอง
+### 5. Commit: ทีละ story
+
+- commit ทีละ story บน branch ของงาน ใส่ story id ใน subject เช่น `feat: S3 <สรุป>` แล้วติ๊ก story นั้นใน plan หลัง commit
+- git hook ต้องผ่าน ห้ามข้ามด้วย `--no-verify`
+- merge เข้า main เมื่อ Product Owner พูดว่า "merge" เท่านั้น
+
+### Deploy: คนกดเอง
 
 - คำสั่ง deploy production ถูก deny ไว้ใน `settings.json` Claude เตรียม release ได้ แต่ผู้รับผิดชอบ release เป็นคนอนุมัติและรันเอง
 - rollback ต้องเป็นคำสั่งเดียวที่ซ้อมบน staging แล้ว
-- หลัง release ใช้ `/ecc:update-docs` ทำเอกสารให้ตรงกับโค้ด อัปเดต Decision Log หรือ ADR และเปลี่ยนสถานะ plan เป็น done
+- หลัง release ทำเอกสารให้ตรงกับโค้ด อัปเดต Decision Log หรือ ADR และเปลี่ยนสถานะ plan เป็น done
 
 | สภาพแวดล้อม | Agent ทำได้ |
 | --- | --- |
@@ -106,22 +126,21 @@ Phase ที่ไม่มีงานให้ลบทิ้ง ไม่ต�
 | Staging | deploy ได้เมื่อ check ทั้งหมดผ่าน |
 | Production | เตรียม release ได้ แต่คนเป็นผู้อนุมัติและกด |
 
-### 6. Maintain: ปิดวงจร
+### Maintain: ปิดวงจร
 
-- เหตุการณ์ (error, ticket ใน SC - IT Request Tracking) ให้ Claude วินิจฉัยแบบอ่านอย่างเดียว แล้วเริ่ม `/ecc:plan` รอบใหม่จากผลนั้น
-- แก้ได้เฉพาะผ่าน plan ใหม่ หรือ runbook ที่อนุมัติไว้ล่วงหน้า เช่น rollback
-- บันทึกบทเรียนใน `docs/lessons/` แล้วใช้ `/ecc:learn` สกัด pattern และ `/ecc:evolve` ยกระดับเป็น skill ถ้าเกิดจาก Claude ทำผิดซ้ำ ให้เพิ่มกฎใต้ `## Things Claude gets wrong` ใน AGENTS.md
-- ทุกเดือนใช้ `/ecc:refactor-clean` ลบโค้ดที่ไม่ใช้
+- เหตุการณ์ (error, ticket ใน SC - IT Request Tracking) ให้ Claude วินิจฉัยแบบอ่านอย่างเดียว แล้วเริ่ม Plan รอบใหม่ แก้ได้เฉพาะผ่าน plan ใหม่ หรือ runbook ที่อนุมัติไว้ล่วงหน้า เช่น rollback
+- บันทึกบทเรียนที่ `docs/lessons/<YYYY-MM-DD>-<slug>.md` หนึ่งเรื่องหนึ่งไฟล์ หัวข้อ 4 บรรทัด: เกิดอะไร, สาเหตุ, แก้อย่างไร, กฎ (ถ้ามี) รูปแบบอยู่ใน `docs/lessons/README.md` ที่ `/int:init` วางให้
+- การลบโค้ดที่ไม่ใช้ทุกเดือนเป็น plan ขนาด S หรือ M ตามปกติ
+- Claude ทำผิดเรื่องเดียวกันครั้งที่สอง: Claude เสนอกฎหนึ่งบรรทัดในรายงานท้ายงาน แล้วเพิ่มใต้ `## Things Claude gets wrong` ใน AGENTS.md หลัง Product Owner ตอบโอเคเท่านั้น
 
 ## Quality gate บนเครื่อง
 
-รอบนี้ยังไม่ใช้ GitHub บังคับกติกา ตัวบังคับอยู่บนเครื่องของผู้พัฒนา 3 ชั้น
+รอบนี้ยังไม่ใช้ GitHub บังคับกติกา ตัวบังคับอยู่บนเครื่องของผู้พัฒนา 2 ชั้น
 
 | ชั้น | ใช้อะไร | กันอะไร |
 | --- | --- | --- |
 | Git hook | `lefthook.yml` | ทุกคน ทั้งคนและ Claude: commit หรือ push ไม่ได้ถ้า check ไม่ผ่าน |
-| Permission | `deny` ใน `.claude/settings.json` | Claude ข้าม hook, push เข้า main, force push และ deploy production เองไม่ได้ |
-| ECC hook | `ECC_HOOK_PROFILE=standard` | Claude ตรวจ format และ type ก่อนจบงาน |
+| Permission | `deny` ใน `.claude/settings.json` | Claude อ่านหรือแก้ secret, ข้าม hook, push เข้า main, force push และ deploy production เองไม่ได้ |
 
 ```yaml
 # lefthook.yml: คำสั่งชุดเดียวกับใน AGENTS.md
@@ -151,37 +170,39 @@ pre-push:
 
 - ลำดับแหล่งอ้างอิง: INT Brand Guidelines → INT System Standard → `.claude/design/DESIGN.md` ของแต่ละ repo ถ้าขัดกัน ชั้นบนชนะ
 - UI ของระบบ INT ใช้ token และ component ตาม `DESIGN.md` เท่านั้น ห้ามใส่ค่าสี ฟอนต์ หรือระยะตรงๆ ในโค้ด บังคับด้วย lint ใน `check:all`
-- ห้ามคัดลอก `rules/web/design-quality.md` ของ ECC ลงระบบของ INT เพราะกฎนั้นดันให้ UI แต่ละชิ้นดูไม่ซ้ำ ซึ่งขัดกับ Corporate Identity
 - pattern หน้าจอใหม่ที่ยังไม่มีในมาตรฐาน ทำ mockup ให้ Product Owner อนุมัติก่อน แล้วเพิ่มเข้า INT System Standard
 - ระบบที่จะออกนอก Corporate Identity ต้องมี ADR บอกเหตุผล
 - งานของลูกค้าภายนอกใช้ `DESIGN.md` ตามแบรนด์ลูกค้า ไม่ใช้ Corporate Identity ของ INT
 
 ## โครงสร้างโฟลเดอร์
 
-✏️ INT ดูแล · 📦 คัดลอกจาก ECC · 🤖 ECC สร้างระหว่างทำงาน
+✏️ INT ดูแล (คัดลอกด้วย `/int:init`) · 🤖 สร้างระหว่างทำงาน
 
 ```text
 <repo>/
-├── CLAUDE.md                 # ✏️ @AGENTS.md + เรื่องเฉพาะ Claude Code
-├── AGENTS.md                 # ✏️ คำสั่ง Check / Test / Build (ชุดเดียวกับ lefthook), เวอร์ชัน ECC
+├── CLAUDE.md                 # ✏️ @AGENTS.md + เรื่องเฉพาะ Claude Code (ไม่เกิน 2 KB)
+├── AGENTS.md                 # ✏️ หัวไฟล์ (int-dev, stack, design), คำสั่ง Check / Test / Build, Workflow (ไม่เกิน 8 KB)
 ├── lefthook.yml              # ✏️ quality gate บนเครื่อง
 ├── package.json              # "prepare": "lefthook install"
 ├── .mcp.json                 # MCP ที่ทีมใช้ร่วม (ถ้ามี)
-├── .worktreeinclude          # ไฟล์ gitignore ที่ต้องคัดลอกไป worktree เช่น .env
 ├── .claude/
-│   ├── settings.json         # ✏️ เปิด ECC, ปิด superpowers, deny, ECC_HOOK_PROFILE
+│   ├── settings.json         # ✏️ เปิด int, ปิด superpowers, deny
 │   ├── settings.local.json   # ค่าส่วนตัว (gitignore)
 │   ├── rules/
-│   │   ├── ecc/              # 📦 common, web, stack (ไม่เอา design-quality.md) ห้ามแก้
-│   │   ├── int.md            # ✏️ gate, ที่เก็บ plan, Corporate Identity, ข้อตรวจตอน review
-│   │   └── ecc-agents.md     # ✏️ subagent ของ ECC และ effort ในแต่ละระยะ
+│   │   ├── int.md            # ✏️ 5 ขั้น, ขนาดงาน, gate, รูปแบบ plan, Corporate Identity, ข้อตรวจตอน review
+│   │   ├── agents.md         # ✏️ subagent ไหนใช้เมื่อไร, model และ effort
+│   │   ├── ux-writing.md     # ✏️ ข้อความบนหน้าจอ ภาษาไทย
+│   │   └── stack/            # ✏️ rule ของ stack (ถ้ามี) addon supabase อยู่ใน stack/supabase/
 │   ├── design/DESIGN.md      # ✏️ Corporate Identity ของ repo นี้
-│   ├── prds/                 # 🤖 /ecc:plan-prd
-│   └── plans/                # 🤖 /ecc:plan: 1 change = 1 ไฟล์
+│   ├── prds/                 # 🤖 PRD ของงานใหญ่
+│   └── plans/                # 🤖 1 change = 1 ไฟล์
+│       └── completed/        # 🤖 เนื้อ story ที่เสร็จแล้ว (<plan>-history.md)
 └── docs/
     ├── adr/                  # การตัดสินใจที่อยู่ยาว
     └── lessons/              # บทเรียนหลังเกิดเหตุ
 ```
+
+subagent ของ INT (`int:reviewer`, `int:security-reviewer`, `int:screenshot-verdict`) มากับ plugin `int` ไม่คัดลอกลง repo จึงอัปเดตพร้อม plugin
 
 `.gitignore` ต้องมี `.claude/settings.local.json`, `.claude/worktrees/` และ `CLAUDE.local.md` ส่วน `.claude/plans/` และ `.claude/prds/` ต้อง commit เพราะเป็นหลักฐานของ gate
 
@@ -190,9 +211,9 @@ pre-push:
 | ต้องการ | วางที่ | บังคับได้จริงไหม |
 | --- | --- | --- |
 | บริบทและคำสั่งที่ใช้ทุก session | `CLAUDE.md` / `AGENTS.md` | ไม่ (คำแนะนำ) |
-| กฎของ INT และข้อตรวจตอน review | `.claude/rules/int.md` | ไม่ |
-| subagent ของ ECC และ effort | `.claude/rules/ecc-agents.md` | ไม่ |
-| ขั้นตอนการทำงาน | skill และ command ของ ECC | ไม่ |
+| 5 ขั้น, gate และข้อตรวจตอน review | `.claude/rules/int.md` | ไม่ |
+| subagent ไหนใช้เมื่อไร, model และ effort | `.claude/rules/agents.md` | ไม่ |
+| subagent ที่ทุก repo ใช้ร่วม | plugin `int` | ไม่ |
 | ห้าม Claude รันคำสั่งหรืออ่านไฟล์ | `settings.json` → `permissions.deny` | ใช่ (เฉพาะ Claude) |
 | check ที่ต้องผ่านก่อน commit และ push | `lefthook.yml` | ใช่ (ทุกคน) |
 
@@ -203,17 +224,17 @@ pre-push:
 ```json
 {
   "extraKnownMarketplaces": {
-    "ecc": { "source": { "source": "github", "repo": "affaan-m/everything-claude-code" } }
+    "int-dev": { "source": { "source": "github", "repo": "iNT-Mahidol/int-dev" } }
   },
   "enabledPlugins": {
-    "ecc@ecc": true,
-    "superpowers@claude-plugins-official": false
+    "superpowers@claude-plugins-official": false,
+    "int@int-dev": true
   },
-  "env": { "ECC_HOOK_PROFILE": "standard" },
   "permissions": {
-    "allow": ["Bash(pnpm check:*)", "Bash(pnpm test *)", "Bash(pnpm build)", "Bash(git status)", "Bash(git diff *)", "Bash(git log *)"],
+    "allow": ["Read(./.env.example)", "Bash(git status)", "Bash(git diff *)", "Bash(git log *)"],
     "deny": [
       "Read(./.env)", "Read(./.env.*)", "Read(./secrets/**)",
+      "Edit(./.env)", "Edit(./.env.*)", "Edit(./secrets/**)",
       "Bash(git commit --no-verify *)", "Bash(git commit -n *)", "Bash(git push --no-verify *)",
       "Bash(git push * main)", "Bash(git push --force *)", "Bash(git push -f *)", "Bash(git reset --hard *)",
       "Bash(pnpm deploy:prod *)"
@@ -222,51 +243,56 @@ pre-push:
 }
 ```
 
-1. commit `.claude/settings.json` คนที่ clone repo จะได้ ECC เวอร์ชันเดียวกันโดยไม่ต้องติดตั้งเอง
-2. คัดลอก rules ของ ECC ไปไว้ที่ `.claude/rules/ecc/` เพราะ plugin แจก rule ให้ไม่ได้ (ยกเว้น `web/design-quality.md`)
-3. ตรวจด้วย `claude plugin list` ว่า `ecc@ecc` เปิดอยู่ แล้วบันทึกเวอร์ชันใน AGENTS.md
-4. ทุกเครื่องลงทะเบียน hook ของ ck ใน `~/.claude/settings.json` ครั้งเดียว แล้วรัน `/ecc:ck init` ครั้งเดียวต่อ repo
-5. อัปเดต ECC ทุกไตรมาส ลองกับ repo เดียวก่อน แล้วค่อยขยายไประบบอื่น
+`allow` ของคำสั่ง Check, Test, Build มาจาก stack (`templates/stacks/<stack>/stack.json`) `/int:init` รวมเข้าให้
 
-ชื่อคำสั่ง deploy ใน deny ให้เปลี่ยนตามที่แต่ละระบบใช้จริง ถ้า hook ของ ECC ตัวไหนรบกวน ปิดเป็นรายตัวด้วย `ECC_DISABLED_HOOKS`
+| ชนิดโปรเจกต์ | ตรวจจาก | stack |
+| --- | --- | --- |
+| Next.js | `next` ใน package.json (มี `@supabase/supabase-js` เพิ่ม addon supabase) | `nextjs` |
+| WordPress theme | `style.css` มี `Theme Name:` | `wp-theme` |
+| WordPress plugin | ไฟล์ PHP ที่รากมี `Plugin Name:` | `wp-plugin` |
+| Event landing (Astro) | `astro.config.*` | `event-landing` |
 
-### Plugin ที่ซ้อนกับ ECC
+1. commit `.claude/settings.json` คนที่ clone repo จะได้ plugin `int` และ deny ชุดเดียวกันโดยไม่ต้องตั้งเอง
+2. รัน `/int:init` ครั้งเดียวต่อ repo เพื่อคัดลอกไฟล์ตามโครงสร้างข้างบน แล้วใช้ `/int:doctor` ตรวจว่ายังตรงมาตรฐาน
+3. ตรวจด้วย `claude plugin list` ว่า `int@int-dev` เปิดอยู่
+4. อัปเดต plugin `int` กับ repo เดียวก่อน แล้วค่อยขยายไประบบอื่น
 
-Claude เลือก skill จากคำอธิบาย ถ้ามีสอง plugin ที่ทำงานเดียวกัน Claude อาจหยิบของอีกชุดมาใช้แทน ECC
+ชื่อคำสั่ง deploy ใน deny ให้เปลี่ยนตามที่แต่ละระบบใช้จริง
+
+### Plugin อื่นใน repo INT
+
+Claude เลือก skill จากคำอธิบาย ถ้ามีสอง plugin ที่ทำงานเดียวกัน Claude อาจหยิบขั้นตอนของอีกชุดมาใช้แทน 5 ขั้นของ INT
 
 | Plugin | ใน repo INT | เหตุผล |
 | --- | --- | --- |
-| superpowers | ปิด | มี workflow วางแผน → TDD → review ครบชุดเหมือน ECC |
-| impeccable, ui-ux-pro-max, design | เปิดได้ | งานดีไซน์ที่ ECC ไม่มี |
-| engineering, product-management | เปิดได้ | เรียกด้วยชื่อเต็ม ไม่ชน แต่ review ต้องผ่าน `/ecc:code-review` เสมอ |
+| superpowers | ปิด | มีขั้นตอนวางแผน เทส และรีวิวของตัวเอง จะแย่งกับ 5 ขั้น คนที่ต้องการเปิดเองในเครื่อง |
+| impeccable, ui-ux-pro-max, design | เปิดได้ | งานดีไซน์ |
+| engineering, product-management | เปิดได้ | เรียกด้วยชื่อเต็ม ไม่ชน แต่ review ต้องผ่าน `int:reviewer` เสมอ |
 
-### ck: ความต่อเนื่องระหว่าง session
+### ความต่อเนื่องระหว่าง session
 
-ck (Context Keeper) มากับ ECC เรียกด้วย `/ecc:ck <คำสั่ง>` เก็บว่าทำถึงไหน ขั้นต่อไป และ blocker ไว้ที่ `~/.claude/ck/` ของเครื่องคนทำ จึงเป็นสมุดจดส่วนตัว ไม่ใช่ source of truth การตัดสินใจที่มีผลเกิน session ต้องลง plan หรือ ADR ด้วย
+ไม่มีสมุดจดนอก repo ไฟล์ plan ใน repo คือสิ่งที่ส่งต่อระหว่าง session
 
-| คำสั่ง | ใช้เมื่อ |
-| --- | --- |
-| `/ecc:ck init` | ครั้งแรกที่ทำงานกับ repo นั้น |
-| `/ecc:ck resume` | เริ่ม session ใหม่ |
-| `/ecc:ck save` | ก่อน `/clear`, ก่อนปิด session และหลังจบแต่ละ phase |
-| `/ecc:ck list`, `/ecc:ck info` | ดูภาพรวมทุก repo |
-
-ไม่ใช้ `/ecc:save-session` และ `/ecc:resume-session` คู่กับ ck เพื่อไม่ให้มีสองที่เก็บที่ขัดกัน
+- ทุก session เริ่มจากอ่าน plan แล้วหา story แรกที่ยังไม่ติ๊ก งาน L ใช้ 1 milestone = 1 session ใหม่
+- บรรทัด story เขียนเป็น `- [ ] **S1 <ชื่อ>**` เพราะตัว sync จับ `^\s*- \[x\] \*\*<ID>\b`
+- ติ๊ก story หลัง commit ที่มี story id ใน subject เท่านั้น
+- ตอน compact ให้เก็บ: path ของ plan, story id ที่กำลังทำ, ไฟล์ที่แก้, คำสั่ง check และผลล่าสุด
+- การตัดสินใจที่มีผลเกิน session ต้องลง plan หรือ ADR
 
 ### สภาพแวดล้อม WSL
 
-- Claude Code, ECC และ repo ทั้งหมดอยู่ฝั่ง WSL plugin อยู่ที่ `~/.claude/plugins` ของ Linux แยกจาก Claude ฝั่ง Windows
+- Claude Code, plugin และ repo ทั้งหมดอยู่ฝั่ง WSL plugin อยู่ที่ `~/.claude/plugins` ของ Linux แยกจาก Claude ฝั่ง Windows
 - เก็บ repo ไว้ใน filesystem ของ Linux เช่น `~/projects/` ห้ามไว้ใต้ `/mnt/c/` เพราะช้าและ file watching ไม่นิ่ง
-- skill `e2e-testing` ต้องติดตั้ง browser ของ Playwright ใน WSL ด้วย `pnpm exec playwright install --with-deps chromium`
+- e2e ด้วย Playwright ต้องติดตั้ง browser ใน WSL ด้วย `pnpm exec playwright install --with-deps chromium`
 - เปิด repo ใน VS Code ผ่าน WSL extension เพื่อให้ editor กับ Claude Code เห็นไฟล์ชุดเดียวกัน
 
 ## CLAUDE.md, AGENTS.md และ rules/int.md
 
 AGENTS.md เป็นกฎชุดเดียวที่ agent ทุกตัวอ่าน `CLAUDE.md` มีแค่บรรทัด `@AGENTS.md` กับพฤติกรรมเฉพาะ Claude Code
 
-- เริ่มด้วย `/init` แล้วตัดให้เหลือเฉพาะสิ่งที่คนมาใหม่ต้องรู้ในวันแรก ยาวไม่เกิน 200 บรรทัด
+- เริ่มด้วย `/int:init` แล้วตัดให้เหลือเฉพาะสิ่งที่คนมาใหม่ต้องรู้ในวันแรก CLAUDE.md ไม่เกิน 2 KB และ AGENTS.md ไม่เกิน 8 KB (`/int:doctor` เตือน)
 - ทุกบรรทัดต้องผ่านคำถาม "ถ้าลบบรรทัดนี้ Claude จะทำผิดไหม" ถ้าไม่ ให้ลบ
-- Claude ทำผิดเรื่องเดียวกันครั้งที่สอง ให้เพิ่มการแก้ไขเข้า AGENTS.md ทันที
+- Claude ทำผิดเรื่องเดียวกันครั้งที่สอง: Claude เสนอกฎหนึ่งบรรทัดในรายงานท้ายงาน แล้วเพิ่มเข้า AGENTS.md หลัง Product Owner ตอบโอเคเท่านั้น
 - ใช้ `IMPORTANT` เน้นได้ไม่เกินหนึ่งหรือสองบรรทัด และแก้ไฟล์เหล่านี้ผ่าน commit เหมือนโค้ด
 
 | ใส่ | ไม่ใส่ |
@@ -279,6 +305,10 @@ AGENTS.md เป็นกฎชุดเดียวที่ agent ทุกต
 ### ส่วนบังคับใน AGENTS.md
 
 ```markdown
+int-dev: <เวอร์ชัน>
+stack: <stack>
+design: <design>
+
 ## Commands
 - Check: pnpm check:all (ต้องผ่านทุกตัว)
 - Test: pnpm test (เขียวทั้งหมด ห้ามข้ามหรือลบ test ที่ fail)
@@ -286,22 +316,22 @@ AGENTS.md เป็นกฎชุดเดียวที่ agent ทุกต
 ## Verifying your work
 รันทั้งสามคำสั่งก่อนรายงานว่างานเสร็จ และแนบผลลัพธ์ ถ้า test fail ให้แก้โค้ด ไม่ใช่แก้ test
 ## Workflow
-อ่าน .claude/plans/<YYYY-MM-DD>-<slug>.plan.md ก่อนเริ่ม และอัปเดตเมื่อทำต่างจาก plan
+อ่าน .claude/plans/<YYYY-MM-DD>-<slug>.plan.md ก่อนเริ่ม ทำตาม 5 ขั้นใน .claude/rules/int.md commit ทีละ story แล้วติ๊ก story หลัง commit นั้น
 ## Things Claude gets wrong
-- (เพิ่มตามกฎทำผิดสองครั้ง)
+- (เพิ่มตามกฎทำผิดสองครั้ง หลัง Product Owner ตอบโอเค)
 ```
 
 ### rules/int.md
 
-ไฟล์เดียวที่รวมกฎของ INT ซึ่ง ECC ไม่รู้ และ `/ecc:code-review` ใช้เป็นข้อตรวจ
+ไฟล์เดียวที่รวมกฎการทำงานของ INT และ `int:reviewer` ใช้เป็นข้อตรวจ
 
-- gate: ไม่มีโค้ดก่อน plan ผ่าน Gate 1 และไม่ push ก่อน Gate 2
-- ที่เก็บ plan และบรรทัดหัว plan: `สถานะ · ขนาด (S/M/L) · อนุมัติโดย · ผู้ขอยืนยัน · Task`
-- ขนาดงาน S/M/L ตัดสินก่อนเริ่มทุกครั้งตามตารางในหัวข้อถัดไป ถ้าไม่แน่ใจให้ถาม อย่าเลือกขนาดใหญ่ไว้ก่อน
+- 5 ขั้นและ gate: ไม่มีโค้ดก่อน Gate 1 และไม่ merge ก่อน Product Owner พูดว่า "merge"
+- ที่เก็บ plan, บรรทัดหัว plan `สถานะ · ขนาด (S/M/L) · อนุมัติโดย · ผู้ขอยืนยัน · Task`, บรรทัด story และการติ๊ก
+- ขนาดงาน S/M/L ตัดสินก่อนเริ่มทุกครั้งตามตาราง "ขนาดงาน S/M/L" ถ้าไม่แน่ใจให้เลือกขนาดที่ใหญ่กว่า แล้วเขียนเหตุผลหนึ่งบรรทัดใน plan
 - UI ตาม `.claude/design/DESIGN.md` และ Nielsen's 10 Heuristics
-- coverage 80% ขึ้นไป
-- ข้อตรวจตอน review: ตรงกับ Requirements ของ plan, ไม่มีงานนอกขอบเขต, ไม่มี secret หรือข้อมูลส่วนบุคคลใน log Important คือสิ่งที่ทำให้ระบบพัง ข้อมูลรั่ว หรือผิดนโยบาย เรื่องชื่อและสไตล์เป็น Nit
-- reviewer เฉพาะทางเรียกเมื่อมีเหตุเท่านั้น: `security-reviewer` (auth, API, ข้อมูลส่วนบุคคล), `database-reviewer` (`prisma/`, `db-functions/`), `a11y-architect` (หน้าจอใหม่) rule ใน `rules/stack/` เตือนซ้ำตอน Claude แตะไฟล์ในโฟลเดอร์นั้น
+- coverage ของโค้ดที่แก้ 80% ขึ้นไป วัดไม่ได้ให้เขียน "ไม่ได้วัด" พร้อมเหตุผล
+- ข้อตรวจตอน review: ตรงกับ Requirements ของ plan, ไม่มีงานนอกขอบเขต, ไม่มี secret หรือข้อมูลส่วนบุคคลใน log CRITICAL และ HIGH คือสิ่งที่ทำให้ระบบพัง ข้อมูลรั่ว หรือผิดนโยบาย เรื่องชื่อและสไตล์เป็น LOW
+- reviewer เฉพาะทางเรียกเมื่อมีเหตุเท่านั้น: `int:security-reviewer` (auth, ข้อมูลส่วนบุคคล, input จากภายนอก, secret, upload) reviewer ของ stack เป็นของแต่ละ repo rule ใน `rules/stack/` เตือนซ้ำตอน Claude แตะไฟล์ในโฟลเดอร์นั้น
 - รูปแบบการถามที่ Gate: ข้อเท็จจริงให้ AI เปิดไฟล์ หรือรันคำสั่งหาเอง ถามคนเฉพาะ design, scope, data model และ content ทุกข้อมีคำตอบที่แนะนำพร้อมเหตุผลสั้น ผลที่ตามมาเป็นภาษาคน และทางเลือกให้เลือก ห้ามถามปลายเปิดเชิงเทคนิค
 - คนเขียนทีละคน: 1 repo มี session ที่เขียนโค้ดได้ทีละ session และ subagent ที่แก้ไฟล์ได้ทำทีละตัว (หัวข้อ "ทำงานคู่ขนาน")
 
@@ -312,64 +342,55 @@ AGENTS.md เป็นกฎชุดเดียวที่ agent ทุกต
 
 # Claude Code only
 ## Subagents
-- ใช้ subagent เพื่อกรอง context: งานที่อ่านเยอะแต่ผลสั้น (ค้น codebase ใช้ Explore)
+- เรียกเฉพาะ subagent ใน .claude/rules/agents.md และเฉพาะเมื่อมีเหตุตามตารางนั้น
 - ทุกครั้งที่ส่งงาน กำหนดรูปแบบผลลัพธ์: รายการไม่เกิน 10 ข้อ มี file:line ห้ามแปะโค้ด log หรือเนื้อไฟล์
-- ห้ามส่งงานต่อกันเป็นทอด และห้ามเรียก reviewer ที่ไม่มีเหตุตาม rules
 ## Session
-- เริ่มด้วย /ecc:ck resume จบด้วย /ecc:ck save
-- ตอน compact ให้เก็บรายชื่อไฟล์ที่แก้, path ของ plan และคำสั่ง test
+- plan คือสิ่งที่ส่งต่อระหว่าง session เริ่มจาก story แรกที่ยังไม่ติ๊ก
+- ตอน compact ให้เก็บ path ของ plan, story id ที่กำลังทำ, ไฟล์ที่แก้, คำสั่ง check และผลล่าสุด
+- คำสั่งถูก deny ให้เขียน BLOCKED: <เหตุผล> แล้วหยุด ห้ามลองซ้ำ
 ```
 
-### ใช้ agent ให้คุ้ม token (ส่วนหนึ่งของ rules/int.md)
+## Subagent และ token
 
-ระบบหลาย agent ใช้ token มากกว่าแชทปกติประมาณ 15 เท่า (ตามที่ Anthropic วัดจากระบบของตัวเอง) และคุ้มกับงานที่แยกทำพร้อมกันได้ ไม่คุ้มกับงานที่ทุกส่วนต้องรู้บริบทเดียวกัน จึงใช้ subagent เป็นตัวกรอง context ไม่ใช่การเพิ่มคนในทีม
+ระบบหลาย agent ใช้ token มากกว่าแชทปกติประมาณ 15 เท่า (ตามที่ Anthropic วัดจากระบบของตัวเอง) และคุ้มกับงานที่แยกทำพร้อมกันได้ ไม่คุ้มกับงานที่ทุกส่วนต้องรู้บริบทเดียวกัน จึงใช้ subagent เป็นตัวกรอง context ไม่ใช่การเพิ่มคนในทีม ขนาดงานกำหนดว่าต้อง review แค่ไหน (ตาราง "ขนาดงาน S/M/L")
 
-**1. แบ่งระดับงานตามขนาด** ระบุขนาดไว้ในบรรทัด Complexity ของ plan
+**1. Subagent ของ plugin int** (model อยู่ใน frontmatter ของ agent)
 
-| ขนาด | ตัวอย่าง | ใช้อะไร |
-| --- | --- | --- |
-| S | แก้คำผิด, แก้ไฟล์เดียว, ปรับ style | session เดียว ไม่มี plan ไม่เรียก agent ผ่าน lefthook ก่อน commit |
-| M | ฟีเจอร์เล็กในโดเมนเดียว | `/ecc:plan` → `tdd-workflow` → `/ecc:code-review` ครั้งเดียว |
-| L | ฟีเจอร์ข้ามโดเมน, migration, auth, หน้าจอใหม่ | ครบทุกขั้น + reviewer เฉพาะทางตามข้อ 2 + `e2e-testing` |
+| Subagent | model | เรียกเมื่อ | ทำอะไร |
+| --- | --- | --- | --- |
+| `int:reviewer` | sonnet | งาน M ตอนจบ, งาน L ทุก milestone | อ่านอย่างเดียว |
+| `int:security-reviewer` | opus | diff แตะ auth, ข้อมูลส่วนบุคคล, input จากภายนอก, secret หรือ upload | อ่านอย่างเดียว ขอบเขตเดียวกับ `int:reviewer` |
+| `int:screenshot-verdict` | sonnet | งานหน้าจอที่ต้องเทียบภาพ | เปิดภาพแทน session หลัก ตอบหนึ่งบรรทัดต่อหน้าหรือ viewport |
+| Explore (มากับ Claude Code) | - | ค้น codebase | อ่านอย่างเดียว |
 
-**2. เรียก reviewer เฉพาะทางเมื่อมีเหตุเท่านั้น**
+- reviewer อ่านเฉพาะส่วนของ plan ที่ตรวจ (หาด้วย `grep -n`) กับ `git diff <base>...HEAD` ไม่รัน check ที่ brief ยกมาว่าเขียวแล้วซ้ำ รายงานเฉพาะ findings ไม่เกิน 400 คำ ทุกข้อมี `file:line` และระดับ CRITICAL, HIGH, MEDIUM หรือ LOW
+- session หลักไม่เปิดไฟล์ภาพ (`.png`) เอง เพราะภาพค้างอยู่ใน context จนจบ session ให้ `int:screenshot-verdict` เปิดแทน
+- reviewer เฉพาะ stack (เช่น wp-reviewer) เป็นของแต่ละ repo อยู่ใน `.claude/agents/` และประกาศใน `rules/agents.md` ของ repo นั้น
+- ห้ามเรียก subagent ที่ไม่อยู่ใน `rules/agents.md` ถ้าจำเป็นให้เพิ่มเข้ามาตรฐานก่อน
 
-- `security-reviewer`: diff แตะ auth, API หรือข้อมูลส่วนบุคคล
-- `database-reviewer`: diff แตะ `prisma/` หรือ `db-functions/`
-- `a11y-architect`: มีหน้าจอใหม่หรือ component ที่มีการโต้ตอบ
-- กรณีอื่นใช้ `/ecc:code-review` ตัวเดียว
+**2. model และ effort ของ session หลัก** (ฉบับเต็มใน `rules/agents.md`)
+
+- งานที่เข้าข้อบังคับใช้ opus/high เสมอ: เขียนหรือแก้ plan, การตัดสินใจเชิง design หรือสถาปัตยกรรม, schema หรือ migration, auth หรือ security, ข้อมูลส่วนบุคคล, integration ภายนอก, refactor ข้ามหลายชั้น, ขั้น release
+- งานอื่นให้คะแนน 4 ด้าน (ความเสียหายถ้าผิด, ความชัดของ spec, ความกว้าง, ความลึกของ logic) ด้านละ 0–2 รวม 0–2 ใช้ sonnet/medium, 3–5 ใช้ sonnet/high, 6–8 ใช้ opus/high
+- ห้ามใช้ `xhigh` หรือ `max` เป็นค่าเริ่มต้น ยกขึ้นหนึ่งขั้นเมื่อ review มี CRITICAL หรือ HIGH ที่แก้ไม่ได้ หรือ session วนซ้ำ และบันทึกเหตุผลใน plan ห้ามลดขั้นกลาง story
 
 **3. subagent ส่งผลกลับสั้นเสมอ**
 
 - ตอบเป็นรายการปัญหา แต่ละข้อมี `file:line` ไม่เกิน 10 ข้อ
 - ห้ามแปะโค้ด log หรือเนื้อไฟล์กลับมา เพราะผลที่ส่งกลับเข้า context หลักทันที
-- งานค้น codebase ใช้ subagent Explore ที่มากับ Claude Code
 
-**4. Subagent และ effort ในแต่ละระยะ (ไฟล์ `.claude/rules/ecc-agents.md`)**
+**4. กฎ token ที่ผูกกับไฟล์ใน repo** (plugin `int` ส่งให้ทุก repo)
 
-model มาจาก frontmatter ของ ECC แต่ ECC ไม่ได้กำหนด effort ไว้ ระบุ `effort` ตามตารางทุกครั้งที่เรียก subagent คำสั่ง ECC ที่เรียก agent ให้เอง เช่น `/ecc:code-review` ให้ตั้ง `/effort` ของ session ให้ตรงตารางก่อนรัน
+- plan เกิน 40 KB: ย้ายเนื้อ story ที่เสร็จแล้วไป `.claude/plans/completed/<plan>-history.md` เหลือบรรทัด `- [x] **<ID> <ชื่อ>** → history` ต่อ story
+- CLAUDE.md ไม่เกิน 2 KB และ AGENTS.md ไม่เกิน 8 KB (`/int:doctor` เตือน)
+- ทุก stack มีคำสั่ง check แบบเงียบคำสั่งเดียว (`checkpoint`) ที่พิมพ์แค่ผลรวมกับสิ่งที่พัง
+- อ่าน `.env.example` ห้ามอ่าน `.env`
+- อ้าง commit จากผล `git log --oneline` ที่รันจริงเท่านั้น
+- คำสั่งถูก deny ให้เขียน `BLOCKED: <เหตุผล>` แล้วหยุด ห้ามลองซ้ำ
 
-| ระยะ | Subagent | model (ECC) | effort | เรียกเมื่อ |
-| --- | --- | --- | --- | --- |
-| 1. Plan | `planner` | opus | high | `/ecc:plan` งานขนาด M และ L |
-| 2. Design | `architect` | opus | high | มีการตัดสินใจเชิงโครงสร้าง ก่อนเขียน ADR |
-| 2. Design | `a11y-architect` | sonnet | medium | มีหน้าจอใหม่หรือ component ที่มีการโต้ตอบ |
-| 3. Build | `tdd-guide` | sonnet | medium | งานขนาด M และ L |
-| 3. Build | `build-error-resolver` | sonnet | low | build หรือ type check พัง |
-| 4. Test | `code-reviewer` | sonnet | medium | ทุกงาน M และ L ผ่าน `/ecc:code-review` |
-| 4. Test | `security-reviewer` | sonnet | high | diff แตะ auth, API หรือข้อมูลส่วนบุคคล |
-| 4. Test | `database-reviewer` | sonnet | high | diff แตะ `prisma/` หรือ `db-functions/` |
-| 4. Test | `typescript-reviewer`, `react-reviewer` | sonnet | medium | diff แตะ `.ts` หรือ `.tsx` |
-| 4. Test | `e2e-runner` | sonnet | medium | งานขนาด L |
-| 5. Deploy | `doc-updater` | haiku | low | `/ecc:update-docs` |
-| 6. Maintain | `refactor-cleaner` | sonnet | low | `/ecc:refactor-clean` |
-| ทุกระยะ | Explore (มากับ Claude Code) | - | low | ค้น codebase |
+นิสัยระหว่าง session เช่น รวมคำสั่ง shell ไว้ในครั้งเดียว, `grep -n` ก่อนอ่านไฟล์ใหญ่ และรัน e2e เต็มชุดครั้งเดียวต่อ milestone อยู่ใน `~/.claude/CLAUDE.md` ของแต่ละคน ไม่คัดลอกเข้า repo
 
-- effort ของ session หลักตามขนาดงาน: S ใช้ low, M ใช้ medium, L ใช้ high
-- ห้ามใช้ `xhigh` หรือ `max` เป็นค่าเริ่มต้น ยกขึ้นได้ทีละขั้นเมื่อรอบก่อนพลาด และบันทึกเหตุผลใน plan
-- ห้ามเรียก subagent ที่ไม่อยู่ในตารางนี้ ถ้าจำเป็นให้เพิ่มเข้ามาตรฐานก่อน
-
-**วัดผล:** เก็บ token ต่อ plan แยกตามขนาด S/M/L จาก hook `cost-tracker` ของ ECC แล้วทบทวนกติกานี้ทุกเดือนพร้อมตัวชี้วัดอื่น
+**วัดผล:** เก็บ token ต่อ plan แยกตามขนาด S/M/L จากรายงานการใช้งานของ Claude Code แล้วทบทวนกติกานี้ทุกเดือนพร้อมตัวชี้วัดอื่น
 
 ## แนวปฏิบัติประจำวัน
 
@@ -392,7 +413,7 @@ model มาจาก frontmatter ของ ECC แต่ ECC ไม่ได้
 
 - 1 repo มี session ที่เขียนโค้ดได้ทีละ session เท่านั้น ทำบน branch ในโฟลเดอร์ของโปรเจกต์ ไม่ใช้ git worktree เพื่อให้โฟลเดอร์และ dev server แสดง branch ที่กำลังทำเสมอ งานอื่นในเรื่องเดียวกันรอคิว งานคู่ขนานให้แยกคนละ repo
 - ใน session เดียว subagent ที่แก้ไฟล์ได้ทำงานทีละตัว ส่วน subagent ที่อ่านอย่างเดียว (ค้น, รีวิว) ทำพร้อมกันได้ เพราะคนเขียนหลายคนพร้อมกันจะตัดสินใจขัดกันเอง
-- รูปแบบ Writer/Reviewer: session หนึ่งเขียน แล้ว reviewer ที่ context สะอาดรัน `/ecc:code-review` หลังเขียนเสร็จ
+- รูปแบบ Writer/Reviewer: session หนึ่งเขียน แล้ว `int:reviewer` ที่ context สะอาดอ่าน diff หลังเขียนเสร็จ
 
 | อาการ | วิธีแก้ |
 | --- | --- |
@@ -406,14 +427,14 @@ model มาจาก frontmatter ของ ECC แต่ ECC ไม่ได้
 
 วัดจากข้อมูลที่ git และไฟล์ใน repo เก็บอยู่แล้ว ไม่ต้องกรอกเพิ่ม ทุกเดือน Product Owner ทบทวนตัวชี้วัด AGENTS.md และ `rules/int.md` ว่ายังตรงกับสิ่งที่เกิดจริง
 
-| ระยะ | ตัวชี้วัด | อ่านจาก |
+| ขั้น | ตัวชี้วัด | อ่านจาก |
 | --- | --- | --- |
 | Plan | เวลาจากคุยครั้งแรกถึง plan ผ่าน Gate 1 | git log |
-| Design | จำนวน commit ที่แก้ Requirements หลังผ่าน Gate 1 | git log |
-| Build | จำนวนครั้งที่ Claude ทำผิดซ้ำเรื่องที่ AGENTS.md ควรกันไว้ | ประวัติ AGENTS.md |
-| Test | bug ที่พบหลัง release ต่อ plan | `docs/lessons/`, ticket |
+| Plan | จำนวน commit ที่แก้ Requirements หลังผ่าน Gate 1 | git log |
+| TDD | จำนวนครั้งที่ Claude ทำผิดซ้ำเรื่องที่ AGENTS.md ควรกันไว้ | ประวัติ AGENTS.md |
+| Review, Verify | bug ที่พบหลัง release ต่อ plan | `docs/lessons/`, ticket |
 | Deploy | เวลาจาก plan ผ่าน Gate 1 ถึง release | git log, tag |
-| Maintain | ปัญหาประเภทเดิมที่เกิดซ้ำ | `docs/lessons/`, `/ecc:instinct-status` |
+| Maintain | ปัญหาประเภทเดิมที่เกิดซ้ำ | `docs/lessons/`, ประวัติ `## Things Claude gets wrong` |
 
 ## ยังไม่บังคับในรอบนี้
 
@@ -425,7 +446,9 @@ model มาจาก frontmatter ของ ECC แต่ ECC ไม่ได้
 - [The AI-Native SDLC Playbook](<https://cdn.prod.website-files.com/6889473510b50328dbb70ae6/6aba736348bdf4f08183f463_AI%20Native%20SDLC%20Playbook_designv2%20(1).pdf>) (Anthropic)
 - [Explore the .claude directory](https://code.claude.com/docs/en/claude-directory)
 - [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices)
-- [ECC repository](https://github.com/affaan-m/everything-claude-code)
-- [ECC Complete Cheatsheet](https://dev.to/shimo4228/everything-claude-code-ecc-complete-cheatsheet-24ok)
-- [ck (Context Keeper) skill](https://github.com/affaan-m/ECC/blob/main/skills/ck/SKILL.md)
 - [Lefthook](https://github.com/evilmartians/lefthook)
+
+## ประวัติ
+
+- 0.4.0 (26 Nov 2026): เอา ECC (Everything Claude Code) และ ck ออกทั้งหมด แทนด้วย 5 ขั้น, ขนาดงาน S/M/L, Gate 1 และ Gate 2 และ subagent ของ plugin `int`
+- repo เดิมที่ยังมีของจาก ECC อยู่ ให้ `/int:doctor` แสดงรายการที่ต้องเอาออก

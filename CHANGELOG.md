@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.5.0
+
+- stack ใหม่: `wp-theme`, `wp-plugin`, `event-landing` และ addon `supabase` (`stack=nextjs addon=supabase`) แต่ละ stack มี `stack.json` บอกชั้น rules, คำสั่ง Check/Test/Build เริ่มต้น และ `permissions.allow`
+- `/int:init` ตรวจชนิดโปรเจกต์เองแล้วถามยืนยัน allow ของ pnpm ย้ายจาก base ไปอยู่ใน stack
+- เพิ่ม `.claude/rules/ux-writing.md` ใน base และ `data-model.md` ใน nextjs
+- `/int:init migrate` ย้าย repo ที่ยังมี ECC หรือ ck ตามข้อเสนอของ doctor ทีละรายการ
+- `/int:doctor` ตรวจ stack ทุกชั้น, stack ตรงกับโปรเจกต์, `int@int-dev: false`, ไฟล์ `ecc-agents.md`, โฟลเดอร์ `.claude/ck` `.claude/ecc` และไฟล์ hook ของ ck แสดงข้อเสนอการย้าย และอ่านไฟล์แทนเมื่อคำสั่งถูกบล็อก
+- เพิ่ม `docs/lessons/README.md` รูปแบบบันทึกบทเรียน
+- `settings.json` เลิก deny `Write(...)` เพราะ `Edit(...)` ครอบคลุมแล้ว
+
+## 0.4.0
+
+- เอา ECC และ ck ออกทั้งหมด template เปิดแค่ `int@int-dev` และปิด superpowers
+- `source/10` เขียนใหม่: วงจร 5 ขั้น, ขนาด S/M/L, Gate 1/Gate 2, test ก่อนตามชนิดงาน, coverage 80%, กฎทำผิดสองครั้ง
+- `.claude/rules/int.md` เขียนใหม่ เพิ่ม `.claude/rules/agents.md` แทน `ecc-agents.md`
+- เพิ่ม agent `int:reviewer`, `int:security-reviewer`, `int:screenshot-verdict`
+- `settings.json` เพิ่ม deny `Edit(./.env)`, `Edit(./.env.*)`, `Edit(./secrets/**)` และ allow `Read(./.env.example)`
+- เพิ่ม `.claude/plans/completed/`
+- `/int:init` ไม่คัด rules ของ ECC
+- `/int:doctor` ตรวจของเหลือจาก ECC, ขนาด CLAUDE.md / AGENTS.md / plan และรูปแบบบรรทัด story เลิกตรวจ `design-quality.md`
+
 ## 0.3.0
 
 - `.claude/rules/int.md` เพิ่ม "รูปแบบการถาม" ที่ Gate 1 และ "คนเขียนทีละคน" (1 repo เขียนได้ทีละ session, subagent ที่แก้ไฟล์ทำทีละตัว, ห้าม git worktree)

@@ -14,12 +14,18 @@ Claude Code plugin marketplace with one plugin, `int`. It does two things: `/int
 ```bash
 claude plugin validate --strict plugins/int
 claude plugin validate --strict .
+diff source/20-rules-base/ux-writing.md plugins/int/templates/base/.claude/rules/ux-writing.md
 diff -r source/21-rules-nextjs plugins/int/templates/stacks/nextjs/.claude/rules/stack
+diff -r source/22-rules-supabase plugins/int/templates/stacks/supabase/.claude/rules/stack/supabase
+diff -r source/23-rules-wordpress plugins/int/templates/stacks/wordpress/.claude/rules/stack
+diff -r source/24-rules-wp-theme plugins/int/templates/stacks/wp-theme/.claude/rules/stack
+diff -r source/25-rules-wp-plugin plugins/int/templates/stacks/wp-plugin/.claude/rules/stack
+diff -r source/26-rules-event-landing plugins/int/templates/stacks/event-landing/.claude/rules/stack
 ```
 
 ## Rules
 
-- Do not add agents, hooks or commands that duplicate ECC.
+- Do not add hooks or commands; agents only when a standard rule needs them.
 - The plugin version lives only in `plugins/int/.claude-plugin/plugin.json`. Do not add it to `marketplace.json`.
 - When you bump the version, also add an entry to `CHANGELOG.md`.
 - The repo is public. Do not commit secrets or internal-only content.
