@@ -144,7 +144,7 @@ Session: one fresh session, opus/high (plan/standard override in the rubric). Re
     - End with a 2-line "ประวัติ" note saying ECC was removed in 0.4.0.
   - Done when: whole-file grep shows ECC only in that note.
   - Check: `grep -ni 'ecc\|/ck' source/10-claude-project-standard.md` → only the ประวัติ lines; `wc -c` < 30 KB.
-- [ ] **S3 rules/int.md + rules/agents.md** (M)
+- [x] **S3 rules/int.md + rules/agents.md** (M)
   - Rewrite `templates/base/.claude/rules/int.md` from S1–S2:
     - Gates, the 5 steps, sizes without `/ecc:*`, plan format + story line format + ticking.
     - Keep "รูปแบบการถาม" and "คนเขียนทีละคน".
