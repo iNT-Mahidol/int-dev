@@ -19,7 +19,7 @@ diff -r source/21-rules-nextjs plugins/int/templates/stacks/nextjs/.claude/rules
 
 ## Rules
 
-- Do not add agents, hooks or commands that duplicate ECC.
+- Do not add hooks or commands; agents only when a standard rule needs them.
 - The plugin version lives only in `plugins/int/.claude-plugin/plugin.json`. Do not add it to `marketplace.json`.
 - When you bump the version, also add an entry to `CHANGELOG.md`.
 - The repo is public. Do not commit secrets or internal-only content.
