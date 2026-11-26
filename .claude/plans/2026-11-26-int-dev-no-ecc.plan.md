@@ -209,7 +209,7 @@ Session: one fresh session, opus/high (plan/standard override in the rubric). Re
 
 Session: one fresh session after the M1 merge (or after a Gate 2 approval to continue on the branch). Opus/high for S10, S12, S15 (auth/PII/migration); sonnet/high for the rest. Split the brief if the tiers differ. Review once at the end.
 
-- [ ] **S18 M1 review fixes** (S)
+- [x] **S18 M1 review fixes** (S)
   - doctor §3 hook regex `ck-|ecc` → word-bounded (`\bck-|\becc\b`) so `check-types` is not flagged.
   - doctor §3 also flags a leftover `.claude/rules/ecc-agents.md` (repos init'ed with 0.3.0).
   - `CHANGELOG.md` 0.4.0: drop the denies that already existed in 0.3.0.
