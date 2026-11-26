@@ -262,7 +262,7 @@ Session: one fresh session after the M1 merge (or after a Gate 2 approval to con
     - project-owned rules that mention ECC (listed, not auto-edited)
   - init `migrate`: refuses on `main` (asks the human to create `chore/int-no-ecc` first), applies each action with diff + ask, never deletes non-ECC files, ends with the doctor table.
   - Check: on scratch **copies** (`cp -a`) of int-system-template and INT-Gateway: doctor → proposal; `init migrate` → afterwards doctor shows 0 ECC ❌ and `git -C <copy> status` lists only expected paths. Real repos untouched (`git -C <real> status --porcelain` unchanged before/after).
-- [ ] **S16 Maintain: lessons** (S)
+- [x] **S16 Maintain: lessons** (S)
   - `templates/docs/lessons/README.md` (format per area 8, ≤ 15 lines).
   - `source/10` §6 expanded.
   - Add the two-mistakes rule to `rules/int.md` as Gate 1 Q3 decides.
