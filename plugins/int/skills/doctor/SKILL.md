@@ -26,7 +26,7 @@ allowed-tools:
 
 ### 1. ไฟล์บังคับ
 
-`CLAUDE.md`, `AGENTS.md`, `lefthook.yml`, `.claude/settings.json`, `.claude/rules/int.md`, `.claude/rules/agents.md`, `.claude/design/DESIGN.md`
+`CLAUDE.md`, `AGENTS.md`, `lefthook.yml`, `.claude/settings.json`, `.claude/rules/int.md`, `.claude/rules/agents.md`, `.claude/rules/ux-writing.md`, `.claude/design/DESIGN.md`
 
 แต่ละไฟล์ที่ขาดเป็น ❌ วิธีแก้: รัน `/int:init`
 
@@ -83,7 +83,7 @@ jq -n --slurpfile tpl "${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/settings.jso
 
 ### 6. stack rules
 
-เมื่อ `stack: nextjs`: เทียบทีละไฟล์ใน `${CLAUDE_PLUGIN_ROOT}/templates/stacks/nextjs/.claude/rules/stack/` ทั้ง 8 ไฟล์
+เมื่อ `stack: nextjs`: รัน `ls "${CLAUDE_PLUGIN_ROOT}/templates/stacks/nextjs/.claude/rules/stack/"` แล้วเทียบทุกไฟล์ที่ได้ทีละไฟล์
 
 ```bash
 diff -u "${CLAUDE_PLUGIN_ROOT}/templates/stacks/nextjs/.claude/rules/stack/<ไฟล์>" ".claude/rules/stack/<ไฟล์>"
