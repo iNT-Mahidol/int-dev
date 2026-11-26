@@ -1,7 +1,6 @@
 int-dev: {{VERSION}}
 stack: {{STACK}}
 design: {{DESIGN}}
-ecc: {{ECC_VERSION}}
 
 ## Commands
 - Check: {{CHECK_CMD}} (ต้องผ่านทุกตัว)
@@ -10,6 +9,6 @@ ecc: {{ECC_VERSION}}
 ## Verifying your work
 รันทั้งสามคำสั่งก่อนรายงานว่างานเสร็จ และแนบผลลัพธ์ ถ้า test fail ให้แก้โค้ด ไม่ใช่แก้ test
 ## Workflow
-อ่าน .claude/plans/<YYYY-MM-DD>-<slug>.plan.md ก่อนเริ่ม และอัปเดตเมื่อทำต่างจาก plan
+อ่าน .claude/plans/<YYYY-MM-DD>-<slug>.plan.md ก่อนเริ่ม ทำตาม 5 ขั้นใน .claude/rules/int.md commit ทีละ story แล้วติ๊ก story หลัง commit นั้น
 ## Things Claude gets wrong
-- (เพิ่มตามกฎทำผิดสองครั้ง)
+- (เพิ่มตามกฎทำผิดสองครั้ง หลัง Product Owner ตอบโอเค)
