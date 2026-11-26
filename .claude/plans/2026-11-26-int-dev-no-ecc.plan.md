@@ -179,7 +179,7 @@ Session: one fresh session, opus/high (plan/standard override in the rubric). Re
     - `mkdir -p ~/.hermes/cache/scratch/int-init-m1 && cd $_ && git init -q && echo '{"name":"x","dependencies":{"next":"15"}}' > package.json`
     - `timeout 600 claude -p --plugin-dir /home/patipat/Projects/int-dev/plugins/int --permission-mode acceptEdits "/int:init stack=nextjs design=int — use the suggested Check/Test/Build defaults"`
     - Then `test ! -e .claude/rules/ecc && ! grep -rqi ecc .claude CLAUDE.md AGENTS.md`.
-- [ ] **S7 /int:doctor without ECC + new checks** (M)
+- [x] **S7 /int:doctor without ECC + new checks** (M)
   - Required files: replace `ecc-agents.md` with `agents.md`.
   - Replace §3 with "ECC leftovers" (❌ each):
     - `.claude/rules/ecc/`
