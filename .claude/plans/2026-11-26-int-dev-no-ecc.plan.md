@@ -128,7 +128,7 @@ plugins/int/
 
 Session: one fresh session, opus/high (plan/standard override in the rubric). Review once at the end of M1 with `int:reviewer` scope = M1 diff.
 
-- [ ] **S1 Standard part 1: principles, cycle, steps, sizes, gates** (M)
+- [x] **S1 Standard part 1: principles, cycle, steps, sizes, gates** (M)
   - Rewrite `source/10` :1-115:
     - Drop principle 5 and the ECC-per-phase table.
     - Write the 5 steps + S/M/L + Gate 1/Gate 2/merge.
