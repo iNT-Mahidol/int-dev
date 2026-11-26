@@ -248,7 +248,7 @@ Session: one fresh session after the M1 merge (or after a Gate 2 approval to con
   - `source/26-rules-event-landing/`: i18n (TH+EN in the same change, BE/CE dates, never guess titles), wordpress-export (one CSS + one IIFE JS, `BASE_URL`), content-source (every fact traceable to the brief, no lorem), no-forms (smoke test asserts no form/fetch).
   - Source: mahidol-longevity-frontier-2027, with event names removed.
   - Check: diff -r; scratch with `astro.config.mjs` → event-landing.
-- [ ] **S14 init detection + per-stack defaults, doctor wrong-stack** (M)
+- [x] **S14 init detection + per-stack defaults, doctor wrong-stack** (M)
   - init: detect per area 7 and confirm with one AskUserQuestion. `stack=` accepts `nextjs|wp-theme|wp-plugin|event-landing|none` + `addon=supabase`. Defaults (Check/Test/Build, lefthook globs, `permissions.allow`) come from `templates/stacks/<s>/stack.json`, merged into settings with `jq`.
   - doctor: ⚠️ when the detected type ≠ `stack:` in AGENTS.md.
   - Check: validate; 5 scratch dry runs (one per type) each print the right stack in AGENTS.md; `jq -e` that settings.json is valid in each.
