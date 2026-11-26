@@ -223,7 +223,7 @@ Session: one fresh session after the M1 merge (or after a Gate 2 approval to con
   - Copy both to the templates.
   - Doctor §7 compares every file in the stack folder (drop the hard-coded "8 files").
   - Check: `diff -r` per source↔template pair; validate.
-- [ ] **S10 supabase add-on** (M)
+- [x] **S10 supabase add-on** (M)
   - `source/22-rules-supabase/`:
     - `supabase-auth.md` (clients, keys, cookies, RLS, local Docker)
     - `data-access.md` (owner connection bypasses RLS; supabase-js only for auth/role tables)
