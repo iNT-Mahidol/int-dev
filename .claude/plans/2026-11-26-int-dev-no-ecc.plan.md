@@ -152,6 +152,7 @@ Session: one fresh session after the M1 merge (or after a Gate 2 approval to con
 - [x] **S15 Safe migration for existing ECC repos** → history
 - [x] **S16 Maintain: lessons** → history
 - [x] **S17 Housekeeping M2** → history
+- [x] **S19 M2 review fixes** (S): `git rm -- "<path>"` + untracked → list for human; hook glob `ecc-*`/`*-ecc.*`; no write fallback when jq blocked; `int@int-dev` missing → ⚠️; doctor fix text `stack=nextjs addon=supabase`; wp `allow` `Bash(composer checkpoint)` only. Decided by แอมมี่ (technical); no CRITICAL/HIGH found.
 - [ ] **G2-M2** Gate 2: หม่อน reads the findings + the dry-run output; then "merge".
 
 ## ตัดสินใจเอง (technical, decided)
