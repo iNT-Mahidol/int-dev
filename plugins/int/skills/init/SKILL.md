@@ -13,7 +13,7 @@ argument-hint: "[stack=nextjs|none] [design=int|client]"
 - ห้าม commit, push หรือรัน install ใดๆ
 - ห้ามอ่านหรือแก้ `.env` และไฟล์ secret
 - ห้ามทับไฟล์เงียบ ไฟล์ที่ต่างจากเดิมต้องแสดง diff และถามทีละไฟล์ ถ้าถามไม่ได้ให้ข้ามและรายงาน
-- ค่าใน Bash ไม่ข้ามระหว่าง tool call ให้จำ path ของ `ROOT`, `STAGE`, `ECC` แล้วเขียนเต็มทุกครั้ง ทุก block ที่ใช้ `$STAGE` หรือ `$ECC` (ยกเว้น block ที่สร้าง `STAGE`) ต้องขึ้นต้นด้วยการกำหนดค่าเป็น path จริง ถ้าไม่ทราบค่าให้หยุด เพราะค่าว่างจะทำให้ path ชี้ไปที่ `/`
+- ค่าใน Bash ไม่ข้ามระหว่าง tool call ให้จำ path ของ `ROOT` และ `STAGE` แล้วเขียนเต็มทุกครั้ง ทุก block ที่ใช้ `$STAGE` (ยกเว้น block ที่สร้าง `STAGE`) ต้องขึ้นต้นด้วยการกำหนดค่าเป็น path จริง ถ้าไม่ทราบค่าให้หยุด เพราะค่าว่างจะทำให้ path ชี้ไปที่ `/`
 
 ## 1. ตรวจ git repo
 
@@ -55,37 +55,7 @@ cp -R "${CLAUDE_PLUGIN_ROOT}/templates/stacks/nextjs/." "$STAGE/"
 perl -0pi -e 's/^    lint:\n(      .*\n)+//m' "$STAGE/lefthook.yml"
 ```
 
-## 5. คัด rules ของ ECC
-
-หา path ที่ติดตั้ง (โปรเจกต์นี้ก่อน แล้ว user scope แล้วรายการแรก):
-
-```bash
-jq -r --arg root "ROOT" '(.plugins["ecc@ecc"] // []) as $e | (($e | map(select(.projectPath == $root)) | first) // ($e | map(select(.scope == "user")) | first) // ($e | first)) | .installPath // empty' "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/installed_plugins.json"
-```
-
-ผลลัพธ์คือ `ECC` ถ้าว่าง หรือ `ECC/rules` ไม่มีอยู่ ให้แจ้งวิธีติดตั้งต่อไปนี้ กำหนด `ECC_VERSION=not-installed` แล้วข้ามไปขั้น 6
-
-```text
-claude plugin marketplace add affaan-m/everything-claude-code
-claude plugin install ecc@ecc
-```
-
-ถ้าพบ ECC ให้อ่านเวอร์ชันจาก `ECC/.claude-plugin/plugin.json` เป็น `ECC_VERSION` แล้วคัด `common` เสมอ:
-
-```bash
-mkdir -p "$STAGE/.claude/rules/ecc"
-cp -R "$ECC/rules/common" "$STAGE/.claude/rules/ecc/"
-```
-
-ถ้า `stack=nextjs` คัดเพิ่ม `typescript`, `react` และ `web` โดยไม่เอา `web/design-quality.md` ในทุกกรณี:
-
-```bash
-cp -R "$ECC/rules/typescript" "$ECC/rules/react" "$STAGE/.claude/rules/ecc/"
-mkdir -p "$STAGE/.claude/rules/ecc/web"
-find "$ECC/rules/web" -maxdepth 1 -type f ! -name design-quality.md -exec cp {} "$STAGE/.claude/rules/ecc/web/" \;
-```
-
-## 6. Design
+## 5. Design
 
 ถ้า `design=int`:
 
@@ -116,15 +86,15 @@ Source:
 ## ห้าม
 ```
 
-## 7. แทนค่า เทียบ และวางไฟล์
+## 6. แทนค่า เทียบ และวางไฟล์
 
 ### แทน placeholder
 
 ใส่ค่าที่ได้ผ่านตัวแปรแวดล้อม เพื่อให้อักขระพิเศษในคำสั่งไม่ถูกตีความ `VERSION` อ่านจาก `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`
 
 ```bash
-VERSION='...' STACK='...' DESIGN='...' ECC_VERSION='...' CHECK_CMD='...' TEST_CMD='...' BUILD_CMD='...' \
-  perl -pi -e 's/\{\{(?<k>VERSION|STACK|DESIGN|ECC_VERSION|CHECK_CMD|TEST_CMD|BUILD_CMD)\}\}/$ENV{$+{k}}/g' "$STAGE/AGENTS.md" "$STAGE/lefthook.yml"
+VERSION='...' STACK='...' DESIGN='...' CHECK_CMD='...' TEST_CMD='...' BUILD_CMD='...' \
+  perl -pi -e 's/\{\{(?<k>VERSION|STACK|DESIGN|CHECK_CMD|TEST_CMD|BUILD_CMD)\}\}/$ENV{$+{k}}/g' "$STAGE/AGENTS.md" "$STAGE/lefthook.yml"
 grep -rn '{{' "$STAGE" --include='AGENTS.md' --include='lefthook.yml'
 ```
 
@@ -182,14 +152,12 @@ diff -u package.json "$STAGE/package.json.new"
 
 ถ้า diff เปลี่ยนเฉพาะส่วนของ `scripts` และ `prepare` ให้ `cp "$STAGE/package.json.new" package.json` ถ้ามีบรรทัดอื่นเปลี่ยนด้วย เช่น `jq` จัดรูปแบบไฟล์ใหม่ ให้ถามตามกติกาการถามไฟล์ `DIFF` ก่อน
 
-## 8. สรุป
+## 7. สรุป
 
 แสดงตาราง `ไฟล์ | ผล` โดยผลเป็น สร้าง, ทับ, แก้ไข หรือ ข้าม พร้อมจำนวนรวมแต่ละแบบ แล้วบอกขั้นตอนที่ผู้ใช้ต้องทำเองตามลำดับนี้:
 
 1. ติดตั้ง `gitleaks` ให้เรียกได้จาก PATH (https://github.com/gitleaks/gitleaks)
 2. `pnpm add -D lefthook --allow-build=lefthook` ต้องทำก่อน `pnpm install` เพราะ script `prepare` เรียก `lefthook` และ pnpm บล็อก build script ถ้าไม่ระบุ flag นี้
 3. `pnpm install`
-4. `/ecc:ck init`
-5. `claude plugin list` ตรวจว่า `ecc@ecc` เปิดอยู่
-6. ปรับ `pnpm deploy:prod` ใน `.claude/settings.json` ให้ตรงคำสั่ง deploy จริงของระบบ
-7. `/int:doctor`
+4. ปรับ `pnpm deploy:prod` ใน `.claude/settings.json` ให้ตรงคำสั่ง deploy จริงของระบบ
+5. `/int:doctor`
