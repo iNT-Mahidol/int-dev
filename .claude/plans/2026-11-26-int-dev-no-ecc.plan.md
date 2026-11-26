@@ -160,7 +160,7 @@ Session: one fresh session, opus/high (plan/standard override in the rubric). Re
   - Add `security-reviewer.md` (same scope rules; trigger = diff touches auth/PII/external input/secrets/uploads).
   - Add `screenshot-verdict.md` (Read on images only; returns one line per page/viewport). The main session never Reads `.png`.
   - Check: `claude plugin validate --strict plugins/int` green; `grep -L '^model:' plugins/int/agents/*.md` → empty.
-- [ ] **S5 Base templates: settings, CLAUDE.md, AGENTS.md, plans** (S)
+- [x] **S5 Base templates: settings, CLAUDE.md, AGENTS.md, plans** (S)
   - settings.json per area 2.
   - CLAUDE.md:
     - `@AGENTS.md`
