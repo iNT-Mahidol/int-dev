@@ -152,7 +152,7 @@ Session: one fresh session, opus/high (plan/standard override in the rubric). Re
     - In the Corporate Identity rules, drop the `design-quality.md` line.
   - `git rm` `ecc-agents.md`. Add `rules/agents.md` (when-table + model/effort rubric), < 3 KB.
   - Check: `grep -rni 'ecc' plugins/int/templates` → 0; `wc -c` int.md < 7 KB.
-- [ ] **S4 Plugin agents** (M)
+- [x] **S4 Plugin agents** (M)
   - Add `plugins/int/agents/reviewer.md`:
     - tools Read, Grep, Glob, `Bash(git diff *)`, `Bash(git log *)`; no Edit/Write/Agent.
     - Brief text exactly as area 4.
