@@ -68,7 +68,7 @@ echo '{"permissions":{"allow":"Bash(make x)"}}' > "$tmp/strallow.json"
 check "non-array allow rejected with the real reason" "! bash '$merge' '$tmp/strallow.json' '$t' >/dev/null 2>'$tmp/err.txt' && grep -q 'not an array' '$tmp/err.txt'"
 
 # write-denied detection: each rule alone must warn
-for r in 'Edit' 'MultiEdit' 'Edit(/.claude/**)' 'Edit(.claude/*)' 'Edit(**/*.json)' 'Edit(**/settings.*)' 'Write(**)' 'Edit(*)' 'Bash(cp *)' 'Bash(*)'; do
+for r in 'Edit' 'MultiEdit' 'Edit(/.claude/**)' 'Edit(.claude/*)' 'Edit(**/*.json)' 'Edit(**/settings.*)' 'Edit(**/.*)' 'Edit(**/.claude/)' 'Edit(**/*.{json,md})' 'Edit(**/[ab.txt)' 'Write(**)' 'Edit(*)' 'Bash(cp *)' 'Bash(*)'; do
   jq -n --arg r "$r" '{permissions:{deny:[$r]}}' > "$tmp/deny.json"
   bash "$merge" "$tmp/deny.json" "$t" > /dev/null 2> "$tmp/w.txt"
   check "write-denied warned for $r" "grep -qF 'WARN write-denied $r [' '$tmp/w.txt'"
@@ -85,13 +85,16 @@ check "deny in another settings file warned, missing file skipped" "grep -qF \"W
 check "broken other settings file rejected" "! bash '$merge' '$tmp/stddeny.json' '$t' '$tmp/broken.json' >/dev/null 2>&1"
 
 # old standard denied Read(./.env.*), which also blocks .env.example: kept (never drop), warned
-for r in 'Read(./.env.*)' 'Edit(./.env.*)' 'Read(.env*)' 'Read(**/.env.*)'; do
+for r in 'Read(./.env.*)' 'Edit(./.env.*)' 'Read(.env*)' 'Read(**/.env.*)' 'Read(./**/.env*)' 'Write(./.env.**)'; do
   jq -n --arg r "$r" '{permissions:{deny:[$r]}}' > "$tmp/legacy.json"
   bash "$merge" "$tmp/legacy.json" "$t" > "$tmp/leg.json" 2> "$tmp/w.txt"
   check "legacy $r kept and warned" "grep -qF 'WARN env-example $r:' '$tmp/w.txt' && jq -e --arg r '$r' '.permissions.deny | index([\$r])' '$tmp/leg.json' >/dev/null"
 done
 bash "$merge" "$tmp/stddeny.json" "$t" > /dev/null 2> "$tmp/w.txt"
 check "template's per-name env denies not warned as legacy" "! grep -q 'env-example' '$tmp/w.txt'"
+echo '{"permissions":{"deny":["Edit(**/.env)","Edit(**/*.env)","Edit(**/secrets/**)"]}}' > "$tmp/envdeny.json"
+bash "$merge" "$tmp/envdeny.json" "$t" > /dev/null 2> "$tmp/w.txt"
+check "Edit(**/.env)-style denies not flagged write-denied" "! grep -q 'write-denied' '$tmp/w.txt'"
 
 echo '{"permissions":{"allow":["Bash(make x)"]}}' > "$tmp/minimal.json"
 bash "$merge" "$tmp/minimal.json" "$t" > "$tmp/min.json" 2> "$tmp/warn3.txt"
