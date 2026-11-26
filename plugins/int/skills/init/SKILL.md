@@ -179,30 +179,42 @@ done
 
 โปรเจกต์มี `.claude/settings.json` อยู่แล้ว ทับจะลบ hook และ allow ของโปรเจกต์ ข้ามจะทำให้ allow ของ stack ไม่เข้า จึงรวมด้วย script เดียวนี้ ห้ามเขียน `jq` รวมเอง
 
+ไฟล์ที่สามเป็นต้นไปคือ settings อื่นที่ script อ่านเฉพาะ `deny` เพื่อดูว่าห้าม Claude เขียนไฟล์นี้หรือไม่ ไฟล์ที่ไม่มีจะข้ามไป
+
 ```bash
-cd "ROOT" && bash "${CLAUDE_PLUGIN_ROOT}/skills/init/merge-settings.sh" .claude/settings.json "$STAGE/.claude/settings.json" > "$STAGE/settings.merged.json" 2> "$STAGE/settings.warn"; echo "rc=$?"
+STAGE='...' && cd "ROOT" && bash "${CLAUDE_PLUGIN_ROOT}/skills/init/merge-settings.sh" .claude/settings.json "$STAGE/.claude/settings.json" \
+  .claude/settings.local.json "$HOME/.claude/settings.json" /etc/claude-code/managed-settings.json \
+  > "$STAGE/settings.merged.json" 2> "$STAGE/settings.warn"; echo "rc=$?"
 cat "$STAGE/settings.warn"
-diff -u <(jq . .claude/settings.json) "$STAGE/settings.merged.json"
+grep -lE 'settings[^[:space:]]{0,20}json' .claude/hooks/* 2>/dev/null
+```
+
+ถ้า `rc` เป็น 0 จึงดู diff:
+
+```bash
+STAGE='...' && cd "ROOT" && diff -u <(jq . .claude/settings.json) "$STAGE/settings.merged.json"
 ```
 
 script รวมแบบนี้: `permissions.allow` และ `deny` เอาของโปรเจกต์ขึ้นก่อนตามลำดับเดิม ต่อด้วยกฎของ template ที่ยังไม่มี ไม่ลบกฎของโปรเจกต์, `enabledPlugins["int@int-dev"]` เป็น `true`, key อื่นทุกตัว (`hooks`, `env`, `enabledPlugins` ตัวอื่น ฯลฯ) ใช้ค่าของโปรเจกต์ เพิ่มเฉพาะ key ที่โปรเจกต์ยังไม่มี diff เทียบกับ `jq .` ของไฟล์เดิมเพื่อให้เห็นเฉพาะสิ่งที่เปลี่ยน ไม่ใช่การจัดรูปแบบ
 
+ตรวจตามลำดับ ข้อแรกที่ตรงคือผล:
+
 | ผล | ทำอย่างไร |
 | --- | --- |
-| `rc` ไม่ใช่ 0 | หยุดและรายงาน (ไฟล์เดิมไม่ใช่ JSON object) |
+| `rc` ไม่ใช่ 0 | หยุดและรายงานข้อความ error (ไฟล์ settings ไม่ใช่ JSON object หรือ `allow`/`deny` ไม่ใช่ array) ไม่ดู diff |
 | diff ว่าง | ไม่แตะ ลงตารางเป็นข้าม (มีครบแล้ว) |
-| `settings.warn` มี `WARN write-denied` หรือ `cp` ด้านล่างถูกปฏิเสธ หรือ deny ใน `.claude/settings.local.json` / `~/.claude/settings.json` ห้ามแก้ไฟล์นี้ | ห้ามเขียนด้วยวิธีอื่น แสดง `$STAGE/settings.merged.json` ทั้งไฟล์ใน code block พร้อม diff และ `WARN` ทุกบรรทัด บอกให้ผู้ใช้วางเอง ลงตารางเป็นข้าม (ผู้ใช้วางเอง) |
-| อื่นๆ | ถาม "รวม" หรือ "ข้าม" ตามกติกาการถามไฟล์ `DIFF` (preview ของ "รวม" คือ diff ข้างบน ใส่บรรทัด `WARN` ไว้ต้น preview) |
+| ถูกห้ามเขียน: `settings.warn` มี `WARN write-denied`, `grep` เจอ hook ที่อ้าง `settings.json`, หรือรู้ว่ามี deny หรือ guard ใดกันไฟล์นี้ | ไม่เขียน ไม่ถาม และห้ามหาทางเขียนด้วยวิธีอื่น (`cp`, `tee`, `jq`, Edit, Write ฯลฯ) แสดง `$STAGE/settings.merged.json` ทั้งไฟล์ใน code block พร้อม diff และ `WARN` ทุกบรรทัด บอกให้ผู้ใช้วางเอง ลงตารางเป็นข้าม (ผู้ใช้วางเอง) |
+| อื่นๆ | ถามตามกติกาการถามไฟล์ `DIFF` ตัวเลือกแรกคือ "รวม (แนะนำ)" preview เป็นบรรทัด `WARN` แล้วตามด้วย diff ข้างบน ตัวเลือกที่สองคือ "ข้าม" (ไม่มี "ทับ" เพราะจะลบ hook และกฎของโปรเจกต์) |
 
-ถ้าผู้ใช้เลือก "รวม" สำรองไฟล์เดิมก่อนแล้วจึงวาง:
+ถ้าผู้ใช้เลือก "รวม" สำรองไฟล์เดิมก่อนแล้วจึงวาง ถ้า `cp` ถูกปฏิเสธให้ทำตามแถว "ถูกห้ามเขียน" แทน:
 
 ```bash
-cd "ROOT" && cp .claude/settings.json .claude/settings.json.bak-int && cp "$STAGE/settings.merged.json" .claude/settings.json
+STAGE='...' && cd "ROOT" && cp .claude/settings.json .claude/settings.json.bak-int && cp "$STAGE/settings.merged.json" .claude/settings.json
 ```
 
 ลงตารางเป็นรวม ทุกบรรทัด `WARN` ต้องอยู่ในสรุป: `conflict` คือกฎอยู่ทั้ง allow และ deny (deny ชนะ) ให้ผู้ใช้เลือกเอาออกเอง, `ecc` คือของ ECC ที่ไม่ลบให้ ให้รัน `/int:init migrate`, `int` คือ `int@int-dev` เดิมเป็น `false`
 
-ตรวจ script ด้วย `bash "${CLAUDE_PLUGIN_ROOT}/skills/init/merge-settings.test.sh"` (ต้องจบด้วย `ALL OK`)
+`merge-settings.test.sh` ข้าง script เป็น self-check ตอนแก้ script ใน int-dev ไม่ต้องรันตอน init
 
 ### ต่อท้าย .gitignore
 

@@ -1,20 +1,42 @@
 #!/usr/bin/env bash
 # Merge the staged INT settings.json into a project's existing one.
-# Usage: merge-settings.sh <project settings.json> <staged template settings.json>
+# Usage: merge-settings.sh <project settings.json> <staged template settings.json> [other settings files...]
+# Other settings files (local, user, managed) are read only for deny rules that forbid writing the file; missing ones are skipped.
 # stdout: merged JSON. stderr: one "WARN <kind> ..." line per thing the human must know.
 # Project file missing -> the template is printed as is (plain copy).
 set -euo pipefail
 
-[ $# -eq 2 ] || { echo "usage: merge-settings.sh <project.json> <template.json>" >&2; exit 2; }
+[ $# -ge 2 ] || { echo "usage: merge-settings.sh <project.json> <template.json> [other settings...]" >&2; exit 2; }
 project=$1 template=$2
+shift 2
 
 if [ ! -e "$project" ]; then cat "$template"; exit 0; fi
 
-out=$(jq -n --slurpfile p "$project" --slurpfile t "$template" '
+# [rule, file] pairs from the other settings files
+other='[]'
+for f in "$@"; do
+  [ -e "$f" ] || continue
+  d=$(jq -c --arg f "$f" '[.permissions.deny // [] | .[] | [., $f]]' "$f") || { echo "cannot read deny rules from $f" >&2; exit 1; }
+  other=$(jq -c --argjson d "$d" '. + $d' <<<"$other")
+done
+
+out=$(jq -n --slurpfile p "$project" --slurpfile t "$template" --argjson other "$other" --arg pf "$project" '
   # ordered union: first list order kept, then new items from the second, no duplicates
   def union($a; $b): reduce ($a + $b)[] as $x ([]; if any(.[]; . == $x) then . else . + [$x] end);
-  if ($p | length) != 1 or ($p[0] | type) != "object" then error("project settings.json is not a JSON object") else . end
-  | if ($t | length) != 1 or ($t[0] | type) != "object" then error("template settings.json is not a JSON object") else . end
+  # deny rule that may stop Claude from writing .claude/settings.json; false positives are safe (human pastes the JSON)
+  # shortcut: heuristic, not Claude Code glob matching; a guard hook or a refused cp is the runtime backstop
+  def blocks_write:
+    type == "string" and (
+      test("^(Edit|Write|MultiEdit|Bash)$")
+      or test("^Bash\\((\\*|cp\\b|sudo\\b)")
+      or (test("^(Edit|Write|MultiEdit)\\(") and (
+            test("\\.claude(/(\\*|settings)|\\)|$)") or contains("settings")
+            or (sub("^[A-Za-z]+\\((\\./|/|~/)?"; "") | startswith("*")))));
+  def valid($x; $name):
+    if ($x | length) != 1 or ($x[0] | type) != "object" then error("\($name) settings.json is not a JSON object")
+    elif ([$x[0].permissions.allow, $x[0].permissions.deny] | any(. != null and type != "array")) then error("\($name) permissions.allow/deny is not an array")
+    else . end;
+  valid($p; "project") | valid($t; "template")
   | $p[0] as $p | $t[0] as $t
   # $t * $p: project value wins at every depth, template adds only missing keys
   | ($t * $p
@@ -35,10 +57,9 @@ out=$(jq -n --slurpfile p "$project" --slurpfile t "$template" '
         + [ $p.env // {} | keys[] | select(startswith("ECC_"))
             | "WARN ecc env.\(.): ยังอยู่ ไม่ลบ ให้รัน /int:init migrate" ]
         + (if $p.enabledPlugins["int@int-dev"] == false then ["WARN int enabledPlugins.int@int-dev: เดิมเป็น false รวมแล้วเป็น true"] else [] end)
-        # shortcut: matches rules naming settings.json or a whole-tree glob, not every glob that could cover it; extend if a repo uses another pattern
-        + [ $p.permissions.deny // [] | .[]
-            | select(test("^(Edit|Write)\\(") and (contains("settings.json") or test("\\((\\./)?(\\.claude/)?\\*\\*\\)$")))
-            | "WARN write-denied \(.): ห้าม Claude เขียน .claude/settings.json ให้แสดง JSON ที่รวมแล้วให้ผู้ใช้วางเอง" ]
+        + [ ([$p.permissions.deny // [] | .[] | [., $pf]] + $other)[]
+            | select(.[0] | blocks_write)
+            | "WARN write-denied \(.[0]) [\(.[1])]: อาจห้าม Claude เขียน .claude/settings.json ให้แสดง JSON ที่รวมแล้วให้ผู้ใช้วางเอง" ]
       )
     }')
 

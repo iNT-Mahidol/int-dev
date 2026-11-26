@@ -64,6 +64,26 @@ check "non-object project rejected" "! bash '$merge' '$tmp/array.json' '$t' >/de
 echo '{' > "$tmp/broken.json"
 check "broken JSON rejected" "! bash '$merge' '$tmp/broken.json' '$t' >/dev/null 2>&1"
 
+echo '{"permissions":{"allow":"Bash(make x)"}}' > "$tmp/strallow.json"
+check "non-array allow rejected with the real reason" "! bash '$merge' '$tmp/strallow.json' '$t' >/dev/null 2>'$tmp/err.txt' && grep -q 'not an array' '$tmp/err.txt'"
+
+# write-denied detection: each rule alone must warn
+for r in 'Edit' 'MultiEdit' 'Edit(/.claude/**)' 'Edit(.claude/*)' 'Edit(**/*.json)' 'Write(**)' 'Bash(cp *)' 'Bash(*)'; do
+  jq -n --arg r "$r" '{permissions:{deny:[$r]}}' > "$tmp/deny.json"
+  bash "$merge" "$tmp/deny.json" "$t" > /dev/null 2> "$tmp/w.txt"
+  check "write-denied warned for $r" "grep -qF 'WARN write-denied $r [' '$tmp/w.txt'"
+done
+# the standard's own denies must not look like a settings.json write-deny
+jq '{permissions:{deny:.permissions.deny}}' "$t" > "$tmp/stddeny.json"
+bash "$merge" "$tmp/stddeny.json" "$t" > /dev/null 2> "$tmp/w.txt"
+jq '.permissions.deny += ["Edit(./.claude/hooks/**)"]' "$tmp/stddeny.json" > "$tmp/hookdeny.json"
+bash "$merge" "$tmp/hookdeny.json" "$t" > /dev/null 2>> "$tmp/w.txt"
+check "template denies + Edit(./.claude/hooks/**) not flagged" "! grep -q 'write-denied' '$tmp/w.txt'"
+echo '{"permissions":{"deny":["Edit(./.claude/settings.json)"]}}' > "$tmp/local.json"
+bash "$merge" "$tmp/stddeny.json" "$t" "$tmp/local.json" "$tmp/nope.json" > /dev/null 2> "$tmp/w.txt"
+check "deny in another settings file warned, missing file skipped" "grep -qF \"WARN write-denied Edit(./.claude/settings.json) [$tmp/local.json]\" '$tmp/w.txt'"
+check "broken other settings file rejected" "! bash '$merge' '$tmp/stddeny.json' '$t' '$tmp/broken.json' >/dev/null 2>&1"
+
 echo '{"permissions":{"allow":["Bash(make x)"]}}' > "$tmp/minimal.json"
 bash "$merge" "$tmp/minimal.json" "$t" > "$tmp/min.json" 2> "$tmp/warn3.txt"
 check "minimal project: no warnings, template deny + int added" "[ ! -s '$tmp/warn3.txt' ] && jq -e '(.permissions.deny | length) > 0 and .enabledPlugins[\"int@int-dev\"] == true and .permissions.allow[0] == \"Bash(make x)\"' '$tmp/min.json' >/dev/null"

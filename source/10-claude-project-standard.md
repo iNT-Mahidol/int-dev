@@ -204,7 +204,7 @@ pre-push:
 
 subagent ของ INT (`int:reviewer`, `int:security-reviewer`, `int:screenshot-verdict`) มากับ plugin `int` ไม่คัดลอกลง repo จึงอัปเดตพร้อม plugin
 
-`.gitignore` ต้องมี `.claude/settings.local.json`, `.claude/worktrees/` และ `CLAUDE.local.md` ส่วน `.claude/plans/` และ `.claude/prds/` ต้อง commit เพราะเป็นหลักฐานของ gate
+`.gitignore` ต้องมี `.claude/settings.local.json`, `.claude/worktrees/`, `CLAUDE.local.md` และ `.claude/settings.json.bak-int` (ไฟล์สำรองตอน `/int:init` รวม settings) ส่วน `.claude/plans/` และ `.claude/prds/` ต้อง commit เพราะเป็นหลักฐานของ gate
 
 ### เลือกที่วางให้ถูก
 
