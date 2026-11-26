@@ -212,7 +212,7 @@ script รวมแบบนี้: `permissions.allow` และ `deny` เอ�
 STAGE='...' && cd "ROOT" && cp .claude/settings.json .claude/settings.json.bak-int && cp "$STAGE/settings.merged.json" .claude/settings.json
 ```
 
-ลงตารางเป็นรวม ทุกบรรทัด `WARN` ต้องอยู่ในสรุป: `conflict` คือกฎอยู่ทั้ง allow และ deny (deny ชนะ) ให้ผู้ใช้เลือกเอาออกเอง, `ecc` คือของ ECC ที่ไม่ลบให้ ให้รัน `/int:init migrate`, `int` คือ `int@int-dev` เดิมเป็น `false`
+ลงตารางเป็นรวม ทุกบรรทัด `WARN` ต้องอยู่ในสรุป: `conflict` คือกฎอยู่ทั้ง allow และ deny (deny ชนะ) ให้ผู้ใช้เลือกเอาออกเอง, `ecc` คือของ ECC ที่ไม่ลบให้ ให้รัน `/int:init migrate`, `int` คือ `int@int-dev` เดิมเป็น `false`, `env-example` คือ deny แบบเดิมเช่น `Read(./.env.*)` ที่กัน `.env.example` ด้วย ให้ผู้ใช้เลือกลบเอง
 
 `merge-settings.test.sh` ข้าง script เป็น self-check ตอนแก้ script ใน int-dev ไม่ต้องรันตอน init
 

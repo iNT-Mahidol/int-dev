@@ -10,7 +10,6 @@
 | 15 | grep หาคำว่า ECC ทั้ง repo เจอไฟล์ที่ต้องมีคำนี้จริง | คำขอ | grep โดยยกเว้นส่วน migrate ของ skill doctor และ init, ประวัติใน `source/10`, `CHANGELOG.md` และ `int-dev-source-2026-11-09/` |
 | 16 | ชื่อ deploy ใน deny คือ `pnpm deploy:prod` แต่ source ให้เปลี่ยนตามระบบ | `source/10` | init เตือนในสรุปให้ปรับ `.claude/settings.json` ตามคำสั่งจริง |
 | 17 | `nextjs.md` มีหัวข้อ "ยังไม่ได้ตัดสิน" (env schema, cache, naming, timezone/พ.ศ., logging/PDPA, git workflow, deployment/migration, lint/format) | `21-rules-nextjs/nextjs.md` | ไม่ตัดสินแทน คัด verbatim |
-| 18 | deny `Read(./.env.*)` ชนะ allow `Read(./.env.example)` เพราะ deny มาก่อน allow ทำให้ Read tool อ่าน `.env.example` ไม่ได้ | M1 review | คง deny ไว้เพื่อความปลอดภัย ถ้าต้องอ่านให้คนเปิดให้ หรือย้ายตัวอย่างไปไฟล์ที่ไม่ขึ้นต้น `.env` |
 | 19 | `22-rules-supabase/rbac.md` เก็บ role และ grant เป็นแถวในฐานข้อมูล แต่ `21-rules-nextjs/authz.md` เก็บ role→permission ในโค้ด ติดตั้งคู่กันแล้วขัดกัน | S10 (ที่มา INT-Gateway) | แนะนำ: เมื่อมี addon supabase ให้ `rbac.md` ชนะ เพิ่มบรรทัดนี้หัวไฟล์หลัง PO ตอบ ตอนนี้คัด verbatim ไม่ตัดสินแทน |
 | 20 | `22-rules-supabase/data-access.md` ใช้ path `src/**/queries.ts`, `mutations.ts` ไม่ใช่ `src/domains/**/infrastructure` ของ nextjs | S10 | คงไว้ตามที่มา แก้ `paths:` เมื่อมีโปรเจกต์ nextjs+supabase ตัวแรกที่ใช้ layout ของ nextjs |
 
@@ -29,3 +28,4 @@
 | 11 | "บรรทัด Complexity" ไม่มีใน template ของ plan | ใช้ช่อง `ขนาด` ในบรรทัดหัว plan |
 | 12 | สถานะ `approved` กับ "อนุมัติ" | doctor ตรวจทั้งสองคำ |
 | 13 | ไฟล์ของ ck ใน gitignore | 0.4.0 เอา ck ออกทั้งหมด |
+| 18 | deny `Read(./.env.*)` ชนะ allow `Read(./.env.example)` | S21: เปลี่ยนเป็นรายการ deny แยกชื่อ (`**/.env`, `**/.env.local*`, `**/.env.prod*` ฯลฯ) ทดสอบด้วย `claude -p` แล้ว อ่าน `.env.example` ได้ ไฟล์อื่นถูกกัน |

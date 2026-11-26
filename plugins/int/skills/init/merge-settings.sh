@@ -31,7 +31,10 @@ out=$(jq -n --slurpfile p "$project" --slurpfile t "$template" --argjson other "
       or test("^Bash\\((\\*|cp\\b|sudo\\b)")
       or (test("^(Edit|Write|MultiEdit)\\(") and (
             test("\\.claude(/(\\*|settings)|\\)|$)") or contains("settings")
-            or (sub("^[A-Za-z]+\\((\\./|/|~/)?"; "") | startswith("*")))));
+            # leading * (e.g. **/*.json, **): flag only if its last segment can match settings.json, so **/.env stays unflagged
+            or (sub("^[A-Za-z]+\\((\\./|/|~/)?"; "") as $s | ($s | startswith("*"))
+                and ("settings.json" | test("^" + ($s | rtrimstr(")") | split("/") | last
+                       | gsub("\\."; "\\.") | gsub("\\*+"; ".*") | gsub("\\?"; ".")) + "$"))))));
   def valid($x; $name):
     if ($x | length) != 1 or ($x[0] | type) != "object" then error("\($name) settings.json is not a JSON object")
     elif ([$x[0].permissions.allow, $x[0].permissions.deny] | any(. != null and type != "array")) then error("\($name) permissions.allow/deny is not an array")
@@ -56,6 +59,8 @@ out=$(jq -n --slurpfile p "$project" --slurpfile t "$template" --argjson other "
             | "WARN ecc extraKnownMarketplaces.\(.): ยังอยู่ ไม่ลบ ให้รัน /int:init migrate" ]
         + [ $p.env // {} | keys[] | select(startswith("ECC_"))
             | "WARN ecc env.\(.): ยังอยู่ ไม่ลบ ให้รัน /int:init migrate" ]
+        + [ $p.permissions.deny // [] | .[] | select(type == "string" and test("^(Read|Edit)\\((\\./|/|\\*\\*/)?\\.env\\.?\\*\\)$"))
+            | "WARN env-example \(.): กัน .env.example ด้วย (deny ชนะ allow) รายการแยกชื่อของ template ใช้แทนได้ ให้ผู้ใช้ตัดสินใจลบเอง ไม่ลบให้" ]
         + (if $p.enabledPlugins["int@int-dev"] == false then ["WARN int enabledPlugins.int@int-dev: เดิมเป็น false รวมแล้วเป็น true"] else [] end)
         + [ ([$p.permissions.deny // [] | .[] | [., $pf]] + $other)[]
             | select(.[0] | blocks_write)

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.2
+
+- `settings.json` เลิก deny `Read(./.env.*)` และ `Edit(./.env.*)` ที่กัน `.env.example` ไปด้วย ใช้รายการ deny แยกชื่อแทน (`**/.env`, `**/.env.local*`, `**/.env.*.local`, `**/.env.dev*` test stag prod uat qa ci preview sit, ไฟล์สำรอง bak old orig save copy, `**/.env.secret*`, `**/.env.example.*`, `**/.env.keys`, `**/.env.vault`, `**/.env.me`, `**/.env-*`, `**/.env_*`, `**/.envrc`) ครอบโฟลเดอร์ย่อยด้วย อ่านและแก้ `.env.example` ได้
+- deny เพิ่ม `Bash(git diff *--output*)` และ `Bash(git log *--output*)` เพราะ allow `git diff *` และ `git log *` ใช้ `--output` เขียนไฟล์ได้
+- `/int:init` (merge) และ `/int:doctor` เตือนเมื่อยังมี deny แบบเดิมที่กัน `.env.example` ไม่ลบให้
+- rules ของ nextjs เลิกอ้าง agent ของ ECC (`database-reviewer`, `a11y-architect`) ใช้ `int:reviewer` หรือให้ session หลักตรวจเองตาม `rules/agents.md` และ `authz.md` อ้าง `int:security-reviewer` เต็มชื่อ
+
 ## 0.5.1
 
 - `/int:init` รันซ้ำใน repo ที่มี `.claude/settings.json` แล้วจะรวม (merge) แทนการทับหรือข้าม: allow/deny ของโปรเจกต์อยู่ครบตามลำดับเดิมแล้วต่อด้วยกฎของ template และ stack ที่ยังไม่มี, เปิด `int@int-dev`, `hooks` `env` และ key อื่นใช้ค่าของโปรเจกต์ เพิ่มเฉพาะ key ที่ขาด เตือนกฎที่อยู่ทั้ง allow และ deny และ key ของ ECC (ไม่ลบ) แสดง diff ถามก่อน และสำรองเป็น `.claude/settings.json.bak-int`
