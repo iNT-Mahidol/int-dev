@@ -252,7 +252,7 @@ Session: one fresh session after the M1 merge (or after a Gate 2 approval to con
   - init: detect per area 7 and confirm with one AskUserQuestion. `stack=` accepts `nextjs|wp-theme|wp-plugin|event-landing|none` + `addon=supabase`. Defaults (Check/Test/Build, lefthook globs, `permissions.allow`) come from `templates/stacks/<s>/stack.json`, merged into settings with `jq`.
   - doctor: ⚠️ when the detected type ≠ `stack:` in AGENTS.md.
   - Check: validate; 5 scratch dry runs (one per type) each print the right stack in AGENTS.md; `jq -e` that settings.json is valid in each.
-- [ ] **S15 Safe migration for existing ECC repos** (L)
+- [x] **S15 Safe migration for existing ECC repos** (L)
   - doctor: a "Migration proposal" block (read-only) listing exact actions:
     - `git rm -r .claude/rules/ecc`
     - settings keys to remove
