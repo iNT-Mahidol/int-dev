@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0
+
+- stack ใหม่: `wp-theme`, `wp-plugin`, `event-landing` และ addon `supabase` (`stack=nextjs addon=supabase`) แต่ละ stack มี `stack.json` บอกชั้น rules, คำสั่ง Check/Test/Build เริ่มต้น และ `permissions.allow`
+- `/int:init` ตรวจชนิดโปรเจกต์เองแล้วถามยืนยัน allow ของ pnpm ย้ายจาก base ไปอยู่ใน stack
+- เพิ่ม `.claude/rules/ux-writing.md` ใน base และ `data-model.md` ใน nextjs
+- `/int:init migrate` ย้าย repo ที่ยังมี ECC หรือ ck ตามข้อเสนอของ doctor ทีละรายการ
+- `/int:doctor` ตรวจ stack ทุกชั้น, stack ตรงกับโปรเจกต์, `int@int-dev: false`, ไฟล์ `ecc-agents.md`, โฟลเดอร์ `.claude/ck` `.claude/ecc` และไฟล์ hook ของ ck แสดงข้อเสนอการย้าย และอ่านไฟล์แทนเมื่อคำสั่งถูกบล็อก
+- เพิ่ม `docs/lessons/README.md` รูปแบบบันทึกบทเรียน
+- `settings.json` เลิก deny `Write(...)` เพราะ `Edit(...)` ครอบคลุมแล้ว
+
 ## 0.4.0
 
 - เอา ECC และ ck ออกทั้งหมด template เปิดแค่ `int@int-dev` และปิด superpowers

@@ -21,10 +21,21 @@ claude plugin install int@int-dev
 
 | อาร์กิวเมนต์ | ค่า | ความหมาย |
 | --- | --- | --- |
-| `stack` | `nextjs` หรือ `none` | `nextjs` เพิ่ม stack rules ของ Next.js |
+| `stack` | ดูตาราง stack ข้างล่าง หรือ `none` | ไม่ระบุ skill จะตรวจชนิดโปรเจกต์แล้วถามยืนยัน |
+| `addon` | `supabase` | ใช้คู่กับ `stack=nextjs` เพิ่ม rules ของ Supabase |
 | `design` | `int` หรือ `client` | `int` คัด DESIGN ของ INT, `client` สร้าง `DESIGN.md` เปล่าให้กรอกแบรนด์ลูกค้า |
 
 ถ้าไม่ระบุ skill จะถาม และจะถามคำสั่ง Check, Test, Build เสมอ
+
+| stack | ตรวจจาก | rules ที่ได้ | Check เริ่มต้น |
+| --- | --- | --- | --- |
+| `nextjs` | `next` ใน `package.json` | `21-rules-nextjs` | `pnpm check:all` |
+| `nextjs+supabase` | `next` และ `@supabase/supabase-js` | nextjs + `22-rules-supabase` | `pnpm check:all` |
+| `wp-theme` | `style.css` มี `Theme Name:` | `23-rules-wordpress` + `24-rules-wp-theme` | `composer checkpoint` |
+| `wp-plugin` | `*.php` ที่ root มี `Plugin Name:` | `23-rules-wordpress` + `25-rules-wp-plugin` | `composer checkpoint` |
+| `event-landing` | `astro.config.*` | `26-rules-event-landing` | `pnpm check` |
+
+`/int:init migrate` ย้าย repo เก่าที่ยังมี ECC หรือ ck: ทำตามข้อเสนอของ `/int:doctor` ทีละรายการพร้อมถาม ใช้ `git rm` เท่านั้น ไม่ทำบน `main` และไม่ commit
 
 ไฟล์ที่มีอยู่แล้วและต่างจากเดิมจะแสดง diff แล้วถามทีละไฟล์ ไฟล์ที่เหมือนเดิมทุกไบต์จะไม่แตะ skill นี้ไม่ commit, push หรือรัน install และไม่อ่าน `.env`
 
@@ -55,7 +66,13 @@ claude plugin install int@int-dev
    ```bash
    claude plugin validate --strict plugins/int
    claude plugin validate --strict .
+   diff source/20-rules-base/ux-writing.md plugins/int/templates/base/.claude/rules/ux-writing.md
    diff -r source/21-rules-nextjs plugins/int/templates/stacks/nextjs/.claude/rules/stack
+   diff -r source/22-rules-supabase plugins/int/templates/stacks/supabase/.claude/rules/stack/supabase
+   diff -r source/23-rules-wordpress plugins/int/templates/stacks/wordpress/.claude/rules/stack
+   diff -r source/24-rules-wp-theme plugins/int/templates/stacks/wp-theme/.claude/rules/stack
+   diff -r source/25-rules-wp-plugin plugins/int/templates/stacks/wp-plugin/.claude/rules/stack
+   diff -r source/26-rules-event-landing plugins/int/templates/stacks/event-landing/.claude/rules/stack
    ```
 
 4. รวมเข้า `main` แล้วติด tag ด้วย `claude plugin tag plugins/int`

@@ -7,8 +7,6 @@
 | 3 | lefthook ตัวอย่างใช้ `pnpm test:coverage` แต่ AGENTS.md ใช้ `pnpm test` ทั้งที่บอกว่าเป็นคำสั่งชุดเดียวกัน | `source/10` Quality gate, `21-rules-nextjs/testing.md` | ใช้ `{{TEST_CMD}}` ค่าเริ่มต้น `pnpm test` เพราะ `testing.md` ระบุว่า coverage threshold อยู่ใน c8 |
 | 4 | `actions.md` อ้าง "Golden reference ใน AGENTS.md" แต่ source ไม่มีเนื้อหานี้ | `21-rules-nextjs/actions.md` | ไม่แต่งเพิ่ม ต้องเติมใน AGENTS.md ของแต่ละระบบ หรือแก้ rule |
 | 5 | `DESIGN.md` อ้าง `tokens.css`, `components/src/*` และ `bundle.js` ซึ่งไม่อยู่ใน source | `30-design-int/DESIGN.md` | คัดเฉพาะ DESIGN.md และ design-tokens.json ตามคำขอ ต้องหาแหล่งของไฟล์เหล่านี้ |
-| 9 | `permissions.allow` ผูกกับ pnpm (`pnpm check:*`, `pnpm test *`, `pnpm build`) แต่บาง stack ไม่ใช้ pnpm | `source/10` การติดตั้ง | base คงรายการ pnpm ไว้ก่อน รายการ `allow` แยกตาม stack ทำใน M2 |
-| 14 | lefthook ผูกกับ pnpm และต้องรัน `pnpm add -D lefthook --allow-build=lefthook` ก่อน `pnpm install` ไม่เช่นนั้น `prepare` fail | `source/10` Quality gate | init แจ้งลำดับนี้ในสรุป ส่วน stack ที่ไม่ใช้ pnpm ต้องมีวิธีติดตั้ง lefthook ของตัวเอง ทำพร้อม stack ใน M2 |
 | 15 | grep หาคำว่า ECC ทั้ง repo เจอไฟล์ที่ต้องมีคำนี้จริง | คำขอ | grep โดยยกเว้นส่วน migrate ของ skill doctor และ init, ประวัติใน `source/10`, `CHANGELOG.md` และ `int-dev-source-2026-11-09/` |
 | 16 | ชื่อ deploy ใน deny คือ `pnpm deploy:prod` แต่ source ให้เปลี่ยนตามระบบ | `source/10` | init เตือนในสรุปให้ปรับ `.claude/settings.json` ตามคำสั่งจริง |
 | 17 | `nextjs.md` มีหัวข้อ "ยังไม่ได้ตัดสิน" (env schema, cache, naming, timezone/พ.ศ., logging/PDPA, git workflow, deployment/migration, lint/format) | `21-rules-nextjs/nextjs.md` | ไม่ตัดสินแทน คัด verbatim |
@@ -20,6 +18,8 @@
 
 | # | เรื่อง | เหตุที่ปิด |
 | --- | --- | --- |
+| 9 | `permissions.allow` ผูกกับ pnpm (`pnpm check:*`, `pnpm test *`, `pnpm build`) แต่บาง stack ไม่ใช้ pnpm | 0.5.0 ย้าย allow ของ pnpm ไปไว้ใน `stack.json` ของแต่ละ stack base เหลือแค่ git กับ `Read(./.env.example)` |
+| 14 | lefthook ผูกกับ pnpm และต้องรัน `pnpm add -D lefthook --allow-build=lefthook` ก่อน `pnpm install` ไม่เช่นนั้น `prepare` fail | 0.5.0 ทุก stack ยังใช้ pnpm (wp-theme, wp-plugin ใช้กับ e2e และ build) ลำดับติดตั้งในสรุปของ init ใช้ได้ทุก stack ถ้ามี stack ที่ไม่มี pnpm ให้เปิดข้อใหม่ |
 | 1 | `source/10` บอกว่า INT ไม่เขียน skill ของตัวเอง แต่ plugin มี 2 skill | 0.4.0 แก้หลักการข้อ 5 ใน `source/10` เป็น "แต่ละโปรเจกต์เก็บเฉพาะมาตรฐานของตัวเอง" |
 | 2 | CLAUDE.md 6 หัวข้อ กับ AGENTS.md ตาม source | Product Owner เลือกตาม source: CLAUDE.md มี `@AGENTS.md` + Subagents + Session |
 | 6 | `source/10` อ้าง "แท็บ Profile" ที่ไม่อยู่ใน source | ใช้ `21-rules-nextjs/nextjs.md` เป็น Profile ของ stack |
