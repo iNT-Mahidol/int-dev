@@ -137,7 +137,7 @@ Session: one fresh session, opus/high (plan/standard override in the rubric). Re
     - Replace Maintain §6 (:109-114) with a 3-line version (lessons + two-mistakes rule, detailed in S16).
   - Done when: these lines have no `ecc`/`ck` and the cycle table names the 5 steps.
   - Check: `sed -n 1,130p source/10-claude-project-standard.md | grep -ci 'ecc\|/ck'` → 0.
-- [ ] **S2 Standard part 2: quality gate, layout, install, continuity, subagents, tokens** (M)
+- [x] **S2 Standard part 2: quality gate, layout, install, continuity, subagents, tokens** (M)
   - Rewrite `source/10` :116-end:
     - Remove the ECC-hook row, `rules/ecc/` in the tree, the ECC install steps, "Plugin ที่ซ้อนกับ ECC" and the ck section.
     - Add: plan-as-hand-off, compaction list, the subagent section (areas 4–5), the token-rules split with `~/.claude/CLAUDE.md`, the Writer/Reviewer line using `int:reviewer`, and the metric without `instinct-status`.
