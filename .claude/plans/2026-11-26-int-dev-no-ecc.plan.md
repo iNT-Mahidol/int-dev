@@ -237,7 +237,7 @@ Session: one fresh session after the M1 merge (or after a Gate 2 approval to con
   - Sources: INT-Classic-Theme-WP `.claude/rules/`, with ECC lines removed (e.g. `rules/wordpress.md:16`).
   - Stack defaults: Check `composer checkpoint`, Test `pnpm e2e:quiet`, Build `pnpm build`; lefthook without eslint; allow `Bash(composer *)`.
   - Check: diff -r; scratch dry run with `style.css` `Theme Name: x` → stack wp-theme detected.
-- [ ] **S12 wp-plugin stack** (M)
+- [x] **S12 wp-plugin stack** (M)
   - `source/25-rules-wp-plugin/`:
     - `security-pii.md`: ABSPATH guard, nonce + `current_user_can`, REST `permission_callback`, `$wpdb->prepare` with `%i`, column allowlist, PII never in `error_log`, hashed IPs, uninstall deletes data only behind opt-in
     - `email.md`: Mailpit in tests, no secrets in logs
