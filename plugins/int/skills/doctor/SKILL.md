@@ -10,6 +10,8 @@ allowed-tools:
   - Bash(diff *)
   - Bash(ls *)
   - Bash(test *)
+  - Bash(wc *)
+  - Bash(grep *)
 ---
 
 # /int:doctor
@@ -24,7 +26,7 @@ allowed-tools:
 
 ### 1. ไฟล์บังคับ
 
-`CLAUDE.md`, `AGENTS.md`, `lefthook.yml`, `.claude/settings.json`, `.claude/rules/int.md`, `.claude/rules/ecc-agents.md`, `.claude/design/DESIGN.md`
+`CLAUDE.md`, `AGENTS.md`, `lefthook.yml`, `.claude/settings.json`, `.claude/rules/int.md`, `.claude/rules/agents.md`, `.claude/design/DESIGN.md`
 
 แต่ละไฟล์ที่ขาดเป็น ❌ วิธีแก้: รัน `/int:init`
 
@@ -39,17 +41,29 @@ allowed-tools:
 | ใน AGENTS.md ใหม่กว่า | ⚠️ | อัปเดต plugin ด้วย `claude plugin update int@int-dev` |
 | ไม่มี หรือยังเป็น `{{VERSION}}` | ❌ | รัน `/int:init` |
 
-### 3. ECC และ superpowers
+### 3. ของเหลือจาก ECC และ superpowers
 
-อ่าน `.claude/settings.json` และ `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/installed_plugins.json`
+รันทีละคำสั่ง (ไฟล์ settings ไม่มีให้ข้ามคำสั่ง `jq` และระบุว่าดูข้อ 1)
 
-| ตรวจ | ไม่ผ่าน | วิธีแก้ |
+```bash
+test -d .claude/rules/ecc
+jq '.enabledPlugins // {} | has("ecc@ecc")' .claude/settings.json
+jq '.extraKnownMarketplaces // {} | has("ecc")' .claude/settings.json
+jq '.env // {} | has("ECC_HOOK_PROFILE")' .claude/settings.json
+jq '[.hooks // {} | .. | .command? // empty | select(test("ck-|ecc"; "i"))]' .claude/settings.json
+grep -niE '\becc\b|/ck\b' CLAUDE.md AGENTS.md
+jq '.enabledPlugins["superpowers@claude-plugins-official"]' .claude/settings.json
+```
+
+| ตรวจ | ไม่ผ่านเมื่อ | ผล |
 | --- | --- | --- |
-| `enabledPlugins["ecc@ecc"]` เป็น `true` | ❌ | ตั้งค่าใน `.claude/settings.json` |
-| มี entry ของ `ecc@ecc` ใน `installed_plugins.json` | ❌ | `claude plugin marketplace add affaan-m/everything-claude-code` แล้ว `claude plugin install ecc@ecc` |
-| `enabledPlugins["superpowers@claude-plugins-official"]` เป็น `false` | ❌ | ตั้งค่าใน `.claude/settings.json` |
-| `env.ECC_HOOK_PROFILE` เป็น `standard` | ❌ | ตั้งค่าใน `.claude/settings.json` |
-| มี `.claude/rules/ecc/common/` | ⚠️ | ติดตั้ง ECC แล้วรัน `/int:init` ซ้ำ |
+| โฟลเดอร์ `.claude/rules/ecc/` | `test -d` สำเร็จ | ❌ |
+| `enabledPlugins["ecc@ecc"]`, `extraKnownMarketplaces.ecc`, `env.ECC_HOOK_PROFILE` | `jq` ตอบ `true` | ❌ ทีละรายการ |
+| hook ที่มี `ck-` หรือ `ecc` | `jq` ไม่ใช่ `[]` | ❌ แสดงคำสั่งที่เจอ |
+| บรรทัด `ecc` หรือ `/ck` ใน CLAUDE.md, AGENTS.md | `grep` เจอบรรทัด | ❌ แสดง `file:line` ไม่เกิน 10 บรรทัด |
+| superpowers | ไม่ใช่ `false` | ❌ วิธีแก้: ตั้ง `"superpowers@claude-plugins-official": false` ใน `.claude/settings.json` |
+
+วิธีแก้ของแถว ECC ทุกแถว: ดูข้อเสนอการย้าย (ยังไม่มีในเวอร์ชันนี้ ให้เอาออกทีละรายการแล้วรัน `/int:init` ซ้ำ)
 
 ### 4. permissions.deny
 
@@ -65,11 +79,7 @@ jq -n --slurpfile tpl "${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/settings.jso
 
 รัน `git rev-parse --git-path hooks/pre-commit` และ `git rev-parse --git-path hooks/pre-push` แล้วอ่านทั้งสองไฟล์ ทั้งคู่มีคำว่า `lefthook` คือ ✅ ถ้าไฟล์ใดไม่มีหรือไม่มีคำนี้เป็น ❌ พร้อมชื่อ hook วิธีแก้: `pnpm add -D lefthook --allow-build=lefthook` ถ้ามี lefthook อยู่แล้วใช้ `pnpm exec lefthook install`
 
-### 6. design-quality
-
-เมื่อ `design: int` เท่านั้น: ถ้ามี `.claude/rules/ecc/web/design-quality.md` เป็น ❌ วิธีแก้: ลบไฟล์นี้ เพราะขัดกับ Corporate Identity กรณี `design: client` แสดง ✅ พร้อมหมายเหตุว่าไม่เกี่ยว
-
-### 7. stack rules
+### 6. stack rules
 
 เมื่อ `stack: nextjs`: เทียบทีละไฟล์ใน `${CLAUDE_PLUGIN_ROOT}/templates/stacks/nextjs/.claude/rules/stack/` ทั้ง 8 ไฟล์
 
@@ -79,7 +89,7 @@ diff -u "${CLAUDE_PLUGIN_ROOT}/templates/stacks/nextjs/.claude/rules/stack/<ไ�
 
 ไฟล์ขาดหรือถูกแก้เป็น ⚠️ แสดง diff ไม่เกิน 10 บรรทัดต่อไฟล์ วิธีแก้: รัน `/int:init` ซ้ำแล้วเลือกทับ กรณี `stack: none` แสดง ✅ พร้อมหมายเหตุว่าไม่เกี่ยว
 
-### 8. plan ที่อนุมัติแล้ว
+### 7. plan ที่อนุมัติแล้ว
 
 หา `.claude/plans/*.plan.md` แล้วอ่านบรรทัดที่ขึ้นต้น `สถานะ:` ของแต่ละไฟล์ แยกช่องด้วย `·`
 
@@ -87,13 +97,29 @@ diff -u "${CLAUDE_PLUGIN_ROOT}/templates/stacks/nextjs/.claude/rules/stack/<ไ�
 
 ไม่มี plan หรือไม่มี plan ที่อนุมัติแล้วแสดง ✅
 
+### 8. ขนาดไฟล์
+
+รัน `wc -c` กับ `CLAUDE.md`, `AGENTS.md` และทุกไฟล์ `.claude/plans/*.plan.md`
+
+| ไฟล์ | เกิน | ผล | วิธีแก้ |
+| --- | --- | --- | --- |
+| `CLAUDE.md` | 2048 ไบต์ | ⚠️ | ตัดบรรทัดที่ Claude ไม่ทำผิดถ้าลบออก |
+| `AGENTS.md` | 8192 ไบต์ | ⚠️ | ตัดให้สั้น กฎที่ต้องเป็นจริงเสมอย้ายไป lefthook หรือ permission |
+| plan แต่ละไฟล์ | 40960 ไบต์ | ⚠️ | ย้ายเนื้อ story ที่เสร็จไป `.claude/plans/completed/<plan>-history.md` เหลือ `- [x] **<ID> <ชื่อ>** → history` |
+
+### 9. รูปแบบบรรทัด story
+
+ในทุกไฟล์ `.claude/plans/*.plan.md` รัน `grep -nE '^\s*- \[[xX]\] *(\*\*|[A-Z][A-Za-z0-9]*-?[A-Za-z0-9]*[0-9]\b|PLAN\b)' <ไฟล์>` เพื่อหาบรรทัด story ที่ติ๊กแล้ว บรรทัดที่ไม่ตรง `^\s*- \[x\] \*\*[A-Za-z0-9-]+\b` เป็น ⚠️ แสดง `file:line` ไม่เกิน 10 บรรทัด วิธีแก้: เขียนเป็น `- [x] **<ID> <ชื่อ>**` เพราะตัว sync จับเฉพาะรูปแบบนี้
+
+ไม่มี plan หรือทุกบรรทัดตรงรูปแบบแสดง ✅
+
 ## รายงาน
 
-แสดงตารางเดียว เรียงตามข้อ 1 ถึง 8 แล้วปิดท้ายด้วยจำนวน ✅ / ⚠️ / ❌
+แสดงตารางเดียว เรียงตามข้อ 1 ถึง 9 แล้วปิดท้ายด้วยจำนวน ✅ / ⚠️ / ❌
 
 ```markdown
 | รายการ | ผล | รายละเอียดและวิธีแก้ |
 | --- | --- | --- |
 ```
 
-ต่อด้วย diff จากข้อ 7 ถ้ามี
+ต่อด้วย diff จากข้อ 6 ถ้ามี
