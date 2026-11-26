@@ -231,7 +231,7 @@ Session: one fresh session after the M1 merge (or after a Gate 2 approval to con
   - All taken from INT-Gateway with project names removed.
   - init: `addon=supabase` (detected from `@supabase/supabase-js`), installed into `.claude/rules/stack/supabase/`.
   - Check: diff -r; dry run in scratch with a supabase package.json → files present.
-- [ ] **S11 wordpress + wp-theme stacks** (M)
+- [x] **S11 wordpress + wp-theme stacks** (M)
   - `source/23-rules-wordpress/` holds wordpress (escaping, i18n, `get_template_part` args), accessibility (WCAG 2.2 P0) and testing (PHPUnit + Brain Monkey, Playwright, 3 viewports 1440/768/390).
   - `source/24-rules-wp-theme/` holds scss-bootstrap.
   - Sources: INT-Classic-Theme-WP `.claude/rules/`, with ECC lines removed (e.g. `rules/wordpress.md:16`).
