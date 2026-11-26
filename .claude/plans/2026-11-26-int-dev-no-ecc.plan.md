@@ -170,7 +170,7 @@ Session: one fresh session, opus/high (plan/standard override in the rubric). Re
   - AGENTS.md: drop the `ecc:` header line; Workflow points to `rules/int.md` + the tick rule.
   - Add `.claude/plans/completed/.gitkeep`.
   - Check: `jq -e '.enabledPlugins|has("ecc@ecc")|not' plugins/int/templates/base/.claude/settings.json`; `jq -r '.permissions.deny[]' … | grep -c 'Edit\|Write'` ≥ 6; `wc -c` CLAUDE.md < 1200.
-- [ ] **S6 /int:init without ECC** (M)
+- [x] **S6 /int:init without ECC** (M)
   - Delete §5 and every `ECC`/`ECC_VERSION` mention (:16, :58-85, :126-127).
   - Drop summary steps 4–5 (:192-193).
   - Copy `templates/base/.claude/plans/completed/`.
