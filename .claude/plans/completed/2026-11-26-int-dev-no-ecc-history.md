@@ -151,3 +151,10 @@ Moved verbatim from `.claude/plans/2026-11-26-int-dev-no-ecc.plan.md`.
   - `source/10` §6 expanded.
   - Add the two-mistakes rule to `rules/int.md` as Gate 1 Q3 decides.
   - Check: validate; grep `learn\|evolve\|refactor-clean` → 0 outside history.
+
+- [x] **S17 Housekeeping M2** (S)
+  - Add a stacks table to README.
+  - Update OPEN-QUESTIONS #9, #14.
+  - Bump `plugin.json` to 0.5.0 + CHANGELOG.
+  - Repo `CLAUDE.md` Verify: one `diff -r` line per stack.
+  - Check: validate both; every `diff -r` empty; the plan file is slimmed (finished bodies → `.claude/plans/completed/2026-11-26-int-dev-no-ecc-history.md`).

@@ -151,12 +151,7 @@ Session: one fresh session after the M1 merge (or after a Gate 2 approval to con
 - [x] **S14 init detection + per-stack defaults, doctor wrong-stack** → history
 - [x] **S15 Safe migration for existing ECC repos** → history
 - [x] **S16 Maintain: lessons** → history
-- [ ] **S17 Housekeeping M2** (S)
-  - Add a stacks table to README.
-  - Update OPEN-QUESTIONS #9, #14.
-  - Bump `plugin.json` to 0.5.0 + CHANGELOG.
-  - Repo `CLAUDE.md` Verify: one `diff -r` line per stack.
-  - Check: validate both; every `diff -r` empty; the plan file is slimmed (finished bodies → `.claude/plans/completed/2026-11-26-int-dev-no-ecc-history.md`).
+- [x] **S17 Housekeeping M2** → history
 - [ ] **G2-M2** Gate 2: หม่อน reads the findings + the dry-run output; then "merge".
 
 ## ตัดสินใจเอง (technical, decided)
