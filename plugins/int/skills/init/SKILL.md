@@ -1,7 +1,7 @@
 ---
 description: วางไฟล์มาตรฐาน INT ลงในโปรเจกต์ปัจจุบัน ถามก่อนทับไฟล์ที่ต่างจากเดิมทุกไฟล์
 disable-model-invocation: true
-argument-hint: "[stack=nextjs|wp-theme|wp-plugin|event-landing|none] [addon=supabase] [design=int|client]"
+argument-hint: "[migrate] [stack=nextjs|wp-theme|wp-plugin|event-landing|none] [addon=supabase] [design=int|client]"
 ---
 
 # /int:init
@@ -18,6 +18,26 @@ argument-hint: "[stack=nextjs|wp-theme|wp-plugin|event-landing|none] [addon=supa
 ## 1. ตรวจ git repo
 
 รัน `git rev-parse --show-toplevel` ถ้าไม่สำเร็จให้แจ้งว่า "ต้องรันใน git repo" แล้วหยุด ผลลัพธ์คือ `ROOT`
+
+## โหมด migrate (ย้ายออกจาก ECC)
+
+ทำเมื่ออาร์กิวเมนต์มี `migrate` แล้วจบที่หัวข้อนี้ ไม่ทำข้อ 2–7
+
+1. รัน `git rev-parse --abbrev-ref HEAD` ถ้าเป็น `main` หรือ `master` ให้แจ้งว่า "สร้าง branch ก่อน: `git switch -c chore/int-no-ecc`" แล้วหยุด ห้ามสร้าง branch เอง
+2. เก็บผล `git status --porcelain` ไว้เทียบตอนจบ และสร้าง `STAGE="$(mktemp -d)"`
+3. อ่าน `${CLAUDE_PLUGIN_ROOT}/skills/doctor/SKILL.md` แล้วทำข้อ 3 กับ "ข้อเสนอการย้าย" ตามนั้นเพื่อได้รายการ action ถ้าคำสั่งถูกบล็อกให้อ่านไฟล์แทนตามที่ doctor บอก ไม่มี action ให้แจ้งว่า "ไม่มีของเหลือจาก ECC" แล้วหยุด
+4. ทำทีละ action ตามลำดับ ก่อนทำแต่ละ action แสดงสิ่งที่จะเปลี่ยนแล้วถาม "ทำ" หรือ "ข้าม" ตามกติกาการถามไฟล์ `DIFF` ในข้อ 6
+
+| action | preview | วิธีทำ |
+| --- | --- | --- |
+| ลบ (ข้อเสนอข้อ 1, 2, 4, 5) | รายชื่อไฟล์จาก `git ls-files <path>` | `git rm` เท่านั้น ห้ามใช้ `rm` ห้ามลบ path ที่ไม่อยู่ในข้อเสนอ |
+| `agents.md` (ข้อ 2) | ไฟล์ใหม่ | `cp "${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/rules/agents.md" .claude/rules/agents.md` เมื่อยังไม่มีไฟล์ |
+| settings (ข้อ 3) | `diff -u .claude/settings.json "$STAGE/settings.json"` | เขียนผล `jq` ลง `$STAGE/settings.json` ผ่าน `jq -e .` แล้วจึง `cp` ทับ ถ้า `jq` ถูกบล็อก ให้ใช้ Edit ลบ key และ hook entry เดียวกันใน `.claude/settings.json` แล้ว Read ตรวจว่า JSON ยังถูกต้อง ถ้า Edit ก็ถูกบล็อก ให้ข้ามและบอก key ที่ต้องลบให้ผู้ใช้แก้เอง |
+| บรรทัดใน CLAUDE.md, AGENTS.md (ข้อ 6) | `diff -u <ไฟล์> "$STAGE/<ไฟล์>"` | หนึ่งไฟล์ถามครั้งเดียว คัดไฟล์ไป `$STAGE` ลบบรรทัดที่เจอจากล่างขึ้นบน (`sed -i '<n>d'`) แล้วจึง `cp` กลับ ถ้าลบแล้วประโยคขาดความหมาย ให้เสนอข้อความใหม่ที่ไม่อ้าง ECC แทนการลบ |
+| ไฟล์ของ repo ที่อ้าง ECC (ข้อ 7) | รายชื่อไฟล์ | แสดงเท่านั้น ไม่แก้ |
+
+5. ห้าม commit และห้ามแก้ไฟล์นอกตารางข้างบน
+6. จบด้วยการทำ `/int:doctor` ทุกข้อตามไฟล์ doctor แล้วแสดงตารางของ doctor, `git status --porcelain` ก่อนและหลัง และขั้นต่อไปของผู้ใช้: ตรวจ `git diff`, รัน `/int:init` เพื่ออัปเดตไฟล์มาตรฐานที่ยังต่าง, commit เอง
 
 ## 2. รับ stack และ design
 

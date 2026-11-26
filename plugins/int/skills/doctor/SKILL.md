@@ -18,6 +18,8 @@ allowed-tools:
 
 **ห้ามแก้ไฟล์ใดๆ** ห้ามใช้ Write หรือ Edit ห้ามรันคำสั่งที่เปลี่ยนสถานะ และห้ามอ่าน `.env` รันทีละคำสั่ง ไม่ใช้ pipe หรือ `&&`
 
+ถ้าคำสั่ง Bash ถูก hook หรือ permission บล็อก ห้ามลองซ้ำ ให้ใช้ Read, Grep หรือ Glob อ่านไฟล์แทน (เช่นอ่าน `.claude/settings.json` แล้วดูค่าเอง) และเขียนในช่องรายละเอียดว่า "ตรวจด้วยการอ่านไฟล์ เพราะคำสั่งถูกบล็อก"
+
 รัน `git rev-parse --show-toplevel` ถ้าไม่สำเร็จให้แจ้งว่า "ต้องรันใน git repo" แล้วหยุด ทุก path ด้านล่างนับจากรากของ repo
 
 อ่าน `AGENTS.md` เอาค่า `int-dev:`, `stack:` และ `design:` จากส่วนบนของไฟล์ ถ้าไม่มี AGENTS.md ให้ถือว่าไม่ทราบค่า และแสดงข้อที่ต้องใช้ค่านั้นเป็น ⚠️
@@ -48,24 +50,49 @@ allowed-tools:
 ```bash
 test -d .claude/rules/ecc
 test -f .claude/rules/ecc-agents.md
+test -d .claude/ecc
+test -d .claude/ck
 jq '.enabledPlugins // {} | has("ecc@ecc")' .claude/settings.json
 jq '.extraKnownMarketplaces // {} | has("ecc")' .claude/settings.json
 jq '.env // {} | has("ECC_HOOK_PROFILE")' .claude/settings.json
-jq '[.hooks // {} | .. | .command? // empty | select(test("\\bck-|\\becc\\b"; "i"))]' .claude/settings.json
+jq '[.hooks // {} | .. | .command? // empty | select(test("\\bck-|\\becc\\b|/ck\\b"; "i"))]' .claude/settings.json
 grep -niE '\becc\b|/ck\b' CLAUDE.md AGENTS.md
 jq '.enabledPlugins["superpowers@claude-plugins-official"]' .claude/settings.json
+jq '.enabledPlugins["int@int-dev"]' .claude/settings.json
 ```
+
+แล้วใช้ Glob หา `.claude/hooks/ck-*` และ `.claude/hooks/*ecc*`
 
 | ตรวจ | ไม่ผ่านเมื่อ | ผล |
 | --- | --- | --- |
 | โฟลเดอร์ `.claude/rules/ecc/` | `test -d` สำเร็จ | ❌ |
 | ไฟล์ `.claude/rules/ecc-agents.md` (จาก 0.3.0) | `test -f` สำเร็จ | ❌ วิธีแก้: ลบไฟล์ แทนด้วย `.claude/rules/agents.md` |
+| โฟลเดอร์ `.claude/ecc/` (install state) หรือ `.claude/ck/` | `test -d` สำเร็จ | ❌ ทีละโฟลเดอร์ |
+| ไฟล์ hook ของ ck หรือ ECC ใน `.claude/hooks/` | Glob เจอไฟล์ | ❌ แสดงชื่อไฟล์ |
 | `enabledPlugins["ecc@ecc"]`, `extraKnownMarketplaces.ecc`, `env.ECC_HOOK_PROFILE` | `jq` ตอบ `true` | ❌ ทีละรายการ |
-| hook ที่มีคำ `ck-` หรือ `ecc` (ไม่นับ `check-` เป็นต้น) | `jq` ไม่ใช่ `[]` | ❌ แสดงคำสั่งที่เจอ |
+| hook ที่มีคำ `ck-`, `/ck` หรือ `ecc` (ไม่นับ `check-` เป็นต้น) | `jq` ไม่ใช่ `[]` | ❌ แสดงคำสั่งที่เจอ |
 | บรรทัด `ecc` หรือ `/ck` ใน CLAUDE.md, AGENTS.md | `grep` เจอบรรทัด | ❌ แสดง `file:line` ไม่เกิน 10 บรรทัด |
+| `int@int-dev` | เป็น `false` | ❌ วิธีแก้: ตั้ง `"int@int-dev": true` |
 | superpowers | ไม่ใช่ `false` | ❌ วิธีแก้: ตั้ง `"superpowers@claude-plugins-official": false` ใน `.claude/settings.json` |
 
-วิธีแก้ของแถว ECC ทุกแถว: ดูข้อเสนอการย้าย (ยังไม่มีในเวอร์ชันนี้ ให้เอาออกทีละรายการแล้วรัน `/int:init` ซ้ำ)
+วิธีแก้ของแถว ECC และ ck ทุกแถว: ดู "ข้อเสนอการย้าย" ท้ายรายงาน แล้วรัน `/int:init migrate` บน branch ที่สร้างเอง
+
+### ข้อเสนอการย้าย
+
+ทำเมื่อข้อ 3 มี ❌ ของ ECC หรือ ck อย่างน้อยหนึ่งแถว เขียนเป็นรายการคำสั่งจริงที่ `/int:init migrate` จะทำ ห้ามทำเอง ใส่เฉพาะข้อที่เจอ
+
+1. `git rm -r -q .claude/rules/ecc`
+2. `git rm -q .claude/rules/ecc-agents.md` แล้ววาง `.claude/rules/agents.md` จาก template (ถ้ายังไม่มี)
+3. `.claude/settings.json`: ลบ key ที่เจอ ลบ hook entry ที่ `command` ตรง `\bck-|\becc\b|/ck\b` และตั้ง `int@int-dev` เป็น `true` ด้วยคำสั่งนี้ (ลบ `env` ที่ว่าง และกลุ่ม hook ที่ว่างด้วย)
+
+```bash
+jq 'del(.enabledPlugins["ecc@ecc"], .extraKnownMarketplaces.ecc, .env.ECC_HOOK_PROFILE) | if .env == {} then del(.env) else . end | .enabledPlugins["int@int-dev"] = true | if .hooks then .hooks |= (with_entries(.value |= (map(.hooks |= map(select((.command // "") | test("\\bck-|\\becc\\b|/ck\\b"; "i") | not))) | map(select(.hooks | length > 0)))) | with_entries(select(.value | length > 0))) else . end' .claude/settings.json
+```
+
+4. ไฟล์ hook ของ ck หรือ ECC ที่ Glob เจอ: `git rm -q <ไฟล์>` ทีละไฟล์
+5. `.claude/ecc/`, `.claude/ck/`: ถ้า `git ls-files <โฟลเดอร์>` มีไฟล์ใช้ `git rm -r -q <โฟลเดอร์>` ถ้าไม่มี (ไม่ได้ track) ให้เขียนว่า "ลบเองถ้าไม่ใช้แล้ว"
+6. บรรทัดใน CLAUDE.md และ AGENTS.md ที่ grep เจอ: `file:line` พร้อมข้อความเดิม เสนอให้ลบบรรทัดหรือเขียนใหม่โดยไม่อ้าง ECC หรือ ck
+7. ไฟล์ของ repo ที่ยังอ้าง ECC หรือ ck: ใช้ Grep หา `\becc\b|/ck\b` (ไม่สนตัวพิมพ์) ใน `.claude/` ยกเว้น `.claude/rules/ecc/`, `.claude/plans/`, `.claude/prds/`, `.claude/ck/` และไฟล์ที่อยู่ในข้อ 1–6 แล้ว แสดงเป็นรายชื่อไฟล์เท่านั้น ไม่แก้อัตโนมัติ
 
 ### 4. permissions.deny
 
@@ -146,4 +173,4 @@ ls astro.config.*
 | --- | --- | --- |
 ```
 
-ต่อด้วย diff จากข้อ 6 ถ้ามี
+ต่อด้วย diff จากข้อ 6 ถ้ามี และข้อเสนอการย้ายถ้ามี
