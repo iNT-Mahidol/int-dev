@@ -20,5 +20,5 @@ paths:
 - ตาราง: @tanstack/react-table v8, กราฟ: Recharts ผ่าน shadcn charts, rich text: Lexical ใน shared/rich-text/
 - Zustand ใช้เมื่อ state ข้ามหลาย component จริงเท่านั้น
 
-Review: หน้าจอใหม่หรือ component ที่มีการโต้ตอบ (ฟอร์ม, dialog, menu) = เรียก a11y-architect ตอน review
+Review: หน้าจอใหม่หรือ component ที่มีการโต้ตอบ (ฟอร์ม, dialog, menu) = `int:reviewer` ตรวจ a11y ด้วย (label, ใช้ keyboard ได้, focus, contrast) งาน S ที่ไม่มี review ให้ session หลักตรวจเอง
 บังคับด้วย: pnpm check:design-tokens, pnpm check:datetime-format (ตำแหน่ง component ยังไม่มี check)

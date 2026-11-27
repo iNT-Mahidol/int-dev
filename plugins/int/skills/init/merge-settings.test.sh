@@ -43,7 +43,7 @@ check "stack allow added" "jq -e '.permissions.allow | index([\"Bash(pnpm check:
 check "duplicate allow not repeated" "jq -e '[.permissions.allow[] | select(. == \"Bash(git status)\")] | length == 1' '$o' >/dev/null"
 check "every project rule still there" "jq -e --slurpfile p '$p' '(\$p[0].permissions.allow - .permissions.allow) == [] and (\$p[0].permissions.deny - .permissions.deny) == []' '$o' >/dev/null"
 check "every template rule added" "jq -e --slurpfile t '$t' '(\$t[0].permissions.allow - .permissions.allow) == [] and (\$t[0].permissions.deny - .permissions.deny) == []' '$o' >/dev/null"
-check "project deny first, template deny appended" "jq -e '.permissions.deny[0:3] == [\"Edit(./.claude/settings.json)\", \"Bash(rm -rf *)\", \"Read(./.env)\"]' '$o' >/dev/null"
+check "project deny first, template deny appended" "jq -e '.permissions.deny[0:3] == [\"Edit(./.claude/settings.json)\", \"Bash(rm -rf *)\", \"Read(**/.env)\"]' '$o' >/dev/null"
 check "allow/deny conflict warned" "grep -qF 'WARN conflict Bash(git push --force *)' '$tmp/warn.txt'"
 check "ECC plugin warned, not removed" "grep -qF 'WARN ecc enabledPlugins.ecc@ecc' '$tmp/warn.txt' && jq -e '.enabledPlugins[\"ecc@ecc\"] == true' '$o' >/dev/null"
 check "ECC marketplace + env warned, not removed" "grep -qF 'WARN ecc extraKnownMarketplaces.ecc' '$tmp/warn.txt' && grep -qF 'WARN ecc env.ECC_HOOK_PROFILE' '$tmp/warn.txt' && jq -e '.extraKnownMarketplaces.ecc and .env.ECC_HOOK_PROFILE' '$o' >/dev/null"
@@ -68,7 +68,7 @@ echo '{"permissions":{"allow":"Bash(make x)"}}' > "$tmp/strallow.json"
 check "non-array allow rejected with the real reason" "! bash '$merge' '$tmp/strallow.json' '$t' >/dev/null 2>'$tmp/err.txt' && grep -q 'not an array' '$tmp/err.txt'"
 
 # write-denied detection: each rule alone must warn
-for r in 'Edit' 'MultiEdit' 'Edit(/.claude/**)' 'Edit(.claude/*)' 'Edit(**/*.json)' 'Write(**)' 'Bash(cp *)' 'Bash(*)'; do
+for r in 'Edit' 'MultiEdit' 'Edit(/.claude/**)' 'Edit(.claude/*)' 'Edit(**/*.json)' 'Edit(**/settings.*)' 'Edit(**/.*)' 'Edit(**/.claude/)' 'Edit(**/*.{json,md})' 'Edit(**/[ab.txt)' 'Write(**)' 'Edit(*)' 'Bash(cp *)' 'Bash(*)'; do
   jq -n --arg r "$r" '{permissions:{deny:[$r]}}' > "$tmp/deny.json"
   bash "$merge" "$tmp/deny.json" "$t" > /dev/null 2> "$tmp/w.txt"
   check "write-denied warned for $r" "grep -qF 'WARN write-denied $r [' '$tmp/w.txt'"
@@ -83,6 +83,18 @@ echo '{"permissions":{"deny":["Edit(./.claude/settings.json)"]}}' > "$tmp/local.
 bash "$merge" "$tmp/stddeny.json" "$t" "$tmp/local.json" "$tmp/nope.json" > /dev/null 2> "$tmp/w.txt"
 check "deny in another settings file warned, missing file skipped" "grep -qF \"WARN write-denied Edit(./.claude/settings.json) [$tmp/local.json]\" '$tmp/w.txt'"
 check "broken other settings file rejected" "! bash '$merge' '$tmp/stddeny.json' '$t' '$tmp/broken.json' >/dev/null 2>&1"
+
+# old standard denied Read(./.env.*), which also blocks .env.example: kept (never drop), warned
+for r in 'Read(./.env.*)' 'Edit(./.env.*)' 'Read(.env*)' 'Read(**/.env.*)' 'Read(./**/.env*)' 'Write(./.env.**)'; do
+  jq -n --arg r "$r" '{permissions:{deny:[$r]}}' > "$tmp/legacy.json"
+  bash "$merge" "$tmp/legacy.json" "$t" > "$tmp/leg.json" 2> "$tmp/w.txt"
+  check "legacy $r kept and warned" "grep -qF 'WARN env-example $r:' '$tmp/w.txt' && jq -e --arg r '$r' '.permissions.deny | index([\$r])' '$tmp/leg.json' >/dev/null"
+done
+bash "$merge" "$tmp/stddeny.json" "$t" > /dev/null 2> "$tmp/w.txt"
+check "template's per-name env denies not warned as legacy" "! grep -q 'env-example' '$tmp/w.txt'"
+echo '{"permissions":{"deny":["Edit(**/.env)","Edit(**/*.env)","Edit(**/secrets/**)"]}}' > "$tmp/envdeny.json"
+bash "$merge" "$tmp/envdeny.json" "$t" > /dev/null 2> "$tmp/w.txt"
+check "Edit(**/.env)-style denies not flagged write-denied" "! grep -q 'write-denied' '$tmp/w.txt'"
 
 echo '{"permissions":{"allow":["Bash(make x)"]}}' > "$tmp/minimal.json"
 bash "$merge" "$tmp/minimal.json" "$t" > "$tmp/min.json" 2> "$tmp/warn3.txt"

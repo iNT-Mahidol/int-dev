@@ -233,10 +233,23 @@ subagent ของ INT (`int:reviewer`, `int:security-reviewer`, `int:screenshot
   "permissions": {
     "allow": ["Read(./.env.example)", "Bash(git status)", "Bash(git diff *)", "Bash(git log *)"],
     "deny": [
-      "Read(./.env)", "Read(./.env.*)", "Read(./secrets/**)",
-      "Edit(./.env)", "Edit(./.env.*)", "Edit(./secrets/**)",
+      "Read(**/.env)", "Read(**/*.env)", "Read(**/.env.local*)", "Read(**/.env.*.local)", "Read(**/.env.dev*)", "Read(**/.env.test*)",
+      "Read(**/.env.stag*)", "Read(**/.env.prod*)", "Read(**/.env.uat*)", "Read(**/.env.qa*)", "Read(**/.env.ci*)", "Read(**/.env.preview*)",
+      "Read(**/.env.sit*)", "Read(**/.env.docker*)", "Read(**/.env.e2e*)", "Read(**/.env.live*)", "Read(**/.env.beta*)", "Read(**/.env.demo*)",
+      "Read(**/.env.sandbox*)", "Read(**/.env.bak*)", "Read(**/.env.backup*)", "Read(**/.env.old*)", "Read(**/.env.orig*)", "Read(**/.env.save*)",
+      "Read(**/.env.copy*)", "Read(**/.env.tmp*)", "Read(**/.env.temp*)", "Read(**/.env~)", "Read(**/.env.secret*)", "Read(**/.env.example.*)",
+      "Read(**/.env.keys)", "Read(**/.env.vault)", "Read(**/.env.me)", "Read(**/.env-*)", "Read(**/.env_*)", "Read(**/.envrc)",
+      "Read(**/secrets/**)",
+      "Edit(**/.env)", "Edit(**/*.env)", "Edit(**/.env.local*)", "Edit(**/.env.*.local)", "Edit(**/.env.dev*)", "Edit(**/.env.test*)",
+      "Edit(**/.env.stag*)", "Edit(**/.env.prod*)", "Edit(**/.env.uat*)", "Edit(**/.env.qa*)", "Edit(**/.env.ci*)", "Edit(**/.env.preview*)",
+      "Edit(**/.env.sit*)", "Edit(**/.env.docker*)", "Edit(**/.env.e2e*)", "Edit(**/.env.live*)", "Edit(**/.env.beta*)", "Edit(**/.env.demo*)",
+      "Edit(**/.env.sandbox*)", "Edit(**/.env.bak*)", "Edit(**/.env.backup*)", "Edit(**/.env.old*)", "Edit(**/.env.orig*)", "Edit(**/.env.save*)",
+      "Edit(**/.env.copy*)", "Edit(**/.env.tmp*)", "Edit(**/.env.temp*)", "Edit(**/.env~)", "Edit(**/.env.secret*)", "Edit(**/.env.example.*)",
+      "Edit(**/.env.keys)", "Edit(**/.env.vault)", "Edit(**/.env.me)", "Edit(**/.env-*)", "Edit(**/.env_*)", "Edit(**/.envrc)",
+      "Edit(**/secrets/**)",
       "Bash(git commit --no-verify *)", "Bash(git commit -n *)", "Bash(git push --no-verify *)",
       "Bash(git push * main)", "Bash(git push --force *)", "Bash(git push -f *)", "Bash(git reset --hard *)",
+      "Bash(git diff *--output*)", "Bash(git log *--output*)", "Bash(git diff *--no-index*)",
       "Bash(pnpm deploy:prod *)"
     ]
   }
