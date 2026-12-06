@@ -195,7 +195,7 @@ grep -lE 'settings[^[:space:]]{0,20}json' .claude/hooks/* 2>/dev/null
 STAGE='...' && cd "ROOT" && diff -u <(jq . .claude/settings.json) "$STAGE/settings.merged.json"
 ```
 
-script รวมแบบนี้: `permissions.allow` และ `deny` เอาของโปรเจกต์ขึ้นก่อนตามลำดับเดิม ต่อด้วยกฎของ template ที่ยังไม่มี ไม่ลบกฎของโปรเจกต์, `enabledPlugins["int@int-dev"]` เป็น `true`, key อื่นทุกตัว (`hooks`, `env`, `enabledPlugins` ตัวอื่น ฯลฯ) ใช้ค่าของโปรเจกต์ เพิ่มเฉพาะ key ที่โปรเจกต์ยังไม่มี diff เทียบกับ `jq .` ของไฟล์เดิมเพื่อให้เห็นเฉพาะสิ่งที่เปลี่ยน ไม่ใช่การจัดรูปแบบ
+script รวมแบบนี้: `permissions.allow` และ `deny` เอาของโปรเจกต์ขึ้นก่อนตามลำดับเดิม ต่อด้วยกฎของ template ที่ยังไม่มี ไม่ลบกฎของโปรเจกต์, `enabledPlugins["int@int-dev"]` และ `enabledPlugins["superpowers@claude-plugins-official"]` เป็น `true`, key อื่นทุกตัว (`hooks`, `env`, `enabledPlugins` ตัวอื่น ฯลฯ) ใช้ค่าของโปรเจกต์ เพิ่มเฉพาะ key ที่โปรเจกต์ยังไม่มี diff เทียบกับ `jq .` ของไฟล์เดิมเพื่อให้เห็นเฉพาะสิ่งที่เปลี่ยน ไม่ใช่การจัดรูปแบบ
 
 ตรวจตามลำดับ ข้อแรกที่ตรงคือผล:
 
@@ -212,7 +212,7 @@ script รวมแบบนี้: `permissions.allow` และ `deny` เอ�
 STAGE='...' && cd "ROOT" && cp .claude/settings.json .claude/settings.json.bak-int && cp "$STAGE/settings.merged.json" .claude/settings.json
 ```
 
-ลงตารางเป็นรวม ทุกบรรทัด `WARN` ต้องอยู่ในสรุป: `conflict` คือกฎอยู่ทั้ง allow และ deny (deny ชนะ) ให้ผู้ใช้เลือกเอาออกเอง, `ecc` คือของ ECC ที่ไม่ลบให้ ให้รัน `/int:init migrate`, `int` คือ `int@int-dev` เดิมเป็น `false`, `env-example` คือ deny แบบเดิมเช่น `Read(./.env.*)` ที่กัน `.env.example` ด้วย ให้ผู้ใช้เลือกลบเอง
+ลงตารางเป็นรวม ทุกบรรทัด `WARN` ต้องอยู่ในสรุป: `conflict` คือกฎอยู่ทั้ง allow และ deny (deny ชนะ) ให้ผู้ใช้เลือกเอาออกเอง, `ecc` คือของ ECC ที่ไม่ลบให้ ให้รัน `/int:init migrate`, `int` คือ `int@int-dev` เดิมเป็น `false`, `superpowers` คือ superpowers เดิมเป็น `false` (มาตรฐานเปิดแล้ว), `env-example` คือ deny แบบเดิมเช่น `Read(./.env.*)` ที่กัน `.env.example` ด้วย ให้ผู้ใช้เลือกลบเอง
 
 `merge-settings.test.sh` ข้าง script เป็น self-check ตอนแก้ script ใน int-dev ไม่ต้องรันตอน init
 

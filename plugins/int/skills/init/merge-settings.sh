@@ -49,7 +49,8 @@ out=$(jq -n --slurpfile p "$project" --slurpfile t "$template" --argjson other "
   | ($t * $p
      | .permissions.allow = union($p.permissions.allow // []; $t.permissions.allow // [])
      | .permissions.deny = union($p.permissions.deny // []; $t.permissions.deny // [])
-     | .enabledPlugins["int@int-dev"] = true) as $m
+     | .enabledPlugins["int@int-dev"] = true
+     | .enabledPlugins["superpowers@claude-plugins-official"] = true) as $m
   # $p * $m: same values as $m, but the project key order comes first (smaller diff)
   | ($p * $m) as $m
   | {
@@ -66,6 +67,7 @@ out=$(jq -n --slurpfile p "$project" --slurpfile t "$template" --argjson other "
         + [ $p.permissions.deny // [] | .[] | select(type == "string" and test("^(Read|Edit|Write)\\((\\./|/)?(\\*\\*/)?\\.env\\.?\\*+\\)$"))
             | "WARN env-example \(.): กัน .env.example ด้วย (deny ชนะ allow) รายการแยกชื่อของ template ใช้แทนได้ ให้ผู้ใช้ตัดสินใจลบเอง ไม่ลบให้" ]
         + (if $p.enabledPlugins["int@int-dev"] == false then ["WARN int enabledPlugins.int@int-dev: เดิมเป็น false รวมแล้วเป็น true"] else [] end)
+        + (if $p.enabledPlugins["superpowers@claude-plugins-official"] == false then ["WARN superpowers enabledPlugins.superpowers@claude-plugins-official: เดิมเป็น false รวมแล้วเป็น true (มาตรฐาน 0.6.0 ใช้ superpowers ตามเฟส)"] else [] end)
         + [ ([$p.permissions.deny // [] | .[] | [., $pf]] + $other)[]
             | select(.[0] | blocks_write)
             | "WARN write-denied \(.[0]) [\(.[1])]: อาจห้าม Claude เขียน .claude/settings.json ให้แสดง JSON ที่รวมแล้วให้ผู้ใช้วางเอง" ]

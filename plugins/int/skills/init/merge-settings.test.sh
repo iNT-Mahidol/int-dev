@@ -20,7 +20,7 @@ cat > "$tmp/project.json" <<'JSON'
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "extraKnownMarketplaces": { "ecc": { "source": { "source": "github", "repo": "affaan-m/everything-claude-code" } } },
-  "enabledPlugins": { "ecc@ecc": true, "int@int-dev": false, "superpowers@claude-plugins-official": true },
+  "enabledPlugins": { "ecc@ecc": true, "int@int-dev": false, "superpowers@claude-plugins-official": false },
   "env": { "ECC_HOOK_PROFILE": "standard", "FOO": "1" },
   "sandbox": { "enabled": true },
   "permissions": {
@@ -49,7 +49,7 @@ check "ECC plugin warned, not removed" "grep -qF 'WARN ecc enabledPlugins.ecc@ec
 check "ECC marketplace + env warned, not removed" "grep -qF 'WARN ecc extraKnownMarketplaces.ecc' '$tmp/warn.txt' && grep -qF 'WARN ecc env.ECC_HOOK_PROFILE' '$tmp/warn.txt' && jq -e '.extraKnownMarketplaces.ecc and .env.ECC_HOOK_PROFILE' '$o' >/dev/null"
 check "int-dev marketplace added beside ecc" "jq -e '.extraKnownMarketplaces[\"int-dev\"].source.repo == \"iNT-Mahidol/int-dev\"' '$o' >/dev/null"
 check "int@int-dev set true, false warned" "jq -e '.enabledPlugins[\"int@int-dev\"] == true' '$o' >/dev/null && grep -qF 'WARN int' '$tmp/warn.txt'"
-check "project superpowers=true not flipped" "jq -e '.enabledPlugins[\"superpowers@claude-plugins-official\"] == true' '$o' >/dev/null"
+check "superpowers set true, false warned" "jq -e '.enabledPlugins[\"superpowers@claude-plugins-official\"] == true' '$o' >/dev/null && grep -qF 'WARN superpowers' '$tmp/warn.txt'"
 check "write-denied warned" "grep -qF 'WARN write-denied Edit(./.claude/settings.json)' '$tmp/warn.txt'"
 check "project key order kept" "[ \"\$(jq -c keys_unsorted '$o')\" = \"\$(jq -c keys_unsorted '$p')\" ]"
 
