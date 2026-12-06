@@ -2,7 +2,7 @@
 
 ## หลักการ
 
-มาตรฐานนี้กำหนดว่าทุกระบบของ INT พัฒนาด้วย Claude Code อย่างไร **SDLC ตาม AI-Native SDLC Playbook ของ Anthropic เป็นกระบวนการ** ที่บอกว่าต้องผ่านด่านไหน ส่งมอบอะไร และใครอนุมัติ ส่วน **งานประจำวันเดินตาม 5 ขั้น Plan → TDD → Review → Verify → Commit** plugin `int` ส่งไฟล์กติกาไม่กี่ไฟล์และ subagent 3 ตัวให้ทุก repo INT ดูแลแค่ไฟล์เหล่านี้
+มาตรฐานนี้กำหนดว่าทุกระบบของ INT พัฒนาด้วย Claude Code อย่างไร **SDLC ตาม AI-Native SDLC Playbook ของ Anthropic เป็นกระบวนการ** ที่บอกว่าต้องผ่านด่านไหน ส่งมอบอะไร และใครอนุมัติ ส่วน **งานประจำวันเดินตาม 5 ขั้น Plan → TDD → Review → Verify → Commit** plugin `int` ส่งไฟล์กติกาไม่กี่ไฟล์, agent 2 ตัวที่เขียนเอง (`db-reviewer`, `a11y-reviewer`) และ `int:screenshot-verdict` ให้ทุก repo INT ส่วนเครื่องมือแต่ละขั้นใช้ superpowers และคำสั่งที่มากับ Claude Code (`/code-review`, `/security-review`)
 
 1. **ทุกระยะจบด้วย artifact ที่ commit ลง git** ระยะถัดไปเริ่มจากการอ่าน artifact นั้น ห่วงโซ่ของ commit คือ audit trail ว่าใครขออะไร agent ทำอะไร และใครอนุมัติ
 2. **คนยืนอยู่เหนือวงจร** คนเป็นผู้เริ่ม กำกับ และอนุมัติที่ gate ส่วนงานระหว่าง gate ให้ agent ทำ
@@ -20,11 +20,11 @@
 | --- | --- | --- | --- |
 | 1. Plan | ทวน requirement แตก story ประเมินความเสี่ยง | plan ใน `.claude/plans/` (งาน M อยู่ในแชทได้) | Gate 1: Product Owner อนุมัติ plan |
 | 2. TDD | เขียน test ที่ fail ก่อน แล้วเขียนโค้ดให้ผ่าน | test, โค้ด | ไม่มี gate ใหม่ ทำตาม plan ที่ผ่าน Gate 1 |
-| 3. Review | reviewer ที่ context สะอาดอ่าน diff | findings ของ reviewer | แก้ CRITICAL และ HIGH ก่อน Gate 2 |
+| 3. Review | `/code-review` ใน context สะอาดอ่าน diff | findings ของ reviewer | แก้ Important ก่อน Gate 2 |
 | 4. Verify | รันคำสั่ง Check, Test, Build จริง | ผลรันจริงที่ยกมาในรายงาน | Gate 2: Product Owner อ่าน findings และผลรันจริง |
 | 5. Commit | commit ทีละ story บน branch แล้วติ๊ก story ใน plan | commit ที่มี story id | merge เมื่อ Product Owner พูดว่า "merge" เท่านั้น |
 
-**บทบาท:** หม่อนเป็น Product Owner ของทุกระบบ ผู้ขอระบบยืนยันว่าหัวข้อ Requirements ของ plan ตรงกับที่ต้องการก่อน Product Owner อนุมัติที่ Gate 1 เมื่อ Product Owner เป็นผู้พัฒนาด้วย ให้ git hook และ `int:reviewer` เป็นผู้ตรวจที่ไม่ได้เขียนงาน และให้ release ขึ้น production มีผู้อนุมัติอย่างน้อยหนึ่งคนที่ไม่ใช่ผู้พัฒนา
+**บทบาท:** หม่อนเป็น Product Owner ของทุกระบบ ผู้ขอระบบยืนยันว่าหัวข้อ Requirements ของ plan ตรงกับที่ต้องการก่อน Product Owner อนุมัติที่ Gate 1 เมื่อ Product Owner เป็นผู้พัฒนาด้วย ให้ git hook และ `/code-review` เป็นผู้ตรวจที่ไม่ได้เขียนงาน และให้ release ขึ้น production มีผู้อนุมัติอย่างน้อยหนึ่งคนที่ไม่ใช่ผู้พัฒนา
 
 ### ขนาดงาน S/M/L
 
@@ -58,6 +58,20 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 **Coverage:** โค้ดที่แก้ต้องมี test ครอบ 80% ขึ้นไป วัดเฉพาะส่วนที่แก้ ไม่ใช่ทั้งโปรเจกต์ ถ้าวัดไม่ได้ เช่น SCSS หรือข้อความ ให้เขียนว่า "ไม่ได้วัด" พร้อมเหตุผล ห้ามเขียน test หลอกเพื่อให้ได้ตัวเลข
 
 ## รายละเอียดแต่ละขั้น
+
+### เครื่องมือตามเฟส
+
+| เฟส | เครื่องมือ | ผลลัพธ์ |
+| --- | --- | --- |
+| Requirement | `superpowers:brainstorming` | `.claude/prds/<name>.prd.md` |
+| Design | ADR, `a11y-reviewer` เมื่อมีหน้าจอใหม่ | `docs/adr/NNNN-*.md` |
+| Plan (Gate 1) | `superpowers:writing-plans` | `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` พร้อมบรรทัดหัวของ INT |
+| Build | `superpowers:test-driven-development`, `superpowers:systematic-debugging` | commit ทีละ story |
+| Test/Review (Gate 2) | `/code-review` (ข้อตรวจ = `rules/int.md`), `/security-review`, `db-reviewer`, `superpowers:verification-before-completion` + verifier ใน context ใหม่ | findings และผลรันจริง |
+| Deploy | `superpowers:finishing-a-development-branch` เปิด PR คนเป็นผู้ merge | PR |
+| Maintain | ไม่มี agent ประจำ งานใหม่เปิดเป็น task แล้วเริ่ม Plan | plan ใหม่ |
+
+skill ของ superpowers ที่บันทึกไฟล์ให้ใช้ที่เก็บของ INT ข้างบน ไม่ใช่ `docs/superpowers/` ไม่ใช้ `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents` และ `requesting-code-review` เพราะขัดกับกฎคนเขียนทีละคน ห้าม worktree และ review ผ่าน `/code-review`
 
 ### 1. Plan: requirement อยู่ใน plan
 
@@ -104,8 +118,8 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 
 - คำสั่ง Check, Test, Build ต้องรันได้ด้วยคำสั่งเดียวและคืนค่า non-zero เมื่อพัง (กำหนดใน AGENTS.md และแท็บ Profile)
 - Check ของทุก story และทุกข้อใน Success Criteria ต้องตรวจด้วยคำสั่งได้
-- Review: `int:reviewer` ใน context ใหม่ อ่านเฉพาะส่วนของ plan ที่ตรวจ กับ `git diff <base>...HEAD` แก้ CRITICAL และ HIGH ทั้งหมด ที่เหลือแจ้งที่ Gate 2 ถ้า diff แตะ auth, ข้อมูลส่วนบุคคล, input จากภายนอก, secret หรือ upload เพิ่ม `int:security-reviewer`
-- Verify: รัน Check, Test, Build จริงและดู coverage ตามเกณฑ์ งานหน้าจอเทียบ screenshot ทั้ง light และ dark กับ mockup ผ่าน `int:screenshot-verdict`
+- Review: `/code-review` ใน context ใหม่ ตรวจ `git diff <base>...HEAD` เทียบกับข้อตรวจใน `rules/int.md` แก้ Important ทั้งหมด ที่เหลือแจ้งที่ Gate 2 reviewer เฉพาะทางตาม diff: `/security-review` (auth, API, ข้อมูลส่วนบุคคล), `db-reviewer` (schema, migration, query), `a11y-reviewer` (UI ที่โต้ตอบได้)
+- Verify: `superpowers:verification-before-completion` แล้ว verifier ใน context ใหม่รัน Check, Test, Build จริง ดู coverage ตามเกณฑ์ และเทียบกับ prd/plan พร้อมหลักฐาน งานหน้าจอเทียบ screenshot ทั้ง light และ dark กับ mockup ผ่าน `int:screenshot-verdict`
 - Gate 2: git hook ผ่าน และ Product Owner อ่าน findings กับผลรันจริง รายงานว่าเสร็จได้เมื่อแนบผลการรันจริงเท่านั้น
 
 ### 5. Commit: ทีละ story
@@ -116,6 +130,7 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 
 ### Deploy: คนกดเอง
 
+- ปิด branch ด้วย `superpowers:finishing-a-development-branch` เปิด PR แล้วคนเป็นผู้ merge
 - คำสั่ง deploy production ถูก deny ไว้ใน `settings.json` Claude เตรียม release ได้ แต่ผู้รับผิดชอบ release เป็นคนอนุมัติและรันเอง
 - rollback ต้องเป็นคำสั่งเดียวที่ซ้อมบน staging แล้ว
 - หลัง release ทำเอกสารให้ตรงกับโค้ด อัปเดต Decision Log หรือ ADR และเปลี่ยนสถานะ plan เป็น done
@@ -128,7 +143,8 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 
 ### Maintain: ปิดวงจร
 
-- เหตุการณ์ (error, ticket ใน SC - IT Request Tracking) ให้ Claude วินิจฉัยแบบอ่านอย่างเดียว แล้วเริ่ม Plan รอบใหม่ แก้ได้เฉพาะผ่าน plan ใหม่ หรือ runbook ที่อนุมัติไว้ล่วงหน้า เช่น rollback
+- ไม่มี agent ประจำ งานใหม่ (Orca automation, ticket ใน SC - IT Request Tracking) เปิดเป็น task แล้วเริ่ม Plan รอบใหม่
+- เหตุการณ์ (error, ticket) ให้ Claude วินิจฉัยแบบอ่านอย่างเดียว แล้วเริ่ม Plan รอบใหม่ แก้ได้เฉพาะผ่าน plan ใหม่ หรือ runbook ที่อนุมัติไว้ล่วงหน้า เช่น rollback
 - บันทึกบทเรียนที่ `docs/lessons/<YYYY-MM-DD>-<slug>.md` หนึ่งเรื่องหนึ่งไฟล์ หัวข้อ 4 บรรทัด: เกิดอะไร, สาเหตุ, แก้อย่างไร, กฎ (ถ้ามี) รูปแบบอยู่ใน `docs/lessons/README.md` ที่ `/int:init` วางให้
 - การลบโค้ดที่ไม่ใช้ทุกเดือนเป็น plan ขนาด S หรือ M ตามปกติ
 - Claude ทำผิดเรื่องเดียวกันครั้งที่สอง: Claude เสนอกฎหนึ่งบรรทัดในรายงานท้ายงาน แล้วเพิ่มใต้ `## Things Claude gets wrong` ใน AGENTS.md หลัง Product Owner ตอบโอเคเท่านั้น
@@ -186,11 +202,12 @@ pre-push:
 ├── package.json              # "prepare": "lefthook install"
 ├── .mcp.json                 # MCP ที่ทีมใช้ร่วม (ถ้ามี)
 ├── .claude/
-│   ├── settings.json         # ✏️ เปิด int, ปิด superpowers, deny
+│   ├── settings.json         # ✏️ เปิด int และ superpowers, deny
 │   ├── settings.local.json   # ค่าส่วนตัว (gitignore)
 │   ├── rules/
 │   │   ├── int.md            # ✏️ 5 ขั้น, ขนาดงาน, gate, รูปแบบ plan, Corporate Identity, ข้อตรวจตอน review
 │   │   ├── agents.md         # ✏️ subagent ไหนใช้เมื่อไร, model และ effort
+│   ├── agents/               # ✏️ db-reviewer.md, a11y-reviewer.md
 │   │   ├── ux-writing.md     # ✏️ ข้อความบนหน้าจอ ภาษาไทย
 │   │   └── stack/            # ✏️ rule ของ stack (ถ้ามี) addon supabase อยู่ใน stack/supabase/
 │   ├── design/DESIGN.md      # ✏️ Corporate Identity ของ repo นี้
@@ -202,7 +219,7 @@ pre-push:
     └── lessons/              # บทเรียนหลังเกิดเหตุ
 ```
 
-subagent ของ INT (`int:reviewer`, `int:security-reviewer`, `int:screenshot-verdict`) มากับ plugin `int` ไม่คัดลอกลง repo จึงอัปเดตพร้อม plugin
+`db-reviewer` และ `a11y-reviewer` คัดลอกลง `.claude/agents/` ของ repo ด้วย `/int:init` ส่วน `int:screenshot-verdict` มากับ plugin `int` อัปเดตพร้อม plugin
 
 `.gitignore` ต้องมี `.claude/settings.local.json`, `.claude/worktrees/`, `CLAUDE.local.md` และ `.claude/settings.json.bak-int` (ไฟล์สำรองตอน `/int:init` รวม settings) ส่วน `.claude/plans/` และ `.claude/prds/` ต้อง commit เพราะเป็นหลักฐานของ gate
 
@@ -213,7 +230,7 @@ subagent ของ INT (`int:reviewer`, `int:security-reviewer`, `int:screenshot
 | บริบทและคำสั่งที่ใช้ทุก session | `CLAUDE.md` / `AGENTS.md` | ไม่ (คำแนะนำ) |
 | 5 ขั้น, gate และข้อตรวจตอน review | `.claude/rules/int.md` | ไม่ |
 | subagent ไหนใช้เมื่อไร, model และ effort | `.claude/rules/agents.md` | ไม่ |
-| subagent ที่ทุก repo ใช้ร่วม | plugin `int` | ไม่ |
+| subagent ที่ทุก repo ใช้ร่วม | `.claude/agents/` (จาก `/int:init`), plugin `int` | ไม่ |
 | ห้าม Claude รันคำสั่งหรืออ่านไฟล์ | `settings.json` → `permissions.deny` | ใช่ (เฉพาะ Claude) |
 | check ที่ต้องผ่านก่อน commit และ push | `lefthook.yml` | ใช่ (ทุกคน) |
 
@@ -227,7 +244,7 @@ subagent ของ INT (`int:reviewer`, `int:security-reviewer`, `int:screenshot
     "int-dev": { "source": { "source": "github", "repo": "iNT-Mahidol/int-dev" } }
   },
   "enabledPlugins": {
-    "superpowers@claude-plugins-official": false,
+    "superpowers@claude-plugins-official": true,
     "int@int-dev": true
   },
   "permissions": {
@@ -276,13 +293,13 @@ subagent ของ INT (`int:reviewer`, `int:security-reviewer`, `int:screenshot
 
 ### Plugin อื่นใน repo INT
 
-Claude เลือก skill จากคำอธิบาย ถ้ามีสอง plugin ที่ทำงานเดียวกัน Claude อาจหยิบขั้นตอนของอีกชุดมาใช้แทน 5 ขั้นของ INT
+Claude เลือก skill จากคำอธิบาย ถ้ามีสอง plugin ที่ทำงานเดียวกัน Claude อาจหยิบขั้นตอนของอีกชุดมาใช้แทน จึงกำหนด plugin ต่อเฟสไว้ในตาราง "เครื่องมือตามเฟส"
 
 | Plugin | ใน repo INT | เหตุผล |
 | --- | --- | --- |
-| superpowers | ปิด | มีขั้นตอนวางแผน เทส และรีวิวของตัวเอง จะแย่งกับ 5 ขั้น คนที่ต้องการเปิดเองในเครื่อง |
+| superpowers | เปิด | เครื่องมือหลักของ Requirement, Plan, Build, Verify และ Deploy ตามตาราง "เครื่องมือตามเฟส" บันทึกไฟล์ที่ที่เก็บของ INT และไม่ใช้ skill ที่ระบุว่าขัดกับกฎ |
 | impeccable, ui-ux-pro-max, design | เปิดได้ | งานดีไซน์ |
-| engineering, product-management | เปิดได้ | เรียกด้วยชื่อเต็ม ไม่ชน แต่ review ต้องผ่าน `int:reviewer` เสมอ |
+| engineering, product-management | เปิดได้ | เรียกด้วยชื่อเต็ม ไม่ชน แต่ review ต้องผ่าน `/code-review` เสมอ |
 
 ### ความต่อเนื่องระหว่าง session
 
@@ -338,15 +355,15 @@ design: <design>
 
 ### rules/int.md
 
-ไฟล์เดียวที่รวมกฎการทำงานของ INT และ `int:reviewer` ใช้เป็นข้อตรวจ
+ไฟล์เดียวที่รวมกฎการทำงานของ INT และ `/code-review` ใช้เป็นข้อตรวจ
 
 - 5 ขั้นและ gate: ไม่มีโค้ดก่อน Gate 1 และไม่ merge ก่อน Product Owner พูดว่า "merge"
 - ที่เก็บ plan, บรรทัดหัว plan `สถานะ · ขนาด (S/M/L) · อนุมัติโดย · ผู้ขอยืนยัน · Task`, บรรทัด story และการติ๊ก
 - ขนาดงาน S/M/L ตัดสินก่อนเริ่มทุกครั้งตามตาราง "ขนาดงาน S/M/L" ถ้าไม่แน่ใจให้เลือกขนาดที่ใหญ่กว่า แล้วเขียนเหตุผลหนึ่งบรรทัดใน plan
 - UI ตาม `.claude/design/DESIGN.md` และ Nielsen's 10 Heuristics
 - coverage ของโค้ดที่แก้ 80% ขึ้นไป วัดไม่ได้ให้เขียน "ไม่ได้วัด" พร้อมเหตุผล
-- ข้อตรวจตอน review: ตรงกับ Requirements ของ plan, ไม่มีงานนอกขอบเขต, ไม่มี secret หรือข้อมูลส่วนบุคคลใน log CRITICAL และ HIGH คือสิ่งที่ทำให้ระบบพัง ข้อมูลรั่ว หรือผิดนโยบาย เรื่องชื่อและสไตล์เป็น LOW
-- reviewer เฉพาะทางเรียกเมื่อมีเหตุเท่านั้น: `int:security-reviewer` (auth, ข้อมูลส่วนบุคคล, input จากภายนอก, secret, upload) reviewer ของ stack เป็นของแต่ละ repo rule ใน `rules/stack/` เตือนซ้ำตอน Claude แตะไฟล์ในโฟลเดอร์นั้น
+- ข้อตรวจตอน review: ตรงกับ Requirements ของ plan, ไม่มีงานนอกขอบเขต, ไม่มี secret หรือข้อมูลส่วนบุคคลใน log Important คือสิ่งที่ทำให้ระบบพัง ข้อมูลรั่ว หรือผิดนโยบาย เรื่องชื่อและสไตล์เป็น Nit
+- reviewer เฉพาะทางเรียกเมื่อ diff เข้าเงื่อนไขเท่านั้น: `/security-review` (auth, API, ข้อมูลส่วนบุคคล), `db-reviewer` (schema, migration, query), `a11y-reviewer` (UI ที่โต้ตอบได้) reviewer เพิ่มของ stack เป็นของแต่ละ repo rule ใน `rules/stack/` เตือนซ้ำตอน Claude แตะไฟล์ในโฟลเดอร์นั้น
 - รูปแบบการถามที่ Gate: ข้อเท็จจริงให้ AI เปิดไฟล์ หรือรันคำสั่งหาเอง ถามคนเฉพาะ design, scope, data model และ content ทุกข้อมีคำตอบที่แนะนำพร้อมเหตุผลสั้น ผลที่ตามมาเป็นภาษาคน และทางเลือกให้เลือก ห้ามถามปลายเปิดเชิงเทคนิค
 - คนเขียนทีละคน: 1 repo มี session ที่เขียนโค้ดได้ทีละ session และ subagent ที่แก้ไฟล์ได้ทำทีละตัว (หัวข้อ "ทำงานคู่ขนาน")
 
@@ -369,29 +386,45 @@ design: <design>
 
 ระบบหลาย agent ใช้ token มากกว่าแชทปกติประมาณ 15 เท่า (ตามที่ Anthropic วัดจากระบบของตัวเอง) และคุ้มกับงานที่แยกทำพร้อมกันได้ ไม่คุ้มกับงานที่ทุกส่วนต้องรู้บริบทเดียวกัน จึงใช้ subagent เป็นตัวกรอง context ไม่ใช่การเพิ่มคนในทีม ขนาดงานกำหนดว่าต้อง review แค่ไหน (ตาราง "ขนาดงาน S/M/L")
 
-**1. Subagent ของ plugin int** (model อยู่ใน frontmatter ของ agent)
+**1. ใช้ subagent เมื่อไร** (ฉบับเต็มใน `rules/agents.md`)
 
-| Subagent | model | เรียกเมื่อ | ทำอะไร |
-| --- | --- | --- | --- |
-| `int:reviewer` | sonnet | งาน M ตอนจบ, งาน L ทุก milestone | อ่านอย่างเดียว |
-| `int:security-reviewer` | opus | diff แตะ auth, ข้อมูลส่วนบุคคล, input จากภายนอก, secret หรือ upload | อ่านอย่างเดียว ขอบเขตเดียวกับ `int:reviewer` |
-| `int:screenshot-verdict` | sonnet | งานหน้าจอที่ต้องเทียบภาพ | เปิดภาพแทน session หลัก ตอบหนึ่งบรรทัดต่อหน้าหรือ viewport |
-| Explore (มากับ Claude Code) | - | ค้น codebase | อ่านอย่างเดียว |
+ใช้ subagent เมื่ออ่านเยอะแต่ผลสั้น หรือต้องการมุมมองใหม่ที่ไม่ลำเอียง งานที่ต้องใช้บริบทบทสนทนาหรือแก้ไฟล์ต่อเนื่องให้ session หลักทำ
 
-- reviewer อ่านเฉพาะส่วนของ plan ที่ตรวจ (หาด้วย `grep -n`) กับ `git diff <base>...HEAD` ไม่รัน check ที่ brief ยกมาว่าเขียวแล้วซ้ำ รายงานเฉพาะ findings ไม่เกิน 400 คำ ทุกข้อมี `file:line` และระดับ CRITICAL, HIGH, MEDIUM หรือ LOW
-- session หลักไม่เปิดไฟล์ภาพ (`.png`) เอง เพราะภาพค้างอยู่ใน context จนจบ session ให้ `int:screenshot-verdict` เปิดแทน
-- reviewer เฉพาะ stack (เช่น wp-reviewer) เป็นของแต่ละ repo อยู่ใน `.claude/agents/` และประกาศใน `rules/agents.md` ของ repo นั้น
-- ห้ามเรียก subagent ที่ไม่อยู่ใน `rules/agents.md` ถ้าจำเป็นให้เพิ่มเข้ามาตรฐานก่อน
+| เฟส | subagent |
+| --- | --- |
+| Requirement | ไม่ใช้ |
+| Design | ประเมิน: ผู้ออกแบบสถาปัตยกรรม (agent Plan ที่มากับ Claude Code) เมื่อมีการตัดสินใจเชิงโครงสร้างหรือ ADR, `a11y-reviewer` เมื่อมีหน้าจอใหม่ |
+| Plan | S ไม่มี plan, M session หลักเขียนเอง, L ใช้ Explore ค้นก่อน |
+| Build | ไม่ใช้ ยกเว้น build พัง ให้ general-purpose แก้ build ตาม brief |
+| Review | ทุกงาน M/L ด้วย `/code-review` ผู้รีวิวต้องไม่ใช่คนเขียน |
+| Reviewer เฉพาะทาง | ประเมินตาม diff: `/security-review` (auth, API, ข้อมูลส่วนบุคคล), `db-reviewer` (prisma, db-functions, migration), `a11y-reviewer` (UI ที่โต้ตอบได้) |
+| Verify ก่อน Gate 2 | ทุกงาน M/L: verifier ใน context ใหม่ ตรวจเทียบ prd/plan พร้อมหลักฐาน (ใน Orca เป็น worker แยก) |
+| E2E | ประเมิน (งาน L หรือแตะ flow หลัก): subagent กรอง log เหลือเฉพาะที่ fail |
+| Deploy, Docs | ไม่ใช้ |
+| Maintain | ประเมิน: วินิจฉัยแบบอ่านอย่างเดียว |
 
-**2. model และ effort ของ session หลัก** (ฉบับเต็มใน `rules/agents.md`)
+| ขนาด | subagent |
+| --- | --- |
+| S | ไม่มี (lefthook พอ) |
+| M | reviewer + verifier (+ เฉพาะทางเมื่อเข้าเงื่อนไข) |
+| L | Explore + reviewer + เฉพาะทาง + verifier + e2e |
 
-- งานที่เข้าข้อบังคับใช้ opus/high เสมอ: เขียนหรือแก้ plan, การตัดสินใจเชิง design หรือสถาปัตยกรรม, schema หรือ migration, auth หรือ security, ข้อมูลส่วนบุคคล, integration ภายนอก, refactor ข้ามหลายชั้น, ขั้น release
-- งานอื่นให้คะแนน 4 ด้าน (ความเสียหายถ้าผิด, ความชัดของ spec, ความกว้าง, ความลึกของ logic) ด้านละ 0–2 รวม 0–2 ใช้ sonnet/medium, 3–5 ใช้ sonnet/high, 6–8 ใช้ opus/high
-- ห้ามใช้ `xhigh` หรือ `max` เป็นค่าเริ่มต้น ยกขึ้นหนึ่งขั้นเมื่อ review มี CRITICAL หรือ HIGH ที่แก้ไม่ได้ หรือ session วนซ้ำ และบันทึกเหตุผลใน plan ห้ามลดขั้นกลาง story
+- ห้ามส่งต่อเป็นทอด subagent ไม่เรียก subagent อื่น
+- brief ส่งแค่โค้ดกับ prd/plan ไม่ส่งข้อสรุปที่อยากให้ยืนยัน
+- reviewer ไม่เจอปัญหา ไม่ต้องเรียกตัวที่สองมาตรวจซ้ำ
+- agent ที่เขียนเองมีให้น้อยที่สุด: `db-reviewer`, `a11y-reviewer` (ใน `.claude/agents/` ของ repo) และ `int:screenshot-verdict` (มากับ plugin เปิดภาพแทน session หลัก) นอกนั้นใช้ `/code-review`, `/security-review` และ agent ที่มากับ Claude Code (Explore, Plan, general-purpose)
+- session หลักไม่เปิดไฟล์ภาพ (`.png`) เอง เพราะภาพค้างอยู่ใน context จนจบ session
+- reviewer เฉพาะ stack (เช่น wp-reviewer) เป็นของแต่ละ repo อยู่ใน `.claude/agents/` และประกาศใน `rules/agents.md` ของ repo นั้น ห้ามเรียก subagent ที่ไม่อยู่ใน `rules/agents.md`
+
+**2. effort ของ session หลัก** (ฉบับเต็มใน `rules/agents.md`)
+
+- ค่าเริ่มต้นตามขนาดงาน: S low, M medium, L high
+- งานที่เข้าข้อบังคับใช้ high เสมอ: เขียนหรือแก้ plan, การตัดสินใจเชิง design หรือสถาปัตยกรรม, schema หรือ migration, auth หรือ security, ข้อมูลส่วนบุคคล, integration ภายนอก, refactor ข้ามหลายชั้น, ขั้น release
+- ห้ามใช้ `xhigh` หรือ `max` เป็นค่าเริ่มต้น ยกขึ้นหนึ่งขั้นเมื่อ review มี Important ที่แก้ไม่ได้ หรือ session วนซ้ำ และบันทึกเหตุผลใน plan ห้ามลดขั้นกลาง story
 
 **3. subagent ส่งผลกลับสั้นเสมอ**
 
-- ตอบเป็นรายการปัญหา แต่ละข้อมี `file:line` ไม่เกิน 10 ข้อ
+- ตอบเป็นรายการปัญหา แต่ละข้อมี `file:line` ไม่เกิน 10 ข้อ แยก Important กับ Nit
 - ห้ามแปะโค้ด log หรือเนื้อไฟล์กลับมา เพราะผลที่ส่งกลับเข้า context หลักทันที
 
 **4. กฎ token ที่ผูกกับไฟล์ใน repo** (plugin `int` ส่งให้ทุก repo)
@@ -428,7 +461,7 @@ design: <design>
 
 - 1 repo มี session ที่เขียนโค้ดได้ทีละ session เท่านั้น ทำบน branch ในโฟลเดอร์ของโปรเจกต์ ไม่ใช้ git worktree เพื่อให้โฟลเดอร์และ dev server แสดง branch ที่กำลังทำเสมอ งานอื่นในเรื่องเดียวกันรอคิว งานคู่ขนานให้แยกคนละ repo
 - ใน session เดียว subagent ที่แก้ไฟล์ได้ทำงานทีละตัว ส่วน subagent ที่อ่านอย่างเดียว (ค้น, รีวิว) ทำพร้อมกันได้ เพราะคนเขียนหลายคนพร้อมกันจะตัดสินใจขัดกันเอง
-- รูปแบบ Writer/Reviewer: session หนึ่งเขียน แล้ว `int:reviewer` ที่ context สะอาดอ่าน diff หลังเขียนเสร็จ
+- รูปแบบ Writer/Reviewer: session หนึ่งเขียน แล้ว `/code-review` ที่ context สะอาดอ่าน diff หลังเขียนเสร็จ
 
 | อาการ | วิธีแก้ |
 | --- | --- |
@@ -467,3 +500,4 @@ design: <design>
 
 - 0.4.0 (26 Nov 2026): เอา ECC (Everything Claude Code) และ ck ออกทั้งหมด แทนด้วย 5 ขั้น, ขนาดงาน S/M/L, Gate 1 และ Gate 2 และ subagent ของ plugin `int`
 - repo เดิมที่ยังมีของจาก ECC อยู่ ให้ `/int:doctor` แสดงรายการที่ต้องเอาออก
+- 0.6.0 (6 Dec 2026): เครื่องมือตามเฟส SDLC เปิด superpowers, review ด้วย `/code-review` และ `/security-review` แทน `int:reviewer` และ `int:security-reviewer`, agent `db-reviewer` และ `a11y-reviewer` ใน `.claude/agents/`, หลักการใช้ subagent ตามเฟสและขนาด, effort ตามขนาดงาน
