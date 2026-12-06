@@ -63,7 +63,7 @@ Rules:
 - Result: ≤ 10 items, each with `file:line`, split Important / Nit; no pasted code or log.
 - Brief: only the code + prd/plan; never the conclusion you want confirmed.
 - Reviewer finds nothing → don't call a second one to re-check.
-- Self-written agents kept to a minimum: `db-reviewer`, `a11y-reviewer`. Everything else uses `/code-review`, `/security-review` and built-in agents (Explore, Plan, general-purpose). Role names like architect / build-error-resolver / verifier are roles with a brief in `agents.md`, not agent files (S21 already removed ECC agent names; the S21 grep must stay empty for agent *files*).
+- Self-written agents kept to a minimum: `db-reviewer`, `a11y-reviewer`. Everything else uses `/code-review`, `/security-review` and built-in agents (Explore, Plan, general-purpose). Role names like architect / build-error-resolver / verifier are roles with a brief in `agents.md`, not agent files In `agents.md` they are written as plain roles (e.g. "แก้ build พัง"), never the ECC agent names, so the S21 grep (`database-reviewer|a11y-architect|tdd-guide|code-reviewer|build-error-resolver|…` over `source plugins/int/templates`) stays empty.
 - `int:screenshot-verdict` stays (images only inside a subagent).
 
 ## ECC gap check (rules/common, typescript, react, web + hooks at ECC_HOOK_PROFILE=standard)
