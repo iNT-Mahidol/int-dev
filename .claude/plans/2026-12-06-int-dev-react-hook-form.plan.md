@@ -67,10 +67,10 @@ stack อื่น: supabase เป็น addon ของ nextjs (`init/SKILL.md
 
 ## Milestone M1
 
-- [ ] **S1 source/** (M): R1 (เนื้อหาตามร่างและคำตอบ Gate 1), R2, R3, R4, R5 Done: `react-hook-form.md` ≤ 70 บรรทัด, `grep -n "react-hook-form.md"` เจอใน actions.md, components.md, testing.md
-- [ ] **S2 templates + reviewers** (S): R8 คัด source, R6, R7 Done: diff ทั้ง 8 รายการใน README ว่าง
-- [ ] **S4 worktree rule** (S): R10 Done: `grep -rn "ห้ามสร้าง git worktree\|ไม่ใช้ git worktree" source plugins` ไม่เจอ, int.md และ source/10 มีคำว่า Orca workspace
-- [ ] **S3 version** (S): R9 (ทำหลัง S4 เพื่อให้ changelog รวม R10) Done: `claude plugin validate --strict plugins/int` และ `.` ผ่าน
+- [x] **S1 source/** (M): R1 (เนื้อหาตามร่างและคำตอบ Gate 1), R2, R3, R4, R5 Done: `react-hook-form.md` ≤ 70 บรรทัด, `grep -n "react-hook-form.md"` เจอใน actions.md, components.md, testing.md
+- [x] **S2 templates + reviewers** (S): R8 คัด source, R6, R7 Done: diff ทั้ง 8 รายการใน README ว่าง
+- [x] **S4 worktree rule** (S): R10 Done: `grep -rn "ห้ามสร้าง git worktree\|ไม่ใช้ git worktree" source plugins` ไม่เจอ, int.md และ source/10 มีคำว่า Orca workspace
+- [x] **S3 version** (S): R9 (ทำหลัง S4 เพื่อให้ changelog รวม R10) Done: `claude plugin validate --strict plugins/int` และ `.` ผ่าน
 - [ ] **G2-M1** Gate 2: `/code-review` ใน context ใหม่บน `git diff main...HEAD` แก้ Important แล้ว push branch และเปิด PR เข้า main พร้อมผลตรวจจริงใน body หม่อน merge เอง
 
 ## Risks
