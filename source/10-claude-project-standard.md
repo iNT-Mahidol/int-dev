@@ -275,7 +275,7 @@ pre-push:
 
 `allow` ของคำสั่ง Check, Test, Build มาจาก stack (`templates/stacks/<stack>/stack.json`) `/int:init` รวมเข้าให้
 
-ถ้าโปรเจกต์มี `.claude/settings.json` อยู่แล้ว `/int:init` รวมให้แทนการทับ: allow และ deny ของโปรเจกต์อยู่ครบตามลำดับเดิม เพิ่มเฉพาะกฎที่ยังไม่มี, เปิด `int@int-dev`, key อื่น (`hooks`, `env` ฯลฯ) ใช้ค่าของโปรเจกต์ เพิ่มเฉพาะ key ที่ยังไม่มี แสดง diff และถามก่อนเขียน สำรองไฟล์เดิมเป็น `.claude/settings.json.bak-int` ถ้าโปรเจกต์ห้าม Claude แก้ `settings.json` init จะแสดง JSON ที่รวมแล้วให้คนวางเอง ของ ECC ไม่ลบให้ (เป็นงานของ `/int:init migrate`)
+ถ้าโปรเจกต์มี `.claude/settings.json` อยู่แล้ว `/int:init` รวมให้แทนการทับ: allow และ deny ของโปรเจกต์อยู่ครบตามลำดับเดิม เพิ่มเฉพาะกฎที่ยังไม่มี, เปิด `int@int-dev` และ superpowers, key อื่น (`hooks`, `env` ฯลฯ) ใช้ค่าของโปรเจกต์ เพิ่มเฉพาะ key ที่ยังไม่มี แสดง diff และถามก่อนเขียน สำรองไฟล์เดิมเป็น `.claude/settings.json.bak-int` ถ้าโปรเจกต์ห้าม Claude แก้ `settings.json` init จะแสดง JSON ที่รวมแล้วให้คนวางเอง ของ ECC ไม่ลบให้ (เป็นงานของ `/int:init migrate`)
 
 | ชนิดโปรเจกต์ | ตรวจจาก | stack |
 | --- | --- | --- |

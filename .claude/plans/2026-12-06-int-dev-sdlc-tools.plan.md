@@ -89,31 +89,31 @@ Not added, because something already covers it or it would be too much:
 
 ## Milestone M1
 
-- [ ] **S1 source/10 standard** (M)
+- [x] **S1 source/10 standard** (M)
   - New per-phase tool table (Requirements above) under "รายละเอียดแต่ละขั้น". Steps 1–5 + Deploy + Maintain name their tools. Step 4 replaces `int:reviewer`/`int:security-reviewer` with `/code-review`, `/security-review`, `db-reviewer` and `verifier`.
   - In "Plugin อื่นใน repo INT", superpowers changes from ปิด to เปิด, with the not-used skills listed. The settings sample (:230) and the tree (:189) also say superpowers is on, and the tree gets `.claude/agents/`.
   - "Subagent และ token" §1: rewritten from the subagent policy section (principle, per phase, per size, rules). §2 effort per Q3.
   - History line 0.6.0. ECC lines :468-469 per Q1.
   - Check: `grep -nE 'int:(reviewer|security-reviewer)|superpowers \| ปิด' source/10-claude-project-standard.md` → empty
-- [ ] **S2 base templates** (M)
+- [x] **S2 base templates** (M)
   - `settings.json`: `superpowers@claude-plugins-official: true`.
   - `int.md`: the 5-step line names the tools. Add the superpowers path/header rule and the not-used skills line. The "ข้อตรวจตอน review" heading says `/code-review` uses it. Add G1 under ห้าม. Every ห้าม line stays.
   - `agents.md`: the subagent policy section below, as tables (when / phase / size / rules), + effort per Q3. ≤ 40 lines.
   - `CLAUDE.md` unchanged unless it names a removed agent.
   - New `.claude/agents/a11y-reviewer.md`, `db-reviewer.md`. Each is read-only, uses `model: sonnet`, follows the result contract (≤ 10 items, `file:line`, Important/Nit, no code/log; brief = code + prd/plan only) and stays ≤ 30 lines. No `verifier.md`: the verifier brief lives in `agents.md` (rerun Check/Test/Build, check against prd/plan, report pass/fail with evidence).
   - Check: `claude plugin validate --strict plugins/int` green. `jq -e '.enabledPlugins["superpowers@claude-plugins-official"]==true' plugins/int/templates/base/.claude/settings.json`
-- [ ] **S3 plugin agents + nextjs rules** (S)
+- [x] **S3 plugin agents + nextjs rules** (S)
   - Per Q2, `git rm plugins/int/agents/{reviewer,security-reviewer}.md` and keep `screenshot-verdict.md`.
   - `source/21-rules-nextjs/{authz,components,data-model,data}.md`: replace `int:reviewer`/`int:security-reviewer` with `/security-review`, `a11y-reviewer` and `db-reviewer`. Add G2–G4, then re-copy to `templates/stacks/nextjs`.
   - Check: `grep -rnE 'int:(reviewer|security-reviewer)' source plugins` → empty. `diff -r source/21-rules-nextjs plugins/int/templates/stacks/nextjs/.claude/rules/stack` → empty
-- [ ] **S4 /int:init + merge-settings** (S)
+- [x] **S4 /int:init + merge-settings** (S)
   - `merge-settings.sh`: superpowers → `true` + WARN. The test changes `project superpowers=true not flipped` into a check for false → true + WARN.
   - `init/SKILL.md`: the summary/WARN text mentions superpowers. ECC parts per Q1.
   - Check: `bash plugins/int/skills/init/merge-settings.test.sh` → ALL OK
-- [ ] **S5 /int:doctor** (S)
+- [x] **S5 /int:doctor** (S)
   - Required files add `.claude/agents/{a11y-reviewer,db-reviewer}.md`. The superpowers row flips to "not `true` → ❌". §3 title and ECC rows per Q1.
   - Check: `grep -n 'superpowers' plugins/int/skills/doctor/SKILL.md` shows the `true` rule only
-- [ ] **S6 housekeeping** (S)
+- [x] **S6 housekeeping** (S)
   - README (:38 migrate per Q1, :56 superpowers). OPEN-QUESTIONS gets a row if anything stays open. Version 0.6.0 in `plugin.json` + a CHANGELOG entry.
   - Check: every command in "Verify" of `CLAUDE.md`. Per Q1, `grep -rniE '\becc\b|ECC_' plugins/int source` → empty (Q1=A) or only the migration lines (Q1=B/C).
 - [ ] **G2-M1** Gate 2: one `/code-review` of `git diff main...HEAD` plus the real outputs of validate ×2, diff ×7 and the merge test. Stop before push/PR.
