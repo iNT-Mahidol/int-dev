@@ -40,7 +40,8 @@ stack อื่น: supabase เป็น addon ของ nextjs (`init/SKILL.md
 | R6 | `templates/base/.claude/agents/a11y-reviewer.md` | อ่าน `.claude/rules/stack/react-hook-form.md` ด้วยถ้ามี และเพิ่มข้อตรวจ: `aria-invalid`, `aria-describedby` ชี้ข้อความ error, โฟกัส field แรกที่ผิดหลัง submit (รวม error จาก server), error รวมด้านบนเป็น `role="alert"` |
 | R7 | `templates/base/.claude/rules/int.md` ข้อตรวจ review + `source/10:368` | หนึ่งบรรทัด: โค้ดที่แก้ทำตาม rule ใน `.claude/rules/stack/` ที่ `paths:` ตรงกับไฟล์นั้น (ใช้กับทุก stack) |
 | R8 | คัด `source/21-rules-nextjs/` → `templates/stacks/nextjs/.claude/rules/stack/` | init และ doctor glob ทั้งโฟลเดอร์อยู่แล้ว (`doctor/SKILL.md:121`) ไม่ต้องแก้ skill |
-| R9 | `plugin.json`, `CHANGELOG.md` | 0.8.0 + รายการ changelog (repo ที่ init แล้วรัน `/int:init` ใหม่เพื่อรับไฟล์) |
+| R9 | `plugin.json`, `CHANGELOG.md` | 0.8.0 + รายการ changelog (repo ที่ init แล้วรัน `/int:init` ใหม่เพื่อรับไฟล์) รวม R10 |
+| R10 | `templates/base/.claude/rules/int.md:51-53` หัวข้อ "คนเขียนทีละคน" + `source/10:74` และ `:465` | หม่อนตัดสินแล้ว (ผ่าน coordinator 6 Dec 2026, ไม่ต้องถามใน Gate 1): Orca workspace (git worktree ที่ Orca สร้าง) ใช้ได้ กฎที่คงไว้คือ 1 repo มี session หรือ worker ที่เขียนโค้ดได้ทีละหนึ่ง (นับรวมทุก worktree ของ repo), worker ที่อ่านอย่างเดียว (ค้น, รีวิว) ทำพร้อมกันได้, ห้ามสร้าง worktree เองนอก Orca (`git worktree add`, skill `using-git-worktrees`, `EnterWorktree`) `source/10:465` ตัดเหตุผล "ไม่ใช้ git worktree เพื่อให้โฟลเดอร์และ dev server แสดง branch" ออก, `source/10:74` เปลี่ยน "ห้าม worktree" เป็น "ห้ามสร้าง worktree เองนอก Orca" `int.md:20` (ไม่ใช้ `using-git-worktrees`) คงไว้ |
 
 ### เนื้อหาหลักของ R1 (ร่าง, เขียนจริงใน S1)
 
@@ -62,12 +63,14 @@ stack อื่น: supabase เป็น addon ของ nextjs (`init/SKILL.md
 - ไม่เพิ่ม agent ใหม่ ใช้ `/code-review` (R7) และ `a11y-reviewer` (R6)
 - 0.8.0 (minor) เพราะ repo nextjs ได้ไฟล์กฎใหม่และ `actions.md` เพิ่มสัญญารูปของ `fieldErrors`
 - ไม่แตะ doctor, init: ทั้งสอง glob โฟลเดอร์ stack อยู่แล้ว
+- R10 ตรวจแล้วว่าไม่มีไฟล์อื่นที่ถือว่าไม่มี worktree: doctor ใช้ `git rev-parse --show-toplevel` และ `--git-path hooks/...` (ถูกต้องใน worktree), init ใช้ `--show-toplevel` และ `--abbrev-ref HEAD`, `lefthook.yml` ใช้ `--abbrev-ref HEAD`, AGENTS.md/CLAUDE.md template, agents และ README ไม่พูดถึง worktree `gitignore.append` มี `.claude/worktrees/` (ที่เก็บ worktree ของ Claude Code) คงไว้ เพราะกันไม่ให้ commit โฟลเดอร์นั้นถ้ามีคนเผลอสร้าง
 
 ## Milestone M1
 
 - [ ] **S1 source/** (M): R1 (เนื้อหาตามร่างและคำตอบ Gate 1), R2, R3, R4, R5 Done: `react-hook-form.md` ≤ 70 บรรทัด, `grep -n "react-hook-form.md"` เจอใน actions.md, components.md, testing.md
 - [ ] **S2 templates + reviewers** (S): R8 คัด source, R6, R7 Done: diff ทั้ง 8 รายการใน README ว่าง
-- [ ] **S3 version** (S): R9 Done: `claude plugin validate --strict plugins/int` และ `.` ผ่าน
+- [ ] **S4 worktree rule** (S): R10 Done: `grep -rn "ห้ามสร้าง git worktree\|ไม่ใช้ git worktree" source plugins` ไม่เจอ, int.md และ source/10 มีคำว่า Orca workspace
+- [ ] **S3 version** (S): R9 (ทำหลัง S4 เพื่อให้ changelog รวม R10) Done: `claude plugin validate --strict plugins/int` และ `.` ผ่าน
 - [ ] **G2-M1** Gate 2: `/code-review` ใน context ใหม่บน `git diff main...HEAD` แก้ Important แล้ว push branch และเปิด PR เข้า main พร้อมผลตรวจจริงใน body หม่อน merge เอง
 
 ## Risks
