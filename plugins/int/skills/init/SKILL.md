@@ -232,6 +232,8 @@ done < "${CLAUDE_PLUGIN_ROOT}/templates/base/gitignore.append"
 
 ทำเมื่อมี `ROOT/package.json` เท่านั้น ตรวจก่อนด้วย `jq -e 'type == "object"' package.json` ถ้าไม่ผ่านให้ข้ามและรายงาน
 
+แล้วตรวจว่า lefthook เป็น dependency แล้วหรือยังด้วย `jq -e '.devDependencies.lefthook // .dependencies.lefthook' package.json` ถ้ายังไม่มีให้ข้ามหัวข้อนี้ ลงตารางเป็นข้ามพร้อมเหตุผล "ยังไม่มี lefthook" แล้วใช้ขั้นตอนที่ 2 ในสรุป เพราะ `prepare` ที่เรียก `lefthook` ก่อนมี dependency ทำให้ `pnpm install --frozen-lockfile` (CI, Docker) พัง
+
 | `.scripts.prepare` ปัจจุบัน | ทำอย่างไร |
 | --- | --- |
 | ไม่มี | เพิ่ม (คำสั่งด้านล่าง) |
@@ -250,7 +252,7 @@ diff -u package.json "$STAGE/package.json.new"
 แสดงตาราง `ไฟล์ | ผล` โดยผลเป็น สร้าง, ทับ, รวม, แก้ไข หรือ ข้าม พร้อมจำนวนรวมแต่ละแบบ และบรรทัด `WARN` ของ settings.json ถ้าลงเป็นรวม ให้บอกว่าตรวจ `git diff .claude/settings.json` แล้วลบ `.claude/settings.json.bak-int` เอง จากนั้นบอกขั้นตอนที่ผู้ใช้ต้องทำเองตามลำดับนี้:
 
 1. ติดตั้ง `gitleaks` ให้เรียกได้จาก PATH (https://github.com/gitleaks/gitleaks)
-2. `pnpm add -D lefthook --allow-build=lefthook` ต้องทำก่อน `pnpm install` เพราะ script `prepare` เรียก `lefthook` และ pnpm บล็อก build script ถ้าไม่ระบุ flag นี้
+2. ถ้า init ข้าม `prepare` เพราะยังไม่มี lefthook: `pnpm add -D -E lefthook --allow-build=lefthook` แล้ว `pnpm pkg set scripts.prepare="lefthook install"` และ commit `package.json` กับ lockfile ด้วยกัน (pnpm บล็อก build script ถ้าไม่ระบุ `--allow-build`) build ที่ไม่มี `.git` เช่น Docker ให้ใช้ `pnpm install --frozen-lockfile --ignore-scripts` หรือกัน `prepare` ไว้
 3. `pnpm install`
 4. ปรับ `pnpm deploy:prod` ใน `.claude/settings.json` ให้ตรงคำสั่ง deploy จริงของระบบ
 5. `/int:doctor`
