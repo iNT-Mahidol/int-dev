@@ -71,7 +71,7 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 | Deploy | `superpowers:finishing-a-development-branch` เปิด PR คนเป็นผู้ merge | PR |
 | Maintain | ไม่มี agent ประจำ งานใหม่เปิดเป็น task แล้วเริ่ม Plan | plan ใหม่ |
 
-skill ของ superpowers ที่บันทึกไฟล์ให้ใช้ที่เก็บของ INT ข้างบน ไม่ใช่ `docs/superpowers/` ไม่ใช้ `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents` และ `requesting-code-review` เพราะขัดกับกฎคนเขียนทีละคน ห้าม worktree และ review ผ่าน `/code-review`
+ตามขนาดงาน: S ไม่ใช้ `brainstorming` และ `writing-plans`, M วาง plan ในแชทได้ ใช้ `writing-plans` เมื่อเขียนเป็นไฟล์, `brainstorming` ใช้เมื่อ requirement ยังกำกวมหรือต้องมี PRD skill ของ superpowers ที่บันทึกไฟล์ให้ใช้ที่เก็บของ INT ข้างบน ไม่ใช่ `docs/superpowers/` ไม่ใช้ `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents` และ `requesting-code-review` เพราะขัดกับกฎคนเขียนทีละคน ห้าม worktree และ review ผ่าน `/code-review`
 
 ### 1. Plan: requirement อยู่ใน plan
 
@@ -118,7 +118,7 @@ skill ของ superpowers ที่บันทึกไฟล์ให้ใ�
 
 - คำสั่ง Check, Test, Build ต้องรันได้ด้วยคำสั่งเดียวและคืนค่า non-zero เมื่อพัง (กำหนดใน AGENTS.md และแท็บ Profile)
 - Check ของทุก story และทุกข้อใน Success Criteria ต้องตรวจด้วยคำสั่งได้
-- Review: `/code-review` ใน context ใหม่ ตรวจ `git diff <base>...HEAD` เทียบกับข้อตรวจใน `rules/int.md` แก้ Important ทั้งหมด ที่เหลือแจ้งที่ Gate 2 reviewer เฉพาะทางตาม diff: `/security-review` (auth, API, ข้อมูลส่วนบุคคล), `db-reviewer` (schema, migration, query), `a11y-reviewer` (UI ที่โต้ตอบได้)
+- Review: `/code-review` ใน context ใหม่ ตรวจ `git diff <base>...HEAD` เทียบกับข้อตรวจใน `rules/int.md` แก้ Important ทั้งหมด ที่เหลือแจ้งที่ Gate 2 reviewer เฉพาะทางตาม diff: `/security-review` (auth, API, ข้อมูลส่วนบุคคล, secret, upload, input จากภายนอก), `db-reviewer` (schema, migration, query: `prisma/`, db-functions, `supabase/migrations/`, SQL), `a11y-reviewer` (UI ที่โต้ตอบได้)
 - Verify: `superpowers:verification-before-completion` แล้ว verifier ใน context ใหม่รัน Check, Test, Build จริง ดู coverage ตามเกณฑ์ และเทียบกับ prd/plan พร้อมหลักฐาน งานหน้าจอเทียบ screenshot ทั้ง light และ dark กับ mockup ผ่าน `int:screenshot-verdict`
 - Gate 2: git hook ผ่าน และ Product Owner อ่าน findings กับผลรันจริง รายงานว่าเสร็จได้เมื่อแนบผลการรันจริงเท่านั้น
 
@@ -363,7 +363,7 @@ design: <design>
 - UI ตาม `.claude/design/DESIGN.md` และ Nielsen's 10 Heuristics
 - coverage ของโค้ดที่แก้ 80% ขึ้นไป วัดไม่ได้ให้เขียน "ไม่ได้วัด" พร้อมเหตุผล
 - ข้อตรวจตอน review: ตรงกับ Requirements ของ plan, ไม่มีงานนอกขอบเขต, ไม่มี secret หรือข้อมูลส่วนบุคคลใน log Important คือสิ่งที่ทำให้ระบบพัง ข้อมูลรั่ว หรือผิดนโยบาย เรื่องชื่อและสไตล์เป็น Nit
-- reviewer เฉพาะทางเรียกเมื่อ diff เข้าเงื่อนไขเท่านั้น: `/security-review` (auth, API, ข้อมูลส่วนบุคคล), `db-reviewer` (schema, migration, query), `a11y-reviewer` (UI ที่โต้ตอบได้) reviewer เพิ่มของ stack เป็นของแต่ละ repo rule ใน `rules/stack/` เตือนซ้ำตอน Claude แตะไฟล์ในโฟลเดอร์นั้น
+- reviewer เฉพาะทางเรียกเมื่อ diff เข้าเงื่อนไขเท่านั้น: `/security-review` (auth, API, ข้อมูลส่วนบุคคล, secret, upload, input จากภายนอก), `db-reviewer` (schema, migration, query: `prisma/`, db-functions, `supabase/migrations/`, SQL), `a11y-reviewer` (UI ที่โต้ตอบได้) reviewer เพิ่มของ stack เป็นของแต่ละ repo rule ใน `rules/stack/` เตือนซ้ำตอน Claude แตะไฟล์ในโฟลเดอร์นั้น
 - รูปแบบการถามที่ Gate: ข้อเท็จจริงให้ AI เปิดไฟล์ หรือรันคำสั่งหาเอง ถามคนเฉพาะ design, scope, data model และ content ทุกข้อมีคำตอบที่แนะนำพร้อมเหตุผลสั้น ผลที่ตามมาเป็นภาษาคน และทางเลือกให้เลือก ห้ามถามปลายเปิดเชิงเทคนิค
 - คนเขียนทีละคน: 1 repo มี session ที่เขียนโค้ดได้ทีละ session และ subagent ที่แก้ไฟล์ได้ทำทีละตัว (หัวข้อ "ทำงานคู่ขนาน")
 
@@ -395,9 +395,10 @@ design: <design>
 | Requirement | ไม่ใช้ |
 | Design | ประเมิน: ผู้ออกแบบสถาปัตยกรรม (agent Plan ที่มากับ Claude Code) เมื่อมีการตัดสินใจเชิงโครงสร้างหรือ ADR, `a11y-reviewer` เมื่อมีหน้าจอใหม่ |
 | Plan | S ไม่มี plan, M session หลักเขียนเอง, L ใช้ Explore ค้นก่อน |
+| ค้น codebase | ทุกขนาด: Explore เมื่ออ่านเยอะแต่ผลสั้น |
 | Build | ไม่ใช้ ยกเว้น build พัง ให้ general-purpose แก้ build ตาม brief |
 | Review | ทุกงาน M/L ด้วย `/code-review` ผู้รีวิวต้องไม่ใช่คนเขียน |
-| Reviewer เฉพาะทาง | ประเมินตาม diff: `/security-review` (auth, API, ข้อมูลส่วนบุคคล), `db-reviewer` (prisma, db-functions, migration), `a11y-reviewer` (UI ที่โต้ตอบได้) |
+| Reviewer เฉพาะทาง | ประเมินตาม diff: `/security-review` (auth, API, ข้อมูลส่วนบุคคล, secret, upload, input จากภายนอก), `db-reviewer` (schema, migration, query: `prisma/`, db-functions, `supabase/migrations/`, SQL), `a11y-reviewer` (UI ที่โต้ตอบได้) |
 | Verify ก่อน Gate 2 | ทุกงาน M/L: verifier ใน context ใหม่ ตรวจเทียบ prd/plan พร้อมหลักฐาน (ใน Orca เป็น worker แยก) |
 | E2E | ประเมิน (งาน L หรือแตะ flow หลัก): subagent กรอง log เหลือเฉพาะที่ fail |
 | Deploy, Docs | ไม่ใช้ |
@@ -419,7 +420,7 @@ design: <design>
 **2. effort ของ session หลัก** (ฉบับเต็มใน `rules/agents.md`)
 
 - ค่าเริ่มต้นตามขนาดงาน: S low, M medium, L high
-- งานที่เข้าข้อบังคับใช้ high เสมอ: เขียนหรือแก้ plan, การตัดสินใจเชิง design หรือสถาปัตยกรรม, schema หรือ migration, auth หรือ security, ข้อมูลส่วนบุคคล, integration ภายนอก, refactor ข้ามหลายชั้น, ขั้น release
+- งานที่เข้าข้อบังคับใช้ opus/high เสมอ: เขียนหรือแก้ plan, การตัดสินใจเชิง design หรือสถาปัตยกรรม, schema หรือ migration, auth หรือ security, ข้อมูลส่วนบุคคล, integration ภายนอก, refactor ข้ามหลายชั้น, ขั้น release
 - ห้ามใช้ `xhigh` หรือ `max` เป็นค่าเริ่มต้น ยกขึ้นหนึ่งขั้นเมื่อ review มี Important ที่แก้ไม่ได้ หรือ session วนซ้ำ และบันทึกเหตุผลใน plan ห้ามลดขั้นกลาง story
 
 **3. subagent ส่งผลกลับสั้นเสมอ**

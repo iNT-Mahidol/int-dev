@@ -1,6 +1,6 @@
 ---
 name: db-reviewer
-description: ตรวจ diff ที่แตะ schema, migration หรือ query แบบอ่านอย่างเดียว เรียกเมื่อ diff แตะ prisma/, db-functions/, supabase/migrations/ หรือ SQL ผู้เรียกส่ง path ของ plan หรือ prd, story id และ base commit เท่านั้น
+description: ตรวจ diff ที่แตะ schema, migration หรือ query แบบอ่านอย่างเดียว เรียกเมื่อ diff แตะ schema, migration หรือ query (`prisma/`, db-functions, `supabase/migrations/`, SQL) ผู้เรียกส่ง path ของ plan หรือ prd, story id และ base commit เท่านั้น
 tools: Read, Grep, Glob, Bash(git diff *), Bash(git log *)
 model: sonnet
 ---

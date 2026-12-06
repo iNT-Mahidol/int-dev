@@ -15,6 +15,7 @@ Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน �
 | Review, Verify | `/code-review`, `/security-review`, `db-reviewer`, `superpowers:verification-before-completion` + verifier ตาม `.claude/rules/agents.md` |
 | Deploy | `superpowers:finishing-a-development-branch` เปิด PR คนเป็นผู้ merge |
 
+- ตามขนาด: S ไม่ใช้ `brainstorming` และ `writing-plans`, M plan ในแชทได้ ใช้ `writing-plans` เมื่อเขียนเป็นไฟล์, `brainstorming` เมื่อ requirement กำกวมหรือต้องมี PRD
 - skill ของ superpowers บันทึกไฟล์ที่ที่เก็บข้างบน ห้ามใช้ `docs/superpowers/`
 - ไม่ใช้ `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents`, `requesting-code-review`
 
