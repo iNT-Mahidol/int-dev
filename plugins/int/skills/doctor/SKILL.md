@@ -28,7 +28,7 @@ allowed-tools:
 
 ### 1. ไฟล์บังคับ
 
-`CLAUDE.md`, `AGENTS.md`, `lefthook.yml`, `.claude/settings.json`, `.claude/rules/int.md`, `.claude/rules/agents.md`, `.claude/rules/ux-writing.md`, `.claude/design/DESIGN.md`
+`CLAUDE.md`, `AGENTS.md`, `lefthook.yml`, `.claude/settings.json`, `.claude/rules/int.md`, `.claude/rules/agents.md`, `.claude/rules/ux-writing.md`, `.claude/agents/db-reviewer.md`, `.claude/agents/a11y-reviewer.md`, `.claude/design/DESIGN.md`
 
 แต่ละไฟล์ที่ขาดเป็น ❌ วิธีแก้: รัน `/int:init`
 
@@ -43,7 +43,7 @@ allowed-tools:
 | ใน AGENTS.md ใหม่กว่า | ⚠️ | อัปเดต plugin ด้วย `claude plugin update int@int-dev` |
 | ไม่มี หรือยังเป็น `{{VERSION}}` | ❌ | รัน `/int:init` |
 
-### 3. ของเหลือจาก ECC และ superpowers
+### 3. ของเหลือจาก ECC และเวอร์ชันก่อน, superpowers
 
 รันทีละคำสั่ง (ไฟล์ settings ไม่มีให้ข้ามคำสั่ง `jq` และระบุว่าดูข้อ 1)
 
@@ -59,6 +59,7 @@ jq '[.hooks // {} | .. | .command? // empty | select(test("\\bck-|\\becc\\b|/ck\
 grep -niE '\becc\b|/ck\b' CLAUDE.md AGENTS.md
 jq '.enabledPlugins["superpowers@claude-plugins-official"]' .claude/settings.json
 jq '.enabledPlugins["int@int-dev"]' .claude/settings.json
+grep -rnE 'int:(reviewer|security-reviewer)' .claude/rules CLAUDE.md AGENTS.md
 ```
 
 แล้วใช้ Glob หา `.claude/hooks/ck-*` และ `.claude/hooks/ecc-*` และ `.claude/hooks/*-ecc.*`
@@ -73,7 +74,8 @@ jq '.enabledPlugins["int@int-dev"]' .claude/settings.json
 | hook ที่มีคำ `ck-`, `/ck` หรือ `ecc` (ไม่นับ `check-` เป็นต้น) | `jq` ไม่ใช่ `[]` | ❌ แสดงคำสั่งที่เจอ |
 | บรรทัด `ecc` หรือ `/ck` ใน CLAUDE.md, AGENTS.md | `grep` เจอบรรทัด | ❌ แสดง `file:line` ไม่เกิน 10 บรรทัด |
 | `int@int-dev` | เป็น `false` (❌) หรือไม่มี key (⚠️) | วิธีแก้: ตั้ง `"int@int-dev": true` |
-| superpowers | ไม่ใช่ `false` | ❌ วิธีแก้: ตั้ง `"superpowers@claude-plugins-official": false` ใน `.claude/settings.json` |
+| superpowers | ไม่ใช่ `true` | ❌ วิธีแก้: ตั้ง `"superpowers@claude-plugins-official": true` ใน `.claude/settings.json` หรือรัน `/int:init` (รวม settings) |
+| อ้าง `int:reviewer` หรือ `int:security-reviewer` (ลบใน 0.6.0) | `grep` เจอบรรทัด | ⚠️ แสดง `file:line` ไม่เกิน 10 บรรทัด วิธีแก้: รัน `/int:init` ซ้ำ ให้ rules ใช้ `/code-review`, `/security-review`, `db-reviewer`, `a11y-reviewer` |
 
 วิธีแก้ของแถว ECC และ ck ทุกแถว: ดู "ข้อเสนอการย้าย" ท้ายรายงาน แล้วรัน `/int:init migrate` บน branch ที่สร้างเอง
 
