@@ -49,6 +49,7 @@ paths:
 - Policies use `TO authenticated` (not `auth.role()`), and wrap calls as `(select auth.uid())` so they run once per query. Index the columns that policies filter on.
 - An UPDATE policy has both `USING` and `WITH CHECK`, and the table needs a SELECT policy too.
 - Views over `public` tables use `WITH (security_invoker = true)`, otherwise they bypass RLS.
+- `reporting` views (see `data-design.md`) read the app data schema only, never `public` tables, so they stay owner views and the reporting role needs `SELECT` on `reporting` only. Keep `anon` and `authenticated` without `USAGE` on `reporting`.
 - `SECURITY DEFINER` functions set `search_path = ''` (schema-qualify everything inside) and `REVOKE EXECUTE … FROM PUBLIC` unless anon/authenticated must call them. Never use one just to get around a permission error. The pattern for what such a function may do: read only the caller's own row.
 - A trigger on `auth.users` that raises an error blocks sign-up. Keep it small, and test domain and invitation rules when you change it.
 - The app data schema is not meant for the Data API. When a migration touches grants, keep `anon` and `authenticated` without `USAGE` on it. This is a second layer, because the app never reads it through PostgREST. On self-hosted Supabase, keep it out of `PGRST_DB_SCHEMAS`.

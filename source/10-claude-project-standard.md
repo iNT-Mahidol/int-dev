@@ -77,6 +77,7 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 
 - ผู้ขอเล่าปัญหาด้วยภาษาของตัวเองให้ Claude ฟัง Claude ทวน requirement ประเมินความเสี่ยง แตก story เขียน Check ของแต่ละ story แล้วหยุดรอ Gate 1
 - requirement กำกวมหรือเสี่ยงสูง (เงิน ข้อมูลส่วนบุคคล migration) ซักให้ชัดก่อนเขียน plan
+- งานที่เพิ่มหรือแก้ตาราง: plan มีหัวข้อ "Data model" ตาม `.claude/rules/data-design.md` (หรือ ADR เมื่อเป็นการตัดสินใจเชิงโครงสร้าง) ก่อนเขียน migration
 - งานใหญ่ที่ส่งมอบหลายรอบ เขียน PRD ที่ `.claude/prds/<name>.prd.md` ก่อน แล้วแตกเป็น plan
 - ซักถาม plan: อะไรอาจพัง ขั้นไหนเสี่ยงที่สุด และทางเลือกที่ไม่เลือก วนจนคนที่ไม่เคยเห็นบทสนทนาลงมือตามได้
 - คำถามถึง Product Owner ใช้รูปแบบการถามใน `rules/int.md` และรวมไว้ที่หัวข้อ Gate 1 ของ plan
@@ -207,9 +208,10 @@ pre-push:
 │   ├── rules/
 │   │   ├── int.md            # ✏️ 5 ขั้น, ขนาดงาน, gate, รูปแบบ plan, Corporate Identity, ข้อตรวจตอน review
 │   │   ├── agents.md         # ✏️ subagent ไหนใช้เมื่อไร, model และ effort
-│   ├── agents/               # ✏️ db-reviewer.md, a11y-reviewer.md
 │   │   ├── ux-writing.md     # ✏️ ข้อความบนหน้าจอ ภาษาไทย
+│   │   ├── data-design.md    # ✏️ ออกแบบตาราง (3NF, view, JSON, data contract) โหลดเมื่อแตะ schema, migration, SQL, ADR
 │   │   └── stack/            # ✏️ rule ของ stack (ถ้ามี) addon supabase อยู่ใน stack/supabase/
+│   ├── agents/               # ✏️ db-reviewer.md, a11y-reviewer.md
 │   ├── design/DESIGN.md      # ✏️ Corporate Identity ของ repo นี้
 │   ├── prds/                 # 🤖 PRD ของงานใหญ่
 │   └── plans/                # 🤖 1 change = 1 ไฟล์

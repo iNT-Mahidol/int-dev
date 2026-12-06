@@ -69,6 +69,7 @@ repo ที่ได้จะใช้ superpowers ตามเฟส (brainstor
    claude plugin validate --strict plugins/int
    claude plugin validate --strict .
    diff source/20-rules-base/ux-writing.md plugins/int/templates/base/.claude/rules/ux-writing.md
+   diff source/20-rules-base/data-design.md plugins/int/templates/base/.claude/rules/data-design.md
    diff -r source/21-rules-nextjs plugins/int/templates/stacks/nextjs/.claude/rules/stack
    diff -r source/22-rules-supabase plugins/int/templates/stacks/supabase/.claude/rules/stack/supabase
    diff -r source/23-rules-wordpress plugins/int/templates/stacks/wordpress/.claude/rules/stack

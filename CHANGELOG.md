@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.7.0
+
+กฎออกแบบตารางสำหรับทุก stack
+
+- rule ใหม่ใน base `.claude/rules/data-design.md` (โหลดเมื่อแตะ schema, migration, SQL หรือ ADR): ตารางต้องเป็น 3NF, วิเคราะห์ entity, cardinality, FK พร้อม `ON DELETE`, unique และ CHECK ลงหัวข้อ Data model ของ plan (หรือ ADR) ก่อนเขียน migration, ค่าที่คำนวณได้ใช้ view ก่อนแล้วจึง query, JSON ใช้ได้เฉพาะการตั้งค่าของ library/ระบบ และ payload ดิบที่เก็บเป็นหลักฐาน, ตารางและ view ที่ระบบอื่นอ่านได้โดยไม่ต้องรู้ logic ของแอป
+- ไม่สร้างตารางเกินจำเป็น: ไม่แตกตาราง 1:1 โดยไม่มีเหตุผล, ไม่สร้างตาราง snapshot/history/latest เป็นค่าเริ่มต้น สถานะล่าสุดได้จาก query หรือ view, ทุกตารางใหม่มีเหตุผลหนึ่งบรรทัดใน Data model
+- กฎเขียนตาม PostgreSQL พร้อมทางเทียบของ MySQL/WordPress supabase `supabase-auth.md`: reporting view อ่านเฉพาะ schema ข้อมูลของแอป ไม่อ่าน `public`
+- ข้อยกเว้นที่เก็บค่าซ้ำได้: snapshot ทางกฎหมาย/การเงินระบุใน plan ไม่ต้องมี ADR, cache เพื่อความเร็วต้องมี ADR ที่มีตัวเลขวัดจริง, จุดอัปเดตทางเดียว, materialized view ก่อน และ query ตรวจความตรงกัน
+- nextjs `data-model.md` เหลือแค่วิธีทำใน Prisma: view เขียนใน migration (`migrate dev --create-only`) แอปอ่านด้วย `$queryRaw` ใน `composition/queries/` แล้ว parse ด้วย Zod ไม่ใช้ `previewFeatures = ["views"]` agent ยังห้ามรัน `migrate deploy`, `migrate reset` และ `db push`
+- `rules/int.md` หัวข้อ Plan: งานที่แก้ตารางต้องมีหัวข้อ Data model ก่อนเขียน migration
+- `db-reviewer` ตรวจการออกแบบตาราง (3NF, ค่าที่เก็บซ้ำ, JSON ที่ผิดที่, constraint ที่ขาด)
+- `/int:doctor` ข้อ 1 นับ `.claude/rules/data-design.md` เป็นไฟล์บังคับ
+- repo ที่ init ไว้แล้ว: รัน `/int:init` ใหม่เพื่อรับ `data-design.md` และ `data-model.md` ฉบับใหม่
+
 ## 0.6.1
 
 แก้ตามที่ลองกับ INT-Flow
