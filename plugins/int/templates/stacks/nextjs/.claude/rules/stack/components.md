@@ -19,6 +19,7 @@ paths:
 - ฟอร์มแสดง fieldErrors ใต้ช่องที่ผิด และ message ด้านบนฟอร์ม ใช้ schema เดียวกับ use-case ตรวจฝั่ง client
 - ตาราง: @tanstack/react-table v8, กราฟ: Recharts ผ่าน shadcn charts, rich text: Lexical ใน shared/rich-text/
 - Zustand ใช้เมื่อ state ข้ามหลาย component จริงเท่านั้น
+- ห้าม `dangerouslySetInnerHTML` กับข้อมูลที่ยังไม่ sanitize และห้ามใส่ URL จากผู้ใช้ใน `href`/`src` โดยไม่ตรวจว่าเป็น `http:` หรือ `https:` (กัน `javascript:`)
 
-Review: หน้าจอใหม่หรือ component ที่มีการโต้ตอบ (ฟอร์ม, dialog, menu) = `int:reviewer` ตรวจ a11y ด้วย (label, ใช้ keyboard ได้, focus, contrast) งาน S ที่ไม่มี review ให้ session หลักตรวจเอง
+Review: หน้าจอใหม่หรือ component ที่มีการโต้ตอบ (ฟอร์ม, dialog, menu) = `a11y-reviewer` ตรวจ (label, ใช้ keyboard ได้, focus, contrast) งาน S ที่ไม่มี review ให้ session หลักตรวจเอง
 บังคับด้วย: pnpm check:design-tokens, pnpm check:datetime-format (ตำแหน่ง component ยังไม่มี check)

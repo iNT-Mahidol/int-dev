@@ -70,5 +70,5 @@ paths:
 - งานที่เพิ่มหรือแก้ตารางต้องมีหัวข้อ "Data model" ใน plan: ตาราง, คอลัมน์ + type, PK/FK/unique, การวิเคราะห์ 3NF (dependency ของแต่ละคอลัมน์), ค่าคำนวณที่เก็บพร้อมเหตุผล (point-in-time fact + ส่วนประกอบ + สูตร) และ view ใน reporting ที่กระทบ
 - แสดง ER แบบ mermaid erDiagram ใน plan
 
-Review: แก้ prisma/ หรือ view = `int:reviewer` (งาน S ที่ไม่มี review ให้ session หลัก) ตรวจตามไฟล์นี้ทุกข้อ (3NF, ค่าคำนวณที่เก็บมีส่วนประกอบและสูตรครบ, naming, FK, COMMENT, reporting view)
+Review: แก้ prisma/ หรือ view = `db-reviewer` (งาน S ที่ไม่มี review ให้ session หลัก) ตรวจตามไฟล์นี้ทุกข้อ (3NF, ค่าคำนวณที่เก็บมีส่วนประกอบและสูตรครบ, naming, FK, COMMENT, reporting view)
 บังคับด้วย: ยังไม่มี check (ข้อเสนอ: check:prisma-naming ตรวจ @map/@@map snake_case และห้าม Json/String[] นอกตาราง setting)

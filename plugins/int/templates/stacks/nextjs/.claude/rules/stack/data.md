@@ -16,5 +16,5 @@ paths:
 - ห้ามแก้ src/generated/prisma/ (สร้างใหม่ด้วย postinstall)
 - ห้ามรัน prisma migrate reset, migrate deploy หรือ db push เอง
 
-Review: แก้ไฟล์ในโฟลเดอร์นี้ = `int:reviewer` ตรวจ query, index และ transaction ด้วย งาน S ที่ไม่มี review ให้ session หลักตรวจเอง
+Review: แก้ไฟล์ในโฟลเดอร์นี้ = `db-reviewer` ตรวจ query, index และ transaction งาน S ที่ไม่มี review ให้ session หลักตรวจเอง
 บังคับด้วย: pnpm check:prisma-boundary (ทิศ relation และ single write gateway ยังไม่มี check)
