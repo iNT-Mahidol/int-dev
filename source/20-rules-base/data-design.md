@@ -10,7 +10,7 @@ paths:
 
 เป้าหมาย: ระบบอื่น (รายงาน, BI, ETL, ระบบของหน่วยงานอื่น) อ่านข้อมูลด้วย SQL ตรงๆ และนำไปประมวลผลต่อได้โดยไม่ต้องอ่านโค้ดของเรา ใช้กับทุก stack วิธีทำเฉพาะ stack อยู่ใน `.claude/rules/stack/`
 
-ชนิดข้อมูลและ SQL ในไฟล์นี้เขียนตาม PostgreSQL บน MySQL/MariaDB (WordPress) ใช้ `datetime` ที่เก็บเป็น UTC แทน timestamptz, ใส่ `COMMENT` ในคำสั่งสร้างตาราง, ไม่มี materialized view (cache ใช้ตารางสรุปตาม ADR) และ `dbDelta` ไม่จัดการ FK/CHECK ให้ใส่ด้วย SQL แยกที่ผูกกับเวอร์ชัน schema ของ plugin
+ชนิดข้อมูลและ SQL ในไฟล์นี้เขียนตาม PostgreSQL บน MySQL/MariaDB (WordPress) ใช้ `datetime` ที่เก็บเป็น UTC แทน timestamptz, ใส่ `COMMENT` ในคำสั่งสร้างตาราง, ไม่มี materialized view (cache ใช้ตารางสรุปตาม ADR), แทน `DISTINCT ON` ด้วย `ROW_NUMBER()` หรือ subquery หา timestamp ล่าสุด และ `dbDelta` ไม่จัดการ FK/CHECK ให้ใส่ด้วย SQL แยกที่ผูกกับเวอร์ชัน schema ของ plugin
 
 ## วิเคราะห์ก่อนเขียน migration
 งานที่เพิ่มหรือแก้ตารางต้องมีหัวข้อ "Data model" ใน plan (หรือ ADR ใน `docs/adr/` เมื่อเป็นการตัดสินใจเชิงโครงสร้าง) ก่อนเขียน migration มีครบ:
