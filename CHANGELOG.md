@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0
+
+- เครื่องมือตามเฟส SDLC: เปิด superpowers (`brainstorming` → `.claude/prds/`, `writing-plans` → `.claude/plans/` หัวไฟล์ตาม INT, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `finishing-a-development-branch`) ไม่ใช้ `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents`, `requesting-code-review`
+- review ด้วย `/code-review` (ข้อตรวจใน `rules/int.md`) และ `/security-review` ของ Claude Code ลบ agent `int:reviewer` และ `int:security-reviewer` ระดับ findings เป็น Important / Nit
+- agent ใหม่ใน `templates/base/.claude/agents/`: `db-reviewer`, `a11y-reviewer` ส่วน verifier ใช้ general-purpose ใน context ใหม่ (ใน Orca เป็น worker แยก)
+- `rules/agents.md` เขียนใหม่: หลักการใช้ subagent ตามเฟสและขนาด กติกาผลลัพธ์ และ effort ตามขนาดงาน (S low, M medium, L high) คงรายการบังคับ high และห้าม `xhigh`/`max` เป็นค่าเริ่มต้น ตัดตารางคะแนน 0–8
+- กฎที่เคยได้จาก ECC: `int.md` ห้ามลดความเข้มของ lint, tsconfig, coverage threshold หรือ check, nextjs ห้าม `dangerouslySetInnerHTML` กับข้อมูลที่ไม่ sanitize และ URL `javascript:`, secret ห้าม `NEXT_PUBLIC_*` ใส่ `import "server-only"`, ห้าม `any`, `@ts-ignore`, `console.log`
+- `/int:init` (merge) ตั้ง superpowers เป็น `true` และเตือนเมื่อเดิมเป็น `false` `/int:doctor` ต้องการ superpowers เปิด, `.claude/agents/db-reviewer.md`, `.claude/agents/a11y-reviewer.md` และเตือน rules ที่ยังอ้าง `int:reviewer` การตรวจและย้ายของเหลือจาก ECC (`/int:init migrate`) ยังอยู่
+
 ## 0.5.2
 
 - `settings.json` เลิก deny `Read(./.env.*)` และ `Edit(./.env.*)` ที่กัน `.env.example` ไปด้วย ใช้รายการ deny แยกชื่อแทน (`**/.env`, `**/*.env`, `**/.env.local*`, `**/.env.*.local`, `**/.env.dev*` test stag prod uat qa ci preview sit docker e2e live beta demo sandbox, ไฟล์สำรอง bak backup old orig save copy tmp temp `~`, `**/.env.secret*`, `**/.env.example.*`, `**/.env.keys`, `**/.env.vault`, `**/.env.me`, `**/.env-*`, `**/.env_*`, `**/.envrc`) ครอบโฟลเดอร์ย่อยด้วย อ่านและแก้ `.env.example` ได้ `secrets/**` ครอบโฟลเดอร์ย่อยเป็น `**/secrets/**`
