@@ -4,5 +4,5 @@
   "test": "CI=true pnpm test",
   "build": "pnpm build",
   "lint": false,
-  "allow": ["Bash(pnpm check)", "Bash(pnpm test)", "Bash(pnpm test *)", "Bash(pnpm build)", "Bash(pnpm export:wp)", "Bash(CI=true pnpm test)"]
+  "allow": ["Bash(pnpm check)", "Bash(pnpm test)", "Bash(pnpm test *)", "Bash(pnpm build)", "Bash(pnpm export:wp)", "Bash(CI=true pnpm test*)"]
 }
