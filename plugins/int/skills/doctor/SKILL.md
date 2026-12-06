@@ -112,7 +112,7 @@ jq -n --slurpfile tpl "${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/settings.jso
 
 ### 5. lefthook
 
-รัน `git rev-parse --git-path hooks/pre-commit` และ `git rev-parse --git-path hooks/pre-push` แล้วอ่านทั้งสองไฟล์ ทั้งคู่มีคำว่า `lefthook` คือ ✅ ถ้าไฟล์ใดไม่มีหรือไม่มีคำนี้เป็น ❌ พร้อมชื่อ hook วิธีแก้: `pnpm add -D lefthook --allow-build=lefthook` ถ้ามี lefthook อยู่แล้วใช้ `pnpm exec lefthook install`
+รัน `git rev-parse --git-path hooks/pre-commit` และ `git rev-parse --git-path hooks/pre-push` แล้วอ่านทั้งสองไฟล์ ทั้งคู่มีคำว่า `lefthook` คือ ✅ ถ้าไฟล์ใดไม่มีหรือไม่มีคำนี้เป็น ❌ พร้อมชื่อ hook วิธีแก้: `pnpm add -D -E lefthook --allow-build=lefthook` แล้ว `pnpm pkg set scripts.prepare="lefthook install"` ถ้ามี lefthook อยู่แล้วใช้ `pnpm exec lefthook install`
 
 ### 6. stack rules
 
@@ -128,11 +128,14 @@ diff -u "${CLAUDE_PLUGIN_ROOT}/templates/stacks/<ชั้น>/.claude/rules/sta
 
 ### 7. plan ที่อนุมัติแล้ว
 
-หา `.claude/plans/*.plan.md` แล้วอ่านบรรทัดที่ขึ้นต้น `สถานะ:` ของแต่ละไฟล์ แยกช่องด้วย `·`
+หา `.claude/plans/*.plan.md` (ไม่รวม `completed/`) แล้วอ่านบรรทัดแรกที่ขึ้นต้น `สถานะ:` ของแต่ละไฟล์ แยกช่องด้วย `·`
+
+- ไฟล์ที่ไม่มีบรรทัด `สถานะ:` (เช่น ใช้ `**Status**:`) เป็น ⚠️ พร้อมรายชื่อไฟล์ทั้งหมด วิธีแก้: ใส่บรรทัดหัวตามหัวข้อ Plan ใน `.claude/rules/int.md`
+- ค่าสถานะที่ไม่ใช่ `draft`, `approved`, `done` หรือ `อนุมัติ` (เท่ากับ `approved`) เป็น ⚠️ พร้อมชื่อไฟล์และค่าที่พบ
 
 เมื่อสถานะเป็น `approved` หรือ `อนุมัติ` ช่อง `อนุมัติโดย:` และ `ผู้ขอยืนยัน:` ต้องมีค่าจริง ไม่ว่าง และไม่ใช่ข้อความ template เช่น `<PO>` หรือ `<ชื่อ>` ถ้าขาดเป็น ❌ พร้อมชื่อไฟล์และช่องที่ขาด วิธีแก้: กรอกช่องนั้นก่อนเริ่มงานต่อ
 
-ไม่มี plan หรือไม่มี plan ที่อนุมัติแล้วแสดง ✅
+ไม่มี plan หรือทุก plan มีบรรทัดหัวถูกต้องและไม่มี plan ที่อนุมัติแล้วขาดช่อง แสดง ✅
 
 ### 8. ขนาดไฟล์
 

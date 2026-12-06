@@ -10,7 +10,7 @@ model: sonnet
 ## ขอบเขต
 - อ่านเฉพาะส่วนของ plan ที่ตรวจ หาด้วย `grep -n` แล้วอ่านแค่ช่วงนั้น
 - อ่าน `git diff <base>...HEAD` และเปิดไฟล์เพิ่มเฉพาะ schema, migration และ query ที่ diff แตะ
-- อ่าน `.claude/rules/stack/` ที่เกี่ยวกับข้อมูล (data-model, data, supabase) เป็นข้อตรวจ
+- อ่าน `.claude/rules/stack/` ที่เกี่ยวกับข้อมูล (data-model, data, supabase) เป็นข้อตรวจ ถ้าไม่มี ให้ใช้กฎข้อมูลที่ AGENTS.md หรือ CLAUDE.md ชี้ไว้ ถ้าไม่มีเลยให้เขียนไว้บรรทัดแรกของผลว่าตรวจโดยไม่มีกฎของ stack แล้วตรวจตามหัวข้อข้างล่างต่อ
 
 ## ตรวจ
 - migration ย้อนกลับได้หรือมีแผน rollback, ไม่ลบหรือเปลี่ยนชนิด column ที่มีข้อมูลโดยไม่ย้ายข้อมูล

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.1
+
+แก้ตามที่ลองกับ INT-Flow
+
+- nextjs `actions.md`: action validate ด้วย Zod ได้ โดยใช้ schema ตัวเดียวกับ use-case และ use-case ยัง `safeParse` ซ้ำทุกครั้ง
+- nextjs `testing.md`: ใช้ Vitest หรือ node:test (+ sinon + c8) ได้ script `test` ต้องรันจบ ไม่ค้างแบบ watch
+- DESIGN ของ int: แต่ละระบบเลือกจำนวนธีมเอง ค่าแนะนำคือ light+dark ระบบที่ใช้ light อย่างเดียวเขียนไว้ใน DESIGN.md ของระบบ Geist Mono ใช้กับรหัส, id และเลขอ้างอิง Verify เทียบ screenshot ทุกธีมที่ระบบมี
+- `/int:doctor` ข้อ 7 เตือน ⚠️ พร้อมรายชื่อไฟล์เมื่อ plan ไม่มีบรรทัด `สถานะ:` (เดิมผ่านเงียบ) และเมื่อค่าสถานะไม่รู้จัก `rules/int.md` ระบุว่าบรรทัดหัวต้องขึ้นต้นด้วย `สถานะ:` ตรงตัว
+- stack.json ของ nextjs และ event-landing: Test เริ่มต้นเป็น `CI=true pnpm test` (Vitest ไม่เข้า watch pre-push จึงไม่ค้าง) และ allow คำสั่งนี้
+- `/int:init` เขียน `prepare: lefthook install` เฉพาะเมื่อมี `lefthook` ใน dependencies แล้ว ถ้ายังไม่มีจะข้าม และสรุปบอกลำดับ `pnpm add -D -E lefthook` แล้ว `pnpm pkg set scripts.prepare` พร้อมวิธีกับ Docker ที่ไม่มี `.git`
+- `db-reviewer`, `a11y-reviewer`: ถ้าไม่มี `.claude/rules/stack/` หรือ `.claude/design/DESIGN.md` ให้อ่านไฟล์ที่ AGENTS.md หรือ CLAUDE.md ชี้แทน ถ้าไม่มีเลยให้บอกในบรรทัดแรกของผลแล้วตรวจต่อ
+- OPEN-QUESTIONS #22 `STORAGE_DRIVER`, #23 migrate deploy บนฐานข้อมูลแยก (ยังไม่แก้)
+
 ## 0.6.0
 
 - เครื่องมือตามเฟส SDLC: เปิด superpowers (`brainstorming` → `.claude/prds/`, `writing-plans` → `.claude/plans/` หัวไฟล์ตาม INT, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `finishing-a-development-branch`) ไม่ใช้ `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents`, `requesting-code-review`

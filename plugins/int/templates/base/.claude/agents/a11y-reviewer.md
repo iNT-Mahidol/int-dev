@@ -9,7 +9,7 @@ model: sonnet
 
 ## ขอบเขต
 - อ่านเฉพาะส่วนของ plan ที่ตรวจ หาด้วย `grep -n` แล้วอ่านแค่ช่วงนั้น
-- อ่าน `git diff <base>...HEAD` หรือ mockup ที่ระบุ และ `.claude/design/DESIGN.md`, `.claude/rules/ux-writing.md` เป็นข้อตรวจ
+- อ่าน `git diff <base>...HEAD` หรือ mockup ที่ระบุ และ `.claude/design/DESIGN.md`, `.claude/rules/ux-writing.md` เป็นข้อตรวจ ถ้าไม่มีไฟล์ใด ให้ใช้ไฟล์ที่ AGENTS.md หรือ CLAUDE.md ชี้ไว้แทน (เช่น `DESIGN.md` ที่ root) ถ้าไม่มีเลยให้เขียนไว้บรรทัดแรกของผลว่าขาดไฟล์ไหน แล้วตรวจตามหัวข้อข้างล่างต่อ
 
 ## ตรวจ (WCAG 2.2 AA)
 - ทุกช่องกรอกมี label ที่ผูกกัน, error บอกที่ช่องและอ่านได้ด้วย screen reader

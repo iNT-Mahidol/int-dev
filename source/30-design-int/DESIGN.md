@@ -2,8 +2,8 @@
 
 Design intent: system
 Component library: shadcn/ui
-Fonts: Kanit (Google Fonts), Geist Mono for code
-Themes: light, dark
+Fonts: Kanit (Google Fonts), Geist Mono for codes, ids and reference numbers
+Themes: light, dark (recommended); each system may choose light only
 Source: INT System Standard (Claude Design System artifact), copied 2026-11-06.
 Applies to: INT internal systems. Client projects use their own DESIGN.md.
 
@@ -12,7 +12,7 @@ Applies to: INT internal systems. Client projects use their own DESIGN.md.
 ## ขั้นต่ำที่ทุกระบบต้องมี
 
 1. **Token จากแหล่งเดียว**: ใช้ `tokens.css` ของมาตรฐานนี้ (CSS variables เช่น `--primary`, `--background`) ตรง ๆ ห้าม copy ค่า hex ไปเขียนเอง; ใน Tailwind ผูกเป็น class เชิงความหมาย (`bg-primary`); ระบบที่ไม่ใช้ Tailwind อ้าง `var(--primary)` ตรง ๆ
-2. **ฟอนต์**: Kanit สำหรับทุกข้อความ, Geist Mono สำหรับรหัส
+2. **ฟอนต์**: Kanit สำหรับทุกข้อความ, Geist Mono สำหรับรหัส, id และเลขอ้างอิง
 3. **component จาก shadcn/ui ของมาตรฐานนี้** และโครงหน้า `AppShell`: แถบน้ำเงินที่มีโลโก้ INT + ชื่อระบบ และเมนูตามสิทธิ์, main กว้างไม่เกิน `content-max`
 4. **ชื่อระบบ**: "INT" ตามด้วยชื่อภาษาอังกฤษสั้น ๆ หนึ่งถึงสองคำ เขียน "INT" ตัวใหญ่ทั้งหมดเสมอ (ข้อเสนอ)
 5. **ภาษาไทยก่อน และวันที่แบบ พ.ศ.**
@@ -92,7 +92,7 @@ helper ทั้งหมดมีอยู่ใน `components/src/lib` แล
 
 ## ธีมสว่างและมืด
 
-ทุกระบบรองรับสองธีม `light` และ `dark` ผู้ใช้ใหม่เริ่มที่ "ตามระบบ" (`prefers-color-scheme`) และเปลี่ยนเองได้จาก `ThemeToggle` ใน header ธีมเปลี่ยน**ค่าสีเท่านั้น** ไม่เปลี่ยน layout ระยะ หรือฟอนต์ และไม่มีระบบไหนเลือกมีธีมเดียว
+แต่ละระบบเลือกจำนวนธีมเอง ค่าที่แนะนำคือสองธีม `light` และ `dark` ผู้ใช้ใหม่เริ่มที่ "ตามระบบ" (`prefers-color-scheme`) และเปลี่ยนเองได้จาก `ThemeToggle` ใน header ระบบที่เลือกธีมสว่างอย่างเดียวต้องเขียนไว้ใน DESIGN.md ของระบบนั้นพร้อมเหตุผล ไม่ต้องมี `ThemeToggle` และใช้ค่าคอลัมน์ "สว่าง" ระบบที่มีธีมมืดใช้ตารางนี้ตามเดิม ธีมเปลี่ยน**ค่าสีเท่านั้น** ไม่เปลี่ยน layout ระยะ หรือฟอนต์
 
 | Token | สว่าง | มืด | เหตุผล |
 | --- | --- | --- | --- |
@@ -115,7 +115,7 @@ helper ทั้งหมดมีอยู่ใน `components/src/lib` แล
 
 ## ตัวอักษร
 
-- ฟอนต์เดียวทุกระบบคือ **Kanit** (`sans`, น้ำหนัก 300–700) แทน FC Vision และ Hubot Sans ของคู่มือแบรนด์ โดยคงบทบาท Lead / Headline / Body ตามคู่มือ (ตารางเทียบอยู่ในส่วน "แบรนด์ในระบบ"); รหัสและ id ใช้ **Geist Mono** (`mono`)
+- ฟอนต์เดียวทุกระบบคือ **Kanit** (`sans`, น้ำหนัก 300–700) แทน FC Vision และ Hubot Sans ของคู่มือแบรนด์ โดยคงบทบาท Lead / Headline / Body ตามคู่มือ (ตารางเทียบอยู่ในส่วน "แบรนด์ในระบบ"); รหัส, id และเลขอ้างอิง (เช่น เลขคำร้อง เลขเอกสาร) ใช้ **Geist Mono** (`mono`)
 - หนึ่งหน้ามี `page-title` (h1) หนึ่งตัวเท่านั้น หัวข้อส่วนและหัว dialog ใช้ `section-title`
 - ข้อความอธิบายหน้าใช้ `body` สี `muted-foreground` กว้างไม่เกินราว 65 ตัวอักษร
 - ปุ่ม ตาราง label และเมนูใช้ `ui`; ข้อความช่วยและข้อมูลรองใช้ `small`; badge ใช้ `caption`
@@ -136,7 +136,7 @@ helper ทั้งหมดมีอยู่ใน `components/src/lib` แล
 ```
 ┌ แถบใช้แทน (highlight) — เฉพาะระบบที่ผู้ดูแลใช้งานแทนผู้ใช้ได้ ──┐
 ╔ แถบน้ำเงิน (brand, sticky) ═══════════════════════════════════╗
-║ Header: โลโก้ Reverse + ชื่อระบบ ...... ธีม · avatar ชื่อ/role ║
+║ Header: โลโก้ Reverse + ชื่อระบบ .. ธีม (ถ้ามี dark) · avatar ชื่อ/role ║
 ║ เมนูหลัก: หน้าทำงานของระบบ … · ตั้งค่าระบบ                     ║
 ╚═════════════════════════════════════════════════════════════════╝
 ├ main (max 1280px)                                               ┤
