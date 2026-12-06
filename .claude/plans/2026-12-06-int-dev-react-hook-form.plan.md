@@ -1,6 +1,6 @@
 # int-dev: React Hook Form rule for the nextjs stack
 
-สถานะ: draft · ขนาด: M · อนุมัติโดย: - · ผู้ขอยืนยัน: หม่อน · Task: Orca task_082ef1a5a897
+สถานะ: approved · ขนาด: M · อนุมัติโดย: หม่อน 2026-12-06 · ผู้ขอยืนยัน: หม่อน · Task: Orca task_082ef1a5a897
 
 Size M: one area of the standard (one new rule in the nextjs stack, short pointers in 4 existing rules, one line in a11y-reviewer and int.md). No app code. Review once at the end. Session effort: medium.
 
@@ -110,3 +110,13 @@ stack อื่น: supabase เป็น addon ของ nextjs (`init/SKILL.md
 **Q6. stack อื่นที่ใช้ React**
 - A (แนะนำ): nextjs เท่านั้น supabase addon ได้ไปด้วยเพราะอยู่บน nextjs, event-landing ห้ามมีฟอร์ม, WordPress ใช้ React เฉพาะใน block editor ซึ่งใช้ `@wordpress/components` ไม่ใช่ RHF
 - B: ทำกฎส่วนกลางที่ไม่ผูก Server Action ใน base (โหลดตาม `*.tsx`) ให้ทุก stack ที่มี React (เพิ่มงานและยังไม่มี repo ที่ต้องใช้)
+
+### คำตอบ Gate 1 (หม่อน ผ่าน coordinator, 6 Dec 2026)
+
+- Q1: **A**. ใช้ RHF เมื่อมี field array, หลายขั้นตอน, ช่องที่ขึ้นกับค่าช่องอื่น, controlled component หรือตรวจทันทีระหว่างกรอก นอกนั้น `<form action>` + `useActionState`
+- Q2: **A**. เพิ่ม `react-hook-form` + `@hookform/resolvers` ในรายการ Stack ไม่ต้องมี ADR
+- Q3: **A**. `fieldErrors` key เป็น path คั่นจุด (`items.0.qty`) ตรงกับชื่อ field ของ RHF
+- Q4: **A**. ฟอร์ม RHF ใช้ `useTransition` + เรียก action ใน `handleSubmit` ฟอร์มอื่นใช้ `useActionState`
+- Q5: **B** (ไม่ตรงกับที่แนะนำ). component ฟอร์มที่ใช้ RHF ต้องชื่อ `*-form.tsx` และ `paths:` ใช้ชื่อนั้น: `src/**/*-form.tsx`, `src/**/*-form.test.tsx`, `src/**/application/validation/**` (ไม่ใช้ `*Form*.tsx`)
+- Q6: **A**. nextjs เท่านั้น supabase addon ได้ไปด้วย
+- S4 (worktree ของ Orca) คงไว้
