@@ -3,7 +3,7 @@
     "int-dev": { "source": { "source": "github", "repo": "iNT-Mahidol/int-dev" } }
   },
   "enabledPlugins": {
-    "superpowers@claude-plugins-official": false,
+    "superpowers@claude-plugins-official": true,
     "int@int-dev": true
   },
   "permissions": {

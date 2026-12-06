@@ -1,21 +1,37 @@
-# Subagent, model และ effort
+# Subagent และ effort
 
-## เรียกเมื่อไร
-| Subagent | เรียกเมื่อ |
+## หลัก
+ใช้ subagent เมื่ออ่านเยอะแต่ผลสั้น หรือต้องการมุมมองใหม่ที่ไม่ลำเอียง งานที่ต้องใช้บริบทบทสนทนาหรือแก้ไฟล์ต่อเนื่องให้ session หลักทำ
+
+## ตามเฟส
+| เฟส | subagent |
 | --- | --- |
-| `int:reviewer` | งาน M ตอนจบ, งาน L ทุก milestone |
-| `int:security-reviewer` | diff แตะ auth, ข้อมูลส่วนบุคคล, input จากภายนอก, secret, upload |
-| `int:screenshot-verdict` | ต้องดูภาพ (session หลักห้ามเปิด `.png` เอง) |
-| Explore | ค้น codebase |
+| Requirement | ไม่ใช้ |
+| Design | ประเมิน: agent Plan เมื่อมีการตัดสินใจเชิงโครงสร้างหรือ ADR, `a11y-reviewer` เมื่อมีหน้าจอใหม่ |
+| Plan | S ไม่มี plan, M session หลักเขียนเอง, L ใช้ Explore ค้นก่อน |
+| Build | ไม่ใช้ ยกเว้น build พัง: general-purpose แก้ build (brief: คำสั่งที่พัง + error) |
+| Review | ทุกงาน M/L: `/code-review` ผู้รีวิวต้องไม่ใช่คนเขียน |
+| Reviewer เฉพาะทาง | ตาม diff: `/security-review` (auth, API, ข้อมูลส่วนบุคคล), `db-reviewer` (schema, migration, query), `a11y-reviewer` (UI ที่โต้ตอบได้) |
+| Verify ก่อน Gate 2 | ทุกงาน M/L: verifier = general-purpose ใน context ใหม่ (ใน Orca เป็น worker แยก) รัน Check, Test, Build แล้วตรวจเทียบ prd/plan พร้อมหลักฐาน |
+| E2E | ประเมิน (งาน L หรือแตะ flow หลัก): subagent รัน e2e แล้วกรอง log เหลือเฉพาะที่ fail |
+| Deploy, Docs | ไม่ใช้ |
+| Maintain | ประเมิน: วินิจฉัยแบบอ่านอย่างเดียว |
+| ดูภาพ | `int:screenshot-verdict` (session หลักห้ามเปิด `.png` เอง) |
 
-- model อยู่ใน frontmatter ของ agent
-- reviewer ของ stack เป็นของ repo อยู่ใน `.claude/agents/` และต้องประกาศเพิ่มในตารางนี้
-- ห้ามเรียก subagent นอกตาราง
+## ตามขนาด
+- S: ไม่มี (lefthook พอ)
+- M: reviewer + verifier (+ เฉพาะทางเมื่อเข้าเงื่อนไข)
+- L: Explore + reviewer + เฉพาะทาง + verifier + e2e
 
-## Session หลัก
-1. ข้อบังคับ opus/high: plan, design, schema/migration, auth/security, ข้อมูลส่วนบุคคล, integration ภายนอก, refactor หลายชั้น, release
-2. นอกนั้นให้คะแนน 0–2: ความเสียหายถ้าผิด, ความชัดของ spec, ความกว้าง, ความลึกของ logic
-3. รวม 0–2 sonnet/medium, 3–5 sonnet/high, 6–8 opus/high ทำซ้ำ 3 รอบไม่ผ่าน opus/xhigh
+## กติกา
+- ห้ามส่งต่อเป็นทอด subagent ไม่เรียก subagent อื่น
+- ผลไม่เกิน 10 ข้อ ทุกข้อมี file:line แยก Important กับ Nit ห้ามแปะโค้ดหรือ log
+- brief ส่งแค่โค้ดกับ prd/plan ไม่ส่งข้อสรุปที่อยากให้ยืนยัน
+- reviewer ไม่เจอปัญหา ไม่ต้องเรียกตัวที่สองมาตรวจซ้ำ
+- agent ที่เขียนเองมีแค่ `db-reviewer`, `a11y-reviewer` ใน `.claude/agents/` reviewer เพิ่มของ stack ต้องประกาศในไฟล์นี้
+- ห้ามเรียก subagent นอกไฟล์นี้
 
-- หลาย story ใช้ขั้นสูงสุด ห้าม `xhigh`/`max` เป็นค่าเริ่มต้น
-- ยกขึ้นหนึ่งขั้นเมื่อ CRITICAL/HIGH แก้ไม่ได้หรือวนซ้ำ ห้ามลดกลาง story บันทึกใน plan
+## Effort ของ session หลัก
+- ค่าเริ่มต้นตามขนาดงาน: S low, M medium, L high
+- บังคับ high: plan, design, schema/migration, auth/security, ข้อมูลส่วนบุคคล, integration ภายนอก, refactor หลายชั้น, release
+- ห้าม `xhigh`/`max` เป็นค่าเริ่มต้น ยกขึ้นหนึ่งขั้นเมื่อ Important แก้ไม่ได้หรือวนซ้ำ ห้ามลดกลาง story บันทึกใน plan

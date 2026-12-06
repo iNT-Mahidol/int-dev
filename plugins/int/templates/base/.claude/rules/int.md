@@ -1,9 +1,22 @@
 # กฎของ INT
 
-กฎการทำงานของ INT และข้อตรวจของ `int:reviewer`
+กฎการทำงานของ INT และข้อตรวจของ `/code-review`
 
 ## 5 ขั้น
-Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน ห้ามแก้ test ให้ผ่าน) → Review (`int:reviewer` แก้ CRITICAL/HIGH) → Verify (รัน Check, Test, Build ยกผลจริงมา) → Commit (ทีละ story มี story id ใน subject)
+Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน ห้ามแก้ test ให้ผ่าน) → Review (`/code-review` แก้ Important) → Verify (verifier รัน Check, Test, Build ยกผลจริงมา) → Commit (ทีละ story มี story id ใน subject)
+
+## เครื่องมือตามเฟส
+| เฟส | เครื่องมือ |
+| --- | --- |
+| Requirement | `superpowers:brainstorming` → `.claude/prds/<name>.prd.md` |
+| Design | ADR ใน `docs/adr/`, `a11y-reviewer` เมื่อมีหน้าจอใหม่ |
+| Plan | `superpowers:writing-plans` → `.claude/plans/` หัวไฟล์ตามหัวข้อ Plan |
+| Build | `superpowers:test-driven-development`, `superpowers:systematic-debugging` |
+| Review, Verify | `/code-review`, `/security-review`, `db-reviewer`, `superpowers:verification-before-completion` + verifier ตาม `.claude/rules/agents.md` |
+| Deploy | `superpowers:finishing-a-development-branch` เปิด PR คนเป็นผู้ merge |
+
+- skill ของ superpowers บันทึกไฟล์ที่ที่เก็บข้างบน ห้ามใช้ `docs/superpowers/`
+- ไม่ใช้ `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents`, `requesting-code-review`
 
 ## Gate
 - Gate 1: Product Owner (PO) อนุมัติ plan ไม่มีโค้ดก่อน Gate 1 (ยกเว้นงาน S)
@@ -40,9 +53,9 @@ Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน �
 ## ผลจาก subagent
 เลือก subagent, model, effort และรูปแบบผลลัพธ์ตาม `.claude/rules/agents.md` และ CLAUDE.md
 
-## ข้อตรวจตอน review
+## ข้อตรวจตอน review (`/code-review` ใช้หัวข้อนี้)
 - ตรงกับ Requirements ของ plan, ไม่มีงานนอกขอบเขต, ไม่มี secret หรือข้อมูลส่วนบุคคลใน log
-- CRITICAL / HIGH คือสิ่งที่ทำให้ระบบพัง ข้อมูลรั่ว หรือผิดนโยบาย เรื่องชื่อและสไตล์เป็น LOW
+- Important คือสิ่งที่ทำให้ระบบพัง ข้อมูลรั่ว หรือผิดนโยบาย เรื่องชื่อและสไตล์เป็น Nit
 - โค้ดที่แก้มี test ครอบ 80% ขึ้นไป วัดไม่ได้ (เช่น SCSS, ข้อความ) ให้เขียน "ไม่ได้วัด" พร้อมเหตุผล ห้ามเขียน test หลอก
 
 ## Corporate Identity
@@ -57,5 +70,6 @@ Claude ทำผิดเรื่องเดียวกันครั้ง�
 ## ห้าม
 - ห้าม push เข้า main ห้าม force push และห้ามข้าม git hook ด้วย `--no-verify`
 - ห้ามอ่านหรือแก้ `.env` และ secret อ่าน `.env.example` แทน
+- ห้ามลดความเข้มของ lint, tsconfig, coverage threshold หรือ check เพื่อให้ผ่าน
 - อ้าง commit จากผล `git log --oneline` ที่รันจริงเท่านั้น
 - คำสั่งถูก deny ให้เขียน `BLOCKED: <เหตุผล>` แล้วหยุด ห้ามลองซ้ำ
