@@ -53,10 +53,10 @@ Size M: one area of the standard (one new rule, one agent, a few lines in int.md
 
 ## Milestone M1
 
-- [ ] **S1 source/** (M): R1, R2, R3 (source/10), R5, R6 Done: `grep -c` ไม่เจอหัวข้อซ้ำระหว่าง `data-design.md` กับ `data-model.md`, data-design.md ไม่เกิน 70 บรรทัด
-- [ ] **S2 templates** (S): คัด source ไป `plugins/int/` (base rule + nextjs stack), R3 ใน int.md, R4 db-reviewer Done: diff ทั้ง 8 รายการว่าง
-- [ ] **S3 doctor + docs** (S): R7, R8 Done: ข้อ 1 ของ doctor มี `.claude/rules/data-design.md`
-- [ ] **S4 housekeeping** (S): R9 Done: validate ×2 ผ่าน
+- [x] **S1 source/** (M): R1, R2, R3 (source/10), R5, R6 Done: `grep -c` ไม่เจอหัวข้อซ้ำระหว่าง `data-design.md` กับ `data-model.md`, data-design.md ไม่เกิน 70 บรรทัด
+- [x] **S2 templates** (S): คัด source ไป `plugins/int/` (base rule + nextjs stack), R3 ใน int.md, R4 db-reviewer Done: diff ทั้ง 8 รายการว่าง
+- [x] **S3 doctor + docs** (S): R7, R8 Done: ข้อ 1 ของ doctor มี `.claude/rules/data-design.md`
+- [x] **S4 housekeeping** (S): R9 Done: validate ×2 ผ่าน
 - [ ] **G2-M1** Gate 2: `/code-review` ใน context ใหม่บน `git diff main...HEAD` แก้ Important แล้ว push branch และเปิด PR เข้า main พร้อมผลตรวจจริงใน body หม่อน merge เอง
 
 ## Risks
