@@ -7,7 +7,7 @@ Size M: one domain (the plugin's standard text, templates and two skills). No ap
 ## Intent
 
 - **Problem.** On `main` (0.5.2), ECC is already gone from the templates. 0.4.0 removed `ecc@ecc`, `ECC_HOOK_PROFILE`, `/ecc:*`, `/ecc:ck`, `ecc-agents.md`, `{{ECC_VERSION}}` and `rules/ecc` (see `completed/2026-11-26-int-dev-no-ecc-history.md`). What is left of ECC is migration code only: `/int:doctor` §3 finds ECC leftovers, `/int:init migrate` removes them, and `merge-settings.sh` warns about them. The real gap is the tooling. The standard still turns superpowers **off** ("it competes with the 5 steps"). Review runs through two plugin agents (`int:reviewer`, `int:security-reviewer`) instead of the approved per-phase tools.
-- **Outcome.** Every INT repo runs one tool set per SDLC phase (table below). superpowers is on, with its outputs pinned to INT paths and the INT plan header. Claude Code's `/code-review` and `/security-review` do the review. Three repo agents ship in `templates/base/.claude/agents/`. Nothing in `plugins/int` or `source/` tells anyone to install or use ECC.
+- **Outcome.** Every INT repo runs one tool set per SDLC phase (table below). superpowers is on, with its outputs pinned to INT paths and the INT plan header. Claude Code's `/code-review` and `/security-review` do the review. Only two self-written repo agents ship in `templates/base/.claude/agents/` (`db-reviewer`, `a11y-reviewer`); everything else is a Claude Code built-in. Subagent use follows the approved policy below. Nothing in `plugins/int` or `source/` tells anyone to install or use ECC.
 - **Scope.** `source/10`, `source/21-rules-nextjs` (and the copied templates), `templates/base`, `plugins/int/agents`, `skills/init`, `skills/doctor`, `merge-settings.sh` + its test, README, OPEN-QUESTIONS, version + CHANGELOG. Out of scope: migrating the 5 local repos that still have `rules/ecc`, and the WordPress/Astro stack rules (ECC had no rules for them).
 
 ## Requirements: tools per phase (approved by หม่อน)
@@ -18,7 +18,7 @@ Size M: one domain (the plugin's standard text, templates and two skills). No ap
 | Design | ADR + repo agent `a11y-reviewer` | `docs/adr/NNNN-*.md` |
 | Plan (Gate 1) | `superpowers:writing-plans` | `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` with the INT header line (not `docs/superpowers/plans/`) |
 | Build | `superpowers:test-driven-development`, `superpowers:systematic-debugging` | commits per story |
-| Test/Review (Gate 2) | `/code-review` (checklist = `rules/int.md` "ข้อตรวจตอน review"), `/security-review`, repo agent `db-reviewer`, `superpowers:verification-before-completion` + repo agent `verifier` (fresh context) | findings + real command output |
+| Test/Review (Gate 2) | `/code-review` (checklist = `rules/int.md` "ข้อตรวจตอน review"), `/security-review`, repo agent `db-reviewer`, `superpowers:verification-before-completion` + verifier (built-in general-purpose subagent with a fixed brief, fresh context; an Orca worker when run in Orca) | findings + real command output |
 | Deploy | `superpowers:finishing-a-development-branch` → PR; a human merges | PR |
 | Maintain | no agent; Orca automation opens a new task → new plan | — |
 | Session | `/ecc:ck` stays dropped (already gone since 0.4.0); the plan is the hand-off | — |
@@ -28,10 +28,43 @@ Kept as they are: the 5 steps, Gate 1/Gate 2/"merge", S/M/L, every ห้าม 
 ## ตัดสินใจเอง (technical, decided)
 
 - Keep the file name `.claude/rules/agents.md` and don't rename it to `sdlc-agents.md`. Every repo from 0.4.0 on already has it, so a rename would add a migration step to init/doctor for no gain.
-- All three new agents go in `templates/base/.claude/agents/`. `cp -R templates/base/.` in init already copies them, so init needs no new step. `db-reviewer` ships to every stack and is called only when the diff touches schema, migrations or queries.
+- The two new agents go in `templates/base/.claude/agents/`. `cp -R templates/base/.` in init already copies them, so init needs no new step. `db-reviewer` ships to every stack and is called only when the diff touches schema, migrations or queries.
 - superpowers skills that clash with INT rules are not used. `using-git-worktrees` breaks the no-worktree rule. `subagent-driven-development` and `dispatching-parallel-agents` break one-writer-per-repo. `requesting-code-review` would call an agent outside `agents.md`, so `/code-review` replaces it. `int.md` says so in one line. User rules beat skills, so a rule is enough and no config is needed.
 - `merge-settings.sh` sets `superpowers@claude-plugins-official` to `true` and prints `WARN superpowers` when the project had `false`, the same way it already handles `int@int-dev`. Doctor shows ❌ when superpowers is not `true` and gives the fix text.
 - Version 0.6.0 (minor), because superpowers flips and the agents change for every repo.
+
+## Subagent policy (approved by หม่อน, 6 Dec 2026) → `rules/agents.md`
+
+The task calls this file `sdlc-agents.md`; it stays `agents.md` (see decision above), the content below is what goes in it.
+
+Principle: use a subagent when it reads a lot but returns little, or when a fresh, unbiased view is needed. Work that needs the conversation context or edits files continuously stays in the main session.
+
+| Phase | Subagent |
+| --- | --- |
+| Requirement | none |
+| Design | assess: architect (built-in Plan agent) for a structural decision / ADR; `a11y-reviewer` for a new screen |
+| Plan | S no plan; M main session writes it; L Explore first |
+| Build | none, except a broken build → build-error-resolver (built-in general-purpose with a fixed brief) |
+| Review | every M/L, by `/code-review` (the reviewer is never the writer) |
+| Specialist review | by diff: `/security-review` (auth/API/PII), `db-reviewer` (prisma / db-functions), `a11y-reviewer` (interactive UI) |
+| Verify before Gate 2 | every M/L: verifier in a fresh context, checks against prd/plan with evidence (in Orca: a separate worker) |
+| E2E | assess (L or touches a main flow): a subagent filters the log down to failures only |
+| Deploy / Docs | none |
+| Maintain | assess: read-only diagnosis |
+
+| Size | Subagents |
+| --- | --- |
+| S | 0 (lefthook is enough) |
+| M | reviewer + verifier (+ specialist when its condition matches) |
+| L | Explore + reviewer + specialist + verifier + e2e |
+
+Rules:
+- No chained delegation: a subagent never calls another subagent.
+- Result: ≤ 10 items, each with `file:line`, split Important / Nit; no pasted code or log.
+- Brief: only the code + prd/plan; never the conclusion you want confirmed.
+- Reviewer finds nothing → don't call a second one to re-check.
+- Self-written agents kept to a minimum: `db-reviewer`, `a11y-reviewer`. Everything else uses `/code-review`, `/security-review` and built-in agents (Explore, Plan, general-purpose). Role names like architect / build-error-resolver / verifier are roles with a brief in `agents.md`, not agent files (S21 already removed ECC agent names; the S21 grep must stay empty for agent *files*).
+- `int:screenshot-verdict` stays (images only inside a subagent).
 
 ## ECC gap check (rules/common, typescript, react, web + hooks at ECC_HOOK_PROFILE=standard)
 
@@ -59,15 +92,15 @@ Not added, because something already covers it or it would be too much:
 - [ ] **S1 source/10 standard** (M)
   - New per-phase tool table (Requirements above) under "รายละเอียดแต่ละขั้น". Steps 1–5 + Deploy + Maintain name their tools. Step 4 replaces `int:reviewer`/`int:security-reviewer` with `/code-review`, `/security-review`, `db-reviewer` and `verifier`.
   - In "Plugin อื่นใน repo INT", superpowers changes from ปิด to เปิด, with the not-used skills listed. The settings sample (:230) and the tree (:189) also say superpowers is on, and the tree gets `.claude/agents/`.
-  - "Subagent และ token" §1: new table (a11y-reviewer, db-reviewer, verifier, screenshot-verdict, Explore + the two slash commands). §2 effort per Q3.
+  - "Subagent และ token" §1: rewritten from the subagent policy section (principle, per phase, per size, rules). §2 effort per Q3.
   - History line 0.6.0. ECC lines :468-469 per Q1.
   - Check: `grep -nE 'int:(reviewer|security-reviewer)|superpowers \| ปิด' source/10-claude-project-standard.md` → empty
 - [ ] **S2 base templates** (M)
   - `settings.json`: `superpowers@claude-plugins-official: true`.
   - `int.md`: the 5-step line names the tools. Add the superpowers path/header rule and the not-used skills line. The "ข้อตรวจตอน review" heading says `/code-review` uses it. Add G1 under ห้าม. Every ห้าม line stays.
-  - `agents.md`: new table + effort per Q3.
+  - `agents.md`: the subagent policy section below, as tables (when / phase / size / rules), + effort per Q3. ≤ 40 lines.
   - `CLAUDE.md` unchanged unless it names a removed agent.
-  - New `.claude/agents/a11y-reviewer.md`, `db-reviewer.md`, `verifier.md`. Each is read-only, uses `model: sonnet`, follows the lean-review contract (plan section + `git diff <base>...HEAD`, at most 400 words, `file:line`) and stays ≤ 30 lines. `verifier` reruns Check/Test/Build and reports pass/fail with the real output tail, and it gets no story narrative from the caller.
+  - New `.claude/agents/a11y-reviewer.md`, `db-reviewer.md`. Each is read-only, uses `model: sonnet`, follows the result contract (≤ 10 items, `file:line`, Important/Nit, no code/log; brief = code + prd/plan only) and stays ≤ 30 lines. No `verifier.md`: the verifier brief lives in `agents.md` (rerun Check/Test/Build, check against prd/plan, report pass/fail with evidence).
   - Check: `claude plugin validate --strict plugins/int` green. `jq -e '.enabledPlugins["superpowers@claude-plugins-official"]==true' plugins/int/templates/base/.claude/settings.json`
 - [ ] **S3 plugin agents + nextjs rules** (S)
   - Per Q2, `git rm plugins/int/agents/{reviewer,security-reviewer}.md` and keep `screenshot-verdict.md`.
@@ -78,7 +111,7 @@ Not added, because something already covers it or it would be too much:
   - `init/SKILL.md`: the summary/WARN text mentions superpowers. ECC parts per Q1.
   - Check: `bash plugins/int/skills/init/merge-settings.test.sh` → ALL OK
 - [ ] **S5 /int:doctor** (S)
-  - Required files add `.claude/agents/{a11y-reviewer,db-reviewer,verifier}.md`. The superpowers row flips to "not `true` → ❌". §3 title and ECC rows per Q1.
+  - Required files add `.claude/agents/{a11y-reviewer,db-reviewer}.md`. The superpowers row flips to "not `true` → ❌". §3 title and ECC rows per Q1.
   - Check: `grep -n 'superpowers' plugins/int/skills/doctor/SKILL.md` shows the `true` rule only
 - [ ] **S6 housekeeping** (S)
   - README (:38 migrate per Q1, :56 superpowers). OPEN-QUESTIONS gets a row if anything stays open. Version 0.6.0 in `plugin.json` + a CHANGELOG entry.
