@@ -49,7 +49,8 @@ Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน �
 - ผู้ใช้ตอบ "ตามที่แนะนำ" คือยืนยันคำตอบที่แนะนำทั้งชุด บันทึกใน plan ว่าใครตัดสิน
 
 ## คนเขียนทีละคน
-- 1 repo มี session ที่เขียนโค้ดได้ทีละ session ทำบน branch ในโฟลเดอร์ของโปรเจกต์ ห้ามสร้าง git worktree
+- 1 repo มี session หรือ worker ที่เขียนโค้ดได้ทีละหนึ่ง นับรวมทุก worktree ทำบน branch ในโฟลเดอร์ของโปรเจกต์ หรือใน Orca workspace (git worktree ที่ Orca สร้าง) worker ที่อ่านอย่างเดียว (ค้น, รีวิว) ทำพร้อมกันได้
+- ห้ามสร้าง git worktree เองนอก Orca (`git worktree add`, skill `using-git-worktrees`, `EnterWorktree`)
 - subagent ที่แก้ไฟล์ได้ทำงานทีละตัว subagent ที่อ่านอย่างเดียว (ค้น, รีวิว) ทำพร้อมกันได้
 
 ## ผลจาก subagent

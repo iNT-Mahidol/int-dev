@@ -71,7 +71,7 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 | Deploy | `superpowers:finishing-a-development-branch` เปิด PR คนเป็นผู้ merge | PR |
 | Maintain | ไม่มี agent ประจำ งานใหม่เปิดเป็น task แล้วเริ่ม Plan | plan ใหม่ |
 
-ตามขนาดงาน: S ไม่ใช้ `brainstorming` และ `writing-plans`, M วาง plan ในแชทได้ ใช้ `writing-plans` เมื่อเขียนเป็นไฟล์, `brainstorming` ใช้เมื่อ requirement ยังกำกวมหรือต้องมี PRD skill ของ superpowers ที่บันทึกไฟล์ให้ใช้ที่เก็บของ INT ข้างบน ไม่ใช่ `docs/superpowers/` ไม่ใช้ `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents` และ `requesting-code-review` เพราะขัดกับกฎคนเขียนทีละคน ห้าม worktree และ review ผ่าน `/code-review`
+ตามขนาดงาน: S ไม่ใช้ `brainstorming` และ `writing-plans`, M วาง plan ในแชทได้ ใช้ `writing-plans` เมื่อเขียนเป็นไฟล์, `brainstorming` ใช้เมื่อ requirement ยังกำกวมหรือต้องมี PRD skill ของ superpowers ที่บันทึกไฟล์ให้ใช้ที่เก็บของ INT ข้างบน ไม่ใช่ `docs/superpowers/` ไม่ใช้ `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents` และ `requesting-code-review` เพราะขัดกับกฎคนเขียนทีละคน ห้ามสร้าง worktree เองนอก Orca และ review ผ่าน `/code-review`
 
 ### 1. Plan: requirement อยู่ใน plan
 
@@ -462,7 +462,8 @@ design: <design>
 
 ### ทำงานคู่ขนาน
 
-- 1 repo มี session ที่เขียนโค้ดได้ทีละ session เท่านั้น ทำบน branch ในโฟลเดอร์ของโปรเจกต์ ไม่ใช้ git worktree เพื่อให้โฟลเดอร์และ dev server แสดง branch ที่กำลังทำเสมอ งานอื่นในเรื่องเดียวกันรอคิว งานคู่ขนานให้แยกคนละ repo
+- 1 repo มี session หรือ worker ที่เขียนโค้ดได้ทีละหนึ่งเท่านั้น นับรวมทุก worktree ของ repo นั้น ทำบน branch ในโฟลเดอร์ของโปรเจกต์ หรือใน Orca workspace (git worktree ที่ Orca สร้าง) งานอื่นในเรื่องเดียวกันรอคิว worker ที่อ่านอย่างเดียว (ค้น, รีวิว) ทำพร้อมกันได้
+- ห้ามสร้าง git worktree เองนอก Orca (`git worktree add`, skill `using-git-worktrees`, `EnterWorktree`)
 - ใน session เดียว subagent ที่แก้ไฟล์ได้ทำงานทีละตัว ส่วน subagent ที่อ่านอย่างเดียว (ค้น, รีวิว) ทำพร้อมกันได้ เพราะคนเขียนหลายคนพร้อมกันจะตัดสินใจขัดกันเอง
 - รูปแบบ Writer/Reviewer: session หนึ่งเขียน แล้ว `/code-review` ที่ context สะอาดอ่าน diff หลังเขียนเสร็จ
 
