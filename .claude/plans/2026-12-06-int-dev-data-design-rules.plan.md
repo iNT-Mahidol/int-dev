@@ -1,6 +1,6 @@
 # int-dev: data design rules (3NF, views, JSON, interoperable tables)
 
-สถานะ: draft · ขนาด: M · อนุมัติโดย: - · ผู้ขอยืนยัน: หม่อน · Task: Orca task_a0102ee08ea8
+สถานะ: approved · ขนาด: M · อนุมัติโดย: หม่อน 2026-12-06 · ผู้ขอยืนยัน: หม่อน · Task: Orca task_a0102ee08ea8
 
 Size M: one area of the standard (one new rule, one agent, a few lines in int.md, doctor and source/10). No app code and no data. Review once at the end. Session effort: medium.
 
@@ -35,7 +35,7 @@ Size M: one area of the standard (one new rule, one agent, a few lines in int.md
 | R2 | `source/21-rules-nextjs/data-model.md` | เหลือเฉพาะวิธีทำใน Prisma (`@map`/`@@map`, `Decimal(14,2)`, enum กับ lookup table, `///` comment, view ผ่าน migration SQL และการอ่าน view ตาม Q4) บรรทัดแรกชี้ไป `.claude/rules/data-design.md` |
 | R3 | `templates/base/.claude/rules/int.md` หัวข้อ Plan + `source/10` | เพิ่มหนึ่งบรรทัด: งานที่เพิ่มหรือแก้ตารางต้องมีหัวข้อ "Data model" ตาม `.claude/rules/data-design.md` ใน plan (หรือ ADR เมื่อเป็นการตัดสินใจเชิงโครงสร้าง) ก่อนเขียน migration (int.md โหลดทุก session ส่วน data-design.md โหลดตาม `paths:` บรรทัดนี้จึงช่วยให้กฎถูกใช้ตอนเขียน plan ด้วย) |
 | R4 | `templates/base/.claude/agents/db-reviewer.md` | อ่าน `.claude/rules/data-design.md` เพิ่ม และเพิ่มข้อตรวจ "ออกแบบตาราง": ตารางที่ผิด 3NF (เก็บชื่อซ้ำกับ FK, หลายค่าในคอลัมน์เดียว), JSON ที่ผิดที่, ค่าที่คำนวณได้แต่เก็บไว้โดยไม่มีเหตุผลตามข้อยกเว้น, FK/unique/CHECK ที่ขาด, migration ที่ไม่มีหัวข้อ Data model ใน plan |
-| R5 | `data-model.md` (nextjs) | Prisma กับ view ตาม Q4 คงกฎ "ห้ามรัน `prisma migrate reset`, `migrate deploy` หรือ `db push` เอง" ใน `data.md` agent สร้างไฟล์ migration ด้วย `prisma migrate dev --create-only` แล้วแก้ SQL ถ้า Prisma ขอ reset ให้หยุดแล้วบอกคน |
+| R5 | `data-model.md` (nextjs) | Prisma กับ view ตาม Q4=B: SQL ของ view อยู่ใน migration (`migrate dev --create-only` แล้วแก้ไฟล์) แอปอ่าน view ด้วย `$queryRaw` (tagged template) เฉพาะใน `composition/queries/` แล้ว parse ผลด้วย Zod ห้ามเปิด `previewFeatures = ["views"]` คงกฎ "ห้ามรัน `prisma migrate reset`, `migrate deploy` หรือ `db push` เอง" ใน `data.md` agent สร้างไฟล์ migration ด้วย `prisma migrate dev --create-only` แล้วแก้ SQL ถ้า Prisma ขอ reset ให้หยุดแล้วบอกคน |
 | R6 | `data-design.md` | ข้อยกเว้น denormalize ตาม Q3 |
 | R7 | `skills/doctor/SKILL.md` ข้อ 1 | ตาม Q5 |
 | R8 | `CLAUDE.md`, `README.md` | เพิ่ม `diff source/20-rules-base/data-design.md plugins/int/templates/base/.claude/rules/data-design.md` ในรายการตรวจ |
@@ -64,7 +64,7 @@ Size M: one area of the standard (one new rule, one agent, a few lines in int.md
 | Risk | Handling |
 | --- | --- |
 | repo เก่าที่ init ไว้แล้วมี `data-model.md` ฉบับเต็ม หลังอัปเดตจะได้เนื้อหาซ้ำสองไฟล์จนกว่าจะรัน init ใหม่ | doctor ข้อ 6 แสดง diff ของ `data-model.md` อยู่แล้ว CHANGELOG บอกให้รัน `/int:init` ใหม่ |
-| `views` ของ Prisma ยังเป็น Preview อาจเปลี่ยนเมื่ออัปเกรด | ระบุใน data-model.md ว่าต้องรัน test ของ query ที่อ่าน view ทุกครั้งที่อัปเกรด Prisma (Q4) |
+| ผลของ `$queryRaw` ไม่มี type และ view อาจเปลี่ยนคอลัมน์โดยโค้ดไม่รู้ | parse ด้วย Zod ทุกครั้ง (Q4=B) ถ้าไม่ตรงจะ fail ทันทีแทนที่จะได้ข้อมูลผิด |
 | `**/*schema*` กว้างไป (เช่น Zod schema) ทำให้กฎโหลดเกินจำเป็น | ไฟล์สั้น (≤70 บรรทัด) ถ้าเจอว่าโหลดบ่อยเกิน ค่อยแคบลงทีหลัง |
 | JSON audit log ของ supabase (`rbac.md:16`) ขัดกับกฎ JSON ถ้าเลือก Q2=A | Q2=B ครอบกรณีนี้ |
 
@@ -99,3 +99,11 @@ Size M: one area of the standard (one new rule, one agent, a few lines in int.md
 - B: A + เตือน ⚠️ เมื่อ grep เจอ `Json`, `String[]` หรือ `jsonb` ใน schema นอกตาราง setting
 - C: ไม่เพิ่มอะไร
 - **แนะนำ A** doctor ตรวจว่า repo ตั้งค่าตามมาตรฐานหรือไม่ ไม่ได้ตรวจโค้ด ถ้าเลือก B จะเตือนผิดบ่อย (คอลัมน์ config, audit payload) งานตรวจการออกแบบเป็นของ `db-reviewer`
+
+### คำตอบ Gate 1 (หม่อน ผ่าน coordinator, 6 Dec 2026)
+
+- Q1: **A**. กฎกลาง `data-design.md` ใน base มี `paths:` และ `data-model.md` ของ nextjs เหลือแค่วิธีทำใน Prisma
+- Q2: **B**. JSON ใช้กับการตั้งค่าของ library/ระบบ และ payload ดิบที่เก็บเป็นหลักฐาน ห้ามค้น join หรือประมวลผล
+- Q3: **A**. snapshot ทางกฎหมาย/การเงินอยู่ใน Data model ของ plan ไม่ต้องมี ADR ส่วน cache เพื่อความเร็วต้องมี ADR ที่มีตัวเลขวัดจริง, จุดอัปเดตทางเดียว, materialized view ก่อน และ query ตรวจความตรงกัน
+- Q4: **B** (ไม่ตรงกับที่แนะนำ). SQL ของ view อยู่ใน migration แอปอ่านด้วย `$queryRaw` ใน `composition/queries/` + Zod ไม่ใช้ Preview `views`
+- Q5: **A**. doctor เพิ่ม `data-design.md` ในไฟล์บังคับข้อ 1 เท่านั้น
