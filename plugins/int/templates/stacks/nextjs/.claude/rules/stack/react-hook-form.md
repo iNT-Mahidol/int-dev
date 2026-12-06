@@ -6,7 +6,7 @@ paths:
 ---
 # ฟอร์ม: React Hook Form + Zod + Server Action
 
-ใช้กับทุกฟอร์มใน `src/` ฟอร์มที่ไม่ใช้ RHF ทำตามหัวข้อ "ฟอร์มธรรมดา", "error จาก server" (ส่วนที่ไม่ใช่ `setError`) และ "Accessibility"
+ใช้กับทุกฟอร์มใน `src/` ฟอร์มที่ไม่ใช้ RHF ทำตามหัวข้อ "ฟอร์มธรรมดา", "error จาก server" (ส่วนที่ไม่ใช่ `setError`), "Accessibility" และ "ทดสอบ" (ข้อที่ใช้กับฟอร์มนั้นได้)
 
 ## เมื่อไรใช้ RHF
 - ใช้ RHF เมื่อฟอร์มมีอย่างน้อยหนึ่งข้อ: field array, หลายขั้นตอน, ช่องที่ขึ้นกับค่าช่องอื่น, controlled component (date picker, combobox, select ของ shadcn/ui) หรือต้องตรวจทันทีระหว่างกรอก
@@ -14,7 +14,7 @@ paths:
 - component ฟอร์มที่ใช้ RHF ชื่อไฟล์ `<ชื่อ>-form.tsx` (เช่น `project-form.tsx`) test คู่กันชื่อ `<ชื่อ>-form.test.tsx`
 
 ## ฟอร์มธรรมดา
-- `<form action={formAction}>` + `useActionState(action, initialState)` action คืน Result ตาม `actions.md` ทำงานได้แม้ JS ยังไม่โหลด
+- `<form action={formAction}>` + `useActionState(action, initialState)` ทำงานได้แม้ JS ยังไม่โหลด action ของฟอร์มแบบนี้มี signature `(prevState, formData: FormData)` แปลงด้วย `Object.fromEntries(formData)` ก่อนส่งให้ use-case (ช่องตัวเลขหรือวันที่ใช้ `z.coerce` ใน schema) แล้วคืน Result เป็น state ห้ามส่ง action แบบ `(input: unknown)` ให้ `useActionState` ตรงๆ
 - ปุ่ม submit ใช้ `isPending` จาก `useActionState` ค่าที่กรอกต้องไม่หายเมื่อ server ตอบ error (ส่งค่ากลับใน state หรือใช้ `defaultValue` จาก state)
 
 ## Schema
@@ -29,8 +29,8 @@ paths:
 - สำเร็จ: `redirect` หรือ `revalidatePath` ทำใน action ส่วนฟอร์มที่อยู่หน้าเดิม `reset(ค่าที่บันทึก)` และแจ้งผลตาม `ux-writing.md`
 
 ## error จาก server
-- `VALIDATION`: `fieldErrors` key เป็น path คั่นจุดตรงกับชื่อ field (`title`, `items.0.qty`) วนทุก key แล้ว `setError(key, { type: "server", message: messages[0] })` ใส่ `shouldFocus: true` เฉพาะ key แรก
-- key ที่ไม่ตรงกับ field ใด และรหัสอื่น (`CONFLICT`, `INVARIANT`, `NOT_FOUND`, `FORBIDDEN`, `UNEXPECTED`) → `setError("root.server", { message })` แสดงด้านบนฟอร์มใน element ที่มี `role="alert"`
+- `VALIDATION`: `fieldErrors` key เป็น path คั่นจุดตรงกับชื่อ field (`title`, `items.0.qty`) key ที่เป็นชื่อ field ของฟอร์ม เรียก `setError(key, { type: "server", message: messages[0] }, { shouldFocus: i === 0 })` (`shouldFocus` อยู่ใน argument ที่สาม)
+- key ที่ไม่ใช่ชื่อ field (รวม key `""`) และรหัสอื่น (`CONFLICT`, `INVARIANT`, `NOT_FOUND`, `FORBIDDEN`, `UNEXPECTED`) → `setError("root.server", { message })` แสดงด้านบนฟอร์มใน element ที่มี `role="alert"`
 - ฟอร์มธรรมดาแสดง `fieldErrors` ใต้ช่องและ message ด้านบนเหมือนกัน ห้ามแสดงข้อความดิบจาก exception
 
 ## ค่าเริ่มต้นและ reset
@@ -60,7 +60,7 @@ paths:
 - ข้อความ error ภาษาไทยเขียนใน schema ทุกข้อ บอกว่าผิดอะไรและแก้อย่างไรตาม `.claude/rules/ux-writing.md` ห้ามปล่อยข้อความเริ่มต้นภาษาอังกฤษของ Zod
 
 ## ทดสอบ
-- `@testing-library/react` + `@testing-library/user-event` บน DOM จำลอง ใช้ได้ทั้ง Vitest (`environment: "jsdom"`) และ node:test (`global-jsdom`) assert ด้วย `expect` ของ runner หรือ `node:assert` ไม่ต้องพึ่ง jest-dom
+- `@testing-library/react` + `@testing-library/user-event` บน DOM จำลอง (dependency สำหรับ test เพิ่มได้โดยไม่ต้องมี ADR) ใช้ได้ทั้ง Vitest (`environment: "jsdom"`) และ node:test (`global-jsdom`) assert ด้วย `expect` ของ runner หรือ `node:assert` ไม่ต้องพึ่ง jest-dom
 - หา element ด้วย `getByRole`/`getByLabelText` เท่านั้น เพื่อพิสูจน์ว่า label และ role ผูกถูก action ส่งเข้า component เป็น prop หรือ stub ด้วย sinon/`vi.fn`
 - ทุกฟอร์มมี test อย่างน้อย: submit ค่าว่างแล้วเห็นข้อความไทย, `aria-invalid` และโฟกัสอยู่ช่องแรกที่ผิด / `VALIDATION` จาก action ไปอยู่ใต้ช่องที่ถูก / รหัสอื่นไปที่ `role="alert"` / ปุ่ม submit `disabled` ระหว่างรอ / ค่าถูกแล้ว action ได้ค่าที่ผ่าน schema
 - schema มี unit test ของตัวเองข้างไฟล์ใน `application/validation/`

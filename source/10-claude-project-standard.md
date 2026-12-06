@@ -367,7 +367,7 @@ design: <design>
 - ข้อตรวจตอน review: ตรงกับ Requirements ของ plan, ไม่มีงานนอกขอบเขต, ไม่มี secret หรือข้อมูลส่วนบุคคลใน log, โค้ดทำตาม rule ใน `rules/stack/` ที่ `paths:` ตรงกับไฟล์ที่แก้ Important คือสิ่งที่ทำให้ระบบพัง ข้อมูลรั่ว หรือผิดนโยบาย เรื่องชื่อและสไตล์เป็น Nit
 - reviewer เฉพาะทางเรียกเมื่อ diff เข้าเงื่อนไขเท่านั้น: `/security-review` (auth, API, ข้อมูลส่วนบุคคล, secret, upload, input จากภายนอก), `db-reviewer` (schema, migration, query: `prisma/`, db-functions, `supabase/migrations/`, SQL), `a11y-reviewer` (UI ที่โต้ตอบได้) reviewer เพิ่มของ stack เป็นของแต่ละ repo rule ใน `rules/stack/` เตือนซ้ำตอน Claude แตะไฟล์ในโฟลเดอร์นั้น
 - รูปแบบการถามที่ Gate: ข้อเท็จจริงให้ AI เปิดไฟล์ หรือรันคำสั่งหาเอง ถามคนเฉพาะ design, scope, data model และ content ทุกข้อมีคำตอบที่แนะนำพร้อมเหตุผลสั้น ผลที่ตามมาเป็นภาษาคน และทางเลือกให้เลือก ห้ามถามปลายเปิดเชิงเทคนิค
-- คนเขียนทีละคน: 1 repo มี session ที่เขียนโค้ดได้ทีละ session และ subagent ที่แก้ไฟล์ได้ทำทีละตัว (หัวข้อ "ทำงานคู่ขนาน")
+- คนเขียนทีละคน: 1 repo มี session หรือ worker ที่เขียนโค้ดได้ทีละหนึ่ง (นับรวม Orca workspace) และ subagent ที่แก้ไฟล์ได้ทำทีละตัว (หัวข้อ "ทำงานคู่ขนาน")
 
 ### ส่วนบังคับใน CLAUDE.md
 

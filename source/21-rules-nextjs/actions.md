@@ -25,7 +25,7 @@ paths:
 - use-case เรียก safeParse เป็นบรรทัดแรกเสมอ แปลงผลด้วย validationError(zodError) แม้ action จะ validate มาแล้ว เพราะ use-case ถูกเรียกจากที่อื่นได้
 - action ที่ validate ใช้ schema ตัวเดียวกับ use-case จาก application/validation/ ห้ามเขียน schema ซ้ำ
 - validationError(zodError) คืน err("VALIDATION") พร้อม fieldErrors: Record<string, string[]> key คือ issue.path.join(".") (เช่น items.0.qty) ตรงกับชื่อ field ของ React Hook Form issue ที่ไม่มี path ใช้ key ""
-- action ที่ฟอร์มเรียกคืน Result ให้ฟอร์มเสมอ ไม่ throw error ที่คาดไว้ ฟอร์มนำ fieldErrors ไปแสดงตาม .claude/rules/stack/react-hook-form.md
+- action ที่ฟอร์มเรียกคืน Result ให้ฟอร์มเสมอ (ยกเว้น redirect เมื่อสำเร็จ) ไม่ throw error ที่คาดไว้ ฟอร์มนำ fieldErrors ไปแสดงตาม .claude/rules/stack/react-hook-form.md
 - ข้อความ error ภาษาไทยเขียนไว้ใน schema
 - schema ตรวจรูปแบบเท่านั้น กฎธุรกิจอยู่ใน domain/policies/ และคืน INVARIANT
 
