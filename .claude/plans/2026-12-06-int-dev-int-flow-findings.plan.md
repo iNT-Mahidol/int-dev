@@ -38,7 +38,7 @@ Unchanged: `data.md` still forbids agents from running `migrate deploy`. The aut
 - [x] **S2 templates** (S): re-copy `source/21` and `source/30` into `plugins/int/`. Apply R4 to `int.md`, R5 to both stack.json files, R7 to the two agents. Done: the 7 diffs in CLAUDE.md come back empty; `jq . stack.json` passes.
 - [x] **S3 skills** (S): doctor item 7 (R4), init prepare and summary (R6). Done: the text of doctor 7 lists all three cases (missing line, unknown value, missing approver).
 - [x] **S4 housekeeping** (S): version 0.6.1, CHANGELOG, OPEN-QUESTIONS lines for C3b and C4. Done: validate ×2 passes.
-- [ ] **G2-M1** Gate 2: `/code-review` in a new context on `git diff main...HEAD`, fix the Important findings, then push the branch and open a PR to main whose body has the real check output. หม่อน merges.
+- [x] **G2-M1** Gate 2: `/code-review` in a new context on `git diff main...HEAD`, fix the Important findings, then push the branch and open a PR to main whose body has the real check output. หม่อน merges.
 
 ## Risks
 
