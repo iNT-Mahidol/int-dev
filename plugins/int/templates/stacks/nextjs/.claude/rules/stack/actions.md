@@ -5,7 +5,7 @@ paths:
 # Use-case, Action, Result, Validation (ที่มา: Profile: Next.js)
 
 ## ลำดับงาน
-- action: requireActor() → เรียก use-case → revalidate ห้ามตรวจสิทธิ์หรือ validate เอง
+- action: requireActor() → (validate ด้วย Zod ได้ ถ้าต้องการ) → เรียก use-case → revalidate ห้ามตรวจสิทธิ์เอง
 - use-case: validate → authorize → ตรวจ invariant → เรียก db-functions → คืน Result<T>
 - "use server" อยู่ได้เฉพาะ application/actions/ ใช้กับ mutation เท่านั้น เพราะทุก export เป็น endpoint สาธารณะ
 - use-case เป็นฟังก์ชันธรรมดา signature: (actor: Actor, input: unknown) => Promise<Result<T>>
@@ -22,7 +22,8 @@ paths:
 ## Validation
 - ใช้ Zod เท่านั้น schema อยู่ที่ application/validation/<use-case>.ts export schema + type (z.infer)
 - ไฟล์ validation ห้าม import server-only, Prisma หรือโค้ดฝั่ง server เพราะฟอร์มใช้ schema เดียวกัน
-- use-case เรียก safeParse เป็นบรรทัดแรกเสมอ แปลงผลด้วย validationError(zodError)
+- use-case เรียก safeParse เป็นบรรทัดแรกเสมอ แปลงผลด้วย validationError(zodError) แม้ action จะ validate มาแล้ว เพราะ use-case ถูกเรียกจากที่อื่นได้
+- action ที่ validate ใช้ schema ตัวเดียวกับ use-case จาก application/validation/ ห้ามเขียน schema ซ้ำ
 - ข้อความ error ภาษาไทยเขียนไว้ใน schema
 - schema ตรวจรูปแบบเท่านั้น กฎธุรกิจอยู่ใน domain/policies/ และคืน INVARIANT
 

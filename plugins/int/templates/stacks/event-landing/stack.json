@@ -1,8 +1,8 @@
 {
   "layers": ["event-landing"],
   "check": "pnpm check",
-  "test": "pnpm test",
+  "test": "CI=true pnpm test",
   "build": "pnpm build",
   "lint": false,
-  "allow": ["Bash(pnpm check)", "Bash(pnpm test)", "Bash(pnpm test *)", "Bash(pnpm build)", "Bash(pnpm export:wp)"]
+  "allow": ["Bash(pnpm check)", "Bash(pnpm test)", "Bash(pnpm test *)", "Bash(pnpm build)", "Bash(pnpm export:wp)", "Bash(CI=true pnpm test)"]
 }

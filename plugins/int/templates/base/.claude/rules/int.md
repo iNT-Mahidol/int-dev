@@ -37,7 +37,7 @@ Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน �
 
 ## Plan
 - ที่เก็บ: `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` 1 change = 1 ไฟล์
-- บรรทัดหัว: `สถานะ: draft | approved | done · ขนาด: S | M | L · อนุมัติโดย: <PO> <วันที่> · ผู้ขอยืนยัน: <ชื่อ> · Task: <ลิงก์>`
+- บรรทัดหัว (ขึ้นต้นด้วย `สถานะ:` ตรงตัว ห้ามใช้แบบอื่นเช่น `**Status**:` เพราะ `/int:doctor` อ่านบรรทัดนี้): `สถานะ: draft | approved | done · ขนาด: S | M | L · อนุมัติโดย: <PO> <วันที่> · ผู้ขอยืนยัน: <ชื่อ> · Task: <ลิงก์>`
 - บรรทัด story: `- [ ] **S1 <ชื่อ>**` ติ๊กเป็น `- [x]` หลัง commit ของ story ไม่ติ๊กก่อน ไม่รวมติ๊กตอนจบ
 - plan เกิน 40 KB: ย้ายเนื้อ story ที่เสร็จไป `.claude/plans/completed/<plan>-history.md` เหลือ `- [x] **<ID> <ชื่อ>** → history`
 

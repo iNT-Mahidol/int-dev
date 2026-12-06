@@ -1,8 +1,8 @@
 {
   "layers": ["nextjs"],
   "check": "pnpm check:all",
-  "test": "pnpm test",
+  "test": "CI=true pnpm test",
   "build": "pnpm build",
   "lint": true,
-  "allow": ["Bash(pnpm check:*)", "Bash(pnpm test *)", "Bash(pnpm build)"]
+  "allow": ["Bash(pnpm check:*)", "Bash(pnpm test *)", "Bash(pnpm build)", "Bash(CI=true pnpm test)"]
 }
