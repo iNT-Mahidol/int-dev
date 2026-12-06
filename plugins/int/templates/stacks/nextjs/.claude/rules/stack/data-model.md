@@ -3,72 +3,30 @@ paths:
   - "prisma/**"
   - "src/domains/**/infrastructure/**"
   - "src/composition/queries/**"
-  - ".claude/plans/**"
-  - ".claude/prds/**"
-  - "docs/adr/**"
 ---
-# การออกแบบตารางและฐานข้อมูล
+# การออกแบบตารางใน Prisma
 
-เป้าหมาย: ระบบอื่น (รายงาน, BI, ETL, ระบบของหน่วยงานอื่น) อ่านข้อมูลได้ง่ายด้วย SQL ตรงๆ และนำไปประมวลผลต่อได้โดยไม่ต้องอ่านโค้ดของเรา
+กฎการออกแบบ (3NF, ค่าคำนวณ, JSON, การตั้งชื่อ, data contract, หัวข้อ Data model ใน plan) อยู่ใน `.claude/rules/data-design.md` ไฟล์นี้บอกแค่วิธีทำใน Prisma
 
-## Normalization: 3NF เป็นค่าบังคับ
-- 1NF: หนึ่งช่องเก็บค่าเดียว ห้ามเก็บรายการคั่นด้วยจุลภาค, array หรือ JSON สำหรับข้อมูลธุรกิจ ใช้ตารางลูกแทน
-- 2NF: ตารางที่มี composite key ทุกคอลัมน์ต้องขึ้นกับ key ทั้งชุด ไม่ใช่บางส่วน
-- 3NF: คอลัมน์ที่ไม่ใช่ key ขึ้นกับ key เท่านั้น ห้ามขึ้นกับคอลัมน์อื่น (เช่น เก็บ unit_id แล้วห้ามเก็บ unit_name ซ้ำ)
-- ค่าที่คำนวณได้: ดูหัวข้อ "เก็บหรือไม่เก็บค่าที่คำนวณได้" ด้านล่าง (ไม่ใช่ห้ามเสมอ)
-- ห้าม EAV (ตาราง key/value ทั่วไปสำหรับข้อมูลธุรกิจ)
-- denormalize ได้เฉพาะเมื่อมี ADR ระบุเหตุผลเชิงตัวเลข (เช่น query ช้ากว่า X ms ที่ปริมาณ Y แถว)
+## Schema
+- ชื่อตารางผ่าน `@@map("project")` ชื่อคอลัมน์ผ่าน `@map("owner_id")` ฝั่ง TypeScript ใช้ camelCase ได้
+- PK `id`, FK มี `@relation` ทุกตัว natural key ใช้ `@unique`, unique คู่ใช้ `@@unique`
+- `created_at` / `updated_at`: `@default(now()) @db.Timestamptz` และ `@updatedAt @db.Timestamptz` วันที่ล้วนใช้ `@db.Date`
+- เงินใช้ `Decimal @db.Decimal(14, 2)` ห้าม `Float`
+- `Json` ใช้ได้เฉพาะตาม "JSON" ใน data-design.md ห้าม `String[]` หรือ scalar list อื่นสำหรับข้อมูลธุรกิจ
+- รายการค่าที่ปิดใช้ `enum` รายการที่มีคุณสมบัติเพิ่มใช้ lookup model
+- ทุก model และคอลัมน์ที่ความหมายไม่ชัดมี `///` comment และใส่ COMMENT ON TABLE/COLUMN ใน migration ด้วย (Prisma ไม่สร้าง COMMENT ให้)
 
-## เก็บหรือไม่เก็บค่าที่คำนวณได้
-ถามก่อนทุกครั้ง: "ถ้าคำนวณใหม่วันพรุ่งนี้ จะได้ค่าเดิมเสมอไหม"
+## Migration
+- agent สร้างไฟล์ด้วย `prisma migrate dev --create-only` แล้วแก้ SQL ถ้า Prisma ขอ reset ฐานข้อมูล ให้หยุดแล้วบอกคน
+- CHECK constraint, COMMENT, view, materialized view และ GRANT เขียนเองในไฟล์ migration เพราะ Prisma ไม่สร้างให้
+- ห้ามรัน `prisma migrate reset`, `migrate deploy` หรือ `db push` เอง (ดู data.md)
 
-**ไม่เก็บ** เมื่อคำนวณใหม่จากข้อมูลปัจจุบันได้ค่าเดิมเสมอ และไม่มีความหมายทางกฎหมายหรือบัญชี
-- เช่น จำนวนรายการลูก, ยอดรวมของตะกร้าที่ยังไม่ยืนยัน, อายุจากวันเกิด, สถานะที่ derive จากวันที่
-- ให้คำนวณใน query, view หรือ snapshot ของรายงานแทน
+## View
+- SQL ของ view อยู่ใน migration เท่านั้น ห้ามเปิด `previewFeatures = ["views"]` และห้ามประกาศ `view` ใน schema
+- แอปอ่าน view ด้วย `$queryRaw` แบบ tagged template เฉพาะใน `src/composition/queries/` ห้าม `$queryRawUnsafe` และห้ามต่อ string
+- parse ผลทุกครั้งด้วย Zod schema ของ view นั้น (ชื่อคอลัมน์ snake_case ตรงกับ view) ก่อนส่งต่อ ถ้า view เปลี่ยนคอลัมน์ ให้แก้ schema ใน commit เดียวกับ migration
+- `Decimal` และ `bigint` จาก `$queryRaw` ไม่ใช่ number แปลงใน Zod ให้ชัด
 
-**ต้องเก็บ** เมื่อเป็นข้อเท็จจริง ณ เวลาที่ทำรายการ (point-in-time fact) และค่าตั้งต้นเปลี่ยนได้ภายหลัง
-- เช่น ราคาสุทธิในใบสั่งซื้อ/ใบแจ้งหนี้/ใบเสร็จ, ภาษี, ส่วนลด, อัตราแลกเปลี่ยน, งบประมาณ ณ วันอนุมัติ, เงินเดือน ณ งวดที่จ่าย
-- เหตุผล: ราคาในตารางสินค้าหรืออัตราภาษีเปลี่ยนได้ ถ้าคำนวณใหม่จะได้ค่าที่ไม่ตรงกับเอกสารที่ออกไปแล้ว
-
-**เมื่อเก็บ ต้องเก็บส่วนประกอบครบ** ให้ระบบอื่นตรวจย้อนและคำนวณซ้ำได้
-- ตัวอย่างบรรทัดรายการ: quantity, unit_price, discount_amount (หรือ discount_rate), vat_rate, vat_amount, net_amount
-- ห้ามเก็บแค่ net_amount อย่างเดียว และห้ามอ้างราคาจากตารางสินค้าแทนการเก็บ unit_price ณ วันทำรายการ
-- เก็บ FK ไปยังต้นทาง (product_id, price_list_id) ไว้ด้วย เพื่อรู้ว่าค่ามาจากไหน
-- ระบุสูตรและกฎการปัดเศษใน /// comment และ COMMENT ON COLUMN (เช่น net_amount = round(quantity * unit_price - discount_amount, 2) + vat_amount)
-- ใส่ CHECK constraint ตรวจความสอดคล้องเมื่อสูตรตายตัว (ใน migration SQL)
-- ค่าเหล่านี้เขียนครั้งเดียวตอนยืนยันรายการ ผ่าน single write gateway แก้ภายหลังได้ด้วยเอกสารปรับปรุง (credit note, รายการปรับ) ไม่ใช่ update ทับ
-- ตั้งชื่อให้รู้ว่าเป็นค่า ณ เวลานั้น เมื่ออาจสับสนกับค่าปัจจุบัน เช่น approved_budget, unit_price (ในบรรทัดรายการ) คู่กับ list_price (ในตารางสินค้า)
-
-**cache เพื่อความเร็ว** (เก็บค่าที่คำนวณใหม่ได้เพื่อให้ query เร็ว) ไม่ใช่ค่าเริ่มต้น
-- ต้องมี ADR พร้อมตัวเลข, มีจุดอัปเดตทางเดียว และควรใช้ materialized view แทนคอลัมน์ในตารางดิบ
-
-## ข้อยกเว้น: การตั้งค่าระบบ
-- ตาราง system_setting (หรือ <domain>_setting) ไม่ต้องเป็น 3NF เก็บเป็น key + value JSONB ได้
-- ทุก key ต้องมี Zod schema ในโค้ด (ตรวจตอนอ่านและเขียน) และ default ในโค้ด
-- ห้ามใช้ตารางตั้งค่าเก็บข้อมูลธุรกิจหรือข้อมูลที่ระบบอื่นต้องอ่าน
-
-## อ่านง่ายสำหรับระบบอื่น
-- ชื่อตาราง snake_case เอกพจน์ภาษาอังกฤษ ผ่าน @@map("project"); ชื่อคอลัมน์ snake_case ผ่าน @map("owner_id")
-- PK ชื่อ id ทุกตาราง; FK ชื่อ <ตารางปลายทาง>_id และต้องมี relation (FK constraint) จริงเสมอ
-- natural key ที่ธุรกิจใช้ (เลขโครงการ, รหัสบุคลากร) ต้องมี @unique แยกจาก id
-- ทุกตารางมี created_at, updated_at (timestamptz) ตารางที่ผู้ใช้แก้มี created_by_id / updated_by_id
-- เวลาเก็บเป็น UTC (timestamptz) วันที่ล้วนใช้ @db.Date แปลงเป็น พ.ศ./Asia/Bangkok ตอนแสดงผลเท่านั้น
-- เงินใช้ Decimal(14,2) ห้าม Float; จำนวนใช้ Int/BigInt; ระบุหน่วยในชื่อเมื่อกำกวม (duration_minutes)
-- boolean ขึ้นต้นด้วย is_/has_ ห้ามเก็บ "Y"/"N" หรือ 0/1 ใน string
-- รายการค่าที่ปิด (สถานะที่ state machine คุม) ใช้ Prisma enum ได้; รายการที่มีคุณสมบัติเพิ่ม (ชื่อไทย, ลำดับ, เปิด/ปิดใช้) หรือเพิ่มได้โดยผู้ดูแล ใช้ lookup table (code PK + name_th + sort_order + is_active)
-- ห้ามลบจริงข้อมูลธุรกิจที่ระบบอื่นอาจอ้างอิง ใช้ archived_at / status แทน (ถ้าจะลบจริงต้องระบุใน plan)
-- ทุก model และคอลัมน์ที่ความหมายไม่ชัดมี /// comment ใน schema และ migration ใส่ COMMENT ON TABLE/COLUMN ภาษาไทย ให้ระบบอื่นอ่านจาก catalog ได้
-
-## สัญญาการอ่านข้อมูล (data contract)
-- ระบบอื่นอ่านผ่าน view ใน schema ชื่อ reporting เท่านั้น ห้ามอ่านตารางดิบ ห้ามเขียน
-- view ตั้งชื่อ v1_<เรื่อง> (เช่น reporting.v1_project) เปลี่ยนรูปแบบที่ทำให้ของเดิมพัง = สร้าง v2_ คู่กันและแจ้งเลิก v1_ ตามรอบ
-- view ใช้ชื่อคอลัมน์ที่อ่านแล้วเข้าใจ (join ชื่อ lookup มาให้), ไม่มีข้อมูลส่วนบุคคลเกินจำเป็น (PDPA: mask หรือตัดทิ้ง)
-- role ฐานข้อมูลสำหรับระบบอื่น: GRANT SELECT บน schema reporting เท่านั้น
-- view สร้างใน migration SQL (prisma migrate dev --create-only แล้วแก้ไฟล์) เพราะ Prisma ไม่สร้าง view ให้
-
-## ตอนวางแผน (plan)
-- งานที่เพิ่มหรือแก้ตารางต้องมีหัวข้อ "Data model" ใน plan: ตาราง, คอลัมน์ + type, PK/FK/unique, การวิเคราะห์ 3NF (dependency ของแต่ละคอลัมน์), ค่าคำนวณที่เก็บพร้อมเหตุผล (point-in-time fact + ส่วนประกอบ + สูตร) และ view ใน reporting ที่กระทบ
-- แสดง ER แบบ mermaid erDiagram ใน plan
-
-Review: แก้ prisma/ หรือ view = `db-reviewer` (งาน S ที่ไม่มี review ให้ session หลัก) ตรวจตามไฟล์นี้ทุกข้อ (3NF, ค่าคำนวณที่เก็บมีส่วนประกอบและสูตรครบ, naming, FK, COMMENT, reporting view)
-บังคับด้วย: ยังไม่มี check (ข้อเสนอ: check:prisma-naming ตรวจ @map/@@map snake_case และห้าม Json/String[] นอกตาราง setting)
+Review: แก้ `prisma/` หรือ view = `db-reviewer` ตรวจตามไฟล์นี้และ data-design.md
+บังคับด้วย: ยังไม่มี check (ข้อเสนอ: check:prisma-naming ตรวจ @map/@@map snake_case และห้าม Json/String[] นอกที่ data-design.md อนุญาต)
