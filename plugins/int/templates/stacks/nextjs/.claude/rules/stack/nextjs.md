@@ -12,6 +12,10 @@
 - STORAGE_DRIVER = localfs | s3 | seaweedfs
 - pnpm เท่านั้น (ห้าม npm/yarn), Node 20+
 
+## โค้ด
+- secret อยู่ฝั่ง server เท่านั้น ห้ามตั้งชื่อ `NEXT_PUBLIC_*` ไฟล์ที่อ่าน secret ใส่ `import "server-only"`
+- ห้าม `any` และ `@ts-ignore` ใช้ `unknown` แล้วตรวจด้วย Zod ห้ามทิ้ง `console.log` ใน `src/`
+
 ## ลำดับ phase ใน plan
 domain → use-case → db-functions → route → UI (ลบ phase ที่ไม่มีงาน)
 

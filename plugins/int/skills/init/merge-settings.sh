@@ -25,13 +25,20 @@ out=$(jq -n --slurpfile p "$project" --slurpfile t "$template" --argjson other "
   def union($a; $b): reduce ($a + $b)[] as $x ([]; if any(.[]; . == $x) then . else . + [$x] end);
   # deny rule that may stop Claude from writing .claude/settings.json; false positives are safe (human pastes the JSON)
   # shortcut: heuristic, not Claude Code glob matching; a guard hook or a refused cp is the runtime backstop
+  # does glob segment . match the name $n; a glob jq cannot compile counts as a match (false positive is safe)
+  def gm($n): . as $g | try ($n | test("^" + ($g | gsub("\\."; "\\.") | gsub("\\*+"; ".*") | gsub("\\?"; ".")) + "$")) catch true;
   def blocks_write:
     type == "string" and (
       test("^(Edit|Write|MultiEdit|Bash)$")
       or test("^Bash\\((\\*|cp\\b|sudo\\b)")
       or (test("^(Edit|Write|MultiEdit)\\(") and (
             test("\\.claude(/(\\*|settings)|\\)|$)") or contains("settings")
-            or (sub("^[A-Za-z]+\\((\\./|/|~/)?"; "") | startswith("*")))));
+            # leading * (e.g. **/*.json, **): flag only if each dir segment can be ** or .claude and the last segment can
+            # match settings.json or .claude (or is empty / a brace), so **/.env and **/secrets/** stay unflagged
+            or (sub("^[A-Za-z]+\\((\\./|/|~/)?"; "") | rtrimstr(")") as $s | ($s | split("/")) as $g
+                | ($s | startswith("*"))
+                  and ($g[:-1] | all(. == "**" or gm(".claude")))
+                  and ($g[-1] | . == "" or contains("{") or gm("settings.json") or gm(".claude"))))));
   def valid($x; $name):
     if ($x | length) != 1 or ($x[0] | type) != "object" then error("\($name) settings.json is not a JSON object")
     elif ([$x[0].permissions.allow, $x[0].permissions.deny] | any(. != null and type != "array")) then error("\($name) permissions.allow/deny is not an array")
@@ -42,7 +49,8 @@ out=$(jq -n --slurpfile p "$project" --slurpfile t "$template" --argjson other "
   | ($t * $p
      | .permissions.allow = union($p.permissions.allow // []; $t.permissions.allow // [])
      | .permissions.deny = union($p.permissions.deny // []; $t.permissions.deny // [])
-     | .enabledPlugins["int@int-dev"] = true) as $m
+     | .enabledPlugins["int@int-dev"] = true
+     | .enabledPlugins["superpowers@claude-plugins-official"] = true) as $m
   # $p * $m: same values as $m, but the project key order comes first (smaller diff)
   | ($p * $m) as $m
   | {
@@ -56,7 +64,10 @@ out=$(jq -n --slurpfile p "$project" --slurpfile t "$template" --argjson other "
             | "WARN ecc extraKnownMarketplaces.\(.): ยังอยู่ ไม่ลบ ให้รัน /int:init migrate" ]
         + [ $p.env // {} | keys[] | select(startswith("ECC_"))
             | "WARN ecc env.\(.): ยังอยู่ ไม่ลบ ให้รัน /int:init migrate" ]
+        + [ $p.permissions.deny // [] | .[] | select(type == "string" and test("^(Read|Edit|Write)\\((\\./|/)?(\\*\\*/)?\\.env\\.?\\*+\\)$"))
+            | "WARN env-example \(.): กัน .env.example ด้วย (deny ชนะ allow) รายการแยกชื่อของ template ใช้แทนได้ ให้ผู้ใช้ตัดสินใจลบเอง ไม่ลบให้" ]
         + (if $p.enabledPlugins["int@int-dev"] == false then ["WARN int enabledPlugins.int@int-dev: เดิมเป็น false รวมแล้วเป็น true"] else [] end)
+        + (if $p.enabledPlugins["superpowers@claude-plugins-official"] == false then ["WARN superpowers enabledPlugins.superpowers@claude-plugins-official: เดิมเป็น false รวมแล้วเป็น true (มาตรฐาน 0.6.0 ใช้ superpowers ตามเฟส)"] else [] end)
         + [ ([$p.permissions.deny // [] | .[] | [., $pf]] + $other)[]
             | select(.[0] | blocks_write)
             | "WARN write-denied \(.[0]) [\(.[1])]: อาจห้าม Claude เขียน .claude/settings.json ให้แสดง JSON ที่รวมแล้วให้ผู้ใช้วางเอง" ]

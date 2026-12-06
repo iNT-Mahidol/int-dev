@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.6.0
+
+- เครื่องมือตามเฟส SDLC: เปิด superpowers (`brainstorming` → `.claude/prds/`, `writing-plans` → `.claude/plans/` หัวไฟล์ตาม INT, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `finishing-a-development-branch`) ไม่ใช้ `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents`, `requesting-code-review`
+- review ด้วย `/code-review` (ข้อตรวจใน `rules/int.md`) และ `/security-review` ของ Claude Code ลบ agent `int:reviewer` และ `int:security-reviewer` ระดับ findings เป็น Important / Nit
+- agent ใหม่ใน `templates/base/.claude/agents/`: `db-reviewer`, `a11y-reviewer` ส่วน verifier ใช้ general-purpose ใน context ใหม่ (ใน Orca เป็น worker แยก)
+- `rules/agents.md` เขียนใหม่: หลักการใช้ subagent ตามเฟสและขนาด กติกาผลลัพธ์ และ effort ตามขนาดงาน (S low, M medium, L high) คงรายการบังคับ high และห้าม `xhigh`/`max` เป็นค่าเริ่มต้น ตัดตารางคะแนน 0–8
+- กฎที่เคยได้จาก ECC: `int.md` ห้ามลดความเข้มของ lint, tsconfig, coverage threshold หรือ check, nextjs ห้าม `dangerouslySetInnerHTML` กับข้อมูลที่ไม่ sanitize และ URL `javascript:`, secret ห้าม `NEXT_PUBLIC_*` ใส่ `import "server-only"`, ห้าม `any`, `@ts-ignore`, `console.log`
+- `/int:init` (merge) ตั้ง superpowers เป็น `true` และเตือนเมื่อเดิมเป็น `false` `/int:doctor` ต้องการ superpowers เปิด, `.claude/agents/db-reviewer.md`, `.claude/agents/a11y-reviewer.md` และเตือน rules ที่ยังอ้าง `int:reviewer` การตรวจและย้ายของเหลือจาก ECC (`/int:init migrate`) ยังอยู่
+
+## 0.5.2
+
+- `settings.json` เลิก deny `Read(./.env.*)` และ `Edit(./.env.*)` ที่กัน `.env.example` ไปด้วย ใช้รายการ deny แยกชื่อแทน (`**/.env`, `**/*.env`, `**/.env.local*`, `**/.env.*.local`, `**/.env.dev*` test stag prod uat qa ci preview sit docker e2e live beta demo sandbox, ไฟล์สำรอง bak backup old orig save copy tmp temp `~`, `**/.env.secret*`, `**/.env.example.*`, `**/.env.keys`, `**/.env.vault`, `**/.env.me`, `**/.env-*`, `**/.env_*`, `**/.envrc`) ครอบโฟลเดอร์ย่อยด้วย อ่านและแก้ `.env.example` ได้ `secrets/**` ครอบโฟลเดอร์ย่อยเป็น `**/secrets/**`
+- deny เพิ่ม `Bash(git diff *--output*)`, `Bash(git log *--output*)` (เขียนไฟล์ได้) และ `Bash(git diff *--no-index*)` (อ่าน `.env` ได้โดยไม่ถาม) เพราะ allow `git diff *` และ `git log *` เปิดช่องนี้
+- `merge-settings.sh` ตรวจ deny ที่ห้ามเขียน `.claude/settings.json` แม่นขึ้น ไม่เตือนผิดที่ `**/.env` หรือ `**/secrets/**` และ glob ที่ jq อ่านไม่ได้ไม่ทำให้ merge ล้ม
+- `/int:init` (merge) และ `/int:doctor` เตือนเมื่อยังมี deny แบบเดิมที่กัน `.env.example` ไม่ลบให้
+- rules ของ nextjs เลิกอ้าง agent ของ ECC (`database-reviewer`, `a11y-architect`) ใช้ `int:reviewer` หรือให้ session หลักตรวจเองตาม `rules/agents.md` และ `authz.md` อ้าง `int:security-reviewer` เต็มชื่อ
+
 ## 0.5.1
 
 - `/int:init` รันซ้ำใน repo ที่มี `.claude/settings.json` แล้วจะรวม (merge) แทนการทับหรือข้าม: allow/deny ของโปรเจกต์อยู่ครบตามลำดับเดิมแล้วต่อด้วยกฎของ template และ stack ที่ยังไม่มี, เปิด `int@int-dev`, `hooks` `env` และ key อื่นใช้ค่าของโปรเจกต์ เพิ่มเฉพาะ key ที่ขาด เตือนกฎที่อยู่ทั้ง allow และ deny และ key ของ ECC (ไม่ลบ) แสดง diff ถามก่อน และสำรองเป็น `.claude/settings.json.bak-int`

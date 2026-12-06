@@ -28,7 +28,7 @@ allowed-tools:
 
 ### 1. ไฟล์บังคับ
 
-`CLAUDE.md`, `AGENTS.md`, `lefthook.yml`, `.claude/settings.json`, `.claude/rules/int.md`, `.claude/rules/agents.md`, `.claude/rules/ux-writing.md`, `.claude/design/DESIGN.md`
+`CLAUDE.md`, `AGENTS.md`, `lefthook.yml`, `.claude/settings.json`, `.claude/rules/int.md`, `.claude/rules/agents.md`, `.claude/rules/ux-writing.md`, `.claude/agents/db-reviewer.md`, `.claude/agents/a11y-reviewer.md`, `.claude/design/DESIGN.md`
 
 แต่ละไฟล์ที่ขาดเป็น ❌ วิธีแก้: รัน `/int:init`
 
@@ -43,7 +43,7 @@ allowed-tools:
 | ใน AGENTS.md ใหม่กว่า | ⚠️ | อัปเดต plugin ด้วย `claude plugin update int@int-dev` |
 | ไม่มี หรือยังเป็น `{{VERSION}}` | ❌ | รัน `/int:init` |
 
-### 3. ของเหลือจาก ECC และ superpowers
+### 3. ของเหลือจาก ECC และเวอร์ชันก่อน, superpowers
 
 รันทีละคำสั่ง (ไฟล์ settings ไม่มีให้ข้ามคำสั่ง `jq` และระบุว่าดูข้อ 1)
 
@@ -59,6 +59,7 @@ jq '[.hooks // {} | .. | .command? // empty | select(test("\\bck-|\\becc\\b|/ck\
 grep -niE '\becc\b|/ck\b' CLAUDE.md AGENTS.md
 jq '.enabledPlugins["superpowers@claude-plugins-official"]' .claude/settings.json
 jq '.enabledPlugins["int@int-dev"]' .claude/settings.json
+grep -rnE 'int:(reviewer|security-reviewer)' .claude/rules .claude/agents CLAUDE.md AGENTS.md
 ```
 
 แล้วใช้ Glob หา `.claude/hooks/ck-*` และ `.claude/hooks/ecc-*` และ `.claude/hooks/*-ecc.*`
@@ -73,7 +74,8 @@ jq '.enabledPlugins["int@int-dev"]' .claude/settings.json
 | hook ที่มีคำ `ck-`, `/ck` หรือ `ecc` (ไม่นับ `check-` เป็นต้น) | `jq` ไม่ใช่ `[]` | ❌ แสดงคำสั่งที่เจอ |
 | บรรทัด `ecc` หรือ `/ck` ใน CLAUDE.md, AGENTS.md | `grep` เจอบรรทัด | ❌ แสดง `file:line` ไม่เกิน 10 บรรทัด |
 | `int@int-dev` | เป็น `false` (❌) หรือไม่มี key (⚠️) | วิธีแก้: ตั้ง `"int@int-dev": true` |
-| superpowers | ไม่ใช่ `false` | ❌ วิธีแก้: ตั้ง `"superpowers@claude-plugins-official": false` ใน `.claude/settings.json` |
+| superpowers | ไม่ใช่ `true` | ❌ วิธีแก้: ตั้ง `"superpowers@claude-plugins-official": true` ใน `.claude/settings.json` หรือรัน `/int:init` (รวม settings) |
+| อ้าง `int:reviewer` หรือ `int:security-reviewer` (ลบใน 0.6.0) | `grep` เจอบรรทัด | ⚠️ แสดง `file:line` ไม่เกิน 10 บรรทัด วิธีแก้: รัน `/int:init` ซ้ำ ให้ rules ใช้ `/code-review`, `/security-review`, `db-reviewer`, `a11y-reviewer` |
 
 วิธีแก้ของแถว ECC และ ck ทุกแถว: ดู "ข้อเสนอการย้าย" ท้ายรายงาน แล้วรัน `/int:init migrate` บน branch ที่สร้างเอง
 
@@ -85,10 +87,10 @@ jq '.enabledPlugins["int@int-dev"]' .claude/settings.json
 
 1. `git rm -r -q -- .claude/rules/ecc`
 2. `git rm -q -- .claude/rules/ecc-agents.md` แล้ววาง `.claude/rules/agents.md` จาก template (ถ้ายังไม่มี)
-3. `.claude/settings.json`: ลบ key ที่เจอ ลบ hook entry ที่ `command` ตรง `\bck-|\becc\b|/ck\b` และตั้ง `int@int-dev` เป็น `true` ด้วยคำสั่งนี้ (ลบ `env` ที่ว่าง และกลุ่ม hook ที่ว่างด้วย)
+3. `.claude/settings.json`: ลบ key ที่เจอ ลบ hook entry ที่ `command` ตรง `\bck-|\becc\b|/ck\b` และตั้ง `int@int-dev` กับ superpowers เป็น `true` ด้วยคำสั่งนี้ (ลบ `env` ที่ว่าง และกลุ่ม hook ที่ว่างด้วย)
 
 ```bash
-jq 'del(.enabledPlugins["ecc@ecc"], .extraKnownMarketplaces.ecc, .env.ECC_HOOK_PROFILE) | if .env == {} then del(.env) else . end | .enabledPlugins["int@int-dev"] = true | if .hooks then .hooks |= (with_entries(.value |= (map(.hooks |= map(select((.command // "") | test("\\bck-|\\becc\\b|/ck\\b"; "i") | not))) | map(select(.hooks | length > 0)))) | with_entries(select(.value | length > 0))) else . end' .claude/settings.json
+jq 'del(.enabledPlugins["ecc@ecc"], .extraKnownMarketplaces.ecc, .env.ECC_HOOK_PROFILE) | if .env == {} then del(.env) else . end | .enabledPlugins["int@int-dev"] = true | .enabledPlugins["superpowers@claude-plugins-official"] = true | if .hooks then .hooks |= (with_entries(.value |= (map(.hooks |= map(select((.command // "") | test("\\bck-|\\becc\\b|/ck\\b"; "i") | not))) | map(select(.hooks | length > 0)))) | with_entries(select(.value | length > 0))) else . end' .claude/settings.json
 ```
 
 4. ไฟล์ hook ของ ck หรือ ECC ที่ Glob เจอ: `git rm -q -- "<ไฟล์>"` ทีละไฟล์
@@ -103,6 +105,8 @@ jq -n --slurpfile tpl "${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/settings.jso
 ```
 
 ผลเป็น `[]` คือ ✅ ถ้ามีรายการเป็น ❌ และแสดงรายการที่ขาดทั้งหมด วิธีแก้: เพิ่มรายการเหล่านั้นใน `permissions.deny` ถ้า `jq` error เป็น ❌ พร้อมข้อความ error (ไฟล์หายให้ระบุว่าดูข้อ 1)
+
+ถ้า `permissions.deny` ยังมีรายการแบบเดิมที่ครอบทุกไฟล์ `.env.*` เช่น `Read(./.env.*)` หรือ `Edit(./.env.*)` ให้เป็น ⚠️ เพราะ deny ชนะ allow ทำให้อ่าน `.env.example` ไม่ได้ วิธีแก้: ลบรายการนั้น รายการแยกชื่อของ template กันไฟล์ secret ไว้แล้ว
 
 รายการ `Bash(pnpm deploy:prod *)` เปลี่ยนชื่อได้ตามคำสั่ง deploy จริงของระบบ ถ้าขาดแต่รายการนี้และมีรายการ deny ที่ขึ้นต้น `Bash(` และมีคำว่า `deploy` ให้เป็น ⚠️ และให้ผู้ใช้ยืนยันว่าเป็นคำสั่งจริง
 

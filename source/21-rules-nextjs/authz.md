@@ -17,5 +17,5 @@ paths:
 - UI ใช้ can() ซ่อนปุ่มได้ layout ของ (admin)/ กันการเข้าหน้าได้ แต่ไม่แทนการตรวจใน use-case
 - ทุก use-case ที่มี permission ต้องมี test ทั้งกรณีมีสิทธิ์และไม่มีสิทธิ์ (ได้ FORBIDDEN)
 
-Review: แก้ permission, การตรวจสิทธิ์ หรือไฟล์ใน identity = เรียก security-reviewer ตอน review
+Review: แก้ permission, การตรวจสิทธิ์ หรือไฟล์ใน identity = เรียก `/security-review` ตอน review
 บังคับด้วย: test ใน pnpm test (ยังไม่มี check ที่ตรวจว่าทุก use-case เรียก can())

@@ -1,6 +1,6 @@
 {
   "name": "int",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "วางไฟล์มาตรฐาน INT ลงในโปรเจกต์ (/int:init) และตรวจว่าโปรเจกต์ยังตรงมาตรฐาน (/int:doctor)",
   "author": {
     "name": "iNT-Mahidol"

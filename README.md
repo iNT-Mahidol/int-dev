@@ -47,13 +47,15 @@ claude plugin install int@int-dev
 4. ปรับ `pnpm deploy:prod` ใน `.claude/settings.json` ให้ตรงคำสั่งจริงของระบบ
 5. `/int:doctor`
 
+repo ที่ได้จะใช้ superpowers ตามเฟส (brainstorming → `.claude/prds/`, writing-plans → `.claude/plans/`, TDD, verification, finishing-a-development-branch) review ด้วย `/code-review` และ `/security-review` ของ Claude Code และมี agent `db-reviewer`, `a11y-reviewer` ใน `.claude/agents/` เมื่อไรใช้ subagent ตัวไหนอยู่ใน `.claude/rules/agents.md`
+
 ## /int:doctor
 
 ```text
 /int:doctor
 ```
 
-แสดงตาราง ✅ / ⚠️ / ❌ พร้อมวิธีแก้ ตรวจไฟล์บังคับ, เวอร์ชัน, ของเหลือจากเวอร์ชันก่อน 0.4.0 และการปิด superpowers, `permissions.deny`, lefthook, stack rules, ช่องอนุมัติของ plan, ขนาดไฟล์ และรูปแบบบรรทัด story
+แสดงตาราง ✅ / ⚠️ / ❌ พร้อมวิธีแก้ ตรวจไฟล์บังคับ, เวอร์ชัน, ของเหลือจาก ECC และเวอร์ชันก่อน, การเปิด superpowers, `permissions.deny`, lefthook, stack rules, ช่องอนุมัติของ plan, ขนาดไฟล์ และรูปแบบบรรทัด story
 
 `allowed-tools` ของ skill นี้แค่ข้ามการขอสิทธิ์ของคำสั่งอ่าน ไม่ได้จำกัดเครื่องมืออื่น การไม่แก้ไฟล์จึงบังคับด้วยคำสั่งใน skill เท่านั้น
 
