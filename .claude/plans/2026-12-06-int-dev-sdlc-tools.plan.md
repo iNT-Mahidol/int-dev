@@ -1,6 +1,6 @@
 # int-dev: no ECC anywhere + tools per SDLC phase
 
-สถานะ: draft · ขนาด: M · อนุมัติโดย: หม่อน (รออนุมัติ) · ผู้ขอยืนยัน: หม่อน · Task: Orca task_0b07baa9f489
+สถานะ: approved · ขนาด: M · อนุมัติโดย: หม่อน 2026-12-06 · ผู้ขอยืนยัน: หม่อน · Task: Orca task_0b07baa9f489
 
 Size M: one domain (the plugin's standard text, templates and two skills). No app code, no data. Review once at the end. Session effort: medium.
 
@@ -139,3 +139,9 @@ Not added, because something already covers it or it would be too much:
 - **A (แนะนำ)**: size sets the default effort (S low, M medium, L high). The mandatory high list and the no-`xhigh`/`max` rule stay. Drop the 0–8 score. This is simpler and matches how work is dispatched.
 - B: add the size default and keep the 0–8 score as a way to raise the effort.
 - C: leave the current rule as it is.
+
+### คำตอบ Gate 1 (หม่อน ผ่านแอมมี่, 6 Dec 2026)
+- Q1 B: keep ECC leftover detection + `/int:init migrate`.
+- Q2 A: delete `int:reviewer` and `int:security-reviewer`.
+- Q3 A: size sets the default effort (S low, M medium, L high); keep the mandatory high list and no `xhigh`/`max` by default; drop the 0–8 score.
+- Subagent policy section above goes into `rules/agents.md`.
