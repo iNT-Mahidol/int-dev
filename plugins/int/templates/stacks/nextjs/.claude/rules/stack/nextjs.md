@@ -8,7 +8,7 @@
 - Better Auth (ห้าม NextAuth): production ใช้ ADFS OAuth, local ใช้ DEV_AUTH_ENABLED + DEV_AUTH_ALLOW_EMAILS
 - config อยู่ที่ src/domains/identity/infrastructure/auth/better-auth.ts, route อยู่ที่ src/app/api/auth/[...all]/route.ts
 - shadcn/ui + Tailwind v4, @tanstack/react-table v8, Recharts ผ่าน shadcn charts, Zustand, Lexical
-- Zod สำหรับ validation
+- Zod สำหรับ validation, React Hook Form + @hookform/resolvers สำหรับฟอร์มที่เข้าเงื่อนไขใน react-hook-form.md
 - STORAGE_DRIVER = localfs | s3 | seaweedfs
 - pnpm เท่านั้น (ห้าม npm/yarn), Node 20+
 

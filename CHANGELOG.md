@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.8.0
+
+กฎฟอร์ม React Hook Form ของ stack nextjs และ Orca workspace
+
+- rule ใหม่ใน nextjs `.claude/rules/stack/react-hook-form.md` (โหลดเมื่อแตะ `*-form.tsx`, `*-form.test.tsx` หรือ `application/validation/`): ใช้ RHF เมื่อมี field array, หลายขั้นตอน, ช่องที่ขึ้นกับค่าช่องอื่น, controlled component หรือต้องตรวจทันที ฟอร์มอื่นใช้ `<form action>` + `useActionState` component ฟอร์มที่ใช้ RHF ชื่อ `*-form.tsx`
+- schema ตัวเดียวกับ use-case ผ่าน `zodResolver`, server เป็นแหล่งความจริง, ฟอร์ม RHF ส่งด้วย `useTransition` + เรียก action ใน `handleSubmit`, error `VALIDATION` เข้า field ด้วย `setError` รหัสอื่นไปที่ `root.server` (`role="alert"`)
+- แนวทาง `defaultValues`/`reset`, field array, หลายขั้นตอน, `Controller` กับ component ของ shadcn/ui, accessibility (label, `aria-invalid`, `aria-describedby`, โฟกัสช่องแรกที่ผิด, ข้อความ error ภาษาไทย) และ test ด้วย Testing Library ที่ใช้ได้ทั้ง Vitest และ node:test
+- nextjs `nextjs.md`: เพิ่ม React Hook Form + `@hookform/resolvers` ในรายการ Stack (ไม่ต้องมี ADR)
+- nextjs `actions.md`: `validationError` คืน `fieldErrors: Record<string, string[]>` key เป็น path คั่นจุด (`items.0.qty`) repo ที่ใช้ `flatten().fieldErrors` อยู่ต้องปรับ `src/shared/result.ts` และ test ของมัน
+- nextjs `components.md`, `testing.md` ชี้ไปที่กฎใหม่ supabase addon ได้กฎนี้ไปด้วยเพราะอยู่บน nextjs
+- `a11y-reviewer` อ่าน `react-hook-form.md` (ถ้ามี) และตรวจ `aria-invalid`, `aria-describedby`, โฟกัส error และ `role="alert"` ข้อตรวจของ `/code-review` ใน `rules/int.md` เพิ่ม "โค้ดทำตาม rule ใน `.claude/rules/stack/` ที่ `paths:` ตรงกับไฟล์"
+- `rules/int.md` หัวข้อคนเขียนทีละคน: ใช้ Orca workspace (git worktree ที่ Orca สร้าง) ได้ 1 repo ยังมี session หรือ worker ที่เขียนโค้ดได้ทีละหนึ่ง worker ที่อ่านอย่างเดียวทำพร้อมกันได้ ห้ามสร้าง worktree เองนอก Orca
+- repo ที่ init ไว้แล้ว: รัน `/int:init` ใหม่เพื่อรับไฟล์ฉบับใหม่
+
 ## 0.7.0
 
 กฎออกแบบตารางสำหรับทุก stack

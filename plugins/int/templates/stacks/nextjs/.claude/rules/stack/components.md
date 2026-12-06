@@ -16,7 +16,7 @@ paths:
 ## หน้าตาและพฤติกรรม
 - ใช้ token และ component ตาม .claude/design/DESIGN.md เท่านั้น ห้ามใส่สี ฟอนต์ หรือระยะตรงๆ
 - ทุกหน้าที่แสดงข้อมูลมีสถานะ loading, empty และ error
-- ฟอร์มแสดง fieldErrors ใต้ช่องที่ผิด และ message ด้านบนฟอร์ม ใช้ schema เดียวกับ use-case ตรวจฝั่ง client
+- ฟอร์มทุกแบบ (ใช้หรือไม่ใช้ React Hook Form) ทำตาม .claude/rules/stack/react-hook-form.md: fieldErrors ใต้ช่องที่ผิด, message ด้านบนฟอร์ม, schema เดียวกับ use-case, component ฟอร์มที่ใช้ RHF ชื่อ *-form.tsx
 - ตาราง: @tanstack/react-table v8, กราฟ: Recharts ผ่าน shadcn charts, rich text: Lexical ใน shared/rich-text/
 - Zustand ใช้เมื่อ state ข้ามหลาย component จริงเท่านั้น
 - ห้าม `dangerouslySetInnerHTML` กับข้อมูลที่ยังไม่ sanitize และห้ามใส่ URL จากผู้ใช้ใน `href`/`src` โดยไม่ตรวจว่าเป็น `http:` หรือ `https:` (กัน `javascript:`)

@@ -49,7 +49,8 @@ Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน �
 - ผู้ใช้ตอบ "ตามที่แนะนำ" คือยืนยันคำตอบที่แนะนำทั้งชุด บันทึกใน plan ว่าใครตัดสิน
 
 ## คนเขียนทีละคน
-- 1 repo มี session ที่เขียนโค้ดได้ทีละ session ทำบน branch ในโฟลเดอร์ของโปรเจกต์ ห้ามสร้าง git worktree
+- 1 repo มี session หรือ worker ที่เขียนโค้ดได้ทีละหนึ่ง นับรวมทุก worktree ทำบน branch ในโฟลเดอร์ของโปรเจกต์ หรือใน Orca workspace (git worktree ที่ Orca สร้าง) worker ที่อ่านอย่างเดียว (ค้น, รีวิว) ทำพร้อมกันได้
+- ห้ามสร้าง git worktree เองนอก Orca (`git worktree add`, skill `using-git-worktrees`, `EnterWorktree`)
 - subagent ที่แก้ไฟล์ได้ทำงานทีละตัว subagent ที่อ่านอย่างเดียว (ค้น, รีวิว) ทำพร้อมกันได้
 
 ## ผลจาก subagent
@@ -57,6 +58,7 @@ Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน �
 
 ## ข้อตรวจตอน review (`/code-review` ใช้หัวข้อนี้)
 - ตรงกับ Requirements ของ plan, ไม่มีงานนอกขอบเขต, ไม่มี secret หรือข้อมูลส่วนบุคคลใน log
+- โค้ดทำตาม rule ใน `.claude/rules/stack/` ที่ `paths:` ตรงกับไฟล์ที่แก้ (เช่นฟอร์มตาม `react-hook-form.md`)
 - Important คือสิ่งที่ทำให้ระบบพัง ข้อมูลรั่ว หรือผิดนโยบาย เรื่องชื่อและสไตล์เป็น Nit
 - โค้ดที่แก้มี test ครอบ 80% ขึ้นไป วัดไม่ได้ (เช่น SCSS, ข้อความ) ให้เขียน "ไม่ได้วัด" พร้อมเหตุผล ห้ามเขียน test หลอก
 
