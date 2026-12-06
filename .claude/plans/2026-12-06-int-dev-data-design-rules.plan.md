@@ -31,7 +31,7 @@ Size M: one area of the standard (one new rule, one agent, a few lines in int.md
 
 | # | ที่ | เปลี่ยน |
 | --- | --- | --- |
-| R1 | `source/20-rules-base/data-design.md` (ใหม่) → `templates/base/.claude/rules/data-design.md` | กฎกลางที่ไม่ผูกกับ stack (Q1) หัวข้อ: วิเคราะห์ก่อน migration (G2), 3NF, ค่าที่คำนวณได้ (ใช้ view ก่อน, G3), JSON (Q2), ข้อยกเว้น denormalize (Q3), ตารางที่ระบบอื่นอ่านได้ (G5), ข้อตกลงการอ่านผ่าน `reporting` เนื้อหาย้ายมาจาก `data-model.md` ไม่เขียนซ้ำ ไม่เกิน 70 บรรทัด |
+| R1 | `source/20-rules-base/data-design.md` (ใหม่) → `templates/base/.claude/rules/data-design.md` | กฎกลางที่ไม่ผูกกับ stack (Q1) หัวข้อ: วิเคราะห์ก่อน migration (G2), 3NF, ค่าที่คำนวณได้ (ใช้ view ก่อน, G3), JSON (Q2), ข้อยกเว้น denormalize (Q3), ตารางที่ระบบอื่นอ่านได้ (G5), ข้อตกลงการอ่านผ่าน `reporting` เนื้อหาย้ายมาจาก `data-model.md` ไม่เขียนซ้ำ ไม่เกิน 90 บรรทัด |
 | R2 | `source/21-rules-nextjs/data-model.md` | เหลือเฉพาะวิธีทำใน Prisma (`@map`/`@@map`, `Decimal(14,2)`, enum กับ lookup table, `///` comment, view ผ่าน migration SQL และการอ่าน view ตาม Q4) บรรทัดแรกชี้ไป `.claude/rules/data-design.md` |
 | R3 | `templates/base/.claude/rules/int.md` หัวข้อ Plan + `source/10` | เพิ่มหนึ่งบรรทัด: งานที่เพิ่มหรือแก้ตารางต้องมีหัวข้อ "Data model" ตาม `.claude/rules/data-design.md` ใน plan (หรือ ADR เมื่อเป็นการตัดสินใจเชิงโครงสร้าง) ก่อนเขียน migration (int.md โหลดทุก session ส่วน data-design.md โหลดตาม `paths:` บรรทัดนี้จึงช่วยให้กฎถูกใช้ตอนเขียน plan ด้วย) |
 | R4 | `templates/base/.claude/agents/db-reviewer.md` | อ่าน `.claude/rules/data-design.md` เพิ่ม และเพิ่มข้อตรวจ "ออกแบบตาราง": ตารางที่ผิด 3NF (เก็บชื่อซ้ำกับ FK, หลายค่าในคอลัมน์เดียว), JSON ที่ผิดที่, ค่าที่คำนวณได้แต่เก็บไว้โดยไม่มีเหตุผลตามข้อยกเว้น, FK/unique/CHECK ที่ขาด, migration ที่ไม่มีหัวข้อ Data model ใน plan |
@@ -40,6 +40,8 @@ Size M: one area of the standard (one new rule, one agent, a few lines in int.md
 | R7 | `skills/doctor/SKILL.md` ข้อ 1 | ตาม Q5 |
 | R8 | `CLAUDE.md`, `README.md` | เพิ่ม `diff source/20-rules-base/data-design.md plugins/int/templates/base/.claude/rules/data-design.md` ในรายการตรวจ |
 | R9 | `plugin.json`, `CHANGELOG.md` | 0.7.0 + รายการใน changelog |
+| R10 | `data-design.md`, `db-reviewer.md` | ไม่สร้างตารางเกินจำเป็น (หม่อนเพิ่มหลัง Gate 1 ผ่าน coordinator, ไม่เปลี่ยนคำตอบ Gate 1): ไม่แตก 1:1 โดยไม่มีเหตุผล, ไม่สร้าง snapshot/history/latest เป็นค่าเริ่มต้น, สถานะล่าสุดจาก query/view, ทุกตารางใหม่มีเหตุผลหนึ่งบรรทัด, db-reviewer ตรวจ |
+| R11 | `data-design.md`, `supabase-auth.md` | แก้ Important จาก review: ระบุว่ากฎเขียนตาม PostgreSQL พร้อมทางเทียบของ MySQL/WordPress, reporting view บน Supabase อ่านเฉพาะ schema ข้อมูลของแอป |
 
 ไม่เปลี่ยน: agent ห้ามรัน `migrate deploy` ทุกกรณี (OPEN-QUESTIONS #23 ยังเปิด), Supabase ยังรัน migration เองใน SQL Editor ตาม `supabase-auth.md:44`, view บน Supabase ยังใช้ `security_invoker = true`
 
