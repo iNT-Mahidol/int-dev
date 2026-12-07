@@ -80,7 +80,7 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 | command | เงื่อนไขก่อนเริ่ม | ทำ | จบด้วย |
 | --- | --- | --- | --- |
 | `/int:intent <งาน>` | ยังไม่มี plan ของงานนี้ | เช็ก repo เบา, ขนาด S/M/L + เหตุผล, branch จาก main, PRD (L หรือกำกวม) หรือ plan ที่มีแค่บรรทัดหัว + Intent | S → `/int:build`, M/L → `/int:clarify` |
-| `/int:clarify` | M/L, plan ยังไม่มี `## Clarify` | ถามไม่เกิน 5 ข้อ ไม่มีจุดกำกวมเขียน "ไม่มี" | **หยุด** รอคำตอบ → `/int:plan` |
+| `/int:clarify` | M/L, plan ยังไม่มี `## Clarify` หรือมีป้าย `[NEEDS CLARIFICATION: …]` ค้าง | ถามไม่เกิน 5 ข้อ ไม่มีจุดกำกวมเขียน "ไม่มี" | **หยุด** รอคำตอบ → `/int:plan` |
 | `/int:plan` | M/L, Clarify ตอบครบ | plan ตาม `TEMPLATE.md` | → `/int:analyze` |
 | `/int:analyze` | M/L, `สถานะ: draft` | agent Plan ตรวจความสอดคล้อง แก้จนไม่มี CRITICAL/HIGH แล้วเขียน `Analyze: สะอาด <วันที่>` ใต้ `## Gate 1 questions` | **หยุด** Gate 1 |
 | `/int:build` | S หรือ `approved` มี story ค้าง | ทีละ story: test fail ก่อน, โค้ด, Check/Test/Build, commit, ติ๊ก | M/L → `/int:converge`, S → `/int:verify` |
