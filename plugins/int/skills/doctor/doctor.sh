@@ -72,7 +72,8 @@ if have_settings; then
   # a helper a wired hook imports ('./util', './util.mjs') is not unwired; one level only
   for h in ${unwired[@]+"${unwired[@]}"}; do  # bash 3.2 + set -u: empty array is unbound
     n=${h##*/}; n=${n%.*}
-    [ ${#wired[@]} -gt 0 ] && grep -qF -- "/$n" "${wired[@]}" && continue
+    # name must end at '.', a quote or backtick so './guard-push' does not hide 'guard', '/env node' does not hide 'env'
+    [ ${#wired[@]} -gt 0 ] && grep -qF -e "/$n." -e "/$n'" -e "/$n\"" -e "/$n\`" -- "${wired[@]}" && continue
     echo "HOOK-UNWIRED $h"
   done
 else

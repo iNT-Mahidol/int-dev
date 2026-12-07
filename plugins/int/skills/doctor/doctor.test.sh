@@ -77,10 +77,12 @@ printf "import { x } from './util.mjs'\n" > .claude/hooks/guard.mjs
 printf "import { y } from './deep'\n" > .claude/hooks/util.mjs
 echo 'x' > .claude/hooks/deep.mjs
 echo 'x' > .claude/hooks/orphan.mjs
+echo 'x' > .claude/hooks/uti.mjs
 run
 hasnt "R3 helper imported by wired hook skipped" "HOOK-UNWIRED .claude/hooks/util.mjs"
 has   "R3 helper of a helper still reported" "HOOK-UNWIRED .claude/hooks/deep.mjs"
 has   "R3 unreferenced file still reported" "HOOK-UNWIRED .claude/hooks/orphan.mjs"
+has   "R3 name prefix of an import still reported" "HOOK-UNWIRED .claude/hooks/uti.mjs"
 hasnt "R3 wired hook itself not reported" "HOOK-UNWIRED .claude/hooks/guard.mjs"
 
 exit $fail
