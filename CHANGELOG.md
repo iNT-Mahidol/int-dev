@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.12.0
+
+แก้ปัญหาที่ songnoi, INT-Gateway และ INT-Flow เจอตอนใช้ 0.11.0
+
+- **ไม่ใช้ lefthook ได้**: บรรทัด `> override: lefthook <เหตุผล>` ใน `AGENTS.md` ทำให้ `/int:doctor` ไม่ขอ `lefthook.yml` (ข้อ 1) และข้ามข้อ 5 พร้อมแสดงเหตุผล
+- `/int:doctor` เตือนเพิ่ม: ไฟล์ใน `.claude/hooks/` ที่ไม่มี hook ใน settings อ้างถึง (`HOOK-UNWIRED`), โฟลเดอร์ addon เช่น `stack/supabase/` ที่หัว `stack:` ไม่มี `+supabase` (`ADDON-NOT-IN-HEADER`), cache มี plugin ใหม่กว่าที่ session นี้โหลด (`NEWER-INSTALLED` ให้เปิด session ใหม่)
+- `OLD-OVERRIDE` นับเฉพาะบรรทัด `> X:` ที่โปรเจกต์เพิ่ม ไม่นับ blockquote ที่ template มีอยู่แล้ว
+- `skills/doctor/doctor.test.sh` (ใหม่) ตรวจผลของ `doctor.sh` ใน repo ชั่วคราว
+- `/int:analyze` ส่ง `int.md` ของ plugin ให้ agent เมื่อ `int-dev:` ใน `AGENTS.md` ไม่ตรงกับ version ของ plugin (ระหว่างรับ int ไฟล์ของ repo ยังเป็นรุ่นเก่า)
+- `permissions.deny` เพิ่ม `git push -fu` / `-uf` (doctor ข้อ 4 จะเตือนโปรเจกต์เดิม)
+- nextjs: บรรทัด Prisma ย้ายไป `data-model.md`, Better Auth ย้ายไป `authz.md` (โหลดตาม `paths:`) `nextjs.md` ที่โหลดทุก session เหลือแค่ stack หลัก, `components.md` หัวข้อตำแหน่งใช้เฉพาะเมื่อมี `src/domains/`
+- `react-hook-form.md`: library, runner และที่วางเทสต์ตามนโยบายของโปรเจกต์ หัวข้อทดสอบกำหนดแค่กรณีที่ต้องทดสอบ ตัดข้อ "เพิ่ม dependency สำหรับ test ได้โดยไม่ต้องมี ADR"
+- `data-design.md`: ตัวอย่าง generator กว้างขึ้น (`drizzle-kit pull`, `kysely-codegen`), `GRANT` ของ `reporting` ชี้ไปที่ role `anon`/`authenticated` ของ Supabase
+- README: หัวข้อ "รับ int ครั้งแรก" แบ่ง 3 milestone พร้อมข้อระวังเรื่อง guard เดิม, หลัง `claude plugin update` ให้เปิด session ใหม่
+- repo ที่ init ไว้แล้ว: เปิด session ใหม่แล้วรัน `/int:init` เพื่อรับกฎ nextjs และ deny ใหม่ โปรเจกต์ที่ไม่ใช้ lefthook เพิ่มบรรทัด override ใน `AGENTS.md` เอง
+
 ## 0.11.0
 
 แก้ปัญหาที่ songnoi (pnpm monorepo) และ INT-Gateway (Next.js + postgres.js) เจอตอนนำ 0.10.0 ไปใช้
