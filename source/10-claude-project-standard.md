@@ -18,7 +18,7 @@
 
 | ขั้น | ทำอะไร | Artifact | Gate |
 | --- | --- | --- | --- |
-| 1. Plan | ทวน requirement แตก story ประเมินความเสี่ยง | plan ใน `.claude/plans/` (งาน M อยู่ในแชทได้) | Gate 1: Product Owner อนุมัติ plan |
+| 1. Plan | ทวน requirement แตก story ประเมินความเสี่ยง | plan ใน `.claude/plans/` (งาน M และ L) | Gate 1: Product Owner อนุมัติ plan |
 | 2. TDD | เขียน test ที่ fail ก่อน แล้วเขียนโค้ดให้ผ่าน | test, โค้ด | ไม่มี gate ใหม่ ทำตาม plan ที่ผ่าน Gate 1 |
 | 3. Review | `/code-review` ใน context สะอาดอ่าน diff | findings ของ reviewer | แก้ Important ก่อน Gate 2 |
 | 4. Verify | รันคำสั่ง Check, Test, Build จริง | ผลรันจริงที่ยกมาในรายงาน | Gate 2: Product Owner อ่าน findings และผลรันจริง |
@@ -31,7 +31,7 @@
 | ขนาด | ตัวอย่าง | Plan | Review |
 | --- | --- | --- | --- |
 | S | แก้คำผิด, แก้ไฟล์เดียว, ปรับ style | ไม่มีไฟล์ plan ไม่มี Gate 1 | ไม่มี review ทำแค่ Verify |
-| M | ฟีเจอร์เล็กในโดเมนเดียว | plan ในแชทหรือไฟล์ + Gate 1 | review ครั้งเดียวตอนจบ |
+| M | ฟีเจอร์เล็กในโดเมนเดียว | ไฟล์ plan + Gate 1 | review ครั้งเดียวตอนจบ |
 | L | ฟีเจอร์ข้ามโดเมน, migration, auth, หน้าจอใหม่ | ไฟล์ plan แบ่งเป็น milestone + Gate 1 | 1 milestone = 1 session, review ครั้งเดียวต่อ milestone |
 
 ตัดสินขนาดก่อนเริ่มทุกครั้ง ถ้าไม่แน่ใจระหว่างสองขนาด ให้เลือกขนาดที่ใหญ่กว่า แล้วเขียนเหตุผลหนึ่งบรรทัดใน plan ไม่ต้องถาม Product Owner
@@ -71,7 +71,7 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 | Deploy | `/int:pr` | `git push -u` branch งาน + `gh pr create` คนเป็นผู้ merge | PR |
 | Maintain | — | ไม่มี agent ประจำ งานใหม่เปิดเป็น task แล้วเริ่ม `/int:intent` | plan ใหม่ |
 
-ตามขนาดงาน: S ไม่ใช้ `brainstorming` และ `writing-plans`, M วาง plan ในแชทได้ ใช้ `writing-plans` เมื่อเขียนเป็นไฟล์, `brainstorming` ใช้เมื่อ requirement ยังกำกวมหรือต้องมี PRD skill ของ superpowers ที่บันทึกไฟล์ให้ใช้ที่เก็บของ INT ข้างบน ไม่ใช่ `docs/superpowers/` ไม่ใช้ `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents` และ `requesting-code-review` เพราะขัดกับกฎคนเขียนทีละคน ห้ามสร้าง worktree เองนอก Orca และ review ผ่าน `/code-review` ไม่ใช้ `finishing-a-development-branch` (มีตัวเลือก merge เองและลบ worktree) และ `executing-plans` (ลบ workspace และ review ซ้ำกับ `/int:verify`)
+ตามขนาดงาน: S ไม่ใช้ `brainstorming` และ `writing-plans`, M และ L ใช้ `writing-plans` เขียนไฟล์ plan, `brainstorming` ใช้เมื่อ requirement ยังกำกวมหรือต้องมี PRD skill ของ superpowers ที่บันทึกไฟล์ให้ใช้ที่เก็บของ INT ข้างบน ไม่ใช่ `docs/superpowers/` ไม่ใช้ `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents` และ `requesting-code-review` เพราะขัดกับกฎคนเขียนทีละคน ห้ามสร้าง worktree เองนอก Orca และ review ผ่าน `/code-review` ไม่ใช้ `finishing-a-development-branch` (มีตัวเลือก merge เองและลบ worktree) และ `executing-plans` (ลบ workspace และ review ซ้ำกับ `/int:verify`)
 
 ### Slash command ตามขั้น
 
@@ -80,13 +80,13 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 | command | เงื่อนไขก่อนเริ่ม | ทำ | จบด้วย |
 | --- | --- | --- | --- |
 | `/int:intent <งาน>` | ยังไม่มี plan ของงานนี้ | เช็ก repo เบา, ขนาด S/M/L + เหตุผล, branch จาก main, PRD (L หรือกำกวม) หรือ plan ที่มีแค่บรรทัดหัว + Intent | S → `/int:build`, M/L → `/int:clarify` |
-| `/int:clarify` | M/L, plan ยังไม่มี Requirements | ถามไม่เกิน 5 ข้อ | **หยุด** รอคำตอบ → `/int:plan` |
+| `/int:clarify` | M/L, plan ยังไม่มี `## Clarify` | ถามไม่เกิน 5 ข้อ ไม่มีจุดกำกวมเขียน "ไม่มี" | **หยุด** รอคำตอบ → `/int:plan` |
 | `/int:plan` | M/L, Clarify ตอบครบ | plan ตาม `TEMPLATE.md` | → `/int:analyze` |
-| `/int:analyze` | M/L, `สถานะ: draft` | agent Plan ตรวจความสอดคล้อง แก้จนไม่มี CRITICAL/HIGH | **หยุด** Gate 1 |
+| `/int:analyze` | M/L, `สถานะ: draft` | agent Plan ตรวจความสอดคล้อง แก้จนไม่มี CRITICAL/HIGH แล้วเขียน `Analyze: สะอาด <วันที่>` ใต้ `## Gate 1 questions` | **หยุด** Gate 1 |
 | `/int:build` | S หรือ `approved` มี story ค้าง | ทีละ story: test fail ก่อน, โค้ด, Check/Test/Build, commit, ติ๊ก | M/L → `/int:converge`, S → `/int:verify` |
 | `/int:converge` | M/L, story ของ milestone ติ๊กครบ | agent Plan เทียบ diff กับ story ต่อท้าย story ที่ขาด | ขาด → `/int:build`, ครบ → `/int:verify` |
 | `/int:verify` | build เสร็จ (M/L: converge ครบ), `G2-M<n>` ยังไม่ติ๊ก | reviewer ตาม diff, แก้ Important, verifier | **หยุด** Gate 2 |
-| `/int:pr` | PO ผ่าน Gate 2 | ติ๊ก `G2-M<n>`, push branch งาน, เปิด PR, PR merged แล้วแก้เป็น `done` | **หยุด** PO merge เอง |
+| `/int:pr` | PO บอกว่าผ่าน Gate 2 (ในแชทหรือผ่าน coordinator) | ติ๊ก `G2-M<n>` (งาน S ไม่มี ใส่คำตอบ PO ใน PR body), push branch งาน, เปิด PR, PR ของ milestone สุดท้าย merged แล้วแก้เป็น `done` | **หยุด** PO merge เอง |
 
 | command | S | M | L |
 | --- | --- | --- | --- |
@@ -94,12 +94,14 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 | `/int:converge` | ข้าม | ตอนจบ | ทุก milestone |
 | `/int:verify` | แค่ Check/Test/Build | ตอนจบ | ทุก milestone |
 
-**รู้ขั้นจากไฟล์** (ตรวจบนลงล่าง ข้อแรกที่ตรงคือขั้นปัจจุบัน): ไม่มี plan → intent · มีแค่ Intent → clarify · มี Clarify ไม่มี Requirements → plan · `draft` → analyze · `approved` + story ค้าง → build · story ของ milestone ครบ ยังไม่มี `## Converge` ที่เขียนว่า `ครบ` → converge · converge ครบ `G2-M<n>` ไม่ติ๊ก → verify แล้วรอ Gate 2 → pr · PR merged → done
+**รู้ขั้นจากไฟล์** (ตรวจบนลงล่าง ข้อแรกที่ตรงคือขั้นปัจจุบัน): อยู่บน main ไม่มี plan → intent · branch งานไม่มี plan (งาน S) ยังไม่มี commit → build, มี commit → verify แล้วรอ Gate 2 → pr · plan มีแค่ Intent → clarify · มี `## Clarify` (คำถามที่ตอบแล้ว หรือ "ไม่มี") แต่ไม่มี Requirements → plan · `draft` ไม่มีบรรทัด `Analyze: สะอาด` → analyze · `draft` มีบรรทัดนั้น → รอ Gate 1 · `approved` + story ค้าง → build · story ของ milestone ครบ ไม่มี `## Converge` ของ milestone ที่เขียนว่า `ครบ` → converge · converge ครบ `G2-M<n>` ไม่ติ๊ก → verify แล้วรอ Gate 2 · `G2-M<n>` ติ๊ก ยังไม่มี PR ของ milestone → pr · PR ของ milestone สุดท้าย merged → done
+
+งาน L เปิด PR ทุก milestone milestone ถัดไปแตก branch ใหม่จาก main หลัง PR ก่อนหน้า merge
 
 ### 1. Plan: requirement อยู่ใน plan
 
 - ผู้ขอเล่าปัญหาด้วยภาษาของตัวเองให้ Claude ฟัง Claude ทวน requirement ประเมินความเสี่ยง แตก story เขียน Check ของแต่ละ story แล้วหยุดรอ Gate 1
-- Clarify (M/L): ก่อนเขียน plan ถาม Product Owner ไม่เกิน 5 ข้อ เรื่อง scope, requirement และ data model เรียงผลกระทบมากก่อน ตามรูปแบบการถามใน `rules/int.md` ไม่มีจุดกำกวมก็ไม่ต้องถาม เขียนคำตอบลงหัวข้อที่เกี่ยวและบันทึกใต้ `## Clarify`
+- Clarify (M/L): ก่อนเขียน plan ถาม Product Owner ไม่เกิน 5 ข้อ เรื่อง scope, requirement และ data model เรียงผลกระทบมากก่อน ตามรูปแบบการถามใน `rules/int.md` ไม่มีจุดกำกวมก็ไม่ต้องถาม (เขียน "ไม่มี" ใต้ `## Clarify`) เขียนคำตอบลงหัวข้อที่เกี่ยวและบันทึกใต้ `## Clarify`
 - requirement กำกวมหรือเสี่ยงสูง (เงิน ข้อมูลส่วนบุคคล migration) ซักให้ชัดก่อนเขียน plan
 - plan ใช้โครงตาม `.claude/plans/TEMPLATE.md` ทุกหัวข้อ หัวข้อที่ไม่เกี่ยวเขียน "ไม่มี" ห้ามลบ
 - Constitution check: `rules/int.md` คือ constitution ไม่มีไฟล์แยก plan ใส่หนึ่งบรรทัดต่อกฎที่เกี่ยวกับงาน ✅ หรือ ❌ พร้อมเหตุผล กฎที่นับคือทุกบรรทัดในหัวข้อ Gate, ขนาดงาน, Plan, คนเขียนทีละคน, ข้อตรวจตอน review, Corporate Identity และ ห้าม ❌ ต้องแก้หรือมีเหตุผลใน plan
@@ -115,7 +117,7 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 โครงเต็มอยู่ใน `.claude/plans/TEMPLATE.md` (แหล่งจริง `source/12-plan-template.md`): บรรทัดหัว, เหตุผลขนาด, Intent, Clarify, Constitution check, ผลกระทบต่อ data model, Requirements (R#), Milestone + story, Risks, ตัดสินใจเอง, Gate 1 questions
 
 - บรรทัด story เขียนเป็น `- [ ] **<ID> <ชื่อ>** (<ขนาด>) (R#) ทดสอบแยก: <...> Done: <...>` เสมอ ติ๊กเป็น `- [x]` หลัง commit ของ story นั้น ไม่ติ๊กก่อน และไม่รวมติ๊กตอนจบ
-- ท้ายทุก milestone มีบรรทัด `- [ ] **G2-M<n>** Gate 2` ติ๊กเมื่อ Product Owner ผ่าน Gate 2 ของ milestone นั้น
+- ท้ายทุก milestone มีบรรทัด `- [ ] **G2-M<n>** Gate 2` Product Owner บอกว่าผ่าน Gate 2 แล้ว `/int:pr` ติ๊กก่อน push
 - งาน L แบ่ง story เป็น milestone ที่จบได้ใน session เดียว
 
 ### 2. Design: ADR และ mockup
@@ -137,7 +139,7 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 
 - คำสั่ง Check, Test, Build ต้องรันได้ด้วยคำสั่งเดียวและคืนค่า non-zero เมื่อพัง (กำหนดใน AGENTS.md และแท็บ Profile)
 - Check ของทุก story และทุกข้อใน Success Criteria ต้องตรวจด้วยคำสั่งได้
-- Converge (M/L, ก่อน review): agent Plan (อ่านอย่างเดียว) เทียบ `git diff main...HEAD` กับ story และ R# ใน plan ตาม brief ใน `rules/agents.md` session หลักต่อท้าย plan ด้วยหัวข้อ `## Converge <n> (M<k>)` ทุกครั้ง ถ้าขาดใส่ story `- [ ] **C<n> <ชื่อ>** (R#) ทดสอบแยก: ...` ถ้าครบใส่บรรทัด `ครบ <วันที่>` ห้ามแก้หรือลบบรรทัดเดิม story ที่โยง R# เดิมทำต่อได้และแสดงที่ Gate 2 ถ้าต้องมี R# ใหม่ให้หยุดและขอ Gate 1 ใหม่
+- Converge (M/L, ก่อน review): agent Plan (อ่านอย่างเดียว) เทียบ `git diff main...HEAD` กับ story และ R# ของ milestone ใน plan ตาม brief ใน `rules/agents.md` session หลักต่อท้าย plan ด้วยหัวข้อ `## Converge <n> (M<k>)` ทุกครั้ง ถ้าขาดใส่ story `- [ ] **C<n> <ชื่อ>** (R#) ทดสอบแยก: ...` ถ้าครบใส่บรรทัด `ครบ <วันที่>` ห้ามแก้หรือลบบรรทัดเดิม story ที่โยง R# เดิมทำต่อได้และแสดงที่ Gate 2 ถ้าต้องมี R# ใหม่ให้หยุดและขอ Gate 1 ใหม่
 - Review: `/code-review` ใน context ใหม่ ตรวจ `git diff <base>...HEAD` เทียบกับข้อตรวจใน `rules/int.md` แก้ Important ทั้งหมด ที่เหลือแจ้งที่ Gate 2 reviewer เฉพาะทางตาม diff: `/security-review` (auth, API, ข้อมูลส่วนบุคคล, secret, upload, input จากภายนอก), `db-reviewer` (schema, migration, query: `prisma/`, db-functions, `supabase/migrations/`, SQL), `a11y-reviewer` (UI ที่โต้ตอบได้)
 - Verify: `superpowers:verification-before-completion` แล้ว verifier ใน context ใหม่รัน Check, Test, Build จริง ดู coverage ตามเกณฑ์ และเทียบกับ prd/plan พร้อมหลักฐาน งานหน้าจอเทียบ screenshot ทุกธีมที่ระบบมี (light และ dark หรือ light อย่างเดียวตาม DESIGN.md ของระบบ) กับ mockup ผ่าน `int:screenshot-verdict`
 - Gate 2: git hook ผ่าน และ Product Owner อ่าน findings กับผลรันจริง รายงานว่าเสร็จได้เมื่อแนบผลการรันจริงเท่านั้น
