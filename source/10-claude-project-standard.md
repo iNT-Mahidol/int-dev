@@ -206,6 +206,10 @@ pre-push:
 
 ใส่ `"prepare": "lefthook install"` ใน `package.json` เพื่อให้ hook ติดตั้งเองตอน `pnpm install` ต้องเพิ่ม `lefthook` ใน devDependencies ก่อนหรือใน commit เดียวกัน ไม่อย่างนั้น `pnpm install --frozen-lockfile` (CI, Docker) จะพัง build ที่ไม่มี `.git` เช่น Docker ให้ใช้ `--ignore-scripts` หรือกัน script นี้ไว้ ข้อจำกัดคือคนยังพิมพ์ `--no-verify` ข้ามได้ แต่ Claude ถูก deny ไว้ เมื่อทีมโตขึ้นค่อยเพิ่ม CI บน GitHub โดยใช้คำสั่งชุดเดียวกัน
 
+## Override กฎ
+
+- ไฟล์ที่คัดจาก template (`.claude/rules/`, `.claude/agents/`, `.claude/plans/TEMPLATE.md`) ไม่แก้ตรงๆ ถ้าโปรเจกต์ต้องทำต่างจากกฎข้อไหน ให้เพิ่มบรรทัด `> <ชื่อโปรเจกต์>: <ทำอะไรแทนและเพราะอะไร>` ใต้กฎข้อนั้น บรรทัดนี้ชนะกฎข้างบน `/int:doctor` เทียบไฟล์ด้วย `diff -I` ที่ข้ามบรรทัดแบบนี้ และ `/int:init` เตือนก่อนทับไฟล์ที่มีบรรทัดนี้
+
 ## Corporate Identity
 
 - ลำดับแหล่งอ้างอิง: INT Brand Guidelines → INT System Standard → `.claude/design/DESIGN.md` ของแต่ละ repo ถ้าขัดกัน ชั้นบนชนะ
