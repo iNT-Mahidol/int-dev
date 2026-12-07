@@ -102,7 +102,7 @@ for f in CLAUDE.md AGENTS.md .claude/plans/*.plan.md; do [ -f "$f" ] && echo "$(
 echo "== 9 story lines not matching '- [x] **<ID>'"
 for p in .claude/plans/*.plan.md; do
   [ -f "$p" ] || continue
-  grep -nE '^\s*- \[[xX]\] *(\*\*|[A-Z][A-Za-z0-9]*-?[A-Za-z0-9]*[0-9]\b|PLAN\b)' "$p" \
+  grep -nE '^\s*- \[[xX]\] *(\*\*[A-Za-z0-9]|[A-Z][A-Za-z0-9]*-?[A-Za-z0-9]*[0-9]\b|PLAN\b)' "$p" \
     | grep -vE '^[0-9]+:\s*- \[x\] \*\*[A-Za-z0-9-]+\b' | sed "s|^|$p:|" | head -10
 done
 
