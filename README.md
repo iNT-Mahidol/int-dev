@@ -25,7 +25,9 @@ claude plugin install int@int-dev
 | `addon` | `supabase` | ใช้คู่กับ `stack=nextjs` เพิ่ม rules ของ Supabase |
 | `design` | `int` หรือ `client` | `int` คัด DESIGN ของ INT, `client` สร้าง `DESIGN.md` เปล่าให้กรอกแบรนด์ลูกค้า |
 
-ถ้าไม่ระบุ skill จะถาม และจะถามคำสั่ง Check, Test, Build เสมอ
+ถ้าไม่ระบุ skill จะถาม และจะถามคำสั่ง Check, Test, Build เสมอ พร้อมคำสั่งตรวจก่อน Gate 2 (ไม่บังคับ ใส่ในบรรทัด `- Gate 2:` ของ `AGENTS.md`)
+
+`stack: nextjs+supabase` ในหัว `AGENTS.md` คือ `stack=nextjs addon=supabase` (stack หลัก + addon ต่อด้วย `+`) monorepo ตรวจ `package.json` ที่ root, `apps/*` และ `packages/*` ส่วน `paths:` ของกฎขึ้นต้นด้วย `**/` จึงโหลดใน `apps/<แอป>/src/` ด้วย ถ้าใน monorepo มีแอปอื่นที่ไม่ใช่ stack นี้ กฎจะโหลดในแอปนั้นด้วย ให้เขียนบรรทัด override
 
 | stack | ตรวจจาก | rules ที่ได้ | Check เริ่มต้น |
 | --- | --- | --- | --- |
@@ -90,6 +92,8 @@ repo ที่ได้จะใช้ superpowers ตามเฟส (brainstor
    claude plugin validate --strict .
    diff source/20-rules-base/ux-writing.md plugins/int/templates/base/.claude/rules/ux-writing.md
    diff source/20-rules-base/data-design.md plugins/int/templates/base/.claude/rules/data-design.md
+   diff source/12-plan-template.md plugins/int/templates/base/.claude/plans/TEMPLATE.md
+   diff source/13-prd-template.md plugins/int/templates/base/.claude/prds/TEMPLATE.md
    diff -r source/21-rules-nextjs plugins/int/templates/stacks/nextjs/.claude/rules/stack
    diff -r source/22-rules-supabase plugins/int/templates/stacks/supabase/.claude/rules/stack/supabase
    diff -r source/23-rules-wordpress plugins/int/templates/stacks/wordpress/.claude/rules/stack
@@ -100,5 +104,7 @@ repo ที่ได้จะใช้ superpowers ตามเฟส (brainstor
 
 4. รวมเข้า `main` แล้วติด tag ด้วย `claude plugin tag plugins/int`
 5. ผู้ใช้อัปเดตด้วย `claude plugin update int@int-dev` แล้วรัน `/int:init` ซ้ำในแต่ละโปรเจกต์ `/int:doctor` จะเตือนโปรเจกต์ที่ยังเก่า
+
+   `claude plugin update` อัปเดตทีละ scope ถ้าเคยติดตั้งระดับ project ไว้หลายโปรเจกต์ ดูด้วย `claude plugin list` แล้วเข้าไปในแต่ละโปรเจกต์ รัน `claude plugin update int@int-dev --scope project` (หรือ `--scope local`) entry เก่าของโปรเจกต์ที่ไม่ใช้แล้วลบด้วย `claude plugin uninstall int@int-dev --scope project` ในโปรเจกต์นั้น
 
 เมื่อ `source/` เปลี่ยน ต้องคัดไฟล์ไปยัง `plugins/int/templates/` และ `plugins/int/design-profiles/` ใหม่ด้วย
