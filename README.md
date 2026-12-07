@@ -55,6 +55,19 @@ claude plugin install int@int-dev --scope project
 
 repo ที่ได้จะใช้ superpowers ตามเฟส (brainstorming → `.claude/prds/`, writing-plans → `.claude/plans/` ตาม `.claude/plans/TEMPLATE.md`, TDD, verification) ผ่าน command ตามขั้นข้างล่าง review ด้วย `/code-review` และ `/security-review` ของ Claude Code และมี agent `db-reviewer`, `a11y-reviewer` ใน `.claude/agents/` เมื่อไรใช้ subagent ตัวไหนอยู่ใน `.claude/rules/agents.md`
 
+### รับ int ครั้งแรกในโปรเจกต์ที่มีกระบวนการเดิม
+
+เป็นงาน L (ตาราง "ขนาดงาน" ใน `int.md`) แบ่ง milestone ละหนึ่ง session แนะนำแบบนี้
+
+1. M1 ไฟล์ base: `/int:init`, `.claude/settings.json` (deny ครบ, ต่อ hook เดิมของโปรเจกต์กลับ), git hook หรือบรรทัด `> override: lefthook <เหตุผล>` ใน `AGENTS.md` จบเมื่อ `/int:doctor` ข้อ 1–5 ผ่าน
+2. M2 กฎ stack: คัดกฎรุ่นใหม่ ส่วนที่โปรเจกต์ต่างเขียนเป็นบรรทัด `> override:` ตัด `AGENTS.md` ให้ต่ำกว่า 8 KB จบเมื่อ `/int:doctor` ข้อ 6, 8, 10 ผ่าน
+3. หนี้ที่เจอระหว่างทาง (ตารางที่ไม่ตรง `data-design.md`, ฟอร์มที่ไม่ตรงกฎ) เขียนเป็นรายการแล้วทำเป็น plan แยก ไม่รวมในงานรับ int
+
+ข้อควรระวัง:
+
+- hook หรือ guard เดิมที่ต่อกลับใน M1 อาจกันคำสั่งที่กระบวนการใหม่ใช้ (เช่น คำสั่งที่เขียน `.env.e2e` ก่อนรันเทสต์) ก่อนปิด M1 ให้รันคำสั่ง Check, Test, Build และ `- Gate 2:` ของ `AGENTS.md` ผ่าน guard จริง ถ้าติดให้แก้ guard ของโปรเจกต์พร้อมเทสต์ของ guard
+- ระหว่างรับ int `.claude/rules/int.md` ของ repo ยังเป็นรุ่นเก่า `/int:analyze` จึงใช้ `int.md` ของ plugin เมื่อ `int-dev:` ใน `AGENTS.md` ไม่ตรงกับ version ของ plugin
+
 ## เดินตามขั้น SDLC
 
 หนึ่งขั้นเป็นหนึ่ง command คนเรียกทีละขั้น (worker ใน Orca เรียกผ่าน Skill tool ได้ แต่ Claude ไม่เรียกเองถ้าไม่ได้ถูกสั่ง และไม่เรียก command ถัดไปต่อเอง) ทุกตัวตรวจเงื่อนไขก่อนเริ่มจากไฟล์ใน repo ไม่ตรงจะบอก command ที่ถูกแล้วหยุด

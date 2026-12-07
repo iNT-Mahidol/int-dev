@@ -89,7 +89,7 @@ IG = INT-Gateway หัวข้อ 8 ข้อที่, sn = songnoi ข้อ
 - [x] **S3 data-design generator และ GRANT** (S) (R3) ทดสอบแยก: diff source/templates ว่าง Done: diff ว่าง
 - [x] **S4 doctor เตือน addon ที่ไม่อยู่ในหัว** (S) (R4) ทดสอบแยก: repo ชั่วคราว `stack: nextjs` มี `.claude/rules/stack/supabase/` → `ADDON-NOT-IN-HEADER supabase`; `stack: nextjs+supabase` ไม่พิมพ์ Done: ทั้งสองกรณีถูก
 - [x] **S5 doctor เตือน skill รุ่นเก่าใน session** (S) (R5) ทดสอบแยก: รัน `doctor.sh` ด้วย `PLUGIN` ชี้ cache ชั่วคราวที่มี `0.11.0/` และ `0.12.0/` → `NEWER-INSTALLED 0.12.0`; มีรุ่นเดียวไม่พิมพ์ Done: ทั้งสองกรณีถูก
-- [ ] **S6 README รับ int ครั้งแรก** (S) (R6) ทดสอบแยก: อ่าน diff ของ README มี 3 milestone, ข้อเตือน guard และ analyze Done: ครบ
+- [x] **S6 README รับ int ครั้งแรก** (S) (R6) ทดสอบแยก: อ่าน diff ของ README มี 3 milestone, ข้อเตือน guard และ analyze Done: ครบ
 - [ ] **S7 deny flag รวม** (S) (R7) ทดสอบแยก: `jq -e .` ผ่าน; `doctor.sh` ข้อ 4 ใน repo ชั่วคราวที่ใช้ settings 0.11.0 รายงาน 4 รายการใหม่เป็น missing Done: ครบ
 - [ ] **S8 OLD-OVERRIDE เฉพาะบรรทัดที่เพิ่ม** (S) (R8) ทดสอบแยก: ไฟล์กฎที่ template มี `> หมายเหตุ: x` อยู่แล้ว → ไม่พิมพ์ `OLD-OVERRIDE`; เพิ่ม `> INT-Gateway: y` → พิมพ์ 1 บรรทัด Done: ทั้งสองกรณีถูก
 - [ ] **S9 analyze ใช้ int.md ของ plugin ตอน version ไม่ตรง** (S) (R9) ทดสอบแยก: `grep -n 'templates/base/.claude/rules/int.md'` เจอใน analyze, agents.md, source/10 Done: brief ตรงกันทุกที่
