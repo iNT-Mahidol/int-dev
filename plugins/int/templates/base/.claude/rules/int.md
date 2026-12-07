@@ -37,8 +37,8 @@ Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน �
 
 | ขนาด | ตัวอย่าง | Plan | Review |
 | --- | --- | --- | --- |
-| S | แก้คำผิด, ไฟล์เดียว, ปรับ style | ไม่มี | ไม่มี ทำแค่ Verify |
-| M | ฟีเจอร์เล็กในโดเมนเดียว | ไฟล์ + Gate 1 | ครั้งเดียวตอนจบ |
+| S | แก้คำผิด, ไฟล์เดียว, ปรับ style, อัปเกรดมาตรฐาน int-dev ที่คัด template ตรงตัว | ไม่มี | ไม่มี ทำแค่ Verify |
+| M | ฟีเจอร์เล็กในโดเมนเดียว, อัปเกรดมาตรฐานที่ต้องตัดสิน dependency หรือ process | ไฟล์ + Gate 1 | ครั้งเดียวตอนจบ |
 | L | ข้ามโดเมน, migration, auth, หน้าจอใหม่ | ไฟล์ แบ่ง milestone + Gate 1 | ครั้งเดียวต่อ milestone, 1 milestone = 1 session |
 
 ## Plan
