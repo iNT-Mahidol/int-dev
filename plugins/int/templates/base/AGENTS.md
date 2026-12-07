@@ -9,6 +9,6 @@ design: {{DESIGN}}
 ## Verifying your work
 รันทั้งสามคำสั่งก่อนรายงานว่างานเสร็จ และแนบผลลัพธ์ ถ้า test fail ให้แก้โค้ด ไม่ใช่แก้ test
 ## Workflow
-อ่าน .claude/plans/<YYYY-MM-DD>-<slug>.plan.md ก่อนเริ่ม ทำตาม 5 ขั้นใน .claude/rules/int.md commit ทีละ story แล้วติ๊ก story หลัง commit นั้น
+อ่าน .claude/plans/<YYYY-MM-DD>-<slug>.plan.md ก่อนเริ่ม ทำตาม 5 ขั้นใน .claude/rules/int.md commit ทีละ story แล้วติ๊ก story หลัง commit นั้น เดินตามขั้นด้วย /int:intent → /int:clarify → /int:plan → /int:analyze → /int:build → /int:converge → /int:verify → /int:pr ไม่รู้ว่าอยู่ขั้นไหนใช้ /int:flow
 ## Things Claude gets wrong
 - (เพิ่มตามกฎทำผิดสองครั้ง หลัง Product Owner ตอบโอเค)

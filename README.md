@@ -1,6 +1,6 @@
 # int-dev
 
-Claude Code plugin marketplace ของ INT มี plugin เดียวชื่อ `int` ซึ่งทำแค่ 2 อย่าง คือวางไฟล์มาตรฐาน INT ลงในโปรเจกต์ และตรวจว่าโปรเจกต์ยังตรงมาตรฐาน
+Claude Code plugin marketplace ของ INT มี plugin เดียวชื่อ `int` ซึ่งวางไฟล์มาตรฐาน INT ลงในโปรเจกต์ ตรวจว่าโปรเจกต์ยังตรงมาตรฐาน และพาเดินตามขั้น SDLC ของ INT ทีละ command
 
 แหล่งข้อมูลของมาตรฐานอยู่ใน `source/` จุดที่ข้อมูลยังขัดกันอยู่ใน [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md)
 
@@ -47,7 +47,25 @@ claude plugin install int@int-dev
 4. ปรับ `pnpm deploy:prod` ใน `.claude/settings.json` ให้ตรงคำสั่งจริงของระบบ
 5. `/int:doctor`
 
-repo ที่ได้จะใช้ superpowers ตามเฟส (brainstorming → `.claude/prds/`, writing-plans → `.claude/plans/`, TDD, verification, finishing-a-development-branch) review ด้วย `/code-review` และ `/security-review` ของ Claude Code และมี agent `db-reviewer`, `a11y-reviewer` ใน `.claude/agents/` เมื่อไรใช้ subagent ตัวไหนอยู่ใน `.claude/rules/agents.md`
+repo ที่ได้จะใช้ superpowers ตามเฟส (brainstorming → `.claude/prds/`, writing-plans → `.claude/plans/` ตาม `.claude/plans/TEMPLATE.md`, TDD, verification) ผ่าน command ตามขั้นข้างล่าง review ด้วย `/code-review` และ `/security-review` ของ Claude Code และมี agent `db-reviewer`, `a11y-reviewer` ใน `.claude/agents/` เมื่อไรใช้ subagent ตัวไหนอยู่ใน `.claude/rules/agents.md`
+
+## เดินตามขั้น SDLC
+
+หนึ่งขั้นเป็นหนึ่ง command คนเรียกทีละขั้น (ทุกตัวตั้ง `disable-model-invocation: true` model เรียกต่อกันเองไม่ได้) ทุกตัวตรวจเงื่อนไขก่อนเริ่มจากไฟล์ใน repo ไม่ตรงจะบอก command ที่ถูกแล้วหยุด
+
+| command | ทำอะไร | skill / agent ที่ใช้ | หยุด |
+| --- | --- | --- | --- |
+| `/int:intent <งาน>` | ประเมินขนาด S/M/L, เช็ก repo, แตก branch, PRD หรือหัว plan | `superpowers:brainstorming` (L หรือกำกวม) | |
+| `/int:clarify` | ถามไม่เกิน 5 ข้อแบบ A/B/C จากจุดกำกวมและป้าย `[NEEDS CLARIFICATION: …]` | | รอคำตอบ |
+| `/int:plan` | plan ตาม `TEMPLATE.md`: constitution check (`rules/int.md`), Complexity Tracking, data model, R# โยง story | `superpowers:writing-plans`, Explore (L), agent Plan, `a11y-reviewer` | |
+| `/int:analyze` | ตรวจ prd, plan, story สอดคล้องกัน CRITICAL/HIGH ต้องแก้ก่อน | agent Plan (อ่านอย่างเดียว) | Gate 1 |
+| `/int:build` | ทีละ story: test ก่อน, Check/Test/Build, commit, ติ๊ก | `superpowers:test-driven-development`, `superpowers:systematic-debugging` | |
+| `/int:converge` | เทียบ diff กับ story ต่อท้าย story ที่ขาดใน plan | agent Plan (อ่านอย่างเดียว) | |
+| `/int:verify` | review ตาม diff, แก้ Important, verifier ใน context ใหม่ | `/code-review`, `/security-review`, `db-reviewer`, `a11y-reviewer`, `superpowers:verification-before-completion` | Gate 2 |
+| `/int:pr` | ติ๊ก `G2-M<n>`, push branch งาน, เปิด PR | `git`, `gh` | คน merge เอง |
+| `/int:flow` | บอกขั้นปัจจุบันและ command ถัดไป (อ่านอย่างเดียว) | | |
+
+งาน S: `/int:intent` → `/int:build` → `/int:verify` → `/int:pr` ไม่มี plan, clarify, analyze, converge agent ไม่ merge และไม่ deploy production
 
 ## /int:doctor
 
