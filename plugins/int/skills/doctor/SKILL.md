@@ -32,7 +32,7 @@ allowed-tools:
 
 `CLAUDE.md`, `AGENTS.md`, `lefthook.yml`, `.claude/settings.json`, `.claude/plans/TEMPLATE.md`, `.claude/prds/TEMPLATE.md`, `.claude/rules/int.md`, `.claude/rules/agents.md`, `.claude/rules/ux-writing.md`, `.claude/rules/data-design.md`, `.claude/agents/db-reviewer.md`, `.claude/agents/a11y-reviewer.md`, `.claude/design/DESIGN.md`
 
-แต่ละไฟล์ที่ขาดเป็น ❌ วิธีแก้: รัน `/int:init`
+แต่ละไฟล์ที่ขาดเป็น ❌ วิธีแก้: รัน `/int:init` (`lefthook.yml` ไม่บังคับเมื่อ `AGENTS.md` มีบรรทัด `> override: lefthook <เหตุผล>` ดูข้อ 5)
 
 ### 2. เวอร์ชัน
 

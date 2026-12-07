@@ -160,4 +160,4 @@ Analyze: สะอาด 2026-12-07 (ตรวจเองแบบอ่าน�
 
 ## Converge 4 (M2)
 
-- [ ] **C3 doctor ข้อ 1 บอกว่า lefthook.yml ข้ามได้** (R10) ทดสอบแยก: `doctor/SKILL.md` ข้อ 1 อ้างบรรทัด `> override: lefthook`
+- [x] **C3 doctor ข้อ 1 บอกว่า lefthook.yml ข้ามได้** (R10) ทดสอบแยก: `doctor/SKILL.md` ข้อ 1 อ้างบรรทัด `> override: lefthook`
