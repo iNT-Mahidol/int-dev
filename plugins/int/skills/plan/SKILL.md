@@ -1,0 +1,46 @@
+---
+description: เขียน plan ตาม .claude/plans/TEMPLATE.md พร้อม constitution check, ผลกระทบต่อ data model และ story ที่โยง R# (งาน M/L)
+disable-model-invocation: true
+argument-hint: "[path หรือ slug ของ plan]"
+---
+
+# /int:plan
+
+อาร์กิวเมนต์: $ARGUMENTS
+
+## เลือก plan
+
+อาร์กิวเมนต์เป็น path หรือ slug ให้ใช้ไฟล์นั้น ไม่ใส่ให้ใช้ `.claude/plans/*.plan.md` (ไม่รวม `completed/`) ที่สถานะไม่ใช่ `done` มีหลายไฟล์ให้เลือกแบบ A/B/C
+
+## เงื่อนไขก่อนเริ่ม
+
+- ไม่มี plan: `/int:intent` · ไม่มี `## Clarify`: `/int:clarify` · มี `## Requirements` แล้ว: ขั้นถัดไปตาม "รู้ขั้นจากไฟล์" ใน `.claude/rules/int.md` บอกแล้วหยุด
+- งาน S: ไม่มี plan บอกให้ไป `/int:build` แล้วหยุด
+
+## 1. อ่าน
+
+`## Intent`, `## Clarify`, PRD ที่ลิงก์, `.claude/rules/int.md`, `.claude/rules/agents.md`, `.claude/plans/TEMPLATE.md`, ADR ใน `docs/adr/` และโค้ดที่เกี่ยว งาน L ใช้ Explore ค้นก่อน (ตาม `agents.md`)
+
+## 2. design
+
+- การตัดสินใจเชิงโครงสร้าง: ปรึกษา agent Plan แล้วร่าง ADR ใน `docs/adr/`
+- หน้าจอใหม่: ให้ `a11y-reviewer` ดู mockup ตาม `.claude/design/DESIGN.md`
+
+## 3. เขียน plan
+
+ใช้ `superpowers:writing-plans` แต่บันทึกที่ไฟล์ plan เดิม (ไม่ใช่ `docs/superpowers/plans/`) และใช้โครง `TEMPLATE.md` ทุกหัวข้อ คง `## Intent` และ `## Clarify` เดิมไว้:
+
+- **Constitution check**: หนึ่งบรรทัดต่อกฎใน `int.md` ที่เกี่ยวกับงาน (หัวข้อ Gate, ขนาดงาน, Plan, คนเขียนทีละคน, ข้อตรวจตอน review, Corporate Identity, ห้าม) ✅/❌ + เหตุผล ❌ ต้องแก้ design หรือเขียนเหตุผล
+- **Complexity Tracking** (ใต้ Constitution check): ตอบ checklist ก่อนออกแบบ 3 ข้อใน template ข้อที่ไม่ผ่านเขียนเหตุผลและทางที่ง่ายกว่าที่ไม่เลือก ไม่มีให้เขียน "ไม่มี"
+- **ผลกระทบต่อ data model**: ไม่มีให้เขียน "ไม่มี" มีให้เขียนตาม `.claude/rules/data-design.md`
+- **Requirements**: รหัส R1, R2, …
+- **Milestone + story**: ทุก story โยง R# และมี "ทดสอบแยก:" ที่รันได้โดยไม่ต้องรอ story อื่น ทุก R# มี story ท้ายทุก milestone มี `- [ ] **G2-M<n>** Gate 2` งาน M มี milestone เดียว
+- **Gate 1 questions**: เฉพาะเรื่อง design ที่เกิดตอนเขียน plan ตาม "รูปแบบการถาม" ไม่มีให้เขียน "ไม่มี"
+- ไม่แน่ใจเรื่องไหนใส่ป้าย `[NEEDS CLARIFICATION: <คำถาม>]` แทนการเดา ป้ายที่เป็นเรื่อง scope หรือ requirement ให้กลับไป `/int:clarify` ก่อน
+- หัวข้อที่ไม่เกี่ยวเขียน "ไม่มี" ห้ามลบ ลบบรรทัด `<!-- … -->` ของ template ออก
+
+`สถานะ:` คงเป็น `draft` commit (`docs(plan): <slug> plan`)
+
+## จบ
+
+บอกขั้นถัดไป: `/int:analyze` (ยังไม่ขอ Gate 1)
