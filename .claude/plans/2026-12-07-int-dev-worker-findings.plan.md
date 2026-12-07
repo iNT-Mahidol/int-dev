@@ -132,3 +132,9 @@ Analyze: สะอาด 2026-12-07 (ตรวจเองตาม brief analyz
 
 - coordinator หยุดโดยไม่ตอบคำถาม Gate 1 (msg_9da52589bf4e) และระบบให้ worker ตัดสินเอง worker เลือกตามแนะนำทุกข้อ: 1A 2A 3A 4A 5A 8A 10A (2026-12-07) ไม่ push จนหม่อนผ่าน Gate 2 หม่อนเปลี่ยนข้อไหนได้ที่ Gate 2
 - หม่อนตอบผ่าน coordinator (msg_48171e3383fe): ตามแนะนำทั้งหมด 1A 2A 3A 4A 5A 8A 10A อนุมัติ Gate 1 (2026-12-07) เพิ่มเงื่อนไข: รีวิวด้วย context ใหม่ครั้งเดียวตอนจบ และลองให้ worker เรียก `/int:build` และ `/int:flow` ผ่าน Skill tool จริง
+
+## Converge 1 (M1)
+
+เทียบ `git diff main...HEAD` กับ R1–R11: R1 S1 (frontmatter 11 skill, CLAUDE.md, int.md, README, source/10), R2/R6/R7 S2, R3 S3, R4/R5/R9 S4, R5 S5 (int.md, source/10, init), R8 S6, R10 S7 (verify, agents.md, source/10), R11 S8 ไม่มีงานนอก Intent
+ทดสอบจริง: `claude -p --plugin-dir plugins/int` (haiku) บน repo ทดลอง เรียก Skill `int:flow` และ `int:build` ผ่านทั้งสองตัว flow ตอบว่างาน S มี commit แล้ว → `/int:verify`
+ครบ 2026-12-07
