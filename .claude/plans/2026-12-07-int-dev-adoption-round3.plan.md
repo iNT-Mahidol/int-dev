@@ -152,4 +152,4 @@ Analyze: สะอาด 2026-12-07 (ตรวจเองแบบอ่าน�
 
 ## Converge 2 (M1)
 
-- [ ] **C2 doctor.test.sh ผ่านตอนจบ M1** (R1, R4, R5, R8) ทดสอบแยก: `bash plugins/int/skills/doctor/doctor.test.sh` ไม่มี FAIL; case ของ R10 ย้ายไปเพิ่มใน S10
+- [x] **C2 doctor.test.sh ผ่านตอนจบ M1** (R1, R4, R5, R8) ทดสอบแยก: `bash plugins/int/skills/doctor/doctor.test.sh` ไม่มี FAIL; case ของ R10 ย้ายไปเพิ่มใน S10
