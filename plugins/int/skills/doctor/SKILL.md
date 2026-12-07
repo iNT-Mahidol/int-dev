@@ -1,7 +1,7 @@
 ---
 description: ตรวจว่าโปรเจกต์ยังตรงมาตรฐาน INT แล้วรายงานเป็นตารางพร้อมวิธีแก้ ไม่แก้ไฟล์ใดๆ เรียกเมื่อผู้ใช้หรือ coordinator สั่ง /int:doctor เท่านั้น
 allowed-tools:
-  - Bash(bash *doctor.sh*)
+  - Bash(bash ${CLAUDE_PLUGIN_ROOT}/skills/doctor/doctor.sh *)
   - Read
   - Grep
   - Glob
