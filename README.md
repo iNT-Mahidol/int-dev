@@ -94,6 +94,8 @@ repo ที่ได้จะใช้ superpowers ตามเฟส (brainstor
 
 แสดงตาราง ✅ / ⚠️ / ❌ พร้อมวิธีแก้ ตรวจไฟล์บังคับ, เวอร์ชัน, ของเหลือจาก ECC และเวอร์ชันก่อน, การเปิด superpowers, `permissions.deny`, lefthook, stack rules, ช่องอนุมัติของ plan, ขนาดไฟล์ และรูปแบบบรรทัด story ข้อมูลทั้งหมดได้จาก `doctor.sh` ที่รันครั้งเดียว (อ่านอย่างเดียว) บรรทัด `> override: …` ใน stack rules ไม่นับเป็นการแก้ไฟล์ ส่วนรูปแบบเก่าของ 0.10.0 (`> <ชื่อโปรเจกต์>: …`) รายงานเป็น ⚠️ `OLD-OVERRIDE` ให้เปลี่ยนเป็น `> override: …`
 
+`permissions.deny` กัน force push แบบ flag รวมได้ไม่ครบ (มีแค่ `-fu`/`-uf`) ด่านจริงคือ guard hook ของโปรเจกต์ (และ branch protection เมื่อเพิ่มบน GitHub) ดู `source/10-claude-project-standard.md` หัวข้อ "Quality gate บนเครื่อง"
+
 `allowed-tools` ของ skill นี้แค่ข้ามการขอสิทธิ์ของคำสั่งอ่าน ไม่ได้จำกัดเครื่องมืออื่น การไม่แก้ไฟล์จึงบังคับด้วยคำสั่งใน skill เท่านั้น
 
 ## ออกเวอร์ชันใหม่
@@ -121,5 +123,7 @@ repo ที่ได้จะใช้ superpowers ตามเฟส (brainstor
 5. ผู้ใช้อัปเดตด้วย `claude plugin update int@int-dev` แล้วรัน `/int:init` ซ้ำในแต่ละโปรเจกต์ `/int:doctor` จะเตือนโปรเจกต์ที่ยังเก่า session ที่เปิดอยู่ก่อน update ยังใช้ skill รุ่นเดิม ให้ปิดแล้วเปิด session ใหม่ก่อนรัน `/int:init` (`/int:doctor` เตือนด้วย `NEWER-INSTALLED`)
 
    `claude plugin update` อัปเดตทีละ scope ถ้าเคยติดตั้งระดับ project ไว้หลายโปรเจกต์ ดูด้วย `claude plugin list` แล้วเข้าไปในแต่ละโปรเจกต์ รัน `claude plugin update int@int-dev --scope project` (หรือ `--scope local`) entry เก่าของโปรเจกต์ที่ไม่ใช้แล้วลบด้วย `claude plugin uninstall int@int-dev --scope project` ในโปรเจกต์นั้น
+
+   ใน git worktree `claude plugin update --scope project` อาจไปอัปเดต entry ของ worktree อื่น (เจอใน INT-Flow และ songnoi) หลัง update ให้ตรวจ `jq '.plugins["int@int-dev"][] | {scope, projectPath, version}' ~/.claude/plugins/installed_plugins.json` ว่า `projectPath` ของ worktree ที่ใช้อยู่ได้รุ่นใหม่ ถ้าไม่ได้ ให้รัน update จาก path หลักของ repo (ไม่ใช่ worktree) หรือติดตั้งใน worktree นั้นด้วย `claude plugin install int@int-dev --scope local` แล้วปิดและเปิด session ใหม่ เป็นพฤติกรรมของ Claude Code ไม่ใช่ของ int
 
 เมื่อ `source/` เปลี่ยน ต้องคัดไฟล์ไปยัง `plugins/int/templates/` และ `plugins/int/design-profiles/` ใหม่ด้วย

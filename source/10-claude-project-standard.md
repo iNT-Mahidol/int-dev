@@ -204,6 +204,8 @@ pre-push:
       run: pnpm build
 ```
 
+`deny` จับ pattern ของข้อความคำสั่ง จึงกัน flag รวมได้ไม่ครบ (มีแค่ `-fu`/`-uf` ส่วน `-fq`, `-vf` ฯลฯ หลุดได้) และไม่เพิ่ม glob กว้างอย่าง `-*f*` เพราะจะกัน `git push -u origin feat/x` ไปด้วย ด่านจริงของ force push คือ guard hook ของโปรเจกต์ (PreToolUse) และ branch protection เมื่อทีมเพิ่มบน GitHub
+
 ใส่ `"prepare": "lefthook install"` ใน `package.json` เพื่อให้ hook ติดตั้งเองตอน `pnpm install` ต้องเพิ่ม `lefthook` ใน devDependencies ก่อนหรือใน commit เดียวกัน ไม่อย่างนั้น `pnpm install --frozen-lockfile` (CI, Docker) จะพัง build ที่ไม่มี `.git` เช่น Docker ให้ใช้ `--ignore-scripts` หรือกัน script นี้ไว้ ข้อจำกัดคือคนยังพิมพ์ `--no-verify` ข้ามได้ แต่ Claude ถูก deny ไว้ เมื่อทีมโตขึ้นค่อยเพิ่ม CI บน GitHub โดยใช้คำสั่งชุดเดียวกัน
 
 ## Override กฎ
@@ -549,4 +551,5 @@ design: <design>
 - 0.10.0 (7 Dec 2026): skill เรียกผ่าน Skill tool ได้ (Orca worker), `doctor.sh` รันครั้งเดียว, `/int:init overwrite=unchanged`, หัวข้อ Override กฎ, verify รันคำสั่งก่อน Gate 2 ของโปรเจกต์
 - 0.11.0 (7 Dec 2026): monorepo (ตรวจ stack ใน `apps/*`, `packages/*`, `paths:` ขึ้นต้น `**/`), override เป็น `> override: …`, บรรทัด `- Gate 2:` ใน AGENTS.md, PRD template, `<base>` แทน `main`, deny force push แบบอื่น, กฎ Prisma/`src/domains/` ใช้เฉพาะเมื่อโปรเจกต์ใช้, data-design สำหรับ schema เดิม
 - 0.12.0 (7 Dec 2026): `> override: lefthook <เหตุผล>` ใน AGENTS.md, doctor เตือน hook ที่ไม่ได้ต่อ, addon ที่ไม่อยู่ในหัว และ plugin ใหม่กว่า session, analyze ใช้ `int.md` ของ plugin ระหว่างรับ int, deny `git push -fu`/`-uf`, Prisma/Better Auth ย้ายออกจาก `nextjs.md`, เทสต์ฟอร์มตามนโยบายโปรเจกต์
+- 0.13.0 (7 Dec 2026): init ไม่คัด `lefthook.yml` เมื่อมี `> override: lefthook`, กฎ stack ของ Better Auth ย้ายไป `nextjs.md`, doctor ไม่เตือน helper ที่ hook ที่ต่อแล้ว import, ข้อจำกัดของ deny กับ flag รวม
 - 0.9.0 (7 Dec 2026): หนึ่งขั้น SDLC ต่อหนึ่ง slash command (`/int:intent` … `/int:pr`, `/int:flow`), plan template ตายตัวพร้อม constitution check และ Complexity Tracking, clarify ไม่เกิน 5 ข้อ, ป้าย NEEDS CLARIFICATION, analyze ก่อน Gate 1, converge หลัง build

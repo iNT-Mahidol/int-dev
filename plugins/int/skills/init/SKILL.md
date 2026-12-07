@@ -166,6 +166,12 @@ grep -rn '{{' "$STAGE" --include='AGENTS.md' --include='lefthook.yml'
 
 ถ้า `grep` ยังเจอ `{{` ให้หยุดและรายงาน
 
+ถ้า `AGENTS.md` ของโปรเจกต์มีบรรทัด `> override: lefthook` (โปรเจกต์ตัดสินแล้วว่าไม่ใช้ lefthook ตาม `doctor` ข้อ 5) ให้เอา `lefthook.yml` ออกจาก staging ก่อนเทียบ ลงตาราง `lefthook.yml` เป็น "ข้าม (override: lefthook)" และข้ามหัวข้อ "เพิ่ม prepare ใน package.json" กับขั้นตอนที่ 2 ในสรุป เพราะไม่อย่างนั้น init รันซ้ำจะคัด `lefthook.yml` กลับมาเป็น `NEW`
+
+```bash
+STAGE='...' && cd "ROOT" && grep -qm1 '^> override: lefthook' AGENTS.md 2>/dev/null && rm -f "$STAGE/lefthook.yml" && echo "LEFTHOOK-OVERRIDE" || true
+```
+
 ### เทียบกับโปรเจกต์
 
 ```bash
@@ -247,7 +253,7 @@ done < "${CLAUDE_PLUGIN_ROOT}/templates/base/gitignore.append"
 
 ### เพิ่ม prepare ใน package.json
 
-ทำเมื่อมี `ROOT/package.json` เท่านั้น ตรวจก่อนด้วย `jq -e 'type == "object"' package.json` ถ้าไม่ผ่านให้ข้ามและรายงาน
+ทำเมื่อมี `ROOT/package.json` และขั้นก่อนหน้าไม่พิมพ์ `LEFTHOOK-OVERRIDE` เท่านั้น (พิมพ์: ลงตารางเป็น "ข้าม (override: lefthook)") ตรวจก่อนด้วย `jq -e 'type == "object"' package.json` ถ้าไม่ผ่านให้ข้ามและรายงาน
 
 แล้วตรวจว่า lefthook เป็น dependency แล้วหรือยังด้วย `jq -e '.devDependencies.lefthook // .dependencies.lefthook' package.json` ถ้ายังไม่มีให้ข้ามหัวข้อนี้ ลงตารางเป็นข้ามพร้อมเหตุผล "ยังไม่มี lefthook" แล้วใช้ขั้นตอนที่ 2 ในสรุป เพราะ `prepare` ที่เรียก `lefthook` ก่อนมี dependency ทำให้ `pnpm install --frozen-lockfile` (CI, Docker) พัง
 
