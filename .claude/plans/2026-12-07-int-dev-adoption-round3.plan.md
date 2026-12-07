@@ -1,6 +1,6 @@
 # int-dev 0.12.0: แก้ปัญหาที่ songnoi, INT-Gateway และ INT-Flow เจอตอนใช้ int 0.11.0 (รอบ 3)
 
-สถานะ: draft · ขนาด: L · อนุมัติโดย: <PO> <วันที่> · ผู้ขอยืนยัน: หม่อน · Task: task_42f3e8ae01c3 (backlog `ammie-2/memory/int-dev-backlog.md` 10 บรรทัด, INT-Gateway `int-dev-adoption.plan.md` หัวข้อ 8 ข้อที่ยังเปิด, songnoi `round2/int-dev-issues.md` ข้อ 15–16)
+สถานะ: approved · ขนาด: L · อนุมัติโดย: หม่อน 2026-12-07 · ผู้ขอยืนยัน: หม่อน · Task: task_42f3e8ae01c3 (backlog `ammie-2/memory/int-dev-backlog.md` 10 บรรทัด, INT-Gateway `int-dev-adoption.plan.md` หัวข้อ 8 ข้อที่ยังเปิด, songnoi `round2/int-dev-issues.md` ข้อ 15–16)
 
 แตะ doctor, analyze, init, deny list, กฎ base และกฎ stack nextjs, source/ และ README พร้อมกัน และมีเรื่องที่เปลี่ยนมาตรฐาน (lefthook ไม่บังคับ, กฎ nextjs, เทสต์ฟอร์ม) จึงเป็น L แบ่ง 2 milestone effort ของ session: high
 
@@ -95,7 +95,7 @@ IG = INT-Gateway หัวข้อ 8 ข้อที่, sn = songnoi ข้อ
 - [ ] **S9 analyze ใช้ int.md ของ plugin ตอน version ไม่ตรง** (S) (R9) ทดสอบแยก: `grep -n 'templates/base/.claude/rules/int.md'` เจอใน analyze, agents.md, source/10 Done: brief ตรงกันทุกที่
 - [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
 
-## Milestone M2: ข้อที่เจ้าของตัดสิน (เขียนตามคำตอบที่แนะนำ แก้ตามคำตอบจริง)
+## Milestone M2: ข้อที่เจ้าของตัดสิน (ตามคำตอบ Gate 1)
 
 - [ ] **S10 lefthook ไม่บังคับ** (M) (R10) ทดสอบแยก: repo ชั่วคราวที่ AGENTS.md มีบรรทัด `> override: lefthook …` ไม่มี `lefthook.yml` → ข้อ 1 ไม่พิมพ์ `MISSING lefthook.yml`, ข้อ 5 พิมพ์ `lefthook=override`; ไม่มีบรรทัดนั้น → เหมือนเดิม Done: ตาม Q1
 - [ ] **S11 nextjs.md ไม่โหลดทุก session** (S) (R11) ทดสอบแยก: diff source/templates ว่าง, `grep -n Prisma` ใน `nextjs.md` ตาม Q2 Done: ตาม Q2
@@ -137,3 +137,11 @@ Analyze: สะอาด 2026-12-07 (ตรวจเองแบบอ่าน�
 - A: เพิ่มบรรทัดบนหัวข้อ: "library และที่วางไฟล์เทสต์ใช้ตามนโยบายของโปรเจกต์ หัวข้อนี้กำหนดแค่ว่าต้องทดสอบกรณีไหน" และตัด "เพิ่ม dependency ได้โดยไม่ต้องมี ADR" **(แนะนำ: กรณีที่ต้องทดสอบยังเป็นมาตรฐาน ส่วนเครื่องมือเป็นของโปรเจกต์)**
 - B: ย้ายหัวข้อ "ทดสอบ" ทั้งหมดไป `testing.md` ของ stack
 - C: ไม่แก้ ใช้ override ต่อ (รอบ 2 ตัดสินแบบนี้)
+
+### คำตอบ Gate 1
+
+หม่อน 2026-12-07 (ส่งผ่าน coordinator):
+- Q1: A บรรทัด `> override: lefthook <เหตุผล>` ใน AGENTS.md แล้ว doctor ข้าม
+- Q2: A ย้าย Prisma ไป `data-model.md` และ Better Auth ไป `authz.md`
+- Q3: A library และที่วางเทสต์ตามโปรเจกต์ หัวข้อกำหนดแค่กรณีที่ต้องทดสอบ ตัดข้อเพิ่ม dependency โดยไม่ต้องมี ADR
+- PR ของ L: PR เดียวตอนจบ M2 (ไม่ push จนผ่าน Gate 2)
