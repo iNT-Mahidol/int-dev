@@ -8,7 +8,7 @@
 - **override เปลี่ยนรูปแบบเป็น `> override: …`** (เดิม `> <ชื่อโปรเจกต์>: …` จับ blockquote ธรรมดาด้วย) doctor ข้อ 6 รายงานบรรทัดรูปแบบเก่าเป็น `OLD-OVERRIDE` พร้อมวิธีแก้ init ยังไม่ทับไฟล์ที่มีบรรทัดรูปแบบเก่า บรรทัด override ใช้เพิ่มกฎได้ด้วย (constitution ของโปรเจกต์, agent ที่ไม่ใช่ reviewer)
 - `AGENTS.md` มีบรรทัด `- Gate 2: <คำสั่ง | ไม่มี>` init ถาม (ไม่บังคับ) `/int:verify` และ verifier อ่านบรรทัดนี้
 - `.claude/prds/TEMPLATE.md` (ใหม่, แหล่งจริง `source/13-prd-template.md`): ปัญหา, ผู้ใช้, user stories, acceptance criteria, นอกขอบเขต, design analyze ตรวจว่าทุก AC มี R# doctor ข้อ 1 นับเป็นไฟล์บังคับ
-- `permissions.deny` เพิ่ม `--force-with-lease`, push แบบ `+ref`, `--force`/`-f` หลัง remote และ `git reset --hard` เปล่า (doctor ข้อ 4 จะเตือนโปรเจกต์เดิม)
+- `permissions.deny` เพิ่ม `--force-with-lease`, push แบบ `+ref`, `--force`/`-f` หลัง remote, `git reset --hard` เปล่าและแบบมี flag นำหน้า (doctor ข้อ 4 จะเตือนโปรเจกต์เดิม)
 - skill diff กับ `<base>` (`git config branch.<branch>.base` ไม่ตั้งคือ `main`) แทน `main` ตายตัว สำหรับโปรเจกต์ที่มีหลาย release line
 - `/int:flow`: branch ที่ไม่มี plan แต่แก้ไฟล์ plan/spec/prd นอก `.claude/plans/` ได้คำเตือนแทนการเดาว่าเป็นงาน S, `rules/int.md` บอกว่า plan อยู่ที่ `.claude/plans/` ที่เดียว
 - doctor ข้อ 9 ไม่เตือนบรรทัด `- [x] **<ตัวหนาภาษาไทย>**`

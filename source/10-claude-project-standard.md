@@ -298,7 +298,7 @@ pre-push:
       "Bash(git commit --no-verify *)", "Bash(git commit -n *)", "Bash(git push --no-verify *)",
       "Bash(git push * main)", "Bash(git push --force *)", "Bash(git push -f *)", "Bash(git reset --hard *)",
       "Bash(git push --force)", "Bash(git push -f)", "Bash(git push --force-with-lease*)", "Bash(git push * --force*)",
-      "Bash(git push * -f)", "Bash(git push * -f *)", "Bash(git push *+*)", "Bash(git reset --hard)",
+      "Bash(git push * -f)", "Bash(git push * -f *)", "Bash(git push *+*)", "Bash(git reset --hard)", "Bash(git reset * --hard*)",
       "Bash(git diff *--output*)", "Bash(git log *--output*)", "Bash(git diff *--no-index*)",
       "Bash(pnpm deploy:prod *)"
     ]
