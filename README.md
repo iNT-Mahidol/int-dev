@@ -35,6 +35,8 @@ claude plugin install int@int-dev
 | `wp-plugin` | `*.php` ที่ root มี `Plugin Name:` | `23-rules-wordpress` + `25-rules-wp-plugin` | `composer checkpoint` |
 | `event-landing` | `astro.config.*` | `26-rules-event-landing` | `pnpm check` |
 
+`/int:init overwrite=unchanged` อัปเกรดโดยไม่ถาม (สำหรับ Orca worker): ใช้ค่าใน `AGENTS.md` เดิม ทับเฉพาะไฟล์ที่โปรเจกต์ไม่ได้แก้หลัง init ครั้งก่อนและไม่มีบรรทัด override ไฟล์ที่เหลือข้ามและรายงาน diff ในข้อความเดียว ต้องมี working tree สะอาด
+
 `/int:init migrate` ย้าย repo เก่าที่ยังมี ECC หรือ ck: ทำตามข้อเสนอของ `/int:doctor` ทีละรายการพร้อมถาม ใช้ `git rm` เท่านั้น ไม่ทำบน `main` และไม่ commit
 
 ไฟล์ที่มีอยู่แล้วและต่างจากเดิมจะแสดง diff แล้วถามทีละไฟล์ ไฟล์ที่เหมือนเดิมทุกไบต์จะไม่แตะ skill นี้ไม่ commit, push หรือรัน install และไม่อ่าน `.env`
@@ -73,7 +75,7 @@ repo ที่ได้จะใช้ superpowers ตามเฟส (brainstor
 /int:doctor
 ```
 
-แสดงตาราง ✅ / ⚠️ / ❌ พร้อมวิธีแก้ ตรวจไฟล์บังคับ, เวอร์ชัน, ของเหลือจาก ECC และเวอร์ชันก่อน, การเปิด superpowers, `permissions.deny`, lefthook, stack rules, ช่องอนุมัติของ plan, ขนาดไฟล์ และรูปแบบบรรทัด story
+แสดงตาราง ✅ / ⚠️ / ❌ พร้อมวิธีแก้ ตรวจไฟล์บังคับ, เวอร์ชัน, ของเหลือจาก ECC และเวอร์ชันก่อน, การเปิด superpowers, `permissions.deny`, lefthook, stack rules, ช่องอนุมัติของ plan, ขนาดไฟล์ และรูปแบบบรรทัด story ข้อมูลทั้งหมดได้จาก `doctor.sh` ที่รันครั้งเดียว (อ่านอย่างเดียว) บรรทัด override `> <ชื่อโปรเจกต์>:` ใน stack rules ไม่นับเป็นการแก้ไฟล์
 
 `allowed-tools` ของ skill นี้แค่ข้ามการขอสิทธิ์ของคำสั่งอ่าน ไม่ได้จำกัดเครื่องมืออื่น การไม่แก้ไฟล์จึงบังคับด้วยคำสั่งใน skill เท่านั้น
 

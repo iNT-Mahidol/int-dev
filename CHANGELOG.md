@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.10.0
+
+แก้ปัญหาที่ INT-Flow เจอตอนอัปเกรดเป็น 0.9.0 ผ่าน Orca worker
+
+- skill ทุกตัวเลิกตั้ง `disable-model-invocation` worker ใน Orca เรียกผ่าน Skill tool ได้ description ทุกตัวลงท้าย "เรียกเมื่อผู้ใช้หรือ coordinator สั่ง /int:<ชื่อ> เท่านั้น" และ `rules/int.md` บอกว่า Claude ไม่เรียก skill เองและไม่เรียก command ถัดไปต่อเอง
+- `/int:doctor`: `doctor.sh` อ่านอย่างเดียว พิมพ์ข้อมูลของทุกข้อในครั้งเดียว (เดิมราว 25 turn) ทางเดิมแบบทีละคำสั่งเหลือเป็นทางสำรอง, stack rules เทียบด้วย `diff -I` ที่ข้ามบรรทัด override, ⚠️ เมื่อ rules หรือ CLAUDE.md/AGENTS.md อ้าง skill ของ superpowers ที่ห้ามใช้ (เช่น `finishing-a-development-branch`), ตรวจรายการ deny แบบเก่า `.env.*` ไม่จับรายการ `.env.*.local` ของ template
+- `/int:init overwrite=unchanged`: อัปเกรดโดยไม่ถาม ทับเฉพาะไฟล์ที่ `git diff` เทียบ commit init ครั้งก่อนว่างและไม่มี override ที่เหลือรายงานในข้อความเดียว โหมดปกติเตือนก่อนทับไฟล์ที่มี override
+- `rules/int.md` หัวข้อใหม่ "Override กฎ": บรรทัด `> <ชื่อโปรเจกต์>: …` ใต้กฎที่ทับ ตารางขนาดงานมีตัวอย่างงานอัปเกรดมาตรฐาน (S: คัด template ตรงตัว, M: ต้องตัดสิน dependency หรือ process)
+- `/int:intent`: เวอร์ชันไม่ตรงแค่เตือนแล้วทำต่อ (งานอาจเป็นการอัปเกรดเอง) branch เลือก `feat/`, `fix/`, `chore/` หรือ `docs/`
+- `/int:verify` และ brief verifier ใน `rules/agents.md`: รันคำสั่งตรวจก่อน Gate 2 ที่ `AGENTS.md` ของโปรเจกต์กำหนด (เช่น `pnpm ci:local`) เพิ่มจาก Check, Test, Build
+- nextjs `react-hook-form.md`: โปรเจกต์ที่ยังไม่มี `react-hook-form` เสนอ dependency เป็นคำถาม Gate 1 ก่อน ระหว่างนั้นใช้ฟอร์มธรรมดา
+- repo ที่ init ไว้แล้ว: `/int:init` (หรือ `overwrite=unchanged`) เพื่อรับ `int.md`, `agents.md` และ `react-hook-form.md` ฉบับใหม่
+
 ## 0.9.0
 
 หนึ่งขั้น SDLC ต่อหนึ่ง slash command และโครง plan แบบตายตัว
