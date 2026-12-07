@@ -12,8 +12,9 @@ q() { jq "$@" 2>&1 || true; }
 
 echo "== 0 AGENTS.md head"
 if [ -f AGENTS.md ]; then grep -m3 -E '^(int-dev|stack|design):' AGENTS.md; else echo "MISSING AGENTS.md"; fi
-VER=$(grep -m1 '^int-dev:' AGENTS.md 2>/dev/null | sed 's/^int-dev:[[:space:]]*//')
-STACK=$(grep -m1 '^stack:' AGENTS.md 2>/dev/null | sed 's/^stack:[[:space:]]*//')
+VER=$(grep -m1 '^int-dev:' AGENTS.md 2>/dev/null | sed 's/^int-dev:[[:space:]]*//; s/[[:space:]\r]*$//')
+STACK=$(grep -m1 '^stack:' AGENTS.md 2>/dev/null | sed 's/^stack:[[:space:]]*//; s/[[:space:]\r]*$//')
+command -v jq >/dev/null || echo "NO-JQ (checks 2, 3, 4, 6, 10 need jq: read the files instead)"
 
 echo "== 1 required files"
 for f in CLAUDE.md AGENTS.md lefthook.yml .claude/settings.json .claude/plans/TEMPLATE.md .claude/rules/int.md \
