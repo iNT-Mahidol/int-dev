@@ -6,6 +6,7 @@ design: {{DESIGN}}
 - Check: {{CHECK_CMD}} (ต้องผ่านทุกตัว)
 - Test: {{TEST_CMD}} (เขียวทั้งหมด ห้ามข้ามหรือลบ test ที่ fail)
 - Build: {{BUILD_CMD}}
+- Gate 2: {{GATE2_CMD}} (คำสั่งตรวจก่อน Gate 2 เพิ่มจาก Check, Test, Build เช่น CI ในเครื่อง)
 ## Verifying your work
 รันทั้งสามคำสั่งก่อนรายงานว่างานเสร็จ และแนบผลลัพธ์ ถ้า test fail ให้แก้โค้ด ไม่ใช่แก้ test
 ## Workflow

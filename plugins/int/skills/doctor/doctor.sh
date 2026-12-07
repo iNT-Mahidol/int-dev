@@ -17,7 +17,7 @@ STACK=$(grep -m1 '^stack:' AGENTS.md 2>/dev/null | sed 's/^stack:[[:space:]]*//;
 command -v jq >/dev/null || echo "NO-JQ (checks 2, 3, 4, 6, 10 need jq: read the files instead)"
 
 echo "== 1 required files"
-for f in CLAUDE.md AGENTS.md lefthook.yml .claude/settings.json .claude/plans/TEMPLATE.md .claude/rules/int.md \
+for f in CLAUDE.md AGENTS.md lefthook.yml .claude/settings.json .claude/plans/TEMPLATE.md .claude/prds/TEMPLATE.md .claude/rules/int.md \
   .claude/rules/agents.md .claude/rules/ux-writing.md .claude/rules/data-design.md .claude/agents/db-reviewer.md \
   .claude/agents/a11y-reviewer.md .claude/design/DESIGN.md; do
   [ -e "$f" ] || echo "MISSING $f"
@@ -62,7 +62,7 @@ for h in pre-commit pre-push; do
   if [ ! -f "$p" ]; then echo "$h=missing"; elif grep -q lefthook "$p"; then echo "$h=ok"; else echo "$h=no-lefthook"; fi
 done
 
-echo "== 6 stack rules (override lines '> <Project>:' ignored)"
+echo "== 6 stack rules (override lines '> override:' ignored)"
 if [ -z "$STACK" ] || [ "$STACK" = none ]; then
   echo "stack=${STACK:-unknown}"
 else
@@ -78,12 +78,14 @@ else
       (cd "$base" && find . -name '*.md' | sort) | while IFS= read -r f; do
         f=${f#./}; t=".claude/rules/stack/$f"
         if [ ! -f "$t" ]; then echo "MISSING $t"; continue; fi
-        n=$(grep -cE '^> [^:]+:' "$t")
-        if diff -q -I '^> [^:][^:]*:' "$base/$f" "$t" >/dev/null; then
+        n=$(grep -cE '^> override:' "$t")
+        o=$(grep -E '^> [^:]+:' "$t" | grep -cvE '^> override:')
+        [ "$o" -gt 0 ] && echo "OLD-OVERRIDE $t ($o lines '> X:'; if they are 0.10.0 overrides change them to '> override:', otherwise they count as edits)"
+        if diff -q -I '^> override:' "$base/$f" "$t" >/dev/null; then
           [ "$n" -gt 0 ] && echo "OVERRIDE $t ($n lines)" || echo "SAME $t"
         else
           echo "CHANGED $t (override lines: $n)"
-          diff -u -I '^> [^:][^:]*:' "$base/$f" "$t" | sed -n '3,12p'
+          diff -u -I '^> override:' "$base/$f" "$t" | sed -n '3,12p'
         fi
       done
     done
@@ -102,12 +104,15 @@ for f in CLAUDE.md AGENTS.md .claude/plans/*.plan.md; do [ -f "$f" ] && echo "$(
 echo "== 9 story lines not matching '- [x] **<ID>'"
 for p in .claude/plans/*.plan.md; do
   [ -f "$p" ] || continue
-  grep -nE '^\s*- \[[xX]\] *(\*\*|[A-Z][A-Za-z0-9]*-?[A-Za-z0-9]*[0-9]\b|PLAN\b)' "$p" \
+  grep -nE '^\s*- \[[xX]\] *(\*\*[A-Za-z0-9]|[A-Z][A-Za-z0-9]*-?[A-Za-z0-9]*[0-9]\b|PLAN\b)' "$p" \
     | grep -vE '^[0-9]+:\s*- \[x\] \*\*[A-Za-z0-9-]+\b' | sed "s|^|$p:|" | head -10
 done
 
 echo "== 10 stack detection"
-if [ -f package.json ]; then echo "next/supabase=$(q -r '((.dependencies // {}) + (.devDependencies // {})) | [has("next"), has("@supabase/supabase-js")] | @tsv' package.json)"; fi
+# monorepo: apps/* and packages/* too (shortcut: other workspace layouts not scanned, add when one appears)
+for pj in package.json apps/*/package.json packages/*/package.json; do
+  [ -f "$pj" ] && echo "next/supabase=$(q -r '((.dependencies // {}) + (.devDependencies // {})) | [has("next"), has("@supabase/supabase-js")] | @tsv' "$pj") $pj"
+done
 grep -lE '^[[:space:]*#/]*Theme Name:' style.css 2>/dev/null | sed 's/^/wp-theme /'
 grep -lE '^[[:space:]*#/]*Plugin Name:' ./*.php 2>/dev/null | sed 's/^/wp-plugin /'
 ls astro.config.* 2>/dev/null | sed 's/^/event-landing /'

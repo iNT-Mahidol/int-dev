@@ -1,4 +1,6 @@
 # lefthook.yml: คำสั่งชุดเดียวกับใน AGENTS.md
+# ไฟล์นี้เป็นของโปรเจกต์ แก้ได้ (doctor ไม่เทียบกับ template) เช่น ตัด build หรือ test ใน pre-push ถ้า Check รวมไว้แล้ว
+# หรือย้ายคำสั่งที่ต้องใช้ Docker ไปบรรทัด `- Gate 2:` ใน AGENTS.md แทน
 pre-commit:
   parallel: true
   commands:

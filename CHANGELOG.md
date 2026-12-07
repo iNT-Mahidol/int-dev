@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.11.0
+
+แก้ปัญหาที่ songnoi (pnpm monorepo) และ INT-Gateway (Next.js + postgres.js) เจอตอนนำ 0.10.0 ไปใช้
+
+- monorepo: `/int:doctor` ข้อ 10 และ `/int:init` ตรวจ `package.json` ที่ root, `apps/*` และ `packages/*`, `paths:` ของกฎ base `data-design.md`, nextjs และ supabase ขึ้นต้นด้วย `**/` จึงโหลดใน `apps/<แอป>/` ด้วย
+- **override เปลี่ยนรูปแบบเป็น `> override: …`** (เดิม `> <ชื่อโปรเจกต์>: …` จับ blockquote ธรรมดาด้วย) doctor ข้อ 6 รายงานบรรทัดรูปแบบเก่าเป็น `OLD-OVERRIDE` พร้อมวิธีแก้ init ยังไม่ทับไฟล์ที่มีบรรทัดรูปแบบเก่า บรรทัด override ใช้เพิ่มกฎได้ด้วย (constitution ของโปรเจกต์, agent ที่ไม่ใช่ reviewer)
+- `AGENTS.md` มีบรรทัด `- Gate 2: <คำสั่ง | ไม่มี>` init ถาม (ไม่บังคับ) `/int:verify` และ verifier อ่านบรรทัดนี้
+- `.claude/prds/TEMPLATE.md` (ใหม่, แหล่งจริง `source/13-prd-template.md`): ปัญหา, ผู้ใช้, user stories, acceptance criteria, นอกขอบเขต, design analyze ตรวจว่าทุก AC มี R# doctor ข้อ 1 นับเป็นไฟล์บังคับ
+- `permissions.deny` เพิ่ม `--force-with-lease`, push แบบ `+ref`, `--force`/`-f` หลัง remote, `git reset --hard` เปล่าและแบบมี flag นำหน้า (doctor ข้อ 4 จะเตือนโปรเจกต์เดิม)
+- skill diff กับ `<base>` (`git config branch.<branch>.base` ไม่ตั้งคือ `main`) แทน `main` ตายตัว สำหรับโปรเจกต์ที่มีหลาย release line
+- `/int:flow`: branch ที่ไม่มี plan แต่แก้ไฟล์ plan/spec/prd นอก `.claude/plans/` ได้คำเตือนแทนการเดาว่าเป็นงาน S, `rules/int.md` บอกว่า plan อยู่ที่ `.claude/plans/` ที่เดียว
+- doctor ข้อ 9 ไม่เตือนบรรทัด `- [x] **<ตัวหนาภาษาไทย>**`
+- nextjs `data.md`, `data-model.md` ใช้เฉพาะเมื่อใช้ Prisma, `domains.md`, `authz.md` ใช้เฉพาะเมื่อวางโค้ดแบบ `src/domains/`
+- `data-design.md` หัวข้อใหม่ "โปรเจกต์ที่มี schema เดิม": ตารางเดิมไม่ต้องรื้อ, schema ที่ generate ใช้ตามที่ได้, soft delete สำหรับถังขยะ
+- `rules/int.md`: marker ของเครื่องมือคัดตรงตัวห้ามแปล, รับ INT ครั้งแรกในโปรเจกต์ที่มีกระบวนการเดิม = L, รายละเอียด design ไป PRD หรือ ADR, skill ที่ไม่มี `int:` นำหน้าคือของโปรเจกต์, เหตุที่เปิด superpowers ทั้ง plugin `lefthook.yml` บอกว่าเป็นของโปรเจกต์ แก้ได้
+- README: ติดตั้งระดับ project (ไม่ใช่ user) เพราะชื่อ skill ชนกับ repo อื่น, อัปเดตทุก scope, ความหมายของ `nextjs+supabase`
+- repo ที่ init ไว้แล้ว: `/int:init` เพื่อรับไฟล์ใหม่ เปลี่ยนบรรทัด override เป็น `> override: …` และเพิ่มบรรทัด `- Gate 2:` ใน `AGENTS.md` เอง
+
 ## 0.10.0
 
 แก้ปัญหาที่ INT-Flow เจอตอนอัปเกรดเป็น 0.9.0 ผ่าน Orca worker

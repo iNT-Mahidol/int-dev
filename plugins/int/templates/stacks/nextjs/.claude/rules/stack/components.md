@@ -1,6 +1,6 @@
 ---
 paths:
-  - "src/**/*.tsx"
+  - "**/src/**/*.tsx"
 ---
 # UI component (ที่มา: Profile: Next.js → ตำแหน่งของ UI component)
 

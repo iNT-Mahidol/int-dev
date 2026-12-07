@@ -1,10 +1,12 @@
 ---
 paths:
-  - "src/domains/**/infrastructure/**"
-  - "src/composition/queries/**"
-  - "prisma/**"
+  - "**/src/domains/**/infrastructure/**"
+  - "**/src/composition/queries/**"
+  - "**/prisma/**"
 ---
 # Data และ Prisma (ที่มา: Profile: Next.js → Prisma relation, Single write gateway, Result และ error)
+
+ใช้เฉพาะเมื่อโปรเจกต์ใช้ Prisma โปรเจกต์ที่ใช้อย่างอื่น (เช่น postgres.js, Supabase client, SQL migration ตรง) ข้ามไฟล์นี้ กฎการออกแบบตารางยังใช้ `.claude/rules/data-design.md`
 
 - Prisma ปรากฏได้เฉพาะ infrastructure/db-functions/ และ composition/queries/ (อ่านอย่างเดียว)
 - schema: schema.prisma มีแค่ datasource + generator, _shared.prisma สำหรับ enum ข้ามโดเมน, 1 ไฟล์ต่อ 1 โดเมน ชื่อตรงกับโดเมน

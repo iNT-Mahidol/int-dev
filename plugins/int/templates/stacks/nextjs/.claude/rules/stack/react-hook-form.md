@@ -1,8 +1,8 @@
 ---
 paths:
-  - "src/**/*-form.tsx"
-  - "src/**/*-form.test.tsx"
-  - "src/**/application/validation/**"
+  - "**/src/**/*-form.tsx"
+  - "**/src/**/*-form.test.tsx"
+  - "**/src/**/application/validation/**"
 ---
 # ฟอร์ม: React Hook Form + Zod + Server Action
 

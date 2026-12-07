@@ -1,10 +1,10 @@
 ---
 paths:
-  - "src/lib/supabase/**"
-  - "src/proxy.ts"
-  - "src/lib/auth/**"
-  - "src/lib/db/**"
-  - "supabase/migrations/**"
+  - "**/src/lib/supabase/**"
+  - "**/src/proxy.ts"
+  - "**/src/lib/auth/**"
+  - "**/src/lib/db/**"
+  - "**/supabase/migrations/**"
 ---
 
 # Supabase (Postgres + Auth)

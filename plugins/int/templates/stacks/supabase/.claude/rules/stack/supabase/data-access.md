@@ -1,9 +1,9 @@
 ---
 paths:
-  - "src/**/queries.ts"
-  - "src/**/mutations.ts"
-  - "src/lib/db/**"
-  - "src/lib/supabase/**"
+  - "**/src/**/queries.ts"
+  - "**/src/**/mutations.ts"
+  - "**/src/lib/db/**"
+  - "**/src/lib/supabase/**"
 ---
 
 # Data access

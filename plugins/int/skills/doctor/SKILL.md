@@ -30,7 +30,7 @@ allowed-tools:
 
 ### 1. ไฟล์บังคับ
 
-`CLAUDE.md`, `AGENTS.md`, `lefthook.yml`, `.claude/settings.json`, `.claude/plans/TEMPLATE.md`, `.claude/rules/int.md`, `.claude/rules/agents.md`, `.claude/rules/ux-writing.md`, `.claude/rules/data-design.md`, `.claude/agents/db-reviewer.md`, `.claude/agents/a11y-reviewer.md`, `.claude/design/DESIGN.md`
+`CLAUDE.md`, `AGENTS.md`, `lefthook.yml`, `.claude/settings.json`, `.claude/plans/TEMPLATE.md`, `.claude/prds/TEMPLATE.md`, `.claude/rules/int.md`, `.claude/rules/agents.md`, `.claude/rules/ux-writing.md`, `.claude/rules/data-design.md`, `.claude/agents/db-reviewer.md`, `.claude/agents/a11y-reviewer.md`, `.claude/design/DESIGN.md`
 
 แต่ละไฟล์ที่ขาดเป็น ❌ วิธีแก้: รัน `/int:init`
 
@@ -124,10 +124,10 @@ jq -n --slurpfile tpl "${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/settings.jso
 ใช้ Glob หา `${CLAUDE_PLUGIN_ROOT}/templates/stacks/<ชั้น>/.claude/rules/stack/**/*.md` ของแต่ละชั้น แล้วเทียบทุกไฟล์ที่ได้กับ path เดียวกันใต้ `.claude/rules/stack/`
 
 ```bash
-diff -u -I '^> [^:][^:]*:' "${CLAUDE_PLUGIN_ROOT}/templates/stacks/<ชั้น>/.claude/rules/stack/<ไฟล์>" ".claude/rules/stack/<ไฟล์>"
+diff -u -I '^> override:' "${CLAUDE_PLUGIN_ROOT}/templates/stacks/<ชั้น>/.claude/rules/stack/<ไฟล์>" ".claude/rules/stack/<ไฟล์>"
 ```
 
-`-I` ข้ามบรรทัด override ของโปรเจกต์ (`> <ชื่อโปรเจกต์>: …` ตามหัวข้อ "Override กฎ" ใน `int.md`) ไฟล์ที่ต่างแค่บรรทัด override เป็น ✅ เขียนว่า "override N บรรทัด" ไฟล์ขาดหรือถูกแก้นอกเหนือจาก override เป็น ⚠️ แสดง diff ไม่เกิน 10 บรรทัดต่อไฟล์ วิธีแก้: รัน `/int:init` ซ้ำแล้วเลือกทับ ถ้าไฟล์มีบรรทัด override ให้เตือนว่าการทับจะลบ override และให้คัดบรรทัดเหล่านั้นกลับหลังทับ ไม่มี stack.json ของ `STACK_DIR` เป็น ❌ กรณี `stack: none` แสดง ✅ พร้อมหมายเหตุว่าไม่เกี่ยว
+`-I` ข้ามบรรทัด override ของโปรเจกต์ (`> override: …` ตามหัวข้อ "Override กฎ" ใน `int.md`) ไฟล์ที่มีบรรทัดรูปแบบเก่าของ 0.10.0 (`> <ชื่อโปรเจกต์>: …`, `doctor.sh` พิมพ์ `OLD-OVERRIDE` ซึ่งจับ blockquote `> คำ:` อื่นด้วย) เป็น ⚠️ วิธีแก้: ถ้าเป็น override ให้เปลี่ยนเป็น `> override: …` (เนื้อความเดิม) ถ้าไม่ใช่ถือเป็นการแก้ไฟล์ตาม CHANGED ไฟล์ที่ต่างแค่บรรทัด override เป็น ✅ เขียนว่า "override N บรรทัด" ไฟล์ขาดหรือถูกแก้นอกเหนือจาก override เป็น ⚠️ แสดง diff ไม่เกิน 10 บรรทัดต่อไฟล์ วิธีแก้: รัน `/int:init` ซ้ำแล้วเลือกทับ ถ้าไฟล์มีบรรทัด override ให้เตือนว่าการทับจะลบ override และให้คัดบรรทัดเหล่านั้นกลับหลังทับ ไม่มี stack.json ของ `STACK_DIR` เป็น ❌ กรณี `stack: none` แสดง ✅ พร้อมหมายเหตุว่าไม่เกี่ยว
 
 ### 7. plan ที่อนุมัติแล้ว
 
@@ -152,7 +152,7 @@ diff -u -I '^> [^:][^:]*:' "${CLAUDE_PLUGIN_ROOT}/templates/stacks/<ชั้น
 
 ### 9. รูปแบบบรรทัด story
 
-ในทุกไฟล์ `.claude/plans/*.plan.md` รัน `grep -nE '^\s*- \[[xX]\] *(\*\*|[A-Z][A-Za-z0-9]*-?[A-Za-z0-9]*[0-9]\b|PLAN\b)' <ไฟล์>` เพื่อหาบรรทัด story ที่ติ๊กแล้ว บรรทัดที่ไม่ตรง `^\s*- \[x\] \*\*[A-Za-z0-9-]+\b` เป็น ⚠️ แสดง `file:line` ไม่เกิน 10 บรรทัด วิธีแก้: เขียนเป็น `- [x] **<ID> <ชื่อ>**` เพราะตัว sync จับเฉพาะรูปแบบนี้
+ในทุกไฟล์ `.claude/plans/*.plan.md` รัน `grep -nE '^\s*- \[[xX]\] *(\*\*[A-Za-z0-9]|[A-Z][A-Za-z0-9]*-?[A-Za-z0-9]*[0-9]\b|PLAN\b)' <ไฟล์>` เพื่อหาบรรทัด story ที่ติ๊กแล้ว (ตัวหนาที่ไม่ได้ขึ้นต้นด้วยอักษรอังกฤษหรือตัวเลข เช่น `**ต่างจากแผน: …**` ไม่นับเป็น story) บรรทัดที่ไม่ตรง `^\s*- \[x\] \*\*[A-Za-z0-9-]+\b` เป็น ⚠️ แสดง `file:line` ไม่เกิน 10 บรรทัด วิธีแก้: เขียนเป็น `- [x] **<ID> <ชื่อ>**` เพราะตัว sync จับเฉพาะรูปแบบนี้
 
 ไม่มี plan หรือทุกบรรทัดตรงรูปแบบแสดง ✅
 
@@ -161,7 +161,7 @@ diff -u -I '^> [^:][^:]*:' "${CLAUDE_PLUGIN_ROOT}/templates/stacks/<ชั้น
 รันทีละคำสั่ง คำสั่งที่ไม่เจอไฟล์ถือว่าไม่ตรง
 
 ```bash
-jq -r '((.dependencies // {}) + (.devDependencies // {})) | [has("next"), has("@supabase/supabase-js")] | @tsv' package.json
+for pj in package.json apps/*/package.json packages/*/package.json; do [ -f "$pj" ] && echo "$(jq -r '((.dependencies // {}) + (.devDependencies // {})) | [has("next"), has("@supabase/supabase-js")] | @tsv' "$pj") $pj"; done
 grep -lE '^[[:space:]*#/]*Theme Name:' style.css
 grep -lE '^[[:space:]*#/]*Plugin Name:' *.php
 ls astro.config.*
@@ -169,7 +169,7 @@ ls astro.config.*
 
 | ผลที่ได้ | stack |
 | --- | --- |
-| `jq` ช่องแรกเป็น `true` (มี `next`) | `nextjs` ถ้าช่องที่สองเป็น `true` ด้วยคือ `nextjs+supabase` |
+| `jq` ช่องแรกเป็น `true` (มี `next`) ในไฟล์ใดไฟล์หนึ่ง (root, `apps/*`, `packages/*` ของ monorepo) | `nextjs` ถ้าช่องที่สองเป็น `true` ในไฟล์ใดไฟล์หนึ่งด้วยคือ `nextjs+supabase` |
 | `grep` พิมพ์ `style.css` | `wp-theme` |
 | `grep` พิมพ์ชื่อไฟล์ `.php` | `wp-plugin` |
 | `ls` พบ `astro.config.*` | `event-landing` |

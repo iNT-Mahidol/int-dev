@@ -1,10 +1,12 @@
 ---
 paths:
-  - "src/domains/**"
-  - "src/composition/**"
-  - "src/shared/**"
+  - "**/src/domains/**"
+  - "**/src/composition/**"
+  - "**/src/shared/**"
 ---
 # Domains (ที่มา: Profile: Next.js → กฎกำกับสถาปัตยกรรม)
+
+ใช้เฉพาะเมื่อโปรเจกต์วางโค้ดแบบ `src/domains/` (Clean Architecture ตาม Profile: Next.js) โปรเจกต์แบบ feature folder ข้ามไฟล์นี้
 
 ## โครงของโดเมน
 - src/domains/<domain>/: index.ts (ทางเข้าเดียว), domain/, application/, infrastructure/, ui/<aggregate>/
