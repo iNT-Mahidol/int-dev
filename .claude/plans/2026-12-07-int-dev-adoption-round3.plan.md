@@ -157,3 +157,7 @@ Analyze: สะอาด 2026-12-07 (ตรวจเองแบบอ่าน�
 ## Converge 3 (M1)
 
 ครบ 2026-12-07 (agent Plan รอบ 2 พบแค่ C2 ซึ่งทำแล้วใน 73ce658)
+
+## Converge 4 (M2)
+
+- [ ] **C3 doctor ข้อ 1 บอกว่า lefthook.yml ข้ามได้** (R10) ทดสอบแยก: `doctor/SKILL.md` ข้อ 1 อ้างบรรทัด `> override: lefthook`
