@@ -133,7 +133,7 @@ jq -n --slurpfile tpl "${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/settings.jso
 diff -u -I '^> override:' "${CLAUDE_PLUGIN_ROOT}/templates/stacks/<ชั้น>/.claude/rules/stack/<ไฟล์>" ".claude/rules/stack/<ไฟล์>"
 ```
 
-`-I` ข้ามบรรทัด override ของโปรเจกต์ (`> override: …` ตามหัวข้อ "Override กฎ" ใน `int.md`) ไฟล์ที่มีบรรทัดรูปแบบเก่าของ 0.10.0 (`> <ชื่อโปรเจกต์>: …`, `doctor.sh` พิมพ์ `OLD-OVERRIDE` ซึ่งจับ blockquote `> คำ:` อื่นด้วย) เป็น ⚠️ วิธีแก้: ถ้าเป็น override ให้เปลี่ยนเป็น `> override: …` (เนื้อความเดิม) ถ้าไม่ใช่ถือเป็นการแก้ไฟล์ตาม CHANGED ไฟล์ที่ต่างแค่บรรทัด override เป็น ✅ เขียนว่า "override N บรรทัด" ไฟล์ขาดหรือถูกแก้นอกเหนือจาก override เป็น ⚠️ แสดง diff ไม่เกิน 10 บรรทัดต่อไฟล์ วิธีแก้: รัน `/int:init` ซ้ำแล้วเลือกทับ ถ้าไฟล์มีบรรทัด override ให้เตือนว่าการทับจะลบ override และให้คัดบรรทัดเหล่านั้นกลับหลังทับ ไม่มี stack.json ของ `STACK_DIR` เป็น ❌ กรณี `stack: none` แสดง ✅ พร้อมหมายเหตุว่าไม่เกี่ยว
+`-I` ข้ามบรรทัด override ของโปรเจกต์ (`> override: …` ตามหัวข้อ "Override กฎ" ใน `int.md`) ไฟล์ที่มีบรรทัดรูปแบบเก่าของ 0.10.0 (`> <ชื่อโปรเจกต์>: …`, `doctor.sh` พิมพ์ `OLD-OVERRIDE` นับเฉพาะบรรทัด `> คำ:` ที่ไม่มีใน template จึงอาจเป็น blockquote ที่โปรเจกต์เพิ่มเอง) เป็น ⚠️ วิธีแก้: ถ้าเป็น override ให้เปลี่ยนเป็น `> override: …` (เนื้อความเดิม) ถ้าไม่ใช่ถือเป็นการแก้ไฟล์ตาม CHANGED ไฟล์ที่ต่างแค่บรรทัด override เป็น ✅ เขียนว่า "override N บรรทัด" ไฟล์ขาดหรือถูกแก้นอกเหนือจาก override เป็น ⚠️ แสดง diff ไม่เกิน 10 บรรทัดต่อไฟล์ วิธีแก้: รัน `/int:init` ซ้ำแล้วเลือกทับ ถ้าไฟล์มีบรรทัด override ให้เตือนว่าการทับจะลบ override และให้คัดบรรทัดเหล่านั้นกลับหลังทับ ไม่มี stack.json ของ `STACK_DIR` เป็น ❌ กรณี `stack: none` แสดง ✅ พร้อมหมายเหตุว่าไม่เกี่ยว
 
 ### 7. plan ที่อนุมัติแล้ว
 
