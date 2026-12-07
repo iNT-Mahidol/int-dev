@@ -1,6 +1,5 @@
 ---
-description: ตรวจว่าโปรเจกต์ยังตรงมาตรฐาน INT แล้วรายงานเป็นตารางพร้อมวิธีแก้ ไม่แก้ไฟล์ใดๆ
-disable-model-invocation: true
+description: ตรวจว่าโปรเจกต์ยังตรงมาตรฐาน INT แล้วรายงานเป็นตารางพร้อมวิธีแก้ ไม่แก้ไฟล์ใดๆ เรียกเมื่อผู้ใช้หรือ coordinator สั่ง /int:doctor เท่านั้น
 allowed-tools:
   - Read
   - Grep

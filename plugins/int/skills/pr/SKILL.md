@@ -1,6 +1,5 @@
 ---
-description: หลังเจ้าของผ่าน Gate 2 ติ๊ก G2 push branch งานและเปิด PR ให้เจ้าของ merge เอง agent ไม่ merge และไม่ deploy
-disable-model-invocation: true
+description: หลังเจ้าของผ่าน Gate 2 ติ๊ก G2 push branch งานและเปิด PR ให้เจ้าของ merge เอง agent ไม่ merge และไม่ deploy เรียกเมื่อผู้ใช้หรือ coordinator สั่ง /int:pr เท่านั้น
 argument-hint: "[path หรือ slug ของ plan]"
 ---
 

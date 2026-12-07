@@ -1,6 +1,5 @@
 ---
-description: รับงานใหม่ ประเมินขนาด S/M/L เช็ก repo แตก branch แล้วเขียน intent (PRD หรือหัว plan) ขั้นแรกของ SDLC แบบ INT
-disable-model-invocation: true
+description: รับงานใหม่ ประเมินขนาด S/M/L เช็ก repo แตก branch แล้วเขียน intent (PRD หรือหัว plan) ขั้นแรกของ SDLC แบบ INT เรียกเมื่อผู้ใช้หรือ coordinator สั่ง /int:intent เท่านั้น
 argument-hint: "<งานที่ต้องทำ>"
 ---
 

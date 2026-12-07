@@ -1,6 +1,5 @@
 ---
-description: ถามเจ้าของงานไม่เกิน 5 ข้อเรื่อง scope requirement และ data model ก่อนเขียน plan แล้วบันทึกคำตอบลง plan (งาน M/L)
-disable-model-invocation: true
+description: ถามเจ้าของงานไม่เกิน 5 ข้อเรื่อง scope requirement และ data model ก่อนเขียน plan แล้วบันทึกคำตอบลง plan (งาน M/L) เรียกเมื่อผู้ใช้หรือ coordinator สั่ง /int:clarify เท่านั้น
 argument-hint: "[path หรือ slug ของ plan]"
 ---
 

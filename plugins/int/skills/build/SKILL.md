@@ -1,6 +1,5 @@
 ---
-description: ลงมือทีละ story แบบ test ก่อน รันคำสั่งตรวจ commit แล้วติ๊ก story ใน plan (หลัง Gate 1 หรืองาน S)
-disable-model-invocation: true
+description: ลงมือทีละ story แบบ test ก่อน รันคำสั่งตรวจ commit แล้วติ๊ก story ใน plan (หลัง Gate 1 หรืองาน S) เรียกเมื่อผู้ใช้หรือ coordinator สั่ง /int:build เท่านั้น
 argument-hint: "[path หรือ slug ของ plan]"
 ---
 

@@ -1,6 +1,5 @@
 ---
-description: เขียน plan ตาม .claude/plans/TEMPLATE.md พร้อม constitution check, ผลกระทบต่อ data model และ story ที่โยง R# (งาน M/L)
-disable-model-invocation: true
+description: เขียน plan ตาม .claude/plans/TEMPLATE.md พร้อม constitution check, ผลกระทบต่อ data model และ story ที่โยง R# (งาน M/L) เรียกเมื่อผู้ใช้หรือ coordinator สั่ง /int:plan เท่านั้น
 argument-hint: "[path หรือ slug ของ plan]"
 ---
 

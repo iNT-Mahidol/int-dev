@@ -1,6 +1,5 @@
 ---
-description: วางไฟล์มาตรฐาน INT ลงในโปรเจกต์ปัจจุบัน ถามก่อนทับไฟล์ที่ต่างจากเดิมทุกไฟล์
-disable-model-invocation: true
+description: วางไฟล์มาตรฐาน INT ลงในโปรเจกต์ปัจจุบัน ถามก่อนทับไฟล์ที่ต่างจากเดิมทุกไฟล์ เรียกเมื่อผู้ใช้หรือ coordinator สั่ง /int:init เท่านั้น
 argument-hint: "[migrate] [stack=nextjs|wp-theme|wp-plugin|event-landing|none] [addon=supabase] [design=int|client]"
 ---
 

@@ -1,6 +1,5 @@
 ---
-description: รีวิวตาม diff แก้ Important ให้ verifier ใน context ใหม่รันคำสั่งตรวจ แล้วหยุดขอ Gate 2 พร้อม findings และผลรันจริง
-disable-model-invocation: true
+description: รีวิวตาม diff แก้ Important ให้ verifier ใน context ใหม่รันคำสั่งตรวจ แล้วหยุดขอ Gate 2 พร้อม findings และผลรันจริง เรียกเมื่อผู้ใช้หรือ coordinator สั่ง /int:verify เท่านั้น
 argument-hint: "[path หรือ slug ของ plan]"
 ---
 

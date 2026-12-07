@@ -1,6 +1,5 @@
 ---
-description: ให้ agent ที่อ่านอย่างเดียวตรวจว่า prd, plan และ story สอดคล้องกัน แก้จนไม่มี CRITICAL/HIGH แล้วขอ Gate 1 (งาน M/L)
-disable-model-invocation: true
+description: ให้ agent ที่อ่านอย่างเดียวตรวจว่า prd, plan และ story สอดคล้องกัน แก้จนไม่มี CRITICAL/HIGH แล้วขอ Gate 1 (งาน M/L) เรียกเมื่อผู้ใช้หรือ coordinator สั่ง /int:analyze เท่านั้น
 argument-hint: "[path หรือ slug ของ plan]"
 ---
 
