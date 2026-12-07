@@ -71,7 +71,7 @@ INT-Flow อัปเกรดเป็น int-dev 0.9.0 ผ่าน Orca worke
 - [x] **S6 กฎ RHF เมื่อโปรเจกต์ยังไม่มี dependency** (S) (R8) ทดสอบแยก: `diff -r source/21-rules-nextjs plugins/int/templates/stacks/nextjs/.claude/rules/stack` ว่าง Done: กฎบอกว่าทำอย่างไรเมื่อไม่มี `react-hook-form` ใน `package.json`
 - [x] **S7 verify อ่านคำสั่งก่อน Gate 2 ของโปรเจกต์** (S) (R10) ทดสอบแยก: `grep -n 'Gate 2' plugins/int/skills/verify/SKILL.md plugins/int/templates/base/.claude/rules/agents.md` Done: งาน S และ verifier รันคำสั่งที่โปรเจกต์กำหนดเพิ่มจาก Check/Test/Build
 - [x] **S8 version 0.10.0** (S) (R11) ทดสอบแยก: `grep -n '"version"' plugins/int/.claude-plugin/plugin.json` เป็น 0.10.0 และ CHANGELOG มีหัว 0.10.0 Done: README ตรง
-- [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
+- [x] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง (ผ่าน: หม่อน 2026-12-07)
 
 ## Risks
 
