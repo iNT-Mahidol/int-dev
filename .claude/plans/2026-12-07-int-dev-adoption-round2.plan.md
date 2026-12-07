@@ -102,7 +102,7 @@ sn = songnoi ข้อที่, IG = INT-Gateway หัวข้อ 8 ข้อ
 - [x] **S6 PRD template** (M) (R6) ทดสอบแยก: `diff source/13-prd-template.md plugins/int/templates/base/.claude/prds/TEMPLATE.md` ว่าง, intent และ analyze อ้างไฟล์นี้ Done: มีบรรทัด diff ใน CLAUDE.md
 - [x] **S7 บรรทัดเอกสารใน int.md และ lefthook** (S) (R7) ทดสอบแยก: อ่าน diff ของ `int.md` มีครบ 5 เรื่อง, `lefthook.yml` ยังเป็น YAML ถูก (`lefthook validate` ถ้ามี ไม่มีใช้ `python3 -c yaml.safe_load` หลังแทนค่า) Done: ครบ
 - [x] **S8 README** (S) (R8) ทดสอบแยก: คำสั่ง update ทุก scope ตรงกับ `claude plugin update --help` Done: ครบ
-- [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
+- [x] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง (ผ่าน หม่อน 2026-12-07)
 
 ## Milestone M2: ข้อที่เจ้าของตัดสิน (เขียนตามคำตอบที่แนะนำ แก้ตามคำตอบจริง)
 
@@ -113,7 +113,7 @@ sn = songnoi ข้อที่, IG = INT-Gateway หัวข้อ 8 ข้อ
 - [x] **S14 data-design สำหรับโปรเจกต์เดิม** (S) (R14) ทดสอบแยก: diff source/templates ว่าง Done: ตาม Q6
 - [x] **S15 deny force push แบบอื่นและ reset --hard เปล่า** (S) (R15) ทดสอบแยก: `jq -e .` ผ่าน และ `doctor.sh` ข้อ 4 ใน repo ชั่วคราวที่ใช้ settings เดิมรายงาน key ใหม่เป็น missing Done: deny ครบ
 - [x] **S-bump 0.11.0** (S) (R1–R15) ทดสอบแยก: `claude plugin validate --strict` ทั้งสองที่ผ่าน, CHANGELOG มี 0.11.0 Done: version ตรง
-- [ ] **G2-M2** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
+- [x] **G2-M2** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง (ผ่าน หม่อน 2026-12-07)
 
 ## Risks
 
