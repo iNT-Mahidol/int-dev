@@ -5,6 +5,7 @@ paths:
 # UI component (ที่มา: Profile: Next.js → ตำแหน่งของ UI component)
 
 ## ตำแหน่ง: นับจำนวนโดเมนที่ component import type หรือ DTO
+ใช้เฉพาะเมื่อโปรเจกต์วางโค้ดแบบ `src/domains/` โปรเจกต์แบบ feature folder ข้ามหัวข้อนี้ วางตามโครงของโปรเจกต์
 - 0 → shared/ui/components/
 - 1 → domains/<x>/ui/<aggregate>/ (จัดกลุ่มตาม aggregate ห้ามวางแบน)
 - 2 ขึ้นไป → composition/ui/
