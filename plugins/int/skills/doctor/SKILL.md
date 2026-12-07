@@ -169,7 +169,7 @@ ls astro.config.*
 
 | ผลที่ได้ | stack |
 | --- | --- |
-| `jq` ช่องแรกเป็น `true` (มี `next`) ในไฟล์ใดไฟล์หนึ่ง (root, `apps/*`, `packages/*` ของ monorepo) | `nextjs` ถ้าช่องที่สองเป็น `true` ด้วยคือ `nextjs+supabase` |
+| `jq` ช่องแรกเป็น `true` (มี `next`) ในไฟล์ใดไฟล์หนึ่ง (root, `apps/*`, `packages/*` ของ monorepo) | `nextjs` ถ้าช่องที่สองเป็น `true` ในไฟล์ใดไฟล์หนึ่งด้วยคือ `nextjs+supabase` |
 | `grep` พิมพ์ `style.css` | `wp-theme` |
 | `grep` พิมพ์ชื่อไฟล์ `.php` | `wp-plugin` |
 | `ls` พบ `astro.config.*` | `event-landing` |
