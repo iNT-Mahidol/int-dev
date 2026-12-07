@@ -129,9 +129,9 @@
 
 ## Milestone M2: command ก่อน Gate 1
 
-- [ ] **S3 intent + clarify** (M) (R1, R10) ทดสอบแยก: validate `--strict` ผ่าน, ใน repo ทดลองใน scratch งาน S ได้ขนาด S และชี้ไป `/int:build`, งาน M ได้ร่าง plan ที่มีแค่หัว + Intent และ clarify ถามไม่เกิน 5 ข้อ Done: เงื่อนไขก่อนเริ่มตรงตาราง
-- [ ] **S4 plan + analyze** (M) (R1) ทดสอบแยก: plan ที่ได้มีทุกหัวข้อของ `TEMPLATE.md`, plan ทดลองที่ R# ไม่มี story ถูก analyze ให้ CRITICAL และไม่ขอ Gate 1 Done: analyze หยุดที่ Gate 1 เมื่อสะอาด
-- [ ] **S4b Spec Kit: NEEDS CLARIFICATION + Complexity Tracking** (S) (R11, R12) ทดสอบแยก: `grep -n "NEEDS CLARIFICATION"` เจอใน `source/10`, `int.md`, `agents.md`, skill clarify/plan/analyze และ `grep -n "Complexity Tracking"` เจอใน `source/12-plan-template.md` และ TEMPLATE.md, diff ใน CLAUDE.md ว่าง Done: brief analyze ระบุป้ายค้าง = HIGH
+- [x] **S3 intent + clarify** (M) (R1, R10) ทดสอบแยก: validate `--strict` ผ่าน, ใน repo ทดลองใน scratch งาน S ได้ขนาด S และชี้ไป `/int:build`, งาน M ได้ร่าง plan ที่มีแค่หัว + Intent และ clarify ถามไม่เกิน 5 ข้อ Done: เงื่อนไขก่อนเริ่มตรงตาราง
+- [x] **S4 plan + analyze** (M) (R1) ทดสอบแยก: plan ที่ได้มีทุกหัวข้อของ `TEMPLATE.md`, plan ทดลองที่ R# ไม่มี story ถูก analyze ให้ CRITICAL และไม่ขอ Gate 1 Done: analyze หยุดที่ Gate 1 เมื่อสะอาด
+- [x] **S4b Spec Kit: NEEDS CLARIFICATION + Complexity Tracking** (S) (R11, R12) ทดสอบแยก: `grep -n "NEEDS CLARIFICATION"` เจอใน `source/10`, `int.md`, `agents.md`, skill clarify/plan/analyze และ `grep -n "Complexity Tracking"` เจอใน `source/12-plan-template.md` และ TEMPLATE.md, diff ใน CLAUDE.md ว่าง Done: brief analyze ระบุป้ายค้าง = HIGH
 - [ ] **G2-M2** Gate 2: `/code-review` + verifier แก้ Important หม่อนผ่านแล้วไป M3 (ยังไม่ push)
 
 ## Milestone M3: command หลัง Gate 1 + flow
