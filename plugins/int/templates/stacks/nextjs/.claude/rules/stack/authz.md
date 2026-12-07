@@ -8,6 +8,11 @@ paths:
 
 ใช้เฉพาะเมื่อโปรเจกต์วางโค้ดแบบ `src/domains/` (Clean Architecture ตาม Profile: Next.js) โปรเจกต์แบบ feature folder ข้ามไฟล์นี้
 
+## Stack (ห้ามเปลี่ยนโดยไม่มี ADR)
+- Better Auth (ห้าม NextAuth): production ใช้ ADFS OAuth, local ใช้ DEV_AUTH_ENABLED + DEV_AUTH_ALLOW_EMAILS
+- config อยู่ที่ src/domains/identity/infrastructure/auth/better-auth.ts, route อยู่ที่ src/app/api/auth/[...all]/route.ts
+
+## สิทธิ์
 - Better Auth ใช้ยืนยันตัวตนเท่านั้น สิทธิ์อยู่ในโดเมน identity
 - ตรวจสิทธิ์ใน use-case เสมอ ด้วย can(actor, "<domain>:<action>") → ไม่มีสิทธิ์คืน err("FORBIDDEN")
 - ห้ามตรวจ role ตรงๆ เช่น actor.roles.includes("admin")

@@ -10,6 +10,9 @@ paths:
 
 กฎการออกแบบ (3NF, ค่าคำนวณ, JSON, การตั้งชื่อ, data contract, หัวข้อ Data model ใน plan) อยู่ใน `.claude/rules/data-design.md` ไฟล์นี้บอกแค่วิธีทำใน Prisma
 
+## Stack (ห้ามเปลี่ยนโดยไม่มี ADR)
+- Prisma 7, schema แยกไฟล์ตามโดเมนใน prisma/schema/
+
 ## Schema
 - ชื่อตารางผ่าน `@@map("project")` ชื่อคอลัมน์ผ่าน `@map("owner_id")` ฝั่ง TypeScript ใช้ camelCase ได้
 - PK `id`, FK มี `@relation` ทุกตัว natural key ใช้ `@unique`, unique คู่ใช้ `@@unique`
