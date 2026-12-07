@@ -63,7 +63,7 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 
 | เฟส | command | เครื่องมือ | ผลลัพธ์ |
 | --- | --- | --- | --- |
-| Requirement | `/int:intent`, `/int:clarify` | `superpowers:brainstorming` | `.claude/prds/<name>.prd.md` หรือ `## Intent` ใน plan |
+| Requirement | `/int:intent`, `/int:clarify` | `superpowers:brainstorming` | `.claude/prds/<name>.prd.md` ตาม `.claude/prds/TEMPLATE.md` หรือ `## Intent` ใน plan |
 | Design | `/int:plan` | ADR, agent Plan, `a11y-reviewer` เมื่อมีหน้าจอใหม่ | `docs/adr/NNNN-*.md` |
 | Plan (Gate 1) | `/int:plan`, `/int:analyze` | `superpowers:writing-plans`, `.claude/plans/TEMPLATE.md`, agent Plan (analyze) | `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` พร้อมบรรทัดหัวของ INT |
 | Build | `/int:build`, `/int:converge` | `superpowers:test-driven-development`, `superpowers:systematic-debugging`, agent Plan (converge) | commit ทีละ story |
@@ -75,7 +75,7 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 
 ### Slash command ตามขั้น
 
-หนึ่งขั้นเป็นหนึ่ง command ของ plugin `int` ทุกตัวเป็น skill ที่ผู้ใช้หรือ coordinator ใน Orca สั่งทีละขั้น (worker เรียกผ่าน Skill tool ได้ จึงไม่ตั้ง `disable-model-invocation`) Claude ไม่เรียก skill เองถ้าไม่ได้ถูกสั่ง และไม่เรียก command ถัดไปต่อเอง ทุกตัวตรวจเงื่อนไขก่อนเริ่มจากไฟล์ ไม่ผ่านให้บอก command ที่ควรเรียกแทนแล้วหยุด และจบด้วยชื่อ command ถัดไป `/int:flow` อ่านอย่างเดียว บอกขั้นปัจจุบันและ command ที่ควรเรียกต่อ
+หนึ่งขั้นเป็นหนึ่ง command ของ plugin `int` ทุกตัวเป็น skill ที่ผู้ใช้หรือ coordinator ใน Orca สั่งทีละขั้น (worker เรียกผ่าน Skill tool ได้ จึงไม่ตั้ง `disable-model-invocation`) Claude ไม่เรียก skill เองถ้าไม่ได้ถูกสั่ง และไม่เรียก command ถัดไปต่อเอง `<base>` ในคำสั่ง git คือ branch ที่งานจะ merge เข้า (`git config branch.<branch งาน>.base` ถ้าตั้งไว้ ไม่ตั้งคือ `main`) ทุกตัวตรวจเงื่อนไขก่อนเริ่มจากไฟล์ ไม่ผ่านให้บอก command ที่ควรเรียกแทนแล้วหยุด และจบด้วยชื่อ command ถัดไป `/int:flow` อ่านอย่างเดียว บอกขั้นปัจจุบันและ command ที่ควรเรียกต่อ
 
 | command | เงื่อนไขก่อนเริ่ม | ทำ | จบด้วย |
 | --- | --- | --- | --- |
@@ -109,7 +109,7 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 - Complexity Tracking (อยู่ใน Constitution check ไม่ใช่ขั้นใหม่): checklist ก่อนออกแบบ 3 ข้อ ไม่เพิ่ม abstraction, layer หรือ dependency ที่ไม่จำเป็น · ไม่เพิ่มตารางเกินจำเป็นตาม `.claude/rules/data-design.md` · ทดสอบแบบ integration ก่อน ข้อที่ไม่ผ่านเขียนในตาราง Complexity Tracking: ข้อ, เหตุผล, ทางที่ง่ายกว่าและเหตุที่ไม่เลือก
 - ผลกระทบต่อ data model: มีทุก plan ไม่มีให้เขียน "ไม่มี" งานที่เพิ่มหรือแก้ตารางเขียนตาม `.claude/rules/data-design.md` (หรือ ADR เมื่อเป็นการตัดสินใจเชิงโครงสร้าง) ก่อนเขียน migration
 - ทุก requirement มีรหัส R1, R2, … ทุก story ระบุ R# ที่ครอบ และวิธีทดสอบแยก (คำสั่งหรือ test ที่รันได้โดยไม่ต้องรอ story อื่น) ทุก R# มี story
-- PRD ที่ `.claude/prds/<name>.prd.md` เฉพาะงาน L หรือ requirement กำกวม งาน M เขียน `## Intent` ใน plan
+- PRD ที่ `.claude/prds/<name>.prd.md` ตามโครง `.claude/prds/TEMPLATE.md` (แหล่งจริง `source/13-prd-template.md`: ปัญหา, ผู้ใช้, user stories, acceptance criteria AC#, นอกขอบเขต, design) เฉพาะงาน L หรือ requirement กำกวม งาน M เขียน `## Intent` ใน plan
 - Analyze (M/L): ก่อนขอ Gate 1 agent Plan (อ่านอย่างเดียว) ตรวจความสอดคล้องของ prd, plan และ story ตาม brief ใน `rules/agents.md` มี CRITICAL หรือ HIGH ยังขอ Gate 1 ไม่ได้ MEDIUM/LOW แสดงที่ Gate 1
 - ซักถาม plan: อะไรอาจพัง ขั้นไหนเสี่ยงที่สุด และทางเลือกที่ไม่เลือก วนจนคนที่ไม่เคยเห็นบทสนทนาลงมือตามได้
 - คำถามถึง Product Owner ใช้รูปแบบการถามใน `rules/int.md` หัวข้อ Gate 1 ของ plan ถามเฉพาะเรื่อง design ที่เกิดขึ้นตอนเขียน plan ไม่มีให้เขียน "ไม่มี" แล้วขออนุมัติอย่างเดียว
@@ -141,9 +141,9 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 
 - คำสั่ง Check, Test, Build ต้องรันได้ด้วยคำสั่งเดียวและคืนค่า non-zero เมื่อพัง (กำหนดใน AGENTS.md และแท็บ Profile)
 - Check ของทุก story และทุกข้อใน Success Criteria ต้องตรวจด้วยคำสั่งได้
-- Converge (M/L, ก่อน review): agent Plan (อ่านอย่างเดียว) เทียบ `git diff main...HEAD` กับ story และ R# ของ milestone ใน plan ตาม brief ใน `rules/agents.md` session หลักต่อท้าย plan ด้วยหัวข้อ `## Converge <n> (M<k>)` ทุกครั้ง ถ้าขาดใส่ story `- [ ] **C<n> <ชื่อ>** (R#) ทดสอบแยก: ...` ถ้าครบใส่บรรทัด `ครบ <วันที่>` ห้ามแก้หรือลบบรรทัดเดิม story ที่โยง R# เดิมทำต่อได้และแสดงที่ Gate 2 ถ้าต้องมี R# ใหม่ให้หยุดและขอ Gate 1 ใหม่
+- Converge (M/L, ก่อน review): agent Plan (อ่านอย่างเดียว) เทียบ `git diff <base>...HEAD` กับ story และ R# ของ milestone ใน plan ตาม brief ใน `rules/agents.md` session หลักต่อท้าย plan ด้วยหัวข้อ `## Converge <n> (M<k>)` ทุกครั้ง ถ้าขาดใส่ story `- [ ] **C<n> <ชื่อ>** (R#) ทดสอบแยก: ...` ถ้าครบใส่บรรทัด `ครบ <วันที่>` ห้ามแก้หรือลบบรรทัดเดิม story ที่โยง R# เดิมทำต่อได้และแสดงที่ Gate 2 ถ้าต้องมี R# ใหม่ให้หยุดและขอ Gate 1 ใหม่
 - Review: `/code-review` ใน context ใหม่ ตรวจ `git diff <base>...HEAD` เทียบกับข้อตรวจใน `rules/int.md` แก้ Important ทั้งหมด ที่เหลือแจ้งที่ Gate 2 reviewer เฉพาะทางตาม diff: `/security-review` (auth, API, ข้อมูลส่วนบุคคล, secret, upload, input จากภายนอก), `db-reviewer` (schema, migration, query: `prisma/`, db-functions, `supabase/migrations/`, SQL), `a11y-reviewer` (UI ที่โต้ตอบได้)
-- Verify: `superpowers:verification-before-completion` แล้ว verifier ใน context ใหม่รัน Check, Test, Build และคำสั่งตรวจก่อน Gate 2 ที่ AGENTS.md กำหนด (ถ้ามี) จริง ดู coverage ตามเกณฑ์ และเทียบกับ prd/plan พร้อมหลักฐาน งานหน้าจอเทียบ screenshot ทุกธีมที่ระบบมี (light และ dark หรือ light อย่างเดียวตาม DESIGN.md ของระบบ) กับ mockup ผ่าน `int:screenshot-verdict`
+- Verify: `superpowers:verification-before-completion` แล้ว verifier ใน context ใหม่รัน Check, Test, Build และบรรทัด `- Gate 2:` ของ AGENTS.md (ถ้ามีและไม่ใช่ `ไม่มี`) จริง ดู coverage ตามเกณฑ์ และเทียบกับ prd/plan พร้อมหลักฐาน งานหน้าจอเทียบ screenshot ทุกธีมที่ระบบมี (light และ dark หรือ light อย่างเดียวตาม DESIGN.md ของระบบ) กับ mockup ผ่าน `int:screenshot-verdict`
 - Gate 2: git hook ผ่าน และ Product Owner อ่าน findings กับผลรันจริง รายงานว่าเสร็จได้เมื่อแนบผลการรันจริงเท่านั้น
 
 ### 5. Commit: ทีละ story
@@ -225,7 +225,7 @@ pre-push:
 ```text
 <repo>/
 ├── CLAUDE.md                 # ✏️ @AGENTS.md + เรื่องเฉพาะ Claude Code (ไม่เกิน 2 KB)
-├── AGENTS.md                 # ✏️ หัวไฟล์ (int-dev, stack, design), คำสั่ง Check / Test / Build, Workflow (ไม่เกิน 8 KB)
+├── AGENTS.md                 # ✏️ หัวไฟล์ (int-dev, stack, design), คำสั่ง Check / Test / Build / Gate 2, Workflow (ไม่เกิน 8 KB)
 ├── lefthook.yml              # ✏️ quality gate บนเครื่อง
 ├── package.json              # "prepare": "lefthook install"
 ├── .mcp.json                 # MCP ที่ทีมใช้ร่วม (ถ้ามี)
@@ -240,7 +240,7 @@ pre-push:
 │   │   └── stack/            # ✏️ rule ของ stack (ถ้ามี) addon supabase อยู่ใน stack/supabase/
 │   ├── agents/               # ✏️ db-reviewer.md, a11y-reviewer.md
 │   ├── design/DESIGN.md      # ✏️ Corporate Identity ของ repo นี้
-│   ├── prds/                 # 🤖 PRD ของงานใหญ่
+│   ├── prds/                 # 🤖 PRD ของงานใหญ่ + TEMPLATE.md
 │   └── plans/                # 🤖 1 change = 1 ไฟล์, TEMPLATE.md = โครง plan (⚙️ จาก plugin)
 │       └── completed/        # 🤖 เนื้อ story ที่เสร็จแล้ว (<plan>-history.md)
 └── docs/
@@ -374,6 +374,7 @@ design: <design>
 - Check: pnpm check:all (ต้องผ่านทุกตัว)
 - Test: pnpm test (เขียวทั้งหมด ห้ามข้ามหรือลบ test ที่ fail)
 - Build: pnpm build
+- Gate 2: ไม่มี (คำสั่งตรวจก่อน Gate 2 เพิ่มจาก Check, Test, Build เช่น CI ในเครื่อง)
 ## Verifying your work
 รันทั้งสามคำสั่งก่อนรายงานว่างานเสร็จ และแนบผลลัพธ์ ถ้า test fail ให้แก้โค้ด ไม่ใช่แก้ test
 ## Workflow
@@ -449,9 +450,9 @@ design: <design>
 - agent ที่เขียนเองมีให้น้อยที่สุด: `db-reviewer`, `a11y-reviewer` (ใน `.claude/agents/` ของ repo) และ `int:screenshot-verdict` (มากับ plugin เปิดภาพแทน session หลัก) นอกนั้นใช้ `/code-review`, `/security-review` และ agent ที่มากับ Claude Code (Explore, Plan, general-purpose)
 - session หลักไม่เปิดไฟล์ภาพ (`.png`) เอง เพราะภาพค้างอยู่ใน context จนจบ session
 - brief ตายตัว (ส่งพร้อม path ของ plan ทุกครั้ง ผลไม่เกิน 10 ข้อ ห้ามแก้ไฟล์):
-  - analyze (agent Plan): อ่าน prd (ถ้ามี), plan และ `rules/int.md` ตรวจว่าทุก R# มี story, ทุก story โยง R# และมีวิธีทดสอบแยก, constitution check ครบและ ❌ มีเหตุผล, checklist ก่อนออกแบบข้อที่ไม่ผ่านมีแถวใน Complexity Tracking, ไม่มีป้าย `[NEEDS CLARIFICATION: …]` ค้าง, มีหัวข้อผลกระทบต่อ data model, ไม่มีงานนอก Intent ตอบเป็นตาราง ID, ระดับ, ตำแหน่ง, สรุป, วิธีแก้ ระดับ CRITICAL = ขัดกฎ `rules/int.md` หรือ R# ไม่มี story, HIGH = story ไม่มีวิธีทดสอบ, ขัดกับ prd/Intent, ป้าย NEEDS CLARIFICATION ค้าง หรือข้อที่ไม่ผ่านไม่มีเหตุผลใน Complexity Tracking, MEDIUM/LOW = ที่เหลือ
-  - converge (agent Plan): เทียบ `git diff main...HEAD` กับ story และ R# ของ milestone ใน plan เสนอ story ที่ขาดเป็น `C<n> <ชื่อ> (R#) ทดสอบแยก: ...` หรือตอบว่าครบ
-  - verifier (general-purpose ใน context ใหม่): อ่าน plan ส่วนของ milestone นี้และ `git diff main...HEAD` รัน Check, Test, Build และคำสั่งตรวจก่อน Gate 2 ที่ `AGENTS.md` กำหนดไว้ (เช่น `pnpm ci:local`) ยกผลจริง ตรวจ Requirements ทีละข้อพร้อม file:line
+  - analyze (agent Plan): อ่าน prd (ถ้ามี), plan และ `rules/int.md` ตรวจว่าทุก acceptance criteria (AC#) ของ prd มี R#, ทุก R# มี story, ทุก story โยง R# และมีวิธีทดสอบแยก, constitution check ครบและ ❌ มีเหตุผล, checklist ก่อนออกแบบข้อที่ไม่ผ่านมีแถวใน Complexity Tracking, ไม่มีป้าย `[NEEDS CLARIFICATION: …]` ค้าง, มีหัวข้อผลกระทบต่อ data model, ไม่มีงานนอก Intent ตอบเป็นตาราง ID, ระดับ, ตำแหน่ง, สรุป, วิธีแก้ ระดับ CRITICAL = ขัดกฎ `rules/int.md` หรือ R# ไม่มี story, HIGH = AC# ของ prd ไม่มี R#, story ไม่มีวิธีทดสอบ, ขัดกับ prd/Intent, ป้าย NEEDS CLARIFICATION ค้าง หรือข้อที่ไม่ผ่านไม่มีเหตุผลใน Complexity Tracking, MEDIUM/LOW = ที่เหลือ
+  - converge (agent Plan): เทียบ `git diff <base>...HEAD` กับ story และ R# ของ milestone ใน plan เสนอ story ที่ขาดเป็น `C<n> <ชื่อ> (R#) ทดสอบแยก: ...` หรือตอบว่าครบ
+  - verifier (general-purpose ใน context ใหม่): อ่าน plan ส่วนของ milestone นี้และ `git diff <base>...HEAD` รัน Check, Test, Build และบรรทัด `- Gate 2:` ของ `AGENTS.md` (ถ้ามีและไม่ใช่ `ไม่มี`) ยกผลจริง ตรวจ Requirements ทีละข้อพร้อม file:line
 - reviewer เฉพาะ stack (เช่น wp-reviewer) เป็นของแต่ละ repo อยู่ใน `.claude/agents/` และประกาศใน `rules/agents.md` ของ repo นั้น ห้ามเรียก subagent ที่ไม่อยู่ใน `rules/agents.md`
 
 **2. effort ของ session หลัก** (ฉบับเต็มใน `rules/agents.md`)
