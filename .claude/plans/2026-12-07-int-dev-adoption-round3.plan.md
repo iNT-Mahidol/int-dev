@@ -1,6 +1,6 @@
 # int-dev 0.12.0: แก้ปัญหาที่ songnoi, INT-Gateway และ INT-Flow เจอตอนใช้ int 0.11.0 (รอบ 3)
 
-สถานะ: approved · ขนาด: L · อนุมัติโดย: หม่อน 2026-12-07 · ผู้ขอยืนยัน: หม่อน · Task: task_42f3e8ae01c3 (backlog `ammie-2/memory/int-dev-backlog.md` 10 บรรทัด, INT-Gateway `int-dev-adoption.plan.md` หัวข้อ 8 ข้อที่ยังเปิด, songnoi `round2/int-dev-issues.md` ข้อ 15–16)
+สถานะ: done · ขนาด: L · อนุมัติโดย: หม่อน 2026-12-07 · ผู้ขอยืนยัน: หม่อน · Task: task_42f3e8ae01c3 (backlog `ammie-2/memory/int-dev-backlog.md` 10 บรรทัด, INT-Gateway `int-dev-adoption.plan.md` หัวข้อ 8 ข้อที่ยังเปิด, songnoi `round2/int-dev-issues.md` ข้อ 15–16)
 
 แตะ doctor, analyze, init, deny list, กฎ base และกฎ stack nextjs, source/ และ README พร้อมกัน และมีเรื่องที่เปลี่ยนมาตรฐาน (lefthook ไม่บังคับ, กฎ nextjs, เทสต์ฟอร์ม) จึงเป็น L แบ่ง 2 milestone effort ของ session: high
 
