@@ -74,7 +74,7 @@
 - [x] **S1 init เคารพ override lefthook** (S) (R1) ทดสอบแยก: repo ชั่วคราวที่ `AGENTS.md` มี `> override: lefthook ใช้ husky` ทำตามขั้น stage ของ init ด้วยมือ → `$STAGE/lefthook.yml` ไม่อยู่และไม่มีบรรทัด `NEW lefthook.yml` ในผลเทียบ และขั้น `prepare` ลงตารางเป็น "ข้าม (override: lefthook)" โดยไม่แตะ `package.json`; ไม่มีบรรทัดนั้น → มี `NEW lefthook.yml` และตั้ง `prepare` ตามเดิม Done: ทั้งสองกรณีถูก
 - [x] **S2 กฎ Better Auth ถึง feature folder** (S) (R2) ทดสอบแยก: `diff -r source/21-rules-nextjs plugins/int/templates/stacks/nextjs/.claude/rules/stack` ว่าง, `grep -n NextAuth` เจอใน `nextjs.md` ไม่เจอใน `authz.md`, `grep -n 'can(' authz.md` ยังเจอ, `nextjs.md` ไม่อ้างว่า Better Auth อยู่ใน `authz.md` Done: ทั้งสาม grep ตามที่คาด
 - [x] **S3 HOOK-UNWIRED ข้าม helper ที่ hook ใช้** (S) (R3) ทดสอบแยก: `bash plugins/int/skills/doctor/doctor.test.sh` มี case ใหม่: hook ที่ต่อแล้ว import `./util.mjs` → ไม่พิมพ์ `HOOK-UNWIRED .claude/hooks/util.mjs`; ไฟล์ที่ไม่มีใครอ้าง → ยังพิมพ์ Done: ไม่มี FAIL
-- [ ] **S4 เอกสาร deny และ worktree** (S) (R4, R5) ทดสอบแยก: อ่าน diff ของ README และ source/10 มีประโยคตาม R4 และขั้นตอนตาม R5 Done: ครบ
+- [x] **S4 เอกสาร deny และ worktree** (S) (R4, R5) ทดสอบแยก: อ่าน diff ของ README และ source/10 มีประโยคตาม R4 และขั้นตอนตาม R5 Done: ครบ
 - [ ] **S5 bump 0.13.0** (S) (R6) ทดสอบแยก: `claude plugin validate --strict` ทั้งสองที่ผ่าน, diff ทุกคู่ใน CLAUDE.md ว่าง, CHANGELOG มี 0.13.0 Done: version ตรง
 - [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
 

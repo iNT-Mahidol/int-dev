@@ -204,6 +204,8 @@ pre-push:
       run: pnpm build
 ```
 
+`deny` จับ pattern ของข้อความคำสั่ง จึงกัน flag รวมได้ไม่ครบ (มีแค่ `-fu`/`-uf` ส่วน `-fq`, `-vf` ฯลฯ หลุดได้) และไม่เพิ่ม glob กว้างอย่าง `-*f*` เพราะจะกัน `git push -u origin feat/x` ไปด้วย ด่านจริงของ force push คือ guard hook ของโปรเจกต์ (PreToolUse) และ branch protection เมื่อทีมเพิ่มบน GitHub
+
 ใส่ `"prepare": "lefthook install"` ใน `package.json` เพื่อให้ hook ติดตั้งเองตอน `pnpm install` ต้องเพิ่ม `lefthook` ใน devDependencies ก่อนหรือใน commit เดียวกัน ไม่อย่างนั้น `pnpm install --frozen-lockfile` (CI, Docker) จะพัง build ที่ไม่มี `.git` เช่น Docker ให้ใช้ `--ignore-scripts` หรือกัน script นี้ไว้ ข้อจำกัดคือคนยังพิมพ์ `--no-verify` ข้ามได้ แต่ Claude ถูก deny ไว้ เมื่อทีมโตขึ้นค่อยเพิ่ม CI บน GitHub โดยใช้คำสั่งชุดเดียวกัน
 
 ## Override กฎ
