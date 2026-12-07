@@ -1,0 +1,45 @@
+---
+description: บอกว่างานอยู่ขั้นไหนของ SDLC แบบ INT และควรเรียก command ไหนต่อ อ่านอย่างเดียว ไม่ลงมือ
+disable-model-invocation: true
+argument-hint: "[path หรือ slug ของ plan]"
+allowed-tools:
+  - Read
+  - Grep
+  - Glob
+  - Bash(git branch --show-current)
+  - Bash(git rev-parse *)
+  - Bash(git log --oneline *)
+  - Bash(git status)
+  - Bash(gh pr view *)
+---
+
+# /int:flow
+
+อาร์กิวเมนต์: $ARGUMENTS
+
+**อ่านอย่างเดียว** ห้ามแก้ไฟล์ ห้าม commit ห้ามเรียก command อื่น
+
+## 1. หา plan
+
+อาร์กิวเมนต์เป็น path หรือ slug ให้ใช้ไฟล์นั้น ไม่ใส่ให้ใช้ plan ที่ถูกเพิ่มหรือแก้ใน `git log --oneline main..HEAD -- .claude/plans` ไม่มีให้ดู `.claude/plans/*.plan.md` (ไม่รวม `completed/`) ที่สถานะไม่ใช่ `done` หลายไฟล์ให้รายงานทุกไฟล์ อยู่บน branch งานและไม่มี plan ของ branch นี้ = งาน S
+
+## 2. หาขั้น
+
+ใช้ "รู้ขั้นจากไฟล์" ใน `.claude/rules/int.md` หัวข้อ "Slash command ตามขั้น" ตรวจบนลงล่าง ข้อแรกที่ตรงคือขั้นปัจจุบัน ข้อมูลที่ใช้:
+
+- บรรทัด `สถานะ:` และ `ขนาด:` ของ plan
+- มีหัวข้อ `## Intent`, `## Clarify`, `## Requirements` หรือไม่ และมีป้าย `[NEEDS CLARIFICATION: …]` ค้างหรือไม่
+- บรรทัด `Analyze: สะอาด` ใต้ `## Gate 1 questions`
+- story `- [ ]` / `- [x]` ของ milestone ปัจจุบัน (milestone แรกที่ `G2-M<n>` ยังไม่ติ๊ก)
+- `## Converge <n> (M<k>)` ล่าสุดของ milestone เขียนว่า `ครบ` หรือมี story `C<n>` ค้าง
+- งาน S (ไม่มี plan): branch งานมี commit นำหน้า main หรือไม่ (`git log --oneline main..HEAD`)
+- PR: `gh pr view --json state,url` (ไม่มี `gh` หรือไม่ได้ login ให้เขียนว่า "ตรวจ PR ไม่ได้")
+
+## 3. รายงาน
+
+ไม่เกิน 6 บรรทัดต่อ plan:
+
+- plan, ขนาด, สถานะ
+- ขั้นปัจจุบัน และเหตุผลหนึ่งบรรทัด (หลักฐานจากไฟล์ เช่น `S3` ยังไม่ติ๊ก)
+- command ที่ควรเรียกต่อ หรือ "รอเจ้าของ: Gate 1 / Gate 2 / merge" (`G2-M<n>` ยังไม่ติ๊กหลัง verify แปลว่ารอ Gate 2 หรือเจ้าของผ่านแล้วแต่ยังไม่รัน `/int:pr`)
+- สิ่งที่ผิดปกติ เช่น plan ไม่มีบรรทัด `สถานะ:` (แนะนำ `/int:doctor`)

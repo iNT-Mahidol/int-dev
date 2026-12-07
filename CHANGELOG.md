@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.0
+
+หนึ่งขั้น SDLC ต่อหนึ่ง slash command และโครง plan แบบตายตัว
+
+- skill ใหม่ 9 ตัว ทุกตัวตั้ง `disable-model-invocation: true` (เรียกเป็น slash command เท่านั้น เพราะ repo นี้ไม่เพิ่ม commands): `/int:intent`, `/int:clarify`, `/int:plan`, `/int:analyze`, `/int:build`, `/int:converge`, `/int:verify`, `/int:pr` และ `/int:flow` ที่อ่านอย่างเดียว บอกขั้นปัจจุบันและ command ถัดไป ทุกตัวตรวจเงื่อนไขก่อนเริ่มจากไฟล์ตาม "รู้ขั้นจากไฟล์" ใน `rules/int.md` และหยุดที่ Gate 1, Gate 2 และหลังเปิด PR agent ไม่ merge และไม่ deploy
+- `.claude/plans/TEMPLATE.md` (ใหม่, แหล่งจริง `source/12-plan-template.md`): Intent, Clarify, Constitution check (`rules/int.md` เป็น constitution), checklist ก่อนออกแบบ + Complexity Tracking, ผลกระทบต่อ data model (ไม่มีให้เขียน "ไม่มี"), Requirements R1…, story ที่โยง R# พร้อมวิธีทดสอบแยก, `G2-M<n>` ท้ายทุก milestone `/int:doctor` ข้อ 1 นับเป็นไฟล์บังคับ
+- `rules/int.md`: clarify ไม่เกิน 5 ข้อก่อนเขียน plan, ป้าย `[NEEDS CLARIFICATION: …]` แทนการเดา, analyze ก่อน Gate 1 (CRITICAL/HIGH บล็อก, บรรทัด `Analyze: สะอาด`), converge ต่อท้าย plan ได้อย่างเดียว (`## Converge <n> (M<k>)`), `/int:pr` ติ๊ก `G2-M<n>` หลังเจ้าของผ่าน Gate 2, งาน M มีไฟล์ plan เสมอ (เลิก "plan ในแชท"), งาน L เลือก PR ทุก milestone หรือ PR เดียวตอนจบ
+- `rules/agents.md`: แถว Analyze และ Converge (agent Plan อ่านอย่างเดียว), brief ตายตัวของ analyze, converge และ verifier
+- ไม่ใช้ `finishing-a-development-branch` (มีตัวเลือก merge เอง) และ `executing-plans` แล้ว `/int:pr` ใช้ `git push` + `gh pr create`
+- แนวคิดจาก songnoi (clarify, analyze, converge, constitution check) และ github/spec-kit (NEEDS CLARIFICATION, Complexity Tracking) แบบเบาตามขนาดงาน งาน S ข้าม clarify, plan, analyze และ converge
+- repo ที่ init ไว้แล้ว: รัน `/int:init` ใหม่เพื่อรับ `int.md`, `agents.md` และ `TEMPLATE.md` ฉบับใหม่ plan เดิมไม่ต้องแก้
+
 ## 0.8.0
 
 กฎฟอร์ม React Hook Form ของ stack nextjs และ Orca workspace
