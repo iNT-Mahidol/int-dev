@@ -11,7 +11,7 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## เลือก plan
 
-อาร์กิวเมนต์เป็น path หรือ slug ให้ใช้ไฟล์นั้น ไม่ใส่ให้ใช้ `.claude/plans/*.plan.md` (ไม่รวม `completed/`) ที่สถานะไม่ใช่ `done` มีหลายไฟล์ให้เลือกแบบ A/B/C อยู่บน branch งานและไม่มีไฟล์ plan ที่ถูกเพิ่มหรือแก้ใน `git log main..HEAD -- .claude/plans` = งาน S (plan เก่าที่ค้างใน repo ไม่นับ)
+อาร์กิวเมนต์เป็น path หรือ slug ให้ใช้ไฟล์นั้น ไม่ใส่ให้ใช้ `.claude/plans/*.plan.md` (ไม่รวม `completed/`) ที่สถานะไม่ใช่ `done` มีหลายไฟล์ให้เลือกแบบ A/B/C อยู่บน branch งานและไม่มีไฟล์ plan ที่ถูกเพิ่มหรือแก้ใน `git log <base>..HEAD -- .claude/plans` = งาน S (plan เก่าที่ค้างใน repo ไม่นับ)
 
 ## เงื่อนไขก่อนเริ่ม
 
@@ -25,7 +25,7 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## งาน M/L
 
-1. `/code-review` ใน context ใหม่ บน `git diff main...HEAD` ข้อตรวจตามหัวข้อ "ข้อตรวจตอน review" ใน `int.md`
+1. `/code-review` ใน context ใหม่ บน `git diff <base>...HEAD` ข้อตรวจตามหัวข้อ "ข้อตรวจตอน review" ใน `int.md`
 2. reviewer เฉพาะทางเมื่อ diff เข้าเงื่อนไขใน `.claude/rules/agents.md`: `/security-review`, `db-reviewer`, `a11y-reviewer` (เรียกพร้อมกันได้เพราะอ่านอย่างเดียว)
 3. แก้ Important ทั้งหมด (commit ทีละเรื่อง) reviewer ไม่เจอปัญหาไม่ต้องเรียกตัวที่สอง
 4. `superpowers:verification-before-completion`

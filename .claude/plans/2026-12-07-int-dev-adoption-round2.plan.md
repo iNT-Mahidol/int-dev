@@ -98,7 +98,7 @@ sn = songnoi ข้อที่, IG = INT-Gateway หัวข้อ 8 ข้อ
 - [x] **S2 paths ขึ้นต้นด้วย `**/`** (S) (R2) ทดสอบแยก: `grep -rn -A6 '^paths:'` ไม่มี glob ที่ขึ้นต้น `src/` หรือ `prisma/` + diff source/templates ตาม CLAUDE.md Done: diff ว่าง
 - [x] **S3 บรรทัด Gate 2 ใน AGENTS.md** (S) (R3) ทดสอบแยก: `grep -n 'Gate 2:'` เจอใน template, init, verify, agents.md Done: ทุกที่อ้างบรรทัดเดียวกัน
 - [x] **S4 doctor ข้อ 9 กับภาษาไทย** (S) (R4) ทดสอบแยก: plan ชั่วคราวมี `- [x] **ต่างจากแผน: …**` และ `- [x] S1 ชื่อ` → ข้อ 9 พิมพ์แค่บรรทัดที่สอง Done: ไม่เตือนบรรทัดไทย
-- [ ] **S5 base branch แทน main** (S) (R5) ทดสอบแยก: `grep -rn 'main\.\.\.HEAD\|main\.\.HEAD' plugins/int/skills plugins/int/templates` เหลือแค่ค่า default ที่อธิบายแล้ว Done: ทุก brief ใช้ `<base>`
+- [x] **S5 base branch แทน main** (S) (R5) ทดสอบแยก: `grep -rn 'main\.\.\.HEAD\|main\.\.HEAD' plugins/int/skills plugins/int/templates` เหลือแค่ค่า default ที่อธิบายแล้ว Done: ทุก brief ใช้ `<base>`
 - [ ] **S6 PRD template** (M) (R6) ทดสอบแยก: `diff source/13-prd-template.md plugins/int/templates/base/.claude/prds/TEMPLATE.md` ว่าง, intent และ analyze อ้างไฟล์นี้ Done: มีบรรทัด diff ใน CLAUDE.md
 - [ ] **S7 บรรทัดเอกสารใน int.md และ lefthook** (S) (R7) ทดสอบแยก: อ่าน diff ของ `int.md` มีครบ 5 เรื่อง, `lefthook.yml` ยังเป็น YAML ถูก (`lefthook validate` ถ้ามี ไม่มีใช้ `python3 -c yaml.safe_load` หลังแทนค่า) Done: ครบ
 - [ ] **S8 README** (S) (R8) ทดสอบแยก: คำสั่ง update ทุก scope ตรงกับ `claude plugin update --help` Done: ครบ

@@ -20,6 +20,8 @@ Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน �
 - ไม่ใช้ `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents`, `requesting-code-review`, `finishing-a-development-branch`, `executing-plans`
 
 ## Slash command ตามขั้น
+`<base>` ในคำสั่ง git ของทุก skill คือ branch ที่งานจะ merge เข้า: `git config branch.<branch งาน>.base` ถ้าตั้งไว้ (โปรเจกต์ที่มีหลาย release line เช่น `git config branch.fix/x.base self-host`) ไม่ตั้งคือ `main`
+
 คนหรือ coordinator ใน Orca สั่งทีละขั้น (worker เรียกผ่าน Skill tool ได้) Claude ไม่เรียก skill เองถ้าไม่ได้ถูกสั่ง และไม่เรียก command ถัดไปต่อเอง ทุกตัวตรวจเงื่อนไขก่อนเริ่มจากไฟล์ ไม่ผ่านให้บอก command ที่ควรเรียกแทนแล้วหยุด `/int:flow` บอกขั้นปัจจุบันแบบอ่านอย่างเดียว
 - S: `/int:intent` → `/int:build` → `/int:verify` (แค่ Check, Test, Build) → Gate 2 → `/int:pr`
 - M/L: `/int:intent` → `/int:clarify` → `/int:plan` → `/int:analyze` → Gate 1 → `/int:build` → `/int:converge` → `/int:verify` → Gate 2 → `/int:pr` (L: build ถึง Gate 2 ทุก milestone PO เลือกว่าจะเปิด PR ทุก milestone หรือ PR เดียวตอนจบ `/int:pr` บันทึกเป็นบรรทัด `PR ของ L:` ใต้ `### คำตอบ Gate 1`)

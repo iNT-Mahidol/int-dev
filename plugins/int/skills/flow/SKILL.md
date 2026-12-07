@@ -20,7 +20,7 @@ allowed-tools:
 
 ## 1. หา plan
 
-อาร์กิวเมนต์เป็น path หรือ slug ให้ใช้ไฟล์นั้น ไม่ใส่ให้ใช้ plan ที่ถูกเพิ่มหรือแก้ใน `git log --oneline main..HEAD -- .claude/plans` ไม่มีให้ดู `.claude/plans/*.plan.md` (ไม่รวม `completed/`) ที่สถานะไม่ใช่ `done` หลายไฟล์ให้รายงานทุกไฟล์ อยู่บน branch งานและไม่มี plan ของ branch นี้ = งาน S
+อาร์กิวเมนต์เป็น path หรือ slug ให้ใช้ไฟล์นั้น ไม่ใส่ให้ใช้ plan ที่ถูกเพิ่มหรือแก้ใน `git log --oneline <base>..HEAD -- .claude/plans` ไม่มีให้ดู `.claude/plans/*.plan.md` (ไม่รวม `completed/`) ที่สถานะไม่ใช่ `done` หลายไฟล์ให้รายงานทุกไฟล์ อยู่บน branch งานและไม่มี plan ของ branch นี้ = งาน S
 
 ## 2. หาขั้น
 
@@ -31,7 +31,7 @@ allowed-tools:
 - บรรทัด `Analyze: สะอาด` ใต้ `## Gate 1 questions`
 - story `- [ ]` / `- [x]` ของ milestone ปัจจุบัน (milestone แรกที่ `G2-M<n>` ยังไม่ติ๊ก)
 - `## Converge <n> (M<k>)` ล่าสุดของ milestone เขียนว่า `ครบ` หรือมี story `C<n>` ค้าง
-- งาน S (ไม่มี plan): branch งานมี commit นำหน้า main หรือไม่ (`git log --oneline main..HEAD`)
+- งาน S (ไม่มี plan): branch งานมี commit นำหน้า `<base>` หรือไม่ (`git log --oneline <base>..HEAD`)
 - PR: `gh pr view --json state,url` (ไม่มี `gh` หรือไม่ได้ login ให้เขียนว่า "ตรวจ PR ไม่ได้")
 
 ## 3. รายงาน
