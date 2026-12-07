@@ -8,8 +8,10 @@ Claude Code plugin marketplace ของ INT มี plugin เดียวชื
 
 ```bash
 claude plugin marketplace add iNT-Mahidol/int-dev
-claude plugin install int@int-dev
+claude plugin install int@int-dev --scope project
 ```
+
+ติดตั้งระดับ project (รันใน directory ของโปรเจกต์) ไม่ใช่ระดับ user เพราะ skill ของ int เช่น `intent`, `clarify`, `analyze`, `converge` ถูก model เรียกได้ และชื่อซ้ำกับ skill ของ repo อื่นที่มี spec workflow ของตัวเอง ติดตั้งระดับ user จะทำให้ repo ที่ไม่ได้ใช้ int เห็น skill ชุดนี้ด้วย
 
 หลังรัน `/int:init` และ commit `.claude/settings.json` แล้ว คนที่ clone repo จะได้รับการเสนอ marketplace `int-dev` โดยไม่ต้องเพิ่มเอง
 
