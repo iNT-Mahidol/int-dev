@@ -445,7 +445,7 @@ design: <design>
 
 | ขนาด | subagent |
 | --- | --- |
-| S | ไม่มี (lefthook พอ) |
+| S | ไม่มี (lefthook พอ หรือ git hook ที่บรรทัด `> override: lefthook` ใน `AGENTS.md` ระบุ) |
 | M | analyze + converge + reviewer + verifier (+ เฉพาะทางเมื่อเข้าเงื่อนไข) |
 | L | Explore + analyze + converge + reviewer + เฉพาะทาง + verifier + e2e |
 

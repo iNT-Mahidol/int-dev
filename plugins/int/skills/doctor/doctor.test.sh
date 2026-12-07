@@ -54,6 +54,13 @@ has   "R5 newer copy reported" "NEWER-INSTALLED 0.12.0"
 hasnt "R10 override: lefthook.yml not required" "MISSING lefthook.yml"
 has   "R10 override: check 5 skipped" "lefthook=override"
 hasnt "R10 override: hooks not read" "pre-commit=missing"
+hasnt "R10 reason given: no warning" "LEFTHOOK-OVERRIDE-NO-REASON"
+
+# --- case 2b: CRLF line and no reason
+printf 'int-dev: 0.11.0\r\nstack: nextjs+supabase\r\n> override: lefthook\r\n' > AGENTS.md
+run
+has   "R10 empty reason warned" "LEFTHOOK-OVERRIDE-NO-REASON"
+if grep '^lefthook=override' "$tmp/out" | grep -q $'\r'; then bad "R10 CRLF stripped"; else ok "R10 CRLF stripped"; fi
 
 # --- case 3: blockquote that the template already has is not an old override
 f=components.md

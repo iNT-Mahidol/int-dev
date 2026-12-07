@@ -13,7 +13,7 @@ q() { jq "$@" 2>&1 || true; }
 echo "== 0 AGENTS.md head"
 if [ -f AGENTS.md ]; then grep -m3 -E '^(int-dev|stack|design):' AGENTS.md; else echo "MISSING AGENTS.md"; fi
 VER=$(grep -m1 '^int-dev:' AGENTS.md 2>/dev/null | sed 's/^int-dev:[[:space:]]*//; s/[[:space:]\r]*$//')
-LEFTHOOK_OFF=$(grep -m1 '^> override: lefthook' AGENTS.md 2>/dev/null)
+LEFTHOOK_OFF=$(grep -m1 '^> override: lefthook' AGENTS.md 2>/dev/null | sed 's/[[:space:]\r]*$//')
 STACK=$(grep -m1 '^stack:' AGENTS.md 2>/dev/null | sed 's/^stack:[[:space:]]*//; s/[[:space:]\r]*$//')
 command -v jq >/dev/null || echo "NO-JQ (checks 2, 3, 4, 6, 10 need jq: read the files instead)"
 
@@ -73,7 +73,8 @@ else
 fi
 
 echo "== 5 lefthook"
-[ -n "$LEFTHOOK_OFF" ] && echo "lefthook=override ${LEFTHOOK_OFF#> override: lefthook}"
+[ -n "$LEFTHOOK_OFF" ] && echo "lefthook=override${LEFTHOOK_OFF#> override: lefthook}"
+[ "$LEFTHOOK_OFF" = "> override: lefthook" ] && echo "LEFTHOOK-OVERRIDE-NO-REASON"
 [ -z "$LEFTHOOK_OFF" ] && for h in pre-commit pre-push; do
   p=$(git rev-parse --git-path "hooks/$h")
   if [ ! -f "$p" ]; then echo "$h=missing"; elif grep -q lefthook "$p"; then echo "$h=ok"; else echo "$h=no-lefthook"; fi
