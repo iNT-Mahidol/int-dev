@@ -80,7 +80,7 @@ else
         if [ ! -f "$t" ]; then echo "MISSING $t"; continue; fi
         n=$(grep -cE '^> override:' "$t")
         o=$(grep -E '^> [^:]+:' "$t" | grep -cvE '^> override:')
-        [ "$o" -gt 0 ] && echo "OLD-OVERRIDE $t ($o lines '> <Project>:', change to '> override:')"
+        [ "$o" -gt 0 ] && echo "OLD-OVERRIDE $t ($o lines '> X:'; if they are 0.10.0 overrides change them to '> override:', otherwise they count as edits)"
         if diff -q -I '^> override:' "$base/$f" "$t" >/dev/null; then
           [ "$n" -gt 0 ] && echo "OVERRIDE $t ($n lines)" || echo "SAME $t"
         else
