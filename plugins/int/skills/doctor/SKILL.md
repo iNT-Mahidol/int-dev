@@ -111,6 +111,8 @@ jq -n --slurpfile tpl "${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/settings.jso
 
 ถ้า `permissions.deny` ยังมีรายการแบบเดิมที่ครอบทุกไฟล์ `.env.*` เช่น `Read(./.env.*)` หรือ `Edit(./.env.*)` ให้เป็น ⚠️ เพราะ deny ชนะ allow ทำให้อ่าน `.env.example` ไม่ได้ วิธีแก้: ลบรายการนั้น รายการแยกชื่อของ template กันไฟล์ secret ไว้แล้ว
 
+`doctor.sh` พิมพ์ `HOOK-UNWIRED <ไฟล์>` เมื่อไฟล์ใน `.claude/hooks/` (ไม่นับ `lib*` และ `*.test.*`) ไม่มี `command` ใดใน `hooks` ของ `.claude/settings.json` หรือ `.claude/settings.local.json` อ้างชื่อไฟล์นั้น เป็น ⚠️ พร้อมรายชื่อไฟล์ เพราะ init 0.2.0 เคยลบ `hooks` ของโปรเจกต์ วิธีแก้: ต่อ hook นั้นกลับใน `hooks` ของ `.claude/settings.json` (ดู commit เก่าของไฟล์ด้วย `git log -p -- .claude/settings.json`) หรือลบไฟล์ถ้าไม่ใช้แล้ว
+
 รายการ `Bash(pnpm deploy:prod *)` เปลี่ยนชื่อได้ตามคำสั่ง deploy จริงของระบบ ถ้าขาดแต่รายการนี้และมีรายการ deny ที่ขึ้นต้น `Bash(` และมีคำว่า `deploy` ให้เป็น ⚠️ และให้ผู้ใช้ยืนยันว่าเป็นคำสั่งจริง
 
 ### 5. lefthook

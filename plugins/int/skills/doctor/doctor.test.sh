@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Self-check for doctor.sh. Run: bash plugins/int/skills/doctor/doctor.test.sh
+set -euo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+src_plugin=$(cd "$here/../.." && pwd)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+fail=0
+ok() { echo "ok   $1"; }
+bad() { echo "FAIL $1"; fail=1; }
+has() { if grep -qF -- "$2" "$tmp/out"; then ok "$1"; else bad "$1 (no '$2')"; fi; }
+hasnt() { if grep -qF -- "$2" "$tmp/out"; then bad "$1 (found '$2')"; else ok "$1"; fi; }
+
+# fake plugin cache: <cache>/0.11.0 is the running copy (a full copy, so its templates can be edited)
+cache="$tmp/cache"
+plugin="$cache/0.11.0"
+mkdir -p "$cache"
+cp -r "$src_plugin" "$plugin"
+jq '.version = "0.11.0"' "$src_plugin/.claude-plugin/plugin.json" > "$plugin/.claude-plugin/plugin.json"
+
+repo="$tmp/repo"
+mkdir -p "$repo/.claude/hooks" "$repo/.claude/rules/stack"
+cd "$repo"
+git init -q
+printf 'int-dev: 0.11.0\nstack: nextjs\n' > AGENTS.md
+cp "$plugin/templates/base/.claude/settings.json" .claude/settings.json
+cp -r "$plugin/templates/stacks/nextjs/.claude/rules/stack/." .claude/rules/stack/
+echo 'x' > .claude/hooks/guard.mjs
+echo 'x' > .claude/hooks/lib.mjs
+echo 'x' > .claude/hooks/guard.test.mjs
+mkdir -p .claude/rules/stack/supabase
+run() { bash "$plugin/skills/doctor/doctor.sh" "$plugin" > "$tmp/out" 2>&1; }
+
+# --- case 1: defaults
+run
+has   "R1 unwired hook reported" "HOOK-UNWIRED .claude/hooks/guard.mjs"
+hasnt "R1 lib file not counted" "HOOK-UNWIRED .claude/hooks/lib.mjs"
+hasnt "R1 test file not counted" "HOOK-UNWIRED .claude/hooks/guard.test.mjs"
+has   "R4 addon folder without header" "ADDON-NOT-IN-HEADER supabase"
+hasnt "R5 single version: no warning" "NEWER-INSTALLED"
+has   "R10 no override: lefthook.yml required" "MISSING lefthook.yml"
+hasnt "R10 no override: no skip line" "lefthook=override"
+
+# --- case 2: hook wired, header has addon, newer copy installed, lefthook override
+jq '.hooks = {PreToolUse: [{matcher: "Bash", hooks: [{type: "command", command: "node .claude/hooks/guard.mjs"}]}]}' \
+  .claude/settings.json > "$tmp/s.json" && mv "$tmp/s.json" .claude/settings.json
+printf 'int-dev: 0.11.0\nstack: nextjs+supabase\n\n> override: lefthook ไม่ใช้ ทีมใช้ .githooks/\n' > AGENTS.md
+mkdir -p "$cache/0.12.0/.claude-plugin" "$cache/0.9.0/.claude-plugin"
+run
+hasnt "R1 wired hook not reported" "HOOK-UNWIRED"
+hasnt "R4 addon in header: no warning" "ADDON-NOT-IN-HEADER"
+has   "R5 newer copy reported" "NEWER-INSTALLED 0.12.0"
+hasnt "R10 override: lefthook.yml not required" "MISSING lefthook.yml"
+has   "R10 override: check 5 skipped" "lefthook=override"
+
+# --- case 3: blockquote that the template already has is not an old override
+f=components.md
+printf '\n> หมายเหตุ: บรรทัดของ template\n' >> "$plugin/templates/stacks/nextjs/.claude/rules/stack/$f"
+cp "$plugin/templates/stacks/nextjs/.claude/rules/stack/$f" ".claude/rules/stack/$f"
+run
+hasnt "R8 template blockquote not counted" "OLD-OVERRIDE .claude/rules/stack/$f"
+echo '> INT-Gateway: ใช้ feature folder' >> ".claude/rules/stack/$f"
+run
+has   "R8 added '> X:' line counted" "OLD-OVERRIDE .claude/rules/stack/$f (1 lines"
+
+exit $fail

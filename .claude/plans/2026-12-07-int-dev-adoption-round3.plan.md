@@ -84,7 +84,7 @@ IG = INT-Gateway หัวข้อ 8 ข้อที่, sn = songnoi ข้อ
 
 ## Milestone M1: ข้อที่ตัดสินเองได้
 
-- [ ] **S1 doctor เตือน hook ที่ไม่ได้ต่อ** (S) (R1) ทดสอบแยก: repo ชั่วคราวมี `.claude/hooks/guard.mjs` และ settings ไม่มี `hooks` → ข้อ 4 พิมพ์ `HOOK-UNWIRED`; เพิ่ม hook ที่อ้างไฟล์แล้วไม่พิมพ์ Done: ทั้งสองกรณีถูก
+- [x] **S1 doctor เตือน hook ที่ไม่ได้ต่อ** (S) (R1) ทดสอบแยก: repo ชั่วคราวมี `.claude/hooks/guard.mjs` และ settings ไม่มี `hooks` → ข้อ 4 พิมพ์ `HOOK-UNWIRED`; เพิ่ม hook ที่อ้างไฟล์แล้วไม่พิมพ์ Done: ทั้งสองกรณีถูก
 - [ ] **S2 components.md ใช้เมื่อมี `src/domains/`** (S) (R2) ทดสอบแยก: `diff -r source/21-rules-nextjs …/stack` ว่าง Done: diff ว่าง
 - [ ] **S3 data-design generator และ GRANT** (S) (R3) ทดสอบแยก: diff source/templates ว่าง Done: diff ว่าง
 - [ ] **S4 doctor เตือน addon ที่ไม่อยู่ในหัว** (S) (R4) ทดสอบแยก: repo ชั่วคราว `stack: nextjs` มี `.claude/rules/stack/supabase/` → `ADDON-NOT-IN-HEADER supabase`; `stack: nextjs+supabase` ไม่พิมพ์ Done: ทั้งสองกรณีถูก
