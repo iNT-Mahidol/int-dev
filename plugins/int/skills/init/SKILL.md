@@ -21,8 +21,11 @@ argument-hint: "[migrate | overwrite=unchanged] [stack=nextjs|wp-theme|wp-plugin
 - ก่อนเริ่ม: `git status --porcelain` ต้องว่าง และ `AGENTS.md` ต้องมีบรรทัด `int-dev:`, `stack:`, `design:`, `- Check:`, `- Test:`, `- Build:` ที่ไม่ใช่ `{{...}}` ไม่ผ่านให้บอกเหตุผลแล้วหยุด
 - ข้อ 2 และ 3: ใช้ค่า `stack`, `design` และคำสั่ง Check/Test/Build จาก `AGENTS.md` (ตัดหมายเหตุในวงเล็บท้ายบรรทัดออก) ไม่ตรวจชนิดโปรเจกต์ ไม่ถาม
 - หา `BASE` = commit ล่าสุดที่เปลี่ยนบรรทัด `int-dev:` ด้วย `git log -1 --format=%H -G '^int-dev:' -- AGENTS.md` ไม่เจอให้หยุด
-- ไฟล์ `DIFF` (ยกเว้น `.claude/settings.json`) ทับด้วย `cp` เมื่อผ่านทั้งสองข้อ: `git diff --quiet BASE -- <ไฟล์>` คืน 0 (โปรเจกต์ไม่ได้แก้ไฟล์นี้หลัง init ครั้งก่อน) และไฟล์เดิมไม่มีบรรทัด override (`grep -qE '^> [^:]+:' <ไฟล์>` ไม่เจอ) ลงตารางเป็นทับ นอกนั้นไม่แตะ ลงตารางเป็น "ข้าม (โปรเจกต์แก้)" หรือ "ข้าม (มี override)"
-- `AGENTS.md` ที่ถูกข้ามจะยังเป็นเวอร์ชันเดิม ให้เขียนในสรุปว่าต้องรวมเองรวมถึงบรรทัด `int-dev:`
+- ไฟล์ `DIFF` (ยกเว้น `.claude/settings.json`, `AGENTS.md`, `.claude/design/DESIGN.md`) ทับด้วย `cp` เมื่อผ่านทั้งสามข้อ ลงตารางเป็นทับ นอกนั้นไม่แตะ ลงตารางเป็น "ข้าม (<ข้อที่ไม่ผ่าน>)"
+  1. commit `BASE` วางไฟล์นี้เอง: `git diff-tree --root -r --name-only BASE -- <ไฟล์>` พิมพ์ชื่อไฟล์ (ไฟล์ที่ init ครั้งก่อนข้ามไว้จะไม่อยู่ใน BASE จึงไม่ถูกทับ)
+  2. โปรเจกต์ไม่ได้แก้หลังจากนั้น: `git diff --quiet BASE -- <ไฟล์>` คืน 0
+  3. ไม่มีบรรทัด override: `grep -qE '^> [^:]+:' <ไฟล์>` ไม่เจอ
+- `AGENTS.md` และ `.claude/design/DESIGN.md` ไม่ทับในโหมดนี้เสมอ (มีเนื้อหาของโปรเจกต์ เช่น คำสั่งตรวจก่อน Gate 2 และแบรนด์ลูกค้า) ลงตารางเป็นข้าม และเขียนในสรุปว่า `AGENTS.md` ต้องรวมเองรวมถึงบรรทัด `int-dev:`
 - `.claude/settings.json`: รวมโดยไม่ถามเมื่อ `rc` เป็น 0 และไม่ถูกห้ามเขียน (การรวมไม่ลบของโปรเจกต์) บรรทัด `WARN` ไปอยู่ในสรุป
 - `package.json` ที่ `prepare` เป็นค่าอื่น หรือ diff เปลี่ยนบรรทัดอื่นด้วย: ข้าม
 - สรุป: ตารางข้อ 7 และ `diff -u` ของทุกไฟล์ที่ข้าม (ไฟล์ละไม่เกิน 40 บรรทัด บอกจำนวนบรรทัดทั้งหมด) ในข้อความเดียว ใน Orca ส่งผ่าน `orca orchestration send` ถึง coordinator ให้ตัดสินไฟล์ที่ข้ามครั้งเดียว
@@ -168,7 +171,7 @@ grep -rn '{{' "$STAGE" --include='AGENTS.md' --include='lefthook.yml'
 ```bash
 cd "$STAGE" && find . -type f ! -path ./gitignore.append | sort | while IFS= read -r f; do
   t="ROOT/${f#./}"
-  if [ ! -e "$t" ]; then echo "NEW $f"; elif cmp -s "$f" "$t"; then echo "SAME $f"; else echo "DIFF $f"; fi
+  if [ ! -e "$t" ]; then echo "NEW $f"; elif cmp -s "$f" "$t"; then echo "SAME $f"; elif diff -q -I '^> [^:][^:]*:' "$f" "$t" >/dev/null; then echo "OVERRIDE $f"; else echo "DIFF $f"; fi
 done
 ```
 
@@ -176,6 +179,7 @@ done
 | --- | --- | --- |
 | `NEW` | `mkdir -p` โฟลเดอร์ปลายทาง แล้ว `cp` จาก staging | สร้าง |
 | `SAME` | ไม่แตะ | ข้าม (เหมือนเดิม) |
+| `OVERRIDE` (ต่างแค่บรรทัด override ตามหัวข้อ "Override กฎ" ใน `int.md`) | ไม่แตะ | ข้าม (เหมือนเดิม + override) |
 | `DIFF` ของ `.claude/settings.json` | รวมตามหัวข้อ "รวม settings.json" ห้ามทับ | รวม หรือ ข้าม (ผู้ใช้เลือก) |
 | `DIFF` ไฟล์อื่น | รัน `diff -u <ไฟล์เดิม> <ไฟล์ใหม่>` แล้วถาม "ทับ" หรือ "ข้าม" ตามกติกาด้านล่าง | ทับ หรือ ข้าม (ผู้ใช้เลือก) |
 

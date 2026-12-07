@@ -35,7 +35,7 @@ claude plugin install int@int-dev
 | `wp-plugin` | `*.php` ที่ root มี `Plugin Name:` | `23-rules-wordpress` + `25-rules-wp-plugin` | `composer checkpoint` |
 | `event-landing` | `astro.config.*` | `26-rules-event-landing` | `pnpm check` |
 
-`/int:init overwrite=unchanged` อัปเกรดโดยไม่ถาม (สำหรับ Orca worker): ใช้ค่าใน `AGENTS.md` เดิม ทับเฉพาะไฟล์ที่โปรเจกต์ไม่ได้แก้หลัง init ครั้งก่อนและไม่มีบรรทัด override ไฟล์ที่เหลือข้ามและรายงาน diff ในข้อความเดียว ต้องมี working tree สะอาด
+`/int:init overwrite=unchanged` อัปเกรดโดยไม่ถาม (สำหรับ Orca worker): ใช้ค่าใน `AGENTS.md` เดิม ทับเฉพาะไฟล์ที่ init ครั้งก่อนวางเอง ไม่ถูกแก้หลังจากนั้น และไม่มีบรรทัด override (ไม่ทับ `AGENTS.md` และ `DESIGN.md`) ไฟล์ที่เหลือข้ามและรายงาน diff ในข้อความเดียว ต้องมี working tree สะอาด
 
 `/int:init migrate` ย้าย repo เก่าที่ยังมี ECC หรือ ck: ทำตามข้อเสนอของ `/int:doctor` ทีละรายการพร้อมถาม ใช้ `git rm` เท่านั้น ไม่ทำบน `main` และไม่ commit
 
