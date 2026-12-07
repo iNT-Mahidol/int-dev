@@ -14,9 +14,7 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## เงื่อนไขก่อนเริ่ม
 
-- ไม่มี plan: บอกให้รัน `/int:intent` แล้วหยุด
-- งาน S: ไม่มีขั้นนี้ บอกให้ไป `/int:build` แล้วหยุด
-- plan มี `## Clarify` แล้ว: บอกขั้นถัดไปตาม "รู้ขั้นจากไฟล์" ใน `.claude/rules/int.md` แล้วหยุด
+ทำได้เมื่อ plan (M/L) ยังไม่มี `## Clarify` หรือยังมีป้าย `[NEEDS CLARIFICATION: …]` ค้างใน plan หรือ PRD นอกนั้น (รวมงาน S ที่ไม่มี plan) บอก command ที่ถูกตาม "รู้ขั้นจากไฟล์" ใน `.claude/rules/int.md` แล้วหยุด
 
 ## 1. หาจุดกำกวม
 
@@ -38,8 +36,8 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## 3. บันทึก
 
-เพิ่ม `## Clarify` ต่อจาก `## Intent` หนึ่งบรรทัดต่อข้อ `- Q: … → A: … (<ใครตอบ> <วันที่>)` ลบป้าย `[NEEDS CLARIFICATION: …]` ที่ได้คำตอบแล้ว (เขียนคำตอบลงจุดนั้นแทน) ไม่มีคำถามให้เขียน "ไม่มี" แล้ว commit (`docs(plan): <slug> clarify`)
+เพิ่ม `## Clarify` ต่อจาก `## Intent` (มีแล้วให้ต่อท้ายรายการเดิม) หนึ่งบรรทัดต่อข้อ `- Q: … → A: … (<ใครตอบ> <วันที่>)` ลบป้าย `[NEEDS CLARIFICATION: …]` ที่ได้คำตอบแล้ว (เขียนคำตอบลงจุดนั้นแทน) ไม่มีคำถามให้เขียน "ไม่มี" แล้ว commit (`docs(plan): <slug> clarify`)
 
 ## จบ
 
-บอกขั้นถัดไป: `/int:plan`
+บอกขั้นถัดไป: ยังไม่มี `## Requirements` → `/int:plan`, มีแล้ว (กลับมาจาก plan หรือ analyze) → `/int:analyze`

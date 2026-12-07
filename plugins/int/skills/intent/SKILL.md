@@ -33,9 +33,9 @@ argument-hint: "<งานที่ต้องทำ>"
 
 - **S**: ไม่มี PRD ไม่มี plan สรุปงานและขนาดในแชท แล้วไป `/int:build`
 - **M**: คัดบรรทัดหัวจาก `.claude/plans/TEMPLATE.md` เป็น `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` ใส่ `สถานะ: draft`, ขนาด, เหตุผลขนาด และ `## Intent` (ปัญหา, ผลที่ต้องการ, ขอบเขต) ยังไม่ใส่หัวข้ออื่น ไม่แน่ใจตรงไหนใส่ป้าย `[NEEDS CLARIFICATION: <คำถาม>]` แทนการเดา
-- **L หรือ requirement กำกวม**: ใช้ `superpowers:brainstorming` ร่าง PRD ที่ `.claude/prds/<name>.prd.md` (ไม่ใช่ `docs/superpowers/`) **ขั้นนี้ไม่ถามคน** จุดที่ไม่รู้ใส่ป้าย `[NEEDS CLARIFICATION: <คำถาม>]` แทน เพราะคำถามทั้งหมดไปถามที่ `/int:clarify` (ไม่เกิน 5 ข้อ แบบ A/B/C) แล้วสร้างไฟล์ plan แบบ M โดย `## Intent` ลิงก์ไปที่ PRD
+- **L หรือ requirement กำกวม**: ใช้ `superpowers:brainstorming` ร่าง PRD ที่ `.claude/prds/<name>.prd.md` (ไม่ใช่ `docs/superpowers/`) **ขั้นนี้ไม่ถามคนและไม่ส่งต่อไป `writing-plans`** จุดที่ไม่รู้ใส่ป้าย `[NEEDS CLARIFICATION: <คำถาม>]` แทน เพราะคำถามทั้งหมดไปถามที่ `/int:clarify` (ไม่เกิน 5 ข้อ แบบ A/B/C) แล้วสร้างไฟล์ plan แบบ M โดย `## Intent` ลิงก์ไปที่ PRD
 
-commit ไฟล์ที่สร้าง (`docs(plan): <slug> intent`)
+M/L: commit ไฟล์ที่สร้าง (`docs(plan): <slug> intent`) S ไม่มีไฟล์ให้ commit
 
 ## จบ
 

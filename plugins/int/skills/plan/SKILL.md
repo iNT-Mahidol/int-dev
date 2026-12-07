@@ -14,8 +14,7 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## เงื่อนไขก่อนเริ่ม
 
-- ไม่มี plan: `/int:intent` · ไม่มี `## Clarify`: `/int:clarify` · มี `## Requirements` แล้ว: ขั้นถัดไปตาม "รู้ขั้นจากไฟล์" ใน `.claude/rules/int.md` บอกแล้วหยุด
-- งาน S: ไม่มี plan บอกให้ไป `/int:build` แล้วหยุด
+ทำได้เมื่อ plan (M/L) มี `## Clarify` แล้วแต่ยังไม่มี `## Requirements` นอกนั้น (รวมงาน S ที่ไม่มี plan) บอก command ที่ถูกตาม "รู้ขั้นจากไฟล์" ใน `.claude/rules/int.md` แล้วหยุด
 
 ## 1. อ่าน
 
@@ -28,7 +27,7 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## 3. เขียน plan
 
-ใช้ `superpowers:writing-plans` แต่บันทึกที่ไฟล์ plan เดิม (ไม่ใช่ `docs/superpowers/plans/`) และใช้โครง `TEMPLATE.md` ทุกหัวข้อ คง `## Intent` และ `## Clarify` เดิมไว้:
+ใช้ `superpowers:writing-plans` แต่บันทึกที่ไฟล์ plan เดิม (ไม่ใช่ `docs/superpowers/plans/`) ใช้โครง `TEMPLATE.md` แทน header ของ skill นั้น (ไม่ใส่บรรทัดที่สั่งให้ใช้ `executing-plans` หรือ `subagent-driven-development`) และไม่ทำขั้นส่งต่อท้าย skill (ไม่เสนอวิธีลงมือ) เพราะขั้นถัดไปคือ analyze และ Gate 1 คง `## Intent` และ `## Clarify` เดิมไว้:
 
 - **Constitution check**: หนึ่งบรรทัดต่อกฎใน `int.md` ที่เกี่ยวกับงาน (หัวข้อ Gate, ขนาดงาน, Plan, คนเขียนทีละคน, ข้อตรวจตอน review, Corporate Identity, ห้าม) ✅/❌ + เหตุผล ❌ ต้องแก้ design หรือเขียนเหตุผล
 - **Complexity Tracking** (ใต้ Constitution check): ตอบ checklist ก่อนออกแบบ 3 ข้อใน template ข้อที่ไม่ผ่านเขียนเหตุผลและทางที่ง่ายกว่าที่ไม่เลือก ไม่มีให้เขียน "ไม่มี"

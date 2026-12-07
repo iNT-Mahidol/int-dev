@@ -45,7 +45,7 @@ Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน �
 - ที่เก็บ: `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` 1 change = 1 ไฟล์ โครงตาม `.claude/plans/TEMPLATE.md` ทุกหัวข้อ ไม่เกี่ยวให้เขียน "ไม่มี"
 - Clarify (M/L): ก่อนเขียน plan ถามไม่เกิน 5 ข้อ เรื่อง scope, requirement, data model บันทึกใต้ `## Clarify` ไม่มีจุดกำกวมเขียน "ไม่มี"
 - Constitution check: ไฟล์นี้คือ constitution หนึ่งบรรทัดต่อกฎที่เกี่ยวกับงาน ✅/❌ + เหตุผล กฎที่นับคือทุกบรรทัดในหัวข้อ Gate, ขนาดงาน, Plan, คนเขียนทีละคน, ข้อตรวจตอน review, Corporate Identity, ห้าม ❌ ต้องแก้หรือมีเหตุผล
-- Complexity Tracking (ในหัวข้อ Constitution check): ไม่เพิ่ม abstraction, layer หรือ dependency ที่ไม่จำเป็น · ไม่เพิ่มตารางเกินจำเป็นตาม `.claude/rules/data-design.md` · ทดสอบแบบ integration ก่อน ข้อที่ไม่ผ่านเขียนเหตุผลในตาราง Complexity Tracking
+- Complexity Tracking (ในหัวข้อ Constitution check): ไม่เพิ่ม abstraction, layer หรือ dependency ที่ไม่จำเป็น · ไม่เพิ่มตารางเกินจำเป็นตาม `.claude/rules/data-design.md` · ทดสอบแบบ integration ก่อน ข้อที่ไม่ผ่านเขียนในตาราง Complexity Tracking: ข้อ, เหตุผล, ทางที่ง่ายกว่าและเหตุที่ไม่เลือก
 - ไม่แน่ใจให้ใส่ป้าย `[NEEDS CLARIFICATION: <คำถาม>]` ใน PRD หรือ plan แทนการเดา clarify ตั้งคำถามจากป้ายแล้วลบป้ายเมื่อได้คำตอบ ป้ายค้างตอน analyze = HIGH ยังขอ Gate 1 ไม่ได้
 - ทุก requirement มีรหัส R1… ทุก story ระบุ R# และวิธีทดสอบแยก ทุก R# มี story PRD เฉพาะงาน L หรือกำกวม งาน M ใช้ `## Intent`
 - บรรทัดหัว (ขึ้นต้นด้วย `สถานะ:` ตรงตัว ห้ามใช้แบบอื่นเช่น `**Status**:` เพราะ `/int:doctor` อ่านบรรทัดนี้): `สถานะ: draft | approved | done · ขนาด: S | M | L · อนุมัติโดย: <PO> <วันที่> · ผู้ขอยืนยัน: <ชื่อ> · Task: <ลิงก์>`
