@@ -1,6 +1,7 @@
 ---
 description: ตรวจว่าโปรเจกต์ยังตรงมาตรฐาน INT แล้วรายงานเป็นตารางพร้อมวิธีแก้ ไม่แก้ไฟล์ใดๆ เรียกเมื่อผู้ใช้หรือ coordinator สั่ง /int:doctor เท่านั้น
 allowed-tools:
+  - Bash(bash *doctor.sh*)
   - Read
   - Grep
   - Glob
@@ -15,7 +16,9 @@ allowed-tools:
 
 # /int:doctor
 
-**ห้ามแก้ไฟล์ใดๆ** ห้ามใช้ Write หรือ Edit ห้ามรันคำสั่งที่เปลี่ยนสถานะ และห้ามอ่าน `.env` รันทีละคำสั่ง ไม่ใช้ pipe หรือ `&&`
+**ห้ามแก้ไฟล์ใดๆ** ห้ามใช้ Write หรือ Edit ห้ามรันคำสั่งที่เปลี่ยนสถานะ และห้ามอ่าน `.env`
+
+เริ่มด้วยการรัน `bash "${CLAUDE_PLUGIN_ROOT}/skills/doctor/doctor.sh" "${CLAUDE_PLUGIN_ROOT}"` ครั้งเดียว สคริปต์อ่านอย่างเดียวและพิมพ์ข้อมูลดิบของข้อ 0–10 แยกหัวข้อ `== <ข้อ>` ให้ตัดสินผลจากข้อมูลนั้นตามเกณฑ์ของแต่ละข้อด้านล่าง (ไม่ต้องรันคำสั่งในข้อนั้นซ้ำ) เปิดไฟล์เพิ่มเฉพาะที่สคริปต์ไม่ได้พิมพ์ เช่น diff เต็มของไฟล์ที่ต้องดู ถ้าสคริปต์ถูกบล็อกหรือไม่มี ให้รันคำสั่งในแต่ละข้อทีละคำสั่ง ไม่ใช้ pipe หรือ `&&`
 
 ถ้าคำสั่ง Bash ถูก hook หรือ permission บล็อก ห้ามลองซ้ำ ให้ใช้ Read, Grep หรือ Glob อ่านไฟล์แทน (เช่นอ่าน `.claude/settings.json` แล้วดูค่าเอง ห้ามอ่าน `.env` และ `secrets/`) และเขียนในช่องรายละเอียดว่า "ตรวจด้วยการอ่านไฟล์ เพราะคำสั่งถูกบล็อก"
 
@@ -74,6 +77,7 @@ grep -rnE 'int:(reviewer|security-reviewer)' .claude/rules .claude/agents CLAUDE
 | บรรทัด `ecc` หรือ `/ck` ใน CLAUDE.md, AGENTS.md | `grep` เจอบรรทัด | ❌ แสดง `file:line` ไม่เกิน 10 บรรทัด |
 | `int@int-dev` | เป็น `false` (❌) หรือไม่มี key (⚠️) | วิธีแก้: ตั้ง `"int@int-dev": true` |
 | superpowers | ไม่ใช่ `true` | ❌ วิธีแก้: ตั้ง `"superpowers@claude-plugins-official": true` ใน `.claude/settings.json` หรือรัน `/int:init` (รวม settings) |
+| อ้าง skill ของ superpowers ที่ `int.md` ห้ามใช้ (`finishing-a-development-branch`, `executing-plans`, `subagent-driven-development`, `dispatching-parallel-agents`, `requesting-code-review`, `using-git-worktrees`) ใน `CLAUDE.md`, `AGENTS.md`, `.claude/rules`, `.claude/agents` (ไม่นับ `int.md` ที่เขียนข้อห้ามเอง) | `grep -rnE '<ชื่อ skill คั่นด้วย \|>'` เจอบรรทัด | ⚠️ แสดง `file:line` ไม่เกิน 10 บรรทัด วิธีแก้: แก้ข้อความให้ใช้ขั้นตาม "Slash command ตามขั้น" ใน `int.md` (เช่น `/int:pr` แทน `finishing-a-development-branch`) เอกสารประวัติใน `docs/` ไม่ตรวจ |
 | อ้าง `int:reviewer` หรือ `int:security-reviewer` (ลบใน 0.6.0) | `grep` เจอบรรทัด | ⚠️ แสดง `file:line` ไม่เกิน 10 บรรทัด วิธีแก้: รัน `/int:init` ซ้ำ ให้ rules ใช้ `/code-review`, `/security-review`, `db-reviewer`, `a11y-reviewer` |
 
 วิธีแก้ของแถว ECC และ ck ทุกแถว: ดู "ข้อเสนอการย้าย" ท้ายรายงาน แล้วรัน `/int:init migrate` บน branch ที่สร้างเอง
@@ -120,10 +124,10 @@ jq -n --slurpfile tpl "${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/settings.jso
 ใช้ Glob หา `${CLAUDE_PLUGIN_ROOT}/templates/stacks/<ชั้น>/.claude/rules/stack/**/*.md` ของแต่ละชั้น แล้วเทียบทุกไฟล์ที่ได้กับ path เดียวกันใต้ `.claude/rules/stack/`
 
 ```bash
-diff -u "${CLAUDE_PLUGIN_ROOT}/templates/stacks/<ชั้น>/.claude/rules/stack/<ไฟล์>" ".claude/rules/stack/<ไฟล์>"
+diff -u -I '^> [^:][^:]*:' "${CLAUDE_PLUGIN_ROOT}/templates/stacks/<ชั้น>/.claude/rules/stack/<ไฟล์>" ".claude/rules/stack/<ไฟล์>"
 ```
 
-ไฟล์ขาดหรือถูกแก้เป็น ⚠️ แสดง diff ไม่เกิน 10 บรรทัดต่อไฟล์ วิธีแก้: รัน `/int:init` ซ้ำแล้วเลือกทับ ไม่มี stack.json ของ `STACK_DIR` เป็น ❌ กรณี `stack: none` แสดง ✅ พร้อมหมายเหตุว่าไม่เกี่ยว
+`-I` ข้ามบรรทัด override ของโปรเจกต์ (`> <ชื่อโปรเจกต์>: …` ตามหัวข้อ "Override กฎ" ใน `int.md`) ไฟล์ที่ต่างแค่บรรทัด override เป็น ✅ เขียนว่า "override N บรรทัด" ไฟล์ขาดหรือถูกแก้นอกเหนือจาก override เป็น ⚠️ แสดง diff ไม่เกิน 10 บรรทัดต่อไฟล์ วิธีแก้: รัน `/int:init` ซ้ำแล้วเลือกทับ ถ้าไฟล์มีบรรทัด override ให้เตือนว่าการทับจะลบ override และให้คัดบรรทัดเหล่านั้นกลับหลังทับ ไม่มี stack.json ของ `STACK_DIR` เป็น ❌ กรณี `stack: none` แสดง ✅ พร้อมหมายเหตุว่าไม่เกี่ยว
 
 ### 7. plan ที่อนุมัติแล้ว
 

@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# Read-only data dump for /int:doctor: prints raw inputs for checks 1-10 in one call.
+# SKILL.md owns the pass/fail rules; this script only collects. Never writes files, never reads .env.
+# Usage (from anywhere inside the target repo): bash doctor.sh <CLAUDE_PLUGIN_ROOT>
+set -u
+PLUGIN=${1:?usage: doctor.sh <plugin-root>}
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "ERROR not-a-git-repo"; exit 1; }
+cd "$ROOT" || exit 1
+S=.claude/settings.json
+have_settings() { [ -f "$S" ]; }
+q() { jq "$@" 2>&1 || true; }
+
+echo "== 0 AGENTS.md head"
+if [ -f AGENTS.md ]; then grep -m3 -E '^(int-dev|stack|design):' AGENTS.md; else echo "MISSING AGENTS.md"; fi
+VER=$(grep -m1 '^int-dev:' AGENTS.md 2>/dev/null | sed 's/^int-dev:[[:space:]]*//')
+STACK=$(grep -m1 '^stack:' AGENTS.md 2>/dev/null | sed 's/^stack:[[:space:]]*//')
+
+echo "== 1 required files"
+for f in CLAUDE.md AGENTS.md lefthook.yml .claude/settings.json .claude/plans/TEMPLATE.md .claude/rules/int.md \
+  .claude/rules/agents.md .claude/rules/ux-writing.md .claude/rules/data-design.md .claude/agents/db-reviewer.md \
+  .claude/agents/a11y-reviewer.md .claude/design/DESIGN.md; do
+  [ -e "$f" ] || echo "MISSING $f"
+done
+
+echo "== 2 version"
+echo "project=${VER:-none} plugin=$(jq -r .version "$PLUGIN/.claude-plugin/plugin.json")"
+
+echo "== 3 leftovers"
+for d in .claude/rules/ecc .claude/ecc .claude/ck; do [ -d "$d" ] && echo "DIR $d"; done
+[ -f .claude/rules/ecc-agents.md ] && echo "FILE .claude/rules/ecc-agents.md"
+ls -1 .claude/hooks/ck-* .claude/hooks/ecc-* .claude/hooks/*-ecc.* 2>/dev/null | sed 's/^/HOOKFILE /'
+if have_settings; then
+  echo "ecc-plugin=$(q '.enabledPlugins // {} | has("ecc@ecc")' "$S")"
+  echo "ecc-marketplace=$(q '.extraKnownMarketplaces // {} | has("ecc")' "$S")"
+  echo "ecc-env=$(q '.env // {} | has("ECC_HOOK_PROFILE")' "$S")"
+  echo "ecc-hooks=$(q -c '[.hooks // {} | .. | .command? // empty | select(test("\\bck-|\\becc\\b|/ck\\b"; "i"))]' "$S")"
+  echo "superpowers=$(q '.enabledPlugins["superpowers@claude-plugins-official"]' "$S")"
+  echo "int=$(q '.enabledPlugins["int@int-dev"]' "$S")"
+else
+  echo "settings=missing (see check 1)"
+fi
+echo "-- ecc lines in CLAUDE.md/AGENTS.md"
+grep -niE '\becc\b|/ck\b' CLAUDE.md AGENTS.md 2>/dev/null | head -10
+echo "-- int:reviewer refs"
+grep -rnE 'int:(reviewer|security-reviewer)' .claude/rules .claude/agents CLAUDE.md AGENTS.md 2>/dev/null | head -10
+echo "-- retired superpowers skills"
+grep -rnE 'finishing-a-development-branch|executing-plans|subagent-driven-development|dispatching-parallel-agents|requesting-code-review|using-git-worktrees' \
+  .claude/rules .claude/agents CLAUDE.md AGENTS.md 2>/dev/null | grep -v '^\.claude/rules/int\.md:' | head -10
+
+echo "== 4 permissions.deny"
+if have_settings; then
+  echo "missing=$(q -c -n --slurpfile tpl "$PLUGIN/templates/base/.claude/settings.json" --slurpfile cur "$S" '$tpl[0].permissions.deny - ($cur[0].permissions.deny // [])')"
+  echo "legacy-env-glob=$(q -c '[.permissions.deny // [] | .[] | select(test("\\.env\\.\\*\\)$"))]' "$S")"
+else
+  echo "settings=missing (see check 1)"
+fi
+
+echo "== 5 lefthook"
+for h in pre-commit pre-push; do
+  p=$(git rev-parse --git-path "hooks/$h")
+  if [ ! -f "$p" ]; then echo "$h=missing"; elif grep -q lefthook "$p"; then echo "$h=ok"; else echo "$h=no-lefthook"; fi
+done
+
+echo "== 6 stack rules (override lines '> <Project>:' ignored)"
+if [ -z "$STACK" ] || [ "$STACK" = none ]; then
+  echo "stack=${STACK:-unknown}"
+else
+  DIR=${STACK%%+*}
+  if [ ! -f "$PLUGIN/templates/stacks/$DIR/stack.json" ]; then
+    echo "NO-STACK-JSON $DIR"
+  else
+    LAYERS=$(jq -r '.layers[]' "$PLUGIN/templates/stacks/$DIR/stack.json")
+    [ "$STACK" != "$DIR" ] && LAYERS="$LAYERS $(echo "${STACK#*+}" | tr '+' ' ')"
+    for L in $LAYERS; do
+      base="$PLUGIN/templates/stacks/$L/.claude/rules/stack"
+      [ -d "$base" ] || { echo "NO-LAYER $L"; continue; }
+      (cd "$base" && find . -name '*.md' | sort) | while IFS= read -r f; do
+        f=${f#./}; t=".claude/rules/stack/$f"
+        if [ ! -f "$t" ]; then echo "MISSING $t"; continue; fi
+        n=$(grep -cE '^> [^:]+:' "$t")
+        if diff -q -I '^> [^:][^:]*:' "$base/$f" "$t" >/dev/null; then
+          [ "$n" -gt 0 ] && echo "OVERRIDE $t ($n lines)" || echo "SAME $t"
+        else
+          echo "CHANGED $t (override lines: $n)"
+          diff -u -I '^> [^:][^:]*:' "$base/$f" "$t" | sed -n '3,12p'
+        fi
+      done
+    done
+  fi
+fi
+
+echo "== 7 plan status"
+for p in .claude/plans/*.plan.md; do
+  [ -f "$p" ] || continue
+  echo "$p: $(grep -m1 '^สถานะ:' "$p" || echo NO-STATUS)"
+done
+
+echo "== 8 sizes"
+for f in CLAUDE.md AGENTS.md .claude/plans/*.plan.md; do [ -f "$f" ] && echo "$(wc -c <"$f") $f"; done
+
+echo "== 9 story lines not matching '- [x] **<ID>'"
+for p in .claude/plans/*.plan.md; do
+  [ -f "$p" ] || continue
+  grep -nE '^\s*- \[[xX]\] *(\*\*|[A-Z][A-Za-z0-9]*-?[A-Za-z0-9]*[0-9]\b|PLAN\b)' "$p" \
+    | grep -vE '^[0-9]+:\s*- \[x\] \*\*[A-Za-z0-9-]+\b' | sed "s|^|$p:|" | head -10
+done
+
+echo "== 10 stack detection"
+if [ -f package.json ]; then echo "next/supabase=$(q -r '((.dependencies // {}) + (.devDependencies // {})) | [has("next"), has("@supabase/supabase-js")] | @tsv' package.json)"; fi
+grep -lE '^[[:space:]*#/]*Theme Name:' style.css 2>/dev/null | sed 's/^/wp-theme /'
+grep -lE '^[[:space:]*#/]*Plugin Name:' ./*.php 2>/dev/null | sed 's/^/wp-plugin /'
+ls astro.config.* 2>/dev/null | sed 's/^/event-landing /'
+echo "== end"
