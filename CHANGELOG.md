@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.13.0
+
+แก้ปัญหาที่ INT-Flow, songnoi และ INT-Gateway เจอตอนใช้ 0.12.0
+
+- `/int:init` รันซ้ำไม่คัด `lefthook.yml` กลับมาและไม่ตั้ง `prepare` เมื่อ `AGENTS.md` มีบรรทัด `> override: lefthook`
+- nextjs: กฎ stack ของ Better Auth (ห้าม NextAuth, ADFS, DEV_AUTH, ใช้ยืนยันตัวตนเท่านั้น) ย้ายไป `nextjs.md` โปรเจกต์ feature folder จึงได้กฎนี้ด้วย `authz.md` เหลือส่วน `can()`/`permissions.ts` ของ `src/domains/`
+- `/int:doctor` `HOOK-UNWIRED` ไม่เตือนไฟล์ helper ที่ hook ที่ต่อแล้วอ้างถึง (เช่น `import './util.mjs'`) นับระดับเดียว
+- source/10 และ README: `permissions.deny` กัน force push แบบ flag รวมได้ไม่ครบ ด่านจริงคือ guard hook ของโปรเจกต์
+- README: วิธีตรวจและทางเลี่ยงเมื่อ `claude plugin update --scope project` ใน worktree ไปอัปเดต entry ของ worktree อื่น
+- repo ที่ init ไว้แล้ว: เปิด session ใหม่แล้วรัน `/int:init` เพื่อรับ `nextjs.md` และ `authz.md` ใหม่ (doctor ข้อ 6 จะเห็นเป็น CHANGED จนกว่าจะรับ)
+
 ## 0.12.0
 
 แก้ปัญหาที่ songnoi, INT-Gateway และ INT-Flow เจอตอนใช้ 0.11.0
