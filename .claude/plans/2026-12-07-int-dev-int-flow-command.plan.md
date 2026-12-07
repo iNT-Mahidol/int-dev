@@ -100,7 +100,7 @@
 - doctor ข้อ 9 รับ `**G2-M1**` และ `**C1**` อยู่แล้ว (regex `[A-Za-z0-9-]+`) ไม่ต้องแก้ ข้อ 1 เพิ่มแค่ `TEMPLATE.md`
 - ใน Orca: คำถาม clarify/Gate ส่งผ่าน `orca orchestration ask` verifier เป็น worker แยกตาม `agents.md`
 - เวอร์ชัน 0.9.0 (minor: skill ใหม่ + template ใหม่)
-- เพิ่มจาก review M1 (G2-M1, 7 Dec 2026): งาน M มีไฟล์ plan เสมอ (เดิม "ในแชทได้" ขัดกับ `/int:plan` และการอ่านขั้นจากไฟล์), งาน S อ่านขั้นจาก branch (ไม่มี plan: ยังไม่มี commit → build, มี commit → verify), `/int:analyze` เขียนบรรทัด `Analyze: สะอาด <วันที่>` ใต้ `## Gate 1 questions` เพื่อแยก "รอ Gate 1" ออกจาก "ยังไม่ analyze", clarify ที่ไม่มีคำถามเขียน "ไม่มี", `/int:pr` ติ๊ก `G2-M<n>` หลัง PO บอกว่าผ่าน, งาน L เปิด PR ทุก milestone และเป็น `done` เมื่อ PR ของ milestone สุดท้าย merge
+- เพิ่มจาก review M1 (G2-M1, 7 Dec 2026): งาน M มีไฟล์ plan เสมอ (เดิม "ในแชทได้" ขัดกับ `/int:plan` และการอ่านขั้นจากไฟล์), งาน S อ่านขั้นจาก branch (ไม่มี plan: ยังไม่มี commit → build, มี commit → verify), `/int:analyze` เขียนบรรทัด `Analyze: สะอาด <วันที่>` ใต้ `## Gate 1 questions` เพื่อแยก "รอ Gate 1" ออกจาก "ยังไม่ analyze", clarify ที่ไม่มีคำถามเขียน "ไม่มี", `/int:pr` ติ๊ก `G2-M<n>` หลัง PO บอกว่าผ่าน, งาน L ผ่าน Gate 2 ทุก milestone PO เลือก PR ทุก milestone หรือ PR เดียวตอนจบ เป็น `done` เมื่อ PR ที่มี milestone สุดท้าย merge
 
 ## Requirements
 
