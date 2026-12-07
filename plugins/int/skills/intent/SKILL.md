@@ -1,6 +1,5 @@
 ---
-description: รับงานใหม่ ประเมินขนาด S/M/L เช็ก repo แตก branch แล้วเขียน intent (PRD หรือหัว plan) ขั้นแรกของ SDLC แบบ INT
-disable-model-invocation: true
+description: รับงานใหม่ ประเมินขนาด S/M/L เช็ก repo แตก branch แล้วเขียน intent (PRD หรือหัว plan) ขั้นแรกของ SDLC แบบ INT เรียกเมื่อผู้ใช้หรือ coordinator สั่ง /int:intent เท่านั้น
 argument-hint: "<งานที่ต้องทำ>"
 ---
 
@@ -18,8 +17,8 @@ argument-hint: "<งานที่ต้องทำ>"
 ## 1. เช็ก repo
 
 - ต้องมี `AGENTS.md` และ `.claude/rules/int.md`
-- บรรทัด `int-dev:` ใน `AGENTS.md` ต้องตรงกับ `version` ใน `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`
-- ไม่ผ่าน: บอกให้รัน `/int:init` (ไม่มีไฟล์) หรือ `/int:doctor` (เวอร์ชันไม่ตรง) แล้วหยุด
+- ไม่มีไฟล์ใดไฟล์หนึ่ง: บอกให้รัน `/int:init` แล้วหยุด
+- บรรทัด `int-dev:` ใน `AGENTS.md` ไม่ตรงกับ `version` ใน `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`: ทำต่อ (งานอาจเป็นการอัปเกรดเอง) แต่ใส่ในรายงานว่า "int-dev <เดิม> ≠ plugin <ใหม่> ควรรวมการอัปเกรดในงานนี้หรือรัน `/int:doctor` ก่อน"
 
 ## 2. ขนาดและ effort
 
@@ -27,7 +26,7 @@ argument-hint: "<งานที่ต้องทำ>"
 
 ## 3. branch
 
-อยู่บน main ให้แตก branch `feat/<slug>` หรือ `fix/<slug>` จาก main ห้ามสร้าง git worktree เอง
+อยู่บน main ให้แตก branch จาก main ชื่อ `feat/<slug>` (ฟีเจอร์), `fix/<slug>` (แก้บั๊ก), `chore/<slug>` (tooling, อัปเกรดมาตรฐาน, dependency) หรือ `docs/<slug>` (เอกสารอย่างเดียว) ห้ามสร้าง git worktree เอง
 
 ## 4. intent
 

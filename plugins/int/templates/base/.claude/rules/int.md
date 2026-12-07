@@ -20,7 +20,7 @@ Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน �
 - ไม่ใช้ `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents`, `requesting-code-review`, `finishing-a-development-branch`, `executing-plans`
 
 ## Slash command ตามขั้น
-คนเรียกทีละขั้น ทุกตัวตรวจเงื่อนไขก่อนเริ่มจากไฟล์ ไม่ผ่านให้บอก command ที่ควรเรียกแทนแล้วหยุด `/int:flow` บอกขั้นปัจจุบันแบบอ่านอย่างเดียว
+คนหรือ coordinator ใน Orca สั่งทีละขั้น (worker เรียกผ่าน Skill tool ได้) Claude ไม่เรียก skill เองถ้าไม่ได้ถูกสั่ง และไม่เรียก command ถัดไปต่อเอง ทุกตัวตรวจเงื่อนไขก่อนเริ่มจากไฟล์ ไม่ผ่านให้บอก command ที่ควรเรียกแทนแล้วหยุด `/int:flow` บอกขั้นปัจจุบันแบบอ่านอย่างเดียว
 - S: `/int:intent` → `/int:build` → `/int:verify` (แค่ Check, Test, Build) → Gate 2 → `/int:pr`
 - M/L: `/int:intent` → `/int:clarify` → `/int:plan` → `/int:analyze` → Gate 1 → `/int:build` → `/int:converge` → `/int:verify` → Gate 2 → `/int:pr` (L: build ถึง Gate 2 ทุก milestone PO เลือกว่าจะเปิด PR ทุก milestone หรือ PR เดียวตอนจบ `/int:pr` บันทึกเป็นบรรทัด `PR ของ L:` ใต้ `### คำตอบ Gate 1`)
 - รู้ขั้นจากไฟล์ (ข้อแรกที่ตรง): อยู่บน main ไม่มี plan → intent · branch งานที่ไม่มี plan ของ branch นี้ (งาน S) ยังไม่มี commit → build, มี commit → verify แล้วรอ Gate 2 → pr · plan มีแค่ Intent หรือยังไม่มี Requirements แต่มีป้าย `[NEEDS CLARIFICATION: …]` ค้าง → clarify · มี `## Clarify` (คำถามที่ตอบแล้ว หรือ "ไม่มี") แต่ไม่มี Requirements → plan · `draft` ไม่มีบรรทัด `Analyze: สะอาด` → analyze · `draft` มีบรรทัดนั้น → รอ Gate 1 · `approved` + story ค้าง → build · story ของ milestone ครบ ไม่มี `## Converge` ของ milestone ที่เขียนว่า `ครบ` → converge · converge ครบ `G2-M<n>` ไม่ติ๊ก → verify แล้วรอ Gate 2 · `G2-M<n>` ติ๊ก ยังไม่มี PR → pr · PR ที่มี milestone สุดท้าย merged → done
@@ -37,8 +37,8 @@ Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน �
 
 | ขนาด | ตัวอย่าง | Plan | Review |
 | --- | --- | --- | --- |
-| S | แก้คำผิด, ไฟล์เดียว, ปรับ style | ไม่มี | ไม่มี ทำแค่ Verify |
-| M | ฟีเจอร์เล็กในโดเมนเดียว | ไฟล์ + Gate 1 | ครั้งเดียวตอนจบ |
+| S | แก้คำผิด, ไฟล์เดียว, ปรับ style, อัปเกรดมาตรฐาน int-dev ที่คัด template ตรงตัว | ไม่มี | ไม่มี ทำแค่ Verify |
+| M | ฟีเจอร์เล็กในโดเมนเดียว, อัปเกรดมาตรฐานที่ต้องตัดสิน dependency หรือ process | ไฟล์ + Gate 1 | ครั้งเดียวตอนจบ |
 | L | ข้ามโดเมน, migration, auth, หน้าจอใหม่ | ไฟล์ แบ่ง milestone + Gate 1 | ครั้งเดียวต่อ milestone, 1 milestone = 1 session |
 
 ## Plan
@@ -80,6 +80,9 @@ Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน �
 - UI ใช้ token และ component ตาม `DESIGN.md` เท่านั้น ห้ามใส่ค่าสี ฟอนต์ หรือระยะตรงๆ และตรวจกับ Nielsen's 10 Heuristics
 - pattern หน้าจอใหม่ที่ยังไม่มีในมาตรฐาน ทำ mockup ให้ PO อนุมัติก่อน ระบบที่จะออกนอก Corporate Identity ต้องมี ADR
 - งานของลูกค้าภายนอกใช้ `DESIGN.md` ตามแบรนด์ลูกค้า
+
+## Override กฎ
+- ไฟล์ที่คัดจาก template (`.claude/rules/`, `.claude/agents/`, `.claude/plans/TEMPLATE.md`) แก้ตรงๆ ไม่ได้ เพราะ `/int:init` รอบหน้าจะเสนอทับ ถ้าโปรเจกต์ต้องทำต่างจากกฎข้อไหน ให้เพิ่มบรรทัด `> <ชื่อโปรเจกต์>: <ทำอะไรแทนและเพราะอะไร>` ใต้กฎข้อนั้น บรรทัดนี้ชนะกฎข้างบน `/int:doctor` ไม่นับเป็นการแก้ไฟล์ และ `/int:init` ไม่ทับไฟล์ที่มีบรรทัดนี้เงียบๆ
 
 ## ผิดซ้ำสองครั้ง
 Claude ทำผิดเรื่องเดียวกันครั้งที่สอง ให้เสนอกฎหนึ่งบรรทัดในรายงานท้ายงาน แล้วเพิ่มใต้ `## Things Claude gets wrong` ใน AGENTS.md หลัง PO ตอบโอเคเท่านั้น

@@ -1,12 +1,13 @@
 ---
-description: รีวิวตาม diff แก้ Important ให้ verifier ใน context ใหม่รันคำสั่งตรวจ แล้วหยุดขอ Gate 2 พร้อม findings และผลรันจริง
-disable-model-invocation: true
+description: รีวิวตาม diff แก้ Important ให้ verifier ใน context ใหม่รันคำสั่งตรวจ แล้วหยุดขอ Gate 2 พร้อม findings และผลรันจริง เรียกเมื่อผู้ใช้หรือ coordinator สั่ง /int:verify เท่านั้น
 argument-hint: "[path หรือ slug ของ plan]"
 ---
 
 # /int:verify
 
 อาร์กิวเมนต์: $ARGUMENTS
+
+คำสั่งตรวจ = Check, Test, Build จาก `AGENTS.md` และคำสั่งตรวจก่อน Gate 2 ที่ `AGENTS.md` กำหนดไว้ ถ้ามี (เช่น `pnpm ci:local`) ทุกตัวต้องผ่าน
 
 ## เลือก plan
 
@@ -20,7 +21,7 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## งาน S
 
-รัน Check, Test, Build จาก `AGENTS.md` แล้วไปขั้น Gate 2 ไม่มี reviewer และ verifier
+รันคำสั่งตรวจทั้งหมดแล้วไปขั้น Gate 2 ไม่มี reviewer และ verifier
 
 ## งาน M/L
 
@@ -32,7 +33,7 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## Gate 2
 
-แสดง: ผล Check/Test/Build จริง (ยกผลรวมและสิ่งที่พัง), findings ของ reviewer และ verifier (Important ที่แก้แล้ว และ Nit ที่เหลือ), story `C<n>` ที่ converge เพิ่ม และสิ่งที่ทำต่างจาก plan ใน Orca ส่งผ่าน `orca orchestration send` ถึง coordinator
+แสดง: ผลคำสั่งตรวจจริง (ยกผลรวมและสิ่งที่พัง), findings ของ reviewer และ verifier (Important ที่แก้แล้ว และ Nit ที่เหลือ), story `C<n>` ที่ converge เพิ่ม และสิ่งที่ทำต่างจาก plan ใน Orca ส่งผ่าน `orca orchestration send` ถึง coordinator
 
 **หยุดรอเจ้าของ** ห้าม push ห้ามติ๊ก `G2-M<n>` เอง
 

@@ -35,6 +35,8 @@ claude plugin install int@int-dev
 | `wp-plugin` | `*.php` ที่ root มี `Plugin Name:` | `23-rules-wordpress` + `25-rules-wp-plugin` | `composer checkpoint` |
 | `event-landing` | `astro.config.*` | `26-rules-event-landing` | `pnpm check` |
 
+`/int:init overwrite=unchanged` อัปเกรดโดยไม่ถาม (สำหรับ Orca worker): ใช้ค่าใน `AGENTS.md` เดิม ทับเฉพาะไฟล์ที่ init ครั้งก่อนวางเอง ไม่ถูกแก้หลังจากนั้น และไม่มีบรรทัด override (ไม่ทับ `AGENTS.md` และ `DESIGN.md`) ไฟล์ที่เหลือข้ามและรายงาน diff ในข้อความเดียว ต้องมี working tree สะอาด
+
 `/int:init migrate` ย้าย repo เก่าที่ยังมี ECC หรือ ck: ทำตามข้อเสนอของ `/int:doctor` ทีละรายการพร้อมถาม ใช้ `git rm` เท่านั้น ไม่ทำบน `main` และไม่ commit
 
 ไฟล์ที่มีอยู่แล้วและต่างจากเดิมจะแสดง diff แล้วถามทีละไฟล์ ไฟล์ที่เหมือนเดิมทุกไบต์จะไม่แตะ skill นี้ไม่ commit, push หรือรัน install และไม่อ่าน `.env`
@@ -51,7 +53,7 @@ repo ที่ได้จะใช้ superpowers ตามเฟส (brainstor
 
 ## เดินตามขั้น SDLC
 
-หนึ่งขั้นเป็นหนึ่ง command คนเรียกทีละขั้น (ทุกตัวตั้ง `disable-model-invocation: true` model เรียกต่อกันเองไม่ได้) ทุกตัวตรวจเงื่อนไขก่อนเริ่มจากไฟล์ใน repo ไม่ตรงจะบอก command ที่ถูกแล้วหยุด
+หนึ่งขั้นเป็นหนึ่ง command คนเรียกทีละขั้น (worker ใน Orca เรียกผ่าน Skill tool ได้ แต่ Claude ไม่เรียกเองถ้าไม่ได้ถูกสั่ง และไม่เรียก command ถัดไปต่อเอง) ทุกตัวตรวจเงื่อนไขก่อนเริ่มจากไฟล์ใน repo ไม่ตรงจะบอก command ที่ถูกแล้วหยุด
 
 | command | ทำอะไร | skill / agent ที่ใช้ | หยุด |
 | --- | --- | --- | --- |
@@ -73,7 +75,7 @@ repo ที่ได้จะใช้ superpowers ตามเฟส (brainstor
 /int:doctor
 ```
 
-แสดงตาราง ✅ / ⚠️ / ❌ พร้อมวิธีแก้ ตรวจไฟล์บังคับ, เวอร์ชัน, ของเหลือจาก ECC และเวอร์ชันก่อน, การเปิด superpowers, `permissions.deny`, lefthook, stack rules, ช่องอนุมัติของ plan, ขนาดไฟล์ และรูปแบบบรรทัด story
+แสดงตาราง ✅ / ⚠️ / ❌ พร้อมวิธีแก้ ตรวจไฟล์บังคับ, เวอร์ชัน, ของเหลือจาก ECC และเวอร์ชันก่อน, การเปิด superpowers, `permissions.deny`, lefthook, stack rules, ช่องอนุมัติของ plan, ขนาดไฟล์ และรูปแบบบรรทัด story ข้อมูลทั้งหมดได้จาก `doctor.sh` ที่รันครั้งเดียว (อ่านอย่างเดียว) บรรทัด override `> <ชื่อโปรเจกต์>:` ใน stack rules ไม่นับเป็นการแก้ไฟล์
 
 `allowed-tools` ของ skill นี้แค่ข้ามการขอสิทธิ์ของคำสั่งอ่าน ไม่ได้จำกัดเครื่องมืออื่น การไม่แก้ไฟล์จึงบังคับด้วยคำสั่งใน skill เท่านั้น
 

@@ -1,6 +1,5 @@
 ---
-description: ให้ agent ที่อ่านอย่างเดียวเทียบ diff กับ story ใน plan แล้วต่อท้าย story ที่ขาด (ต่อท้ายได้อย่างเดียว งาน M/L)
-disable-model-invocation: true
+description: ให้ agent ที่อ่านอย่างเดียวเทียบ diff กับ story ใน plan แล้วต่อท้าย story ที่ขาด (ต่อท้ายได้อย่างเดียว งาน M/L) เรียกเมื่อผู้ใช้หรือ coordinator สั่ง /int:converge เท่านั้น
 argument-hint: "[path หรือ slug ของ plan]"
 ---
 

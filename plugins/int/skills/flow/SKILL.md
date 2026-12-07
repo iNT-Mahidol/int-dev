@@ -1,6 +1,5 @@
 ---
-description: บอกว่างานอยู่ขั้นไหนของ SDLC แบบ INT และควรเรียก command ไหนต่อ อ่านอย่างเดียว ไม่ลงมือ
-disable-model-invocation: true
+description: บอกว่างานอยู่ขั้นไหนของ SDLC แบบ INT และควรเรียก command ไหนต่อ อ่านอย่างเดียว ไม่ลงมือ เรียกเมื่อผู้ใช้หรือ coordinator สั่ง /int:flow เท่านั้น
 argument-hint: "[path หรือ slug ของ plan]"
 allowed-tools:
   - Read
