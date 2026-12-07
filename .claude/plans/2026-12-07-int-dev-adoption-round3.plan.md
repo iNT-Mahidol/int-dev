@@ -148,4 +148,4 @@ Analyze: สะอาด 2026-12-07 (ตรวจเองแบบอ่าน�
 
 ## Converge 1 (M1)
 
-- [ ] **C1 deny flag รวมใน source/10** (R7) ทดสอบแยก: รายการ deny ใน `source/10-claude-project-standard.md` มี `git push -fu*`, `-uf*`, `* -fu*`, `* -uf*` ครบ 4 และตรงกับ `templates/base/.claude/settings.json`
+- [x] **C1 deny flag รวมใน source/10** (R7) ทดสอบแยก: รายการ deny ใน `source/10-claude-project-standard.md` มี `git push -fu*`, `-uf*`, `* -fu*`, `* -uf*` ครบ 4 และตรงกับ `templates/base/.claude/settings.json`
