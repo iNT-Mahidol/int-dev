@@ -39,6 +39,8 @@ hasnt "R1 lib file not counted" "HOOK-UNWIRED .claude/hooks/lib.mjs"
 hasnt "R1 test file not counted" "HOOK-UNWIRED .claude/hooks/guard.test.mjs"
 has   "R4 addon folder without header" "ADDON-NOT-IN-HEADER supabase"
 hasnt "R5 single version: no warning" "NEWER-INSTALLED"
+has   "R10 no override: lefthook.yml required" "MISSING lefthook.yml"
+hasnt "R10 no override: no skip line" "lefthook=override"
 
 # --- case 2: hook wired, header has addon, newer copy installed, lefthook override
 jq '.hooks = {PreToolUse: [{matcher: "Bash", hooks: [{type: "command", command: "node .claude/hooks/guard.mjs"}]}]}' \
@@ -49,6 +51,9 @@ run
 hasnt "R1 wired hook not reported" "HOOK-UNWIRED"
 hasnt "R4 addon in header: no warning" "ADDON-NOT-IN-HEADER"
 has   "R5 newer copy reported" "NEWER-INSTALLED 0.12.0"
+hasnt "R10 override: lefthook.yml not required" "MISSING lefthook.yml"
+has   "R10 override: check 5 skipped" "lefthook=override"
+hasnt "R10 override: hooks not read" "pre-commit=missing"
 
 # --- case 3: blockquote that the template already has is not an old override
 f=components.md

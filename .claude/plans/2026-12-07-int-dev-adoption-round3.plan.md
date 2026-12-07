@@ -97,7 +97,7 @@ IG = INT-Gateway หัวข้อ 8 ข้อที่, sn = songnoi ข้อ
 
 ## Milestone M2: ข้อที่เจ้าของตัดสิน (ตามคำตอบ Gate 1)
 
-- [ ] **S10 lefthook ไม่บังคับ** (M) (R10) ทดสอบแยก: repo ชั่วคราวที่ AGENTS.md มีบรรทัด `> override: lefthook …` ไม่มี `lefthook.yml` → ข้อ 1 ไม่พิมพ์ `MISSING lefthook.yml`, ข้อ 5 พิมพ์ `lefthook=override`; ไม่มีบรรทัดนั้น → เหมือนเดิม Done: ตาม Q1
+- [x] **S10 lefthook ไม่บังคับ** (M) (R10) ทดสอบแยก: repo ชั่วคราวที่ AGENTS.md มีบรรทัด `> override: lefthook …` ไม่มี `lefthook.yml` → ข้อ 1 ไม่พิมพ์ `MISSING lefthook.yml`, ข้อ 5 พิมพ์ `lefthook=override`; ไม่มีบรรทัดนั้น → เหมือนเดิม Done: ตาม Q1
 - [ ] **S11 nextjs.md ไม่โหลดทุก session** (S) (R11) ทดสอบแยก: diff source/templates ว่าง, `grep -n Prisma` ใน `nextjs.md` ตาม Q2 Done: ตาม Q2
 - [ ] **S12 เทสต์ฟอร์มตามนโยบายโปรเจกต์** (S) (R12) ทดสอบแยก: diff source/templates ว่าง Done: ตาม Q3
 - [ ] **S-bump 0.12.0** (S) (R1–R12) ทดสอบแยก: `claude plugin validate --strict` ทั้งสองที่ผ่าน, diff ทุกคู่ใน CLAUDE.md ว่าง, CHANGELOG มี 0.12.0 Done: version ตรง

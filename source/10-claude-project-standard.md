@@ -211,6 +211,7 @@ pre-push:
 - ไฟล์ที่คัดจาก template (`.claude/rules/`, `.claude/agents/`, `.claude/plans/TEMPLATE.md`, `.claude/prds/TEMPLATE.md`) ไม่แก้ตรงๆ ถ้าโปรเจกต์ต้องทำต่างจากกฎข้อไหน ให้เพิ่มบรรทัด `> override: <ทำอะไรแทนและเพราะอะไร>` ใต้กฎข้อนั้น (คำว่า `override:` ตรงตัว blockquote อื่นนับเป็นการแก้ไฟล์) บรรทัดนี้ชนะกฎข้างบน `/int:doctor` เทียบไฟล์ด้วย `diff -I` ที่ข้ามบรรทัดแบบนี้ และ `/int:init` เตือนก่อนทับไฟล์ที่มีบรรทัดนี้
 - บรรทัด override ใช้เพิ่มกฎได้ด้วย เช่น ไฟล์ constitution ของโปรเจกต์ที่ analyze ต้องตรวจเพิ่ม หรือ agent ของโปรเจกต์ที่ไม่ใช่ reviewer
 - รูปแบบเก่าของ 0.10.0 (`> <ชื่อโปรเจกต์>: …`) `/int:doctor` รายงานเป็น ⚠️ ให้เปลี่ยนเป็น `> override: …`
+- โปรเจกต์ที่ไม่ใช้ lefthook เขียน `> override: lefthook <ใช้อะไรแทนและเพราะอะไร>` ใน `AGENTS.md` แล้วไม่ต้องมี `lefthook.yml` `/int:doctor` ข้ามข้อ lefthook และแสดงเหตุผล
 
 ## Corporate Identity
 

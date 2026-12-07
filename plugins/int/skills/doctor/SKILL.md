@@ -119,6 +119,8 @@ jq -n --slurpfile tpl "${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/settings.jso
 
 ### 5. lefthook
 
+`AGENTS.md` มีบรรทัด `> override: lefthook <เหตุผล>` (`doctor.sh` พิมพ์ `lefthook=override <เหตุผล>`) คือโปรเจกต์ตัดสินแล้วว่าไม่ใช้ lefthook แสดง ⏭️ พร้อมเหตุผล ไม่ตรวจ hook และข้อ 1 ไม่ขอ `lefthook.yml` ไม่มีบรรทัดนี้ให้ตรวจตามนี้
+
 รัน `git rev-parse --git-path hooks/pre-commit` และ `git rev-parse --git-path hooks/pre-push` แล้วอ่านทั้งสองไฟล์ ทั้งคู่มีคำว่า `lefthook` คือ ✅ ถ้าไฟล์ใดไม่มีหรือไม่มีคำนี้เป็น ❌ พร้อมชื่อ hook วิธีแก้: `pnpm add -D -E lefthook --allow-build=lefthook` แล้ว `pnpm pkg set scripts.prepare="lefthook install"` ถ้ามี lefthook อยู่แล้วใช้ `pnpm exec lefthook install`
 
 ### 6. stack rules

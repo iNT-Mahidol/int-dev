@@ -22,7 +22,7 @@
 | ดูภาพ | `int:screenshot-verdict` (session หลักห้ามเปิด `.png` เอง) |
 
 ## ตามขนาด
-- S: ไม่มี (lefthook พอ)
+- S: ไม่มี (lefthook พอ หรือ git hook ที่บรรทัด `> override: lefthook` ใน `AGENTS.md` ระบุ)
 - M: analyze + converge + reviewer + verifier (+ เฉพาะทางเมื่อเข้าเงื่อนไข)
 - L: Explore + analyze + converge + reviewer + เฉพาะทาง + verifier + e2e
 
