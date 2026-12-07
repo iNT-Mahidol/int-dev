@@ -1,6 +1,6 @@
 ---
 description: วางไฟล์มาตรฐาน INT ลงในโปรเจกต์ปัจจุบัน ถามก่อนทับไฟล์ที่ต่างจากเดิมทุกไฟล์ เรียกเมื่อผู้ใช้หรือ coordinator สั่ง /int:init เท่านั้น
-argument-hint: "[migrate] [stack=nextjs|wp-theme|wp-plugin|event-landing|none] [addon=supabase] [design=int|client]"
+argument-hint: "[migrate | overwrite=unchanged] [stack=nextjs|wp-theme|wp-plugin|event-landing|none] [addon=supabase] [design=int|client]"
 ---
 
 # /int:init
@@ -11,8 +11,21 @@ argument-hint: "[migrate] [stack=nextjs|wp-theme|wp-plugin|event-landing|none] [
 
 - ห้าม commit, push หรือรัน install ใดๆ
 - ห้ามอ่านหรือแก้ `.env` และไฟล์ secret
-- ห้ามทับไฟล์เงียบ ไฟล์ที่ต่างจากเดิมต้องแสดง diff และถามทีละไฟล์ ถ้าถามไม่ได้ให้ข้ามและรายงาน
+- ห้ามทับไฟล์เงียบ ไฟล์ที่ต่างจากเดิมต้องแสดง diff และถามทีละไฟล์ ถ้าถามไม่ได้ให้ข้ามและรายงาน (ยกเว้นโหมด `overwrite=unchanged` ตามหัวข้อนั้น)
 - ค่าใน Bash ไม่ข้ามระหว่าง tool call ให้จำ path ของ `ROOT` และ `STAGE` แล้วเขียนเต็มทุกครั้ง ทุก block ที่ใช้ `$STAGE` (ยกเว้น block ที่สร้าง `STAGE`) ต้องขึ้นต้นด้วยการกำหนดค่าเป็น path จริง ถ้าไม่ทราบค่าให้หยุด เพราะค่าว่างจะทำให้ path ชี้ไปที่ `/`
+
+## โหมด overwrite=unchanged (อัปเกรดโดยไม่ถาม สำหรับ Orca worker)
+
+ทำเมื่ออาร์กิวเมนต์มี `overwrite=unchanged` ใช้กับโปรเจกต์ที่เคย init แล้วเท่านั้น ไม่ถามคนเลย (ไม่ใช้ AskUserQuestion) ทำข้อ 1–7 ตามปกติ ยกเว้นที่ต่างข้างล่าง
+
+- ก่อนเริ่ม: `git status --porcelain` ต้องว่าง และ `AGENTS.md` ต้องมีบรรทัด `int-dev:`, `stack:`, `design:`, `- Check:`, `- Test:`, `- Build:` ที่ไม่ใช่ `{{...}}` ไม่ผ่านให้บอกเหตุผลแล้วหยุด
+- ข้อ 2 และ 3: ใช้ค่า `stack`, `design` และคำสั่ง Check/Test/Build จาก `AGENTS.md` (ตัดหมายเหตุในวงเล็บท้ายบรรทัดออก) ไม่ตรวจชนิดโปรเจกต์ ไม่ถาม
+- หา `BASE` = commit ล่าสุดที่เปลี่ยนบรรทัด `int-dev:` ด้วย `git log -1 --format=%H -G '^int-dev:' -- AGENTS.md` ไม่เจอให้หยุด
+- ไฟล์ `DIFF` (ยกเว้น `.claude/settings.json`) ทับด้วย `cp` เมื่อผ่านทั้งสองข้อ: `git diff --quiet BASE -- <ไฟล์>` คืน 0 (โปรเจกต์ไม่ได้แก้ไฟล์นี้หลัง init ครั้งก่อน) และไฟล์เดิมไม่มีบรรทัด override (`grep -qE '^> [^:]+:' <ไฟล์>` ไม่เจอ) ลงตารางเป็นทับ นอกนั้นไม่แตะ ลงตารางเป็น "ข้าม (โปรเจกต์แก้)" หรือ "ข้าม (มี override)"
+- `AGENTS.md` ที่ถูกข้ามจะยังเป็นเวอร์ชันเดิม ให้เขียนในสรุปว่าต้องรวมเองรวมถึงบรรทัด `int-dev:`
+- `.claude/settings.json`: รวมโดยไม่ถามเมื่อ `rc` เป็น 0 และไม่ถูกห้ามเขียน (การรวมไม่ลบของโปรเจกต์) บรรทัด `WARN` ไปอยู่ในสรุป
+- `package.json` ที่ `prepare` เป็นค่าอื่น หรือ diff เปลี่ยนบรรทัดอื่นด้วย: ข้าม
+- สรุป: ตารางข้อ 7 และ `diff -u` ของทุกไฟล์ที่ข้าม (ไฟล์ละไม่เกิน 40 บรรทัด บอกจำนวนบรรทัดทั้งหมด) ในข้อความเดียว ใน Orca ส่งผ่าน `orca orchestration send` ถึง coordinator ให้ตัดสินไฟล์ที่ข้ามครั้งเดียว
 
 ## 1. ตรวจ git repo
 
