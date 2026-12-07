@@ -69,7 +69,7 @@ INT-Flow อัปเกรดเป็น int-dev 0.9.0 ผ่าน Orca worke
 - [x] **S4 doctor.sh และ doctor ข้อ 3, 6** (M) (R4, R5, R9) ทดสอบแยก: สร้าง repo ทดลองใน scratchpad จาก `templates/base` + stack nextjs, ใส่บรรทัด override หนึ่งบรรทัดและคำว่า `finishing-a-development-branch` ใน CLAUDE.md แล้วรัน `bash plugins/int/skills/doctor/doctor.sh` ครั้งเดียว Done: ผลมีทุกหัวข้อ 1–10, override ไม่เป็น drift, ชื่อ skill ที่ห้ามถูกรายงาน, `shellcheck` ผ่าน (ถ้ามีในเครื่อง)
 - [x] **S5 รูปแบบ override ใน int.md และ init** (S) (R5) ทดสอบแยก: `grep -n 'override' plugins/int/templates/base/.claude/rules/int.md plugins/int/skills/init/SKILL.md` เจอกติกาเดียวกับที่ doctor ใช้ Done: init เตือนเมื่อการทับจะลบบรรทัด override
 - [x] **S6 กฎ RHF เมื่อโปรเจกต์ยังไม่มี dependency** (S) (R8) ทดสอบแยก: `diff -r source/21-rules-nextjs plugins/int/templates/stacks/nextjs/.claude/rules/stack` ว่าง Done: กฎบอกว่าทำอย่างไรเมื่อไม่มี `react-hook-form` ใน `package.json`
-- [ ] **S7 verify อ่านคำสั่งก่อน Gate 2 ของโปรเจกต์** (S) (R10) ทดสอบแยก: `grep -n 'Gate 2' plugins/int/skills/verify/SKILL.md plugins/int/templates/base/.claude/rules/agents.md` Done: งาน S และ verifier รันคำสั่งที่โปรเจกต์กำหนดเพิ่มจาก Check/Test/Build
+- [x] **S7 verify อ่านคำสั่งก่อน Gate 2 ของโปรเจกต์** (S) (R10) ทดสอบแยก: `grep -n 'Gate 2' plugins/int/skills/verify/SKILL.md plugins/int/templates/base/.claude/rules/agents.md` Done: งาน S และ verifier รันคำสั่งที่โปรเจกต์กำหนดเพิ่มจาก Check/Test/Build
 - [ ] **S8 version 0.10.0** (S) (R11) ทดสอบแยก: `grep -n '"version"' plugins/int/.claude-plugin/plugin.json` เป็น 0.10.0 และ CHANGELOG มีหัว 0.10.0 Done: README ตรง
 - [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
 

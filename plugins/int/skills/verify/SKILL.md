@@ -7,6 +7,8 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 อาร์กิวเมนต์: $ARGUMENTS
 
+คำสั่งตรวจ = Check, Test, Build จาก `AGENTS.md` และคำสั่งตรวจก่อน Gate 2 ที่ `AGENTS.md` กำหนดไว้ ถ้ามี (เช่น `pnpm ci:local`) ทุกตัวต้องผ่าน
+
 ## เลือก plan
 
 อาร์กิวเมนต์เป็น path หรือ slug ให้ใช้ไฟล์นั้น ไม่ใส่ให้ใช้ `.claude/plans/*.plan.md` (ไม่รวม `completed/`) ที่สถานะไม่ใช่ `done` มีหลายไฟล์ให้เลือกแบบ A/B/C อยู่บน branch งานและไม่มีไฟล์ plan ที่ถูกเพิ่มหรือแก้ใน `git log main..HEAD -- .claude/plans` = งาน S (plan เก่าที่ค้างใน repo ไม่นับ)
@@ -19,7 +21,7 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## งาน S
 
-รัน Check, Test, Build จาก `AGENTS.md` แล้วไปขั้น Gate 2 ไม่มี reviewer และ verifier
+รันคำสั่งตรวจทั้งหมดแล้วไปขั้น Gate 2 ไม่มี reviewer และ verifier
 
 ## งาน M/L
 
@@ -31,7 +33,7 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## Gate 2
 
-แสดง: ผล Check/Test/Build จริง (ยกผลรวมและสิ่งที่พัง), findings ของ reviewer และ verifier (Important ที่แก้แล้ว และ Nit ที่เหลือ), story `C<n>` ที่ converge เพิ่ม และสิ่งที่ทำต่างจาก plan ใน Orca ส่งผ่าน `orca orchestration send` ถึง coordinator
+แสดง: ผลคำสั่งตรวจจริง (ยกผลรวมและสิ่งที่พัง), findings ของ reviewer และ verifier (Important ที่แก้แล้ว และ Nit ที่เหลือ), story `C<n>` ที่ converge เพิ่ม และสิ่งที่ทำต่างจาก plan ใน Orca ส่งผ่าน `orca orchestration send` ถึง coordinator
 
 **หยุดรอเจ้าของ** ห้าม push ห้ามติ๊ก `G2-M<n>` เอง
 
