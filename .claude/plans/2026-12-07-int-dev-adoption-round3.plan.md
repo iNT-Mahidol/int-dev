@@ -93,7 +93,7 @@ IG = INT-Gateway หัวข้อ 8 ข้อที่, sn = songnoi ข้อ
 - [x] **S7 deny flag รวม** (S) (R7) ทดสอบแยก: `jq -e .` ผ่าน; `doctor.sh` ข้อ 4 ใน repo ชั่วคราวที่ใช้ settings 0.11.0 รายงาน 4 รายการใหม่เป็น missing Done: ครบ
 - [x] **S8 OLD-OVERRIDE เฉพาะบรรทัดที่เพิ่ม** (S) (R8) ทดสอบแยก: ไฟล์กฎที่ template มี `> หมายเหตุ: x` อยู่แล้ว → ไม่พิมพ์ `OLD-OVERRIDE`; เพิ่ม `> INT-Gateway: y` → พิมพ์ 1 บรรทัด Done: ทั้งสองกรณีถูก
 - [x] **S9 analyze ใช้ int.md ของ plugin ตอน version ไม่ตรง** (S) (R9) ทดสอบแยก: `grep -n 'templates/base/.claude/rules/int.md'` เจอใน analyze และ source/10; brief ใน agents.md อ่าน `int.md` "ตาม path ที่ได้" (ต่างจากแผน: brief ตายตัวไม่ใส่ path ของ plugin เพราะ skill เป็นคนเลือก path) Done: brief ตรงกันทุกที่
-- [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
+- [x] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง (ผ่าน หม่อน 2026-12-07)
 
 ## Milestone M2: ข้อที่เจ้าของตัดสิน (ตามคำตอบ Gate 1)
 
@@ -101,7 +101,7 @@ IG = INT-Gateway หัวข้อ 8 ข้อที่, sn = songnoi ข้อ
 - [x] **S11 nextjs.md ไม่โหลดทุก session** (S) (R11) ทดสอบแยก: diff source/templates ว่าง, `grep -n Prisma` ใน `nextjs.md` ตาม Q2 Done: ตาม Q2
 - [x] **S12 เทสต์ฟอร์มตามนโยบายโปรเจกต์** (S) (R12) ทดสอบแยก: diff source/templates ว่าง Done: ตาม Q3
 - [x] **S-bump 0.12.0** (S) (R1–R12) ทดสอบแยก: `claude plugin validate --strict` ทั้งสองที่ผ่าน, diff ทุกคู่ใน CLAUDE.md ว่าง, CHANGELOG มี 0.12.0 Done: version ตรง
-- [ ] **G2-M2** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
+- [x] **G2-M2** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง (ผ่าน หม่อน 2026-12-07)
 
 ## Risks
 
