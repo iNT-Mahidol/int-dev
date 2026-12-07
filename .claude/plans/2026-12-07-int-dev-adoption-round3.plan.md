@@ -145,3 +145,7 @@ Analyze: สะอาด 2026-12-07 (ตรวจเองแบบอ่าน�
 - Q2: A ย้าย Prisma ไป `data-model.md` และ Better Auth ไป `authz.md`
 - Q3: A library และที่วางเทสต์ตามโปรเจกต์ หัวข้อกำหนดแค่กรณีที่ต้องทดสอบ ตัดข้อเพิ่ม dependency โดยไม่ต้องมี ADR
 - PR ของ L: PR เดียวตอนจบ M2 (ไม่ push จนผ่าน Gate 2)
+
+## Converge 1 (M1)
+
+- [ ] **C1 deny flag รวมใน source/10** (R7) ทดสอบแยก: รายการ deny ใน `source/10-claude-project-standard.md` มี `git push -fu*`, `-uf*`, `* -fu*`, `* -uf*` ครบ 4 และตรงกับ `templates/base/.claude/settings.json`
