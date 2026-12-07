@@ -1,0 +1,35 @@
+---
+description: ลงมือทีละ story แบบ test ก่อน รันคำสั่งตรวจ commit แล้วติ๊ก story ใน plan (หลัง Gate 1 หรืองาน S)
+disable-model-invocation: true
+argument-hint: "[path หรือ slug ของ plan]"
+---
+
+# /int:build
+
+อาร์กิวเมนต์: $ARGUMENTS
+
+## เลือก plan
+
+อาร์กิวเมนต์เป็น path หรือ slug ให้ใช้ไฟล์นั้น ไม่ใส่ให้ใช้ `.claude/plans/*.plan.md` (ไม่รวม `completed/`) ที่สถานะไม่ใช่ `done` มีหลายไฟล์ให้เลือกแบบ A/B/C ไม่มี plan และอยู่บน branch งาน = งาน S
+
+## เงื่อนไขก่อนเริ่ม
+
+ทำได้เมื่อ plan เป็น `สถานะ: approved` และมี story `- [ ]` ค้าง หรือเป็นงาน S บน branch งาน นอกนั้น (เช่น `draft` ยังไม่ผ่าน Gate 1) บอก command ที่ถูกตาม "รู้ขั้นจากไฟล์" ใน `.claude/rules/int.md` แล้วหยุด ห้ามเขียนโค้ดก่อน Gate 1 ห้ามทำบน main
+
+## ทีละ story
+
+เริ่มจาก story แรกที่ยังไม่ติ๊ก (`grep -n '^\s*- \[ \]' <plan>` ข้ามบรรทัด `G2-M<n>`) ทำทีละ story ตามลำดับ ภายใน milestone ปัจจุบันเท่านั้น
+
+1. อ่าน story, R# ที่โยง และ "ทดสอบแยก:" ของ story
+2. `superpowers:test-driven-development`: เขียน test ที่ fail ก่อนตามตาราง "Test ก่อน ตามชนิดงาน" ของ stack แล้วเขียนโค้ดให้ผ่าน พังแบบไม่รู้สาเหตุใช้ `superpowers:systematic-debugging` build พัง ส่ง general-purpose ตาม `.claude/rules/agents.md`
+3. รัน Check, Test, Build จาก `AGENTS.md` ต้องผ่านทั้งหมด test fail ให้แก้โค้ด ห้ามแก้หรือลบ test ห้ามลดความเข้มของ check
+4. commit หนึ่ง story ใส่ story id ใน subject (`feat: S3 <สรุป>`) git hook ต้องผ่าน ห้าม `--no-verify`
+5. ติ๊ก story เป็น `- [x]` หลัง commit ของ story นั้น ทำต่างจาก plan ให้แก้ plan ใน commit เดียวกัน
+
+ไม่ใช้ `executing-plans`, `subagent-driven-development` หรือ `dispatching-parallel-agents` session นี้เป็นคนเขียนคนเดียว
+
+## จบ
+
+- story ของ milestone ครบ: งาน M/L → `/int:converge`
+- งาน S เสร็จ: → `/int:verify`
+- รายงาน story ที่ทำ, commit (จาก `git log --oneline` ที่รันจริง) และผล Check/Test/Build จริง
