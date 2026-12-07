@@ -8,7 +8,7 @@ Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน �
 ## เครื่องมือตามเฟส
 | เฟส | command | เครื่องมือ |
 | --- | --- | --- |
-| Requirement | `/int:intent`, `/int:clarify` | `superpowers:brainstorming` → `.claude/prds/<name>.prd.md` (L หรือกำกวม) หรือ `## Intent` ใน plan |
+| Requirement | `/int:intent`, `/int:clarify` | `superpowers:brainstorming` → `.claude/prds/<name>.prd.md` ตาม `.claude/prds/TEMPLATE.md` (L หรือกำกวม) หรือ `## Intent` ใน plan |
 | Design | `/int:plan` | ADR ใน `docs/adr/`, agent Plan, `a11y-reviewer` เมื่อมีหน้าจอใหม่ |
 | Plan | `/int:plan`, `/int:analyze` | `superpowers:writing-plans` → `.claude/plans/` ตาม `.claude/plans/TEMPLATE.md` |
 | Build | `/int:build`, `/int:converge` | `superpowers:test-driven-development`, `superpowers:systematic-debugging` |
@@ -84,7 +84,7 @@ Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน �
 - งานของลูกค้าภายนอกใช้ `DESIGN.md` ตามแบรนด์ลูกค้า
 
 ## Override กฎ
-- ไฟล์ที่คัดจาก template (`.claude/rules/`, `.claude/agents/`, `.claude/plans/TEMPLATE.md`) แก้ตรงๆ ไม่ได้ เพราะ `/int:init` รอบหน้าจะเสนอทับ ถ้าโปรเจกต์ต้องทำต่างจากกฎข้อไหน ให้เพิ่มบรรทัด `> <ชื่อโปรเจกต์>: <ทำอะไรแทนและเพราะอะไร>` ใต้กฎข้อนั้น บรรทัดนี้ชนะกฎข้างบน `/int:doctor` ไม่นับเป็นการแก้ไฟล์ และ `/int:init` ไม่ทับไฟล์ที่มีบรรทัดนี้เงียบๆ
+- ไฟล์ที่คัดจาก template (`.claude/rules/`, `.claude/agents/`, `.claude/plans/TEMPLATE.md`, `.claude/prds/TEMPLATE.md`) แก้ตรงๆ ไม่ได้ เพราะ `/int:init` รอบหน้าจะเสนอทับ ถ้าโปรเจกต์ต้องทำต่างจากกฎข้อไหน ให้เพิ่มบรรทัด `> <ชื่อโปรเจกต์>: <ทำอะไรแทนและเพราะอะไร>` ใต้กฎข้อนั้น บรรทัดนี้ชนะกฎข้างบน `/int:doctor` ไม่นับเป็นการแก้ไฟล์ และ `/int:init` ไม่ทับไฟล์ที่มีบรรทัดนี้เงียบๆ
 
 ## ผิดซ้ำสองครั้ง
 Claude ทำผิดเรื่องเดียวกันครั้งที่สอง ให้เสนอกฎหนึ่งบรรทัดในรายงานท้ายงาน แล้วเพิ่มใต้ `## Things Claude gets wrong` ใน AGENTS.md หลัง PO ตอบโอเคเท่านั้น

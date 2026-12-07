@@ -17,7 +17,7 @@ STACK=$(grep -m1 '^stack:' AGENTS.md 2>/dev/null | sed 's/^stack:[[:space:]]*//;
 command -v jq >/dev/null || echo "NO-JQ (checks 2, 3, 4, 6, 10 need jq: read the files instead)"
 
 echo "== 1 required files"
-for f in CLAUDE.md AGENTS.md lefthook.yml .claude/settings.json .claude/plans/TEMPLATE.md .claude/rules/int.md \
+for f in CLAUDE.md AGENTS.md lefthook.yml .claude/settings.json .claude/plans/TEMPLATE.md .claude/prds/TEMPLATE.md .claude/rules/int.md \
   .claude/rules/agents.md .claude/rules/ux-writing.md .claude/rules/data-design.md .claude/agents/db-reviewer.md \
   .claude/agents/a11y-reviewer.md .claude/design/DESIGN.md; do
   [ -e "$f" ] || echo "MISSING $f"
