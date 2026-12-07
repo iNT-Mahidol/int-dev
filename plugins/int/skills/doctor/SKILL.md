@@ -123,6 +123,8 @@ jq -n --slurpfile tpl "${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/settings.jso
 
 แยก `stack:` ด้วย `+` ค่าแรกคือ `STACK_DIR` ค่าที่เหลือคือ addon ชั้นที่ต้องเทียบคือ `.layers` ใน `${CLAUDE_PLUGIN_ROOT}/templates/stacks/<STACK_DIR>/stack.json` ต่อด้วย addon (เช่น `supabase`)
 
+มีโฟลเดอร์ `.claude/rules/stack/<x>/` ที่ `<x>` เป็นชั้นใน `${CLAUDE_PLUGIN_ROOT}/templates/stacks/` แต่ไม่อยู่ในชั้นที่ต้องเทียบ (`doctor.sh` พิมพ์ `ADDON-NOT-IN-HEADER <x>`) เป็น ⚠️ เพราะไฟล์ของ addon นั้นไม่ถูกเทียบเลย วิธีแก้: เพิ่ม `+<x>` ในบรรทัด `stack:` ของ `AGENTS.md`
+
 ใช้ Glob หา `${CLAUDE_PLUGIN_ROOT}/templates/stacks/<ชั้น>/.claude/rules/stack/**/*.md` ของแต่ละชั้น แล้วเทียบทุกไฟล์ที่ได้กับ path เดียวกันใต้ `.claude/rules/stack/`
 
 ```bash

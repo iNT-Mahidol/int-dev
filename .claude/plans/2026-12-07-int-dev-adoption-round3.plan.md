@@ -87,7 +87,7 @@ IG = INT-Gateway หัวข้อ 8 ข้อที่, sn = songnoi ข้อ
 - [x] **S1 doctor เตือน hook ที่ไม่ได้ต่อ** (S) (R1) ทดสอบแยก: repo ชั่วคราวมี `.claude/hooks/guard.mjs` และ settings ไม่มี `hooks` → ข้อ 4 พิมพ์ `HOOK-UNWIRED`; เพิ่ม hook ที่อ้างไฟล์แล้วไม่พิมพ์ Done: ทั้งสองกรณีถูก
 - [x] **S2 components.md ใช้เมื่อมี `src/domains/`** (S) (R2) ทดสอบแยก: `diff -r source/21-rules-nextjs …/stack` ว่าง Done: diff ว่าง
 - [x] **S3 data-design generator และ GRANT** (S) (R3) ทดสอบแยก: diff source/templates ว่าง Done: diff ว่าง
-- [ ] **S4 doctor เตือน addon ที่ไม่อยู่ในหัว** (S) (R4) ทดสอบแยก: repo ชั่วคราว `stack: nextjs` มี `.claude/rules/stack/supabase/` → `ADDON-NOT-IN-HEADER supabase`; `stack: nextjs+supabase` ไม่พิมพ์ Done: ทั้งสองกรณีถูก
+- [x] **S4 doctor เตือน addon ที่ไม่อยู่ในหัว** (S) (R4) ทดสอบแยก: repo ชั่วคราว `stack: nextjs` มี `.claude/rules/stack/supabase/` → `ADDON-NOT-IN-HEADER supabase`; `stack: nextjs+supabase` ไม่พิมพ์ Done: ทั้งสองกรณีถูก
 - [ ] **S5 doctor เตือน skill รุ่นเก่าใน session** (S) (R5) ทดสอบแยก: รัน `doctor.sh` ด้วย `PLUGIN` ชี้ cache ชั่วคราวที่มี `0.11.0/` และ `0.12.0/` → `NEWER-INSTALLED 0.12.0`; มีรุ่นเดียวไม่พิมพ์ Done: ทั้งสองกรณีถูก
 - [ ] **S6 README รับ int ครั้งแรก** (S) (R6) ทดสอบแยก: อ่าน diff ของ README มี 3 milestone, ข้อเตือน guard และ analyze Done: ครบ
 - [ ] **S7 deny flag รวม** (S) (R7) ทดสอบแยก: `jq -e .` ผ่าน; `doctor.sh` ข้อ 4 ใน repo ชั่วคราวที่ใช้ settings 0.11.0 รายงาน 4 รายการใหม่เป็น missing Done: ครบ

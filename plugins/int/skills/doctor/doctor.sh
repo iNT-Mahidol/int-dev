@@ -79,6 +79,12 @@ else
   else
     LAYERS=$(jq -r '.layers[]' "$PLUGIN/templates/stacks/$DIR/stack.json")
     [ "$STACK" != "$DIR" ] && LAYERS="$LAYERS $(echo "${STACK#*+}" | tr '+' ' ')"
+    # an addon's files live in .claude/rules/stack/<addon>/; without '+<addon>' in the header they are never compared
+    for d in .claude/rules/stack/*/; do
+      x=$(basename "$d")
+      [ -d "$PLUGIN/templates/stacks/$x" ] || continue
+      case " $(echo $LAYERS) " in *" $x "*) ;; *) echo "ADDON-NOT-IN-HEADER $x (add +$x to stack: in AGENTS.md)" ;; esac
+    done
     for L in $LAYERS; do
       base="$PLUGIN/templates/stacks/$L/.claude/rules/stack"
       [ -d "$base" ] || { echo "NO-LAYER $L"; continue; }
