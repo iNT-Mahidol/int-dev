@@ -25,6 +25,13 @@ done
 
 echo "== 2 version"
 echo "project=${VER:-none} plugin=$(jq -r .version "$PLUGIN/.claude-plugin/plugin.json")"
+# a running session keeps the skill copy it loaded; a newer version folder in the same cache means restart
+# shortcut: assumes the cache keeps one folder per version (<cache>/int/<x.y.z>), says nothing otherwise
+cur=$(basename "$PLUGIN")
+if [[ $cur =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  newest=$(ls -1 "$(dirname "$PLUGIN")" | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+  [ "$newest" != "$cur" ] && echo "NEWER-INSTALLED $newest (this session runs $cur: open a new session)"
+fi
 
 echo "== 3 leftovers"
 for d in .claude/rules/ecc .claude/ecc .claude/ck; do [ -d "$d" ] && echo "DIR $d"; done

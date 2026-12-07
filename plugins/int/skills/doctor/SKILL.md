@@ -45,6 +45,8 @@ allowed-tools:
 | ใน AGENTS.md ใหม่กว่า | ⚠️ | อัปเดต plugin ด้วย `claude plugin update int@int-dev` |
 | ไม่มี หรือยังเป็น `{{VERSION}}` | ❌ | รัน `/int:init` |
 
+`doctor.sh` พิมพ์ `NEWER-INSTALLED <v>` เมื่อ cache ของ plugin มี version ใหม่กว่าที่ session นี้โหลด เป็น ⚠️ เพราะ session ที่เปิดอยู่ใช้ skill รุ่นเก่าจนกว่าจะเปิดใหม่ วิธีแก้: ปิด session แล้วเปิดใหม่ แล้วรัน `/int:doctor` ซ้ำ
+
 ### 3. ของเหลือจาก ECC และเวอร์ชันก่อน, superpowers
 
 รันทีละคำสั่ง (ไฟล์ settings ไม่มีให้ข้ามคำสั่ง `jq` และระบุว่าดูข้อ 1)

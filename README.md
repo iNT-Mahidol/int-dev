@@ -105,7 +105,7 @@ repo ที่ได้จะใช้ superpowers ตามเฟส (brainstor
    ```
 
 4. รวมเข้า `main` แล้วติด tag ด้วย `claude plugin tag plugins/int`
-5. ผู้ใช้อัปเดตด้วย `claude plugin update int@int-dev` แล้วรัน `/int:init` ซ้ำในแต่ละโปรเจกต์ `/int:doctor` จะเตือนโปรเจกต์ที่ยังเก่า
+5. ผู้ใช้อัปเดตด้วย `claude plugin update int@int-dev` แล้วรัน `/int:init` ซ้ำในแต่ละโปรเจกต์ `/int:doctor` จะเตือนโปรเจกต์ที่ยังเก่า session ที่เปิดอยู่ก่อน update ยังใช้ skill รุ่นเดิม ให้ปิดแล้วเปิด session ใหม่ก่อนรัน `/int:init` (`/int:doctor` เตือนด้วย `NEWER-INSTALLED`)
 
    `claude plugin update` อัปเดตทีละ scope ถ้าเคยติดตั้งระดับ project ไว้หลายโปรเจกต์ ดูด้วย `claude plugin list` แล้วเข้าไปในแต่ละโปรเจกต์ รัน `claude plugin update int@int-dev --scope project` (หรือ `--scope local`) entry เก่าของโปรเจกต์ที่ไม่ใช้แล้วลบด้วย `claude plugin uninstall int@int-dev --scope project` ในโปรเจกต์นั้น
 
