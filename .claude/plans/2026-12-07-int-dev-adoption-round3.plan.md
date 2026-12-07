@@ -149,3 +149,7 @@ Analyze: สะอาด 2026-12-07 (ตรวจเองแบบอ่าน�
 ## Converge 1 (M1)
 
 - [x] **C1 deny flag รวมใน source/10** (R7) ทดสอบแยก: รายการ deny ใน `source/10-claude-project-standard.md` มี `git push -fu*`, `-uf*`, `* -fu*`, `* -uf*` ครบ 4 และตรงกับ `templates/base/.claude/settings.json`
+
+## Converge 2 (M1)
+
+- [ ] **C2 doctor.test.sh ผ่านตอนจบ M1** (R1, R4, R5, R8) ทดสอบแยก: `bash plugins/int/skills/doctor/doctor.test.sh` ไม่มี FAIL; case ของ R10 ย้ายไปเพิ่มใน S10
