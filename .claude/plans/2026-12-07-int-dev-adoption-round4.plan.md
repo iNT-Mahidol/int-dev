@@ -113,3 +113,7 @@ Analyze: สะอาด 2026-12-07 (MEDIUM/LOW 6 ข้อแก้แล้ว
 
 - Q1: **B** ย้าย 3 บรรทัดกฎ Better Auth ไป `nextjs.md`, `authz.md` เหลือส่วน `can()` (หม่อน 2026-12-07 ผ่าน coordinator)
 - Q2: **A** doctor ข้าม helper ที่ hook ที่ต่อแล้วอ้างถึง ระดับเดียว (หม่อน 2026-12-07 ผ่าน coordinator)
+
+## Converge 1 (M1)
+
+ครบ 2026-12-07
