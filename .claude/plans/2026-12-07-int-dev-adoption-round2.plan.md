@@ -94,7 +94,7 @@ sn = songnoi ข้อที่, IG = INT-Gateway หัวข้อ 8 ข้อ
 
 ## Milestone M1: ข้อที่ตัดสินเองได้
 
-- [ ] **S1 monorepo stack detection** (M) (R1) ทดสอบแยก: repo ชั่วคราวที่มี `next` ใน `apps/web/package.json` → `doctor.sh` ข้อ 10 พิมพ์ `next/supabase=true…` Done: ได้ `nextjs`
+- [x] **S1 monorepo stack detection** (M) (R1) ทดสอบแยก: repo ชั่วคราวที่มี `next` ใน `apps/web/package.json` → `doctor.sh` ข้อ 10 พิมพ์ `next/supabase=true…` Done: ได้ `nextjs`
 - [ ] **S2 paths ขึ้นต้นด้วย `**/`** (S) (R2) ทดสอบแยก: `grep -rn -A6 '^paths:'` ไม่มี glob ที่ขึ้นต้น `src/` หรือ `prisma/` + diff source/templates ตาม CLAUDE.md Done: diff ว่าง
 - [ ] **S3 บรรทัด Gate 2 ใน AGENTS.md** (S) (R3) ทดสอบแยก: `grep -n 'Gate 2:'` เจอใน template, init, verify, agents.md Done: ทุกที่อ้างบรรทัดเดียวกัน
 - [ ] **S4 doctor ข้อ 9 กับภาษาไทย** (S) (R4) ทดสอบแยก: plan ชั่วคราวมี `- [x] **ต่างจากแผน: …**` และ `- [x] S1 ชื่อ` → ข้อ 9 พิมพ์แค่บรรทัดที่สอง Done: ไม่เตือนบรรทัดไทย

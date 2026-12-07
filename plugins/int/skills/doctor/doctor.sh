@@ -107,7 +107,10 @@ for p in .claude/plans/*.plan.md; do
 done
 
 echo "== 10 stack detection"
-if [ -f package.json ]; then echo "next/supabase=$(q -r '((.dependencies // {}) + (.devDependencies // {})) | [has("next"), has("@supabase/supabase-js")] | @tsv' package.json)"; fi
+# monorepo: apps/* and packages/* too (shortcut: other workspace layouts not scanned, add when one appears)
+for pj in package.json apps/*/package.json packages/*/package.json; do
+  [ -f "$pj" ] && echo "next/supabase=$(q -r '((.dependencies // {}) + (.devDependencies // {})) | [has("next"), has("@supabase/supabase-js")] | @tsv' "$pj") $pj"
+done
 grep -lE '^[[:space:]*#/]*Theme Name:' style.css 2>/dev/null | sed 's/^/wp-theme /'
 grep -lE '^[[:space:]*#/]*Plugin Name:' ./*.php 2>/dev/null | sed 's/^/wp-plugin /'
 ls astro.config.* 2>/dev/null | sed 's/^/event-landing /'

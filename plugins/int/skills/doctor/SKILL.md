@@ -161,7 +161,7 @@ diff -u -I '^> [^:][^:]*:' "${CLAUDE_PLUGIN_ROOT}/templates/stacks/<ชั้น
 รันทีละคำสั่ง คำสั่งที่ไม่เจอไฟล์ถือว่าไม่ตรง
 
 ```bash
-jq -r '((.dependencies // {}) + (.devDependencies // {})) | [has("next"), has("@supabase/supabase-js")] | @tsv' package.json
+for pj in package.json apps/*/package.json packages/*/package.json; do [ -f "$pj" ] && echo "$(jq -r '((.dependencies // {}) + (.devDependencies // {})) | [has("next"), has("@supabase/supabase-js")] | @tsv' "$pj") $pj"; done
 grep -lE '^[[:space:]*#/]*Theme Name:' style.css
 grep -lE '^[[:space:]*#/]*Plugin Name:' *.php
 ls astro.config.*
@@ -169,7 +169,7 @@ ls astro.config.*
 
 | ผลที่ได้ | stack |
 | --- | --- |
-| `jq` ช่องแรกเป็น `true` (มี `next`) | `nextjs` ถ้าช่องที่สองเป็น `true` ด้วยคือ `nextjs+supabase` |
+| `jq` ช่องแรกเป็น `true` (มี `next`) ในไฟล์ใดไฟล์หนึ่ง (root, `apps/*`, `packages/*` ของ monorepo) | `nextjs` ถ้าช่องที่สองเป็น `true` ด้วยคือ `nextjs+supabase` |
 | `grep` พิมพ์ `style.css` | `wp-theme` |
 | `grep` พิมพ์ชื่อไฟล์ `.php` | `wp-plugin` |
 | `ls` พบ `astro.config.*` | `event-landing` |
