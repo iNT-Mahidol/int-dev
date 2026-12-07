@@ -15,7 +15,7 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 - เจ้าของบอกว่าผ่าน Gate 2 แล้ว ในแชทหรือผ่าน coordinator ไม่แน่ใจให้ถาม ห้ามเดา
 - อยู่บน branch งาน ไม่ใช่ main
-- ถ้า PR ของ branch นี้ merge แล้ว (`gh pr view --json state` ได้ `MERGED`): ยังมี milestone ค้าง → แตก branch ใหม่จาก main ล่าสุด (`git switch main`, `git pull --ff-only`, `git switch -c <branch>-m<n>`) แล้วบอกให้ไป `/int:build` ไม่มี milestone ค้าง → ข้ามไปหัวข้อ "หลัง merge"
+- ถ้า PR ของ branch นี้ merge แล้ว (`gh pr view --json state` ได้ `MERGED`): ยังมี milestone ค้าง → แตก branch ใหม่จาก `<base>` ล่าสุด (`git switch <base>`, `git pull --ff-only`, `git switch -c <branch>-m<n>`) แล้วบอกให้ไป `/int:build` ไม่มี milestone ค้าง → ข้ามไปหัวข้อ "หลัง merge"
 
 ## เปิด PR
 
