@@ -1,10 +1,10 @@
 ---
 paths:
-  - "prisma/**"
+  - "**/prisma/**"
   - "**/migrations/**"
   - "**/*.sql"
   - "**/*schema*.php"
-  - "docs/adr/**"
+  - "**/docs/adr/**"
 ---
 # การออกแบบตารางและฐานข้อมูล
 

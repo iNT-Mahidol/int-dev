@@ -1,8 +1,8 @@
 ---
 paths:
-  - "src/lib/auth/**"
-  - "src/**/accounts/**"
-  - "supabase/migrations/**"
+  - "**/src/lib/auth/**"
+  - "**/src/**/accounts/**"
+  - "**/supabase/migrations/**"
 ---
 # RBAC (permissions and roles)
 

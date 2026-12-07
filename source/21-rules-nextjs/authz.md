@@ -1,8 +1,8 @@
 ---
 paths:
-  - "src/domains/**/application/**"
-  - "src/domains/identity/**"
-  - "src/app/(admin)/**"
+  - "**/src/domains/**/application/**"
+  - "**/src/domains/identity/**"
+  - "**/src/app/(admin)/**"
 ---
 # Authorization (ที่มา: Profile: Next.js → Authorization (RBAC))
 

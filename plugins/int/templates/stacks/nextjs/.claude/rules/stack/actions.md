@@ -1,6 +1,6 @@
 ---
 paths:
-  - "src/domains/**/application/**"
+  - "**/src/domains/**/application/**"
 ---
 # Use-case, Action, Result, Validation (ที่มา: Profile: Next.js)
 

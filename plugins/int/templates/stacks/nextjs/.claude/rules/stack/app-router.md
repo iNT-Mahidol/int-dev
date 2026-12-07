@@ -1,6 +1,6 @@
 ---
 paths:
-  - "src/app/**"
+  - "**/src/app/**"
 ---
 # App Router (ที่มา: Profile: Next.js → โครงสร้างโฟลเดอร์)
 

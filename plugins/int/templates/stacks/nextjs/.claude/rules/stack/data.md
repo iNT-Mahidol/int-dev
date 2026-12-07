@@ -1,8 +1,8 @@
 ---
 paths:
-  - "src/domains/**/infrastructure/**"
-  - "src/composition/queries/**"
-  - "prisma/**"
+  - "**/src/domains/**/infrastructure/**"
+  - "**/src/composition/queries/**"
+  - "**/prisma/**"
 ---
 # Data และ Prisma (ที่มา: Profile: Next.js → Prisma relation, Single write gateway, Result และ error)
 

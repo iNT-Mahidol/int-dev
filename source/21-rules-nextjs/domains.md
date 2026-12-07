@@ -1,8 +1,8 @@
 ---
 paths:
-  - "src/domains/**"
-  - "src/composition/**"
-  - "src/shared/**"
+  - "**/src/domains/**"
+  - "**/src/composition/**"
+  - "**/src/shared/**"
 ---
 # Domains (ที่มา: Profile: Next.js → กฎกำกับสถาปัตยกรรม)
 

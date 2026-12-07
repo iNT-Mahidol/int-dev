@@ -1,8 +1,8 @@
 ---
 paths:
-  - "src/**/*.test.ts"
-  - "src/**/*.test.tsx"
-  - "src/test-utils/**"
+  - "**/src/**/*.test.ts"
+  - "**/src/**/*.test.tsx"
+  - "**/src/test-utils/**"
 ---
 # Testing (ที่มา: Profile: Next.js → Testing)
 

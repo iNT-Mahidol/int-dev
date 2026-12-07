@@ -1,8 +1,8 @@
 ---
 paths:
-  - "prisma/**"
-  - "src/domains/**/infrastructure/**"
-  - "src/composition/queries/**"
+  - "**/prisma/**"
+  - "**/src/domains/**/infrastructure/**"
+  - "**/src/composition/queries/**"
 ---
 # การออกแบบตารางใน Prisma
 
