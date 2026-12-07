@@ -1,6 +1,6 @@
 # int-dev: หนึ่งขั้น SDLC ต่อหนึ่ง slash command (/int:intent … /int:pr)
 
-สถานะ: draft · ขนาด: L · อนุมัติโดย: <PO> <วันที่> · ผู้ขอยืนยัน: หม่อน · Task: Orca task_a1f5f87fd351, task_ee87d96c6359
+สถานะ: approved · ขนาด: L · อนุมัติโดย: หม่อน 2026-12-07 · ผู้ขอยืนยัน: หม่อน · Task: Orca task_a1f5f87fd351, task_ee87d96c6359, task_1f1c6097b361
 
 ขนาด L (เดิม M): ยังเป็นโดเมนเดียวคือข้อความมาตรฐาน แต่เปลี่ยนกระบวนการของทุก INT repo และมี skill ใหม่ 8–9 ตัว, plan template ที่ init ต้องวาง และต้องแก้ `int.md`, `agents.md`, `source/10` และ doctor แบ่ง 3 milestone review ทุก milestone effort ของ session: high (งาน plan/process ตาม `agents.md`)
 
@@ -189,6 +189,6 @@
 - B: ถามทุกอย่างที่ clarify Gate 1 อนุมัติหรือไม่อย่างเดียว (หม่อนตอบรอบเดียว แต่คำถาม design ที่เพิ่งเห็นไม่มีที่ถาม)
 - C: clarify เฉพาะงาน L งาน M ถามทั้งหมดที่ Gate 1 เหมือนเดิม
 
-### คำตอบ Gate 1
+### คำตอบ Gate 1 (หม่อน ผ่าน coordinator, 7 Dec 2026, task_1f1c6097b361)
 
-(รอหม่อน)
+Q1–Q9 = A ทุกข้อ (ตามที่แนะนำ)
