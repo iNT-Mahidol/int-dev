@@ -104,7 +104,9 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 - Clarify (M/L): ก่อนเขียน plan ถาม Product Owner ไม่เกิน 5 ข้อ เรื่อง scope, requirement และ data model เรียงผลกระทบมากก่อน ตามรูปแบบการถามใน `rules/int.md` ไม่มีจุดกำกวมก็ไม่ต้องถาม (เขียน "ไม่มี" ใต้ `## Clarify`) เขียนคำตอบลงหัวข้อที่เกี่ยวและบันทึกใต้ `## Clarify`
 - requirement กำกวมหรือเสี่ยงสูง (เงิน ข้อมูลส่วนบุคคล migration) ซักให้ชัดก่อนเขียน plan
 - plan ใช้โครงตาม `.claude/plans/TEMPLATE.md` ทุกหัวข้อ หัวข้อที่ไม่เกี่ยวเขียน "ไม่มี" ห้ามลบ
+- ไม่แน่ใจเรื่องไหนใน PRD หรือ plan ให้ใส่ป้าย `[NEEDS CLARIFICATION: <คำถาม>]` ตรงจุดนั้นแทนการเดา `/int:clarify` ตั้งคำถามจากป้ายก่อน แล้วลบป้ายเมื่อได้คำตอบ ป้ายที่ค้างตอน analyze เป็น HIGH
 - Constitution check: `rules/int.md` คือ constitution ไม่มีไฟล์แยก plan ใส่หนึ่งบรรทัดต่อกฎที่เกี่ยวกับงาน ✅ หรือ ❌ พร้อมเหตุผล กฎที่นับคือทุกบรรทัดในหัวข้อ Gate, ขนาดงาน, Plan, คนเขียนทีละคน, ข้อตรวจตอน review, Corporate Identity และ ห้าม ❌ ต้องแก้หรือมีเหตุผลใน plan
+- Complexity Tracking (อยู่ใน Constitution check ไม่ใช่ขั้นใหม่): checklist ก่อนออกแบบ 3 ข้อ ไม่เพิ่ม abstraction, layer หรือ dependency ที่ไม่จำเป็น · ไม่เพิ่มตารางเกินจำเป็นตาม `.claude/rules/data-design.md` · ทดสอบแบบ integration ก่อน ข้อที่ไม่ผ่านเขียนในตาราง Complexity Tracking: ข้อ, เหตุผล, ทางที่ง่ายกว่าและเหตุที่ไม่เลือก
 - ผลกระทบต่อ data model: มีทุก plan ไม่มีให้เขียน "ไม่มี" งานที่เพิ่มหรือแก้ตารางเขียนตาม `.claude/rules/data-design.md` (หรือ ADR เมื่อเป็นการตัดสินใจเชิงโครงสร้าง) ก่อนเขียน migration
 - ทุก requirement มีรหัส R1, R2, … ทุก story ระบุ R# ที่ครอบ และวิธีทดสอบแยก (คำสั่งหรือ test ที่รันได้โดยไม่ต้องรอ story อื่น) ทุก R# มี story
 - PRD ที่ `.claude/prds/<name>.prd.md` เฉพาะงาน L หรือ requirement กำกวม งาน M เขียน `## Intent` ใน plan
@@ -443,7 +445,7 @@ design: <design>
 - agent ที่เขียนเองมีให้น้อยที่สุด: `db-reviewer`, `a11y-reviewer` (ใน `.claude/agents/` ของ repo) และ `int:screenshot-verdict` (มากับ plugin เปิดภาพแทน session หลัก) นอกนั้นใช้ `/code-review`, `/security-review` และ agent ที่มากับ Claude Code (Explore, Plan, general-purpose)
 - session หลักไม่เปิดไฟล์ภาพ (`.png`) เอง เพราะภาพค้างอยู่ใน context จนจบ session
 - brief ตายตัว (ส่งพร้อม path ของ plan ทุกครั้ง ผลไม่เกิน 10 ข้อ ห้ามแก้ไฟล์):
-  - analyze (agent Plan): อ่าน prd (ถ้ามี), plan และ `rules/int.md` ตรวจว่าทุก R# มี story, ทุก story โยง R# และมีวิธีทดสอบแยก, constitution check ครบและ ❌ มีเหตุผล, มีหัวข้อผลกระทบต่อ data model, ไม่มีงานนอก Intent ตอบเป็นตาราง ID, ระดับ, ตำแหน่ง, สรุป, วิธีแก้ ระดับ CRITICAL = ขัดกฎ `rules/int.md` หรือ R# ไม่มี story, HIGH = story ไม่มีวิธีทดสอบหรือขัดกับ prd/Intent, MEDIUM/LOW = ที่เหลือ
+  - analyze (agent Plan): อ่าน prd (ถ้ามี), plan และ `rules/int.md` ตรวจว่าทุก R# มี story, ทุก story โยง R# และมีวิธีทดสอบแยก, constitution check ครบและ ❌ มีเหตุผล, checklist ก่อนออกแบบข้อที่ไม่ผ่านมีแถวใน Complexity Tracking, ไม่มีป้าย `[NEEDS CLARIFICATION: …]` ค้าง, มีหัวข้อผลกระทบต่อ data model, ไม่มีงานนอก Intent ตอบเป็นตาราง ID, ระดับ, ตำแหน่ง, สรุป, วิธีแก้ ระดับ CRITICAL = ขัดกฎ `rules/int.md` หรือ R# ไม่มี story, HIGH = story ไม่มีวิธีทดสอบ, ขัดกับ prd/Intent, ป้าย NEEDS CLARIFICATION ค้าง หรือข้อที่ไม่ผ่านไม่มีเหตุผลใน Complexity Tracking, MEDIUM/LOW = ที่เหลือ
   - converge (agent Plan): เทียบ `git diff main...HEAD` กับ story และ R# ของ milestone ใน plan เสนอ story ที่ขาดเป็น `C<n> <ชื่อ> (R#) ทดสอบแยก: ...` หรือตอบว่าครบ
   - verifier (general-purpose ใน context ใหม่): อ่าน plan ส่วนของ milestone นี้และ `git diff main...HEAD` รัน Check, Test, Build ยกผลจริง ตรวจ Requirements ทีละข้อพร้อม file:line
 - reviewer เฉพาะ stack (เช่น wp-reviewer) เป็นของแต่ละ repo อยู่ใน `.claude/agents/` และประกาศใน `rules/agents.md` ของ repo นั้น ห้ามเรียก subagent ที่ไม่อยู่ใน `rules/agents.md`

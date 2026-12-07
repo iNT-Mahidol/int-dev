@@ -19,6 +19,8 @@
 หม่อนตอบผ่าน coordinator (task_ee87d96c6359, 7 Dec 2026):
 - รับ 5 แนวคิด (constitution check, analyze, converge, โครง plan ตายตัว + template จริง, clarify ≤ 5 ข้อ) ขนาดแต่ละขั้นเบาตาม S/M/L งาน S ข้าม analyze และ converge
 - หนึ่งขั้นหนึ่ง slash command ที่ประกอบจาก skill ที่มีอยู่ ถ้าต้องเป็น skill ที่ตั้ง `disable-model-invocation` (แบบ songnoi) ก็ได้ ให้ระบุในข้อตัดสิน
+- เพิ่มจาก github/spec-kit ตามที่หม่อนอนุมัติ (ผ่าน coordinator, 7 Dec 2026, ระหว่าง M2): ป้าย `[NEEDS CLARIFICATION: …]` ใน PRD และ plan แทนการเดา (`/int:clarify` ตั้งคำถามจากป้าย, `/int:analyze` เจอป้ายค้าง = HIGH ยังขอ Gate 1 ไม่ได้) และ Complexity Tracking ใน template รวมกับ Constitution check ไม่เป็นขั้นใหม่ (R11, R12, story S4b)
+
 คำถามที่ยังเปิดอยู่ท้ายไฟล์ (Q1–Q9)
 
 ## Constitution check (`int.md`)
@@ -116,6 +118,8 @@
 | R8 | `templates/base/AGENTS.md` Workflow, `README.md`, plugin.json `description` | ลำดับ command หนึ่งบรรทัด |
 | R9 | `plugin.json`, `CHANGELOG.md` | 0.9.0 + entry |
 | R10 | ตาม Q4 | ถ้า Q4=B: ลบ `disable-model-invocation` ของ doctor |
+| R11 | `source/10`, `int.md`, `agents.md` (brief analyze), skill intent/clarify/plan/analyze | ป้าย `[NEEDS CLARIFICATION: <คำถาม>]` ใน PRD และ plan เมื่อไม่แน่ใจ แทนการเดา clarify ใช้ป้ายเป็นตัวตั้งคำถามแล้วลบป้ายเมื่อได้คำตอบ analyze เจอป้ายค้าง = HIGH |
+| R12 | `source/12-plan-template.md` (+ TEMPLATE.md), `source/10`, `int.md`, `agents.md` (brief analyze) | checklist ก่อนออกแบบในหัวข้อ Constitution check (ไม่เพิ่ม abstraction/layer/dependency ที่ไม่จำเป็น, ไม่เพิ่มตารางเกินจำเป็นตาม `data-design.md`, ทดสอบแบบ integration ก่อน) ข้อที่ไม่ผ่านเขียนเหตุผลในตาราง Complexity Tracking ใต้ Constitution check |
 
 ## Milestone M1: มาตรฐานและ template
 
@@ -127,6 +131,7 @@
 
 - [ ] **S3 intent + clarify** (M) (R1, R10) ทดสอบแยก: validate `--strict` ผ่าน, ใน repo ทดลองใน scratch งาน S ได้ขนาด S และชี้ไป `/int:build`, งาน M ได้ร่าง plan ที่มีแค่หัว + Intent และ clarify ถามไม่เกิน 5 ข้อ Done: เงื่อนไขก่อนเริ่มตรงตาราง
 - [ ] **S4 plan + analyze** (M) (R1) ทดสอบแยก: plan ที่ได้มีทุกหัวข้อของ `TEMPLATE.md`, plan ทดลองที่ R# ไม่มี story ถูก analyze ให้ CRITICAL และไม่ขอ Gate 1 Done: analyze หยุดที่ Gate 1 เมื่อสะอาด
+- [ ] **S4b Spec Kit: NEEDS CLARIFICATION + Complexity Tracking** (S) (R11, R12) ทดสอบแยก: `grep -n "NEEDS CLARIFICATION"` เจอใน `source/10`, `int.md`, `agents.md`, skill clarify/plan/analyze และ `grep -n "Complexity Tracking"` เจอใน `source/12-plan-template.md` และ TEMPLATE.md, diff ใน CLAUDE.md ว่าง Done: brief analyze ระบุป้ายค้าง = HIGH
 - [ ] **G2-M2** Gate 2: `/code-review` + verifier แก้ Important หม่อนผ่านแล้วไป M3 (ยังไม่ push)
 
 ## Milestone M3: command หลัง Gate 1 + flow
