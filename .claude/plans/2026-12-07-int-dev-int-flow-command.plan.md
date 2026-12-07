@@ -118,7 +118,7 @@
 
 ## Milestone M1: มาตรฐานและ template
 
-- [ ] **S1 source/** (M) (R2, R3, R4, R5) ทดสอบแยก: `grep -n "G2-M\|/int:analyze\|ไม่เกิน 5" source/10-claude-project-standard.md` เจอทั้งสาม, `source/12-plan-template.md` มีครบทุกหัวข้อในรายการ Done: ข้อความผ่าน Q2, Q3, Q5, Q7, Q8, Q9
+- [x] **S1 source/** (M) (R2, R3, R4, R5) ทดสอบแยก: `grep -n "G2-M\|/int:analyze\|ไม่เกิน 5" source/10-claude-project-standard.md` เจอทั้งสาม, `source/12-plan-template.md` มีครบทุกหัวข้อในรายการ Done: ข้อความผ่าน Q2, Q3, Q5, Q7, Q8, Q9
 - [ ] **S2 templates** (S) (R2, R3, R4, R5) ทดสอบแยก: diff ใน CLAUDE.md ว่างรวมบรรทัดใหม่ของ template, `int.md`/`agents.md` ตรงกับ `source/10` Done: doctor ข้อ 1 มี `.claude/plans/TEMPLATE.md`
 - [ ] **G2-M1** Gate 2: `/code-review` ใน context ใหม่บน `git diff main...HEAD` + verifier แก้ Important หม่อนผ่านแล้วไป M2 (ยังไม่ push)
 

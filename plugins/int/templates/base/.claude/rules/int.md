@@ -6,22 +6,28 @@
 Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน ห้ามแก้ test ให้ผ่าน) → Review (`/code-review` แก้ Important) → Verify (verifier รัน Check, Test, Build ยกผลจริงมา) → Commit (ทีละ story มี story id ใน subject)
 
 ## เครื่องมือตามเฟส
-| เฟส | เครื่องมือ |
-| --- | --- |
-| Requirement | `superpowers:brainstorming` → `.claude/prds/<name>.prd.md` |
-| Design | ADR ใน `docs/adr/`, `a11y-reviewer` เมื่อมีหน้าจอใหม่ |
-| Plan | `superpowers:writing-plans` → `.claude/plans/` หัวไฟล์ตามหัวข้อ Plan |
-| Build | `superpowers:test-driven-development`, `superpowers:systematic-debugging` |
-| Review, Verify | `/code-review`, `/security-review`, `db-reviewer`, `superpowers:verification-before-completion` + verifier ตาม `.claude/rules/agents.md` |
-| Deploy | `superpowers:finishing-a-development-branch` เปิด PR คนเป็นผู้ merge |
+| เฟส | command | เครื่องมือ |
+| --- | --- | --- |
+| Requirement | `/int:intent`, `/int:clarify` | `superpowers:brainstorming` → `.claude/prds/<name>.prd.md` (L หรือกำกวม) หรือ `## Intent` ใน plan |
+| Design | `/int:plan` | ADR ใน `docs/adr/`, agent Plan, `a11y-reviewer` เมื่อมีหน้าจอใหม่ |
+| Plan | `/int:plan`, `/int:analyze` | `superpowers:writing-plans` → `.claude/plans/` ตาม `.claude/plans/TEMPLATE.md` |
+| Build | `/int:build`, `/int:converge` | `superpowers:test-driven-development`, `superpowers:systematic-debugging` |
+| Review, Verify | `/int:verify` | `/code-review`, `/security-review`, `db-reviewer`, `a11y-reviewer`, `superpowers:verification-before-completion` + verifier ตาม `.claude/rules/agents.md` |
+| Deploy | `/int:pr` | `git push -u` branch งาน + `gh pr create` คนเป็นผู้ merge |
 
 - ตามขนาด: S ไม่ใช้ `brainstorming` และ `writing-plans`, M plan ในแชทได้ ใช้ `writing-plans` เมื่อเขียนเป็นไฟล์, `brainstorming` เมื่อ requirement กำกวมหรือต้องมี PRD
 - skill ของ superpowers บันทึกไฟล์ที่ที่เก็บข้างบน ห้ามใช้ `docs/superpowers/`
-- ไม่ใช้ `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents`, `requesting-code-review`
+- ไม่ใช้ `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents`, `requesting-code-review`, `finishing-a-development-branch`, `executing-plans`
+
+## Slash command ตามขั้น
+คนเรียกทีละขั้น ทุกตัวตรวจเงื่อนไขก่อนเริ่มจากไฟล์ ไม่ผ่านให้บอก command ที่ควรเรียกแทนแล้วหยุด `/int:flow` บอกขั้นปัจจุบันแบบอ่านอย่างเดียว
+- S: `/int:intent` → `/int:build` → `/int:verify` (แค่ Check, Test, Build) → Gate 2 → `/int:pr`
+- M/L: `/int:intent` → `/int:clarify` → `/int:plan` → `/int:analyze` → Gate 1 → `/int:build` → `/int:converge` → `/int:verify` → Gate 2 → `/int:pr` (L: build ถึง pr ทุก milestone)
+- รู้ขั้นจากไฟล์ (ข้อแรกที่ตรง): ไม่มี plan → intent · มีแค่ Intent → clarify · มี Clarify ไม่มี Requirements → plan · `draft` → analyze · `approved` + story ค้าง → build · story ของ milestone ครบ ยังไม่มี `## Converge` ที่เขียนว่า `ครบ` → converge · `G2-M<n>` ไม่ติ๊ก → verify แล้วรอ Gate 2 → pr · PR merged → done
 
 ## Gate
-- Gate 1: Product Owner (PO) อนุมัติ plan ไม่มีโค้ดก่อน Gate 1 (ยกเว้นงาน S)
-- Gate 2: PO อ่าน findings ของ reviewer และผลรันจริง ไม่ใช่คำสรุป
+- Gate 1: Product Owner (PO) อนุมัติ plan ไม่มีโค้ดก่อน Gate 1 (ยกเว้นงาน S) งาน M/L ขอ Gate 1 ได้เมื่อ analyze ไม่มี CRITICAL หรือ HIGH PO ตอบแล้ว Claude แก้หัวเป็น `approved` ใส่ `อนุมัติโดย: <ชื่อ> <วันที่>` และบันทึกคำตอบใน plan
+- Gate 2: PO อ่าน findings ของ reviewer และผลรันจริง ไม่ใช่คำสรุป ผ่านแล้วติ๊ก `- [ ] **G2-M<n>**` ท้าย milestone
 - Merge: เข้า main เมื่อ PO พูดว่า "merge" เท่านั้น
 - Production: Agent เตรียม release ได้ คนอนุมัติและกดเอง ถ้า PO เป็นผู้พัฒนาด้วย ต้องมีผู้อนุมัติอีกคน
 - Requirements เปลี่ยนหลัง Gate 1 ให้แก้ plan แล้วขอ Gate 1 ใหม่ ทำต่างจาก plan ให้แก้ plan ใน commit เดียวกัน
@@ -36,13 +42,18 @@ Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน �
 | L | ข้ามโดเมน, migration, auth, หน้าจอใหม่ | ไฟล์ แบ่ง milestone + Gate 1 | ครั้งเดียวต่อ milestone, 1 milestone = 1 session |
 
 ## Plan
-- ที่เก็บ: `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` 1 change = 1 ไฟล์
+- ที่เก็บ: `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` 1 change = 1 ไฟล์ โครงตาม `.claude/plans/TEMPLATE.md` ทุกหัวข้อ ไม่เกี่ยวให้เขียน "ไม่มี"
+- Clarify (M/L): ก่อนเขียน plan ถามไม่เกิน 5 ข้อ เรื่อง scope, requirement, data model บันทึกใต้ `## Clarify`
+- Constitution check: ไฟล์นี้คือ constitution หนึ่งบรรทัดต่อกฎที่เกี่ยวกับงาน ✅/❌ + เหตุผล กฎที่นับคือทุกบรรทัดในหัวข้อ Gate, ขนาดงาน, Plan, คนเขียนทีละคน, ข้อตรวจตอน review, Corporate Identity, ห้าม ❌ ต้องแก้หรือมีเหตุผล
+- ทุก requirement มีรหัส R1… ทุก story ระบุ R# และวิธีทดสอบแยก ทุก R# มี story PRD เฉพาะงาน L หรือกำกวม งาน M ใช้ `## Intent`
 - บรรทัดหัว (ขึ้นต้นด้วย `สถานะ:` ตรงตัว ห้ามใช้แบบอื่นเช่น `**Status**:` เพราะ `/int:doctor` อ่านบรรทัดนี้): `สถานะ: draft | approved | done · ขนาด: S | M | L · อนุมัติโดย: <PO> <วันที่> · ผู้ขอยืนยัน: <ชื่อ> · Task: <ลิงก์>`
-- งานที่เพิ่มหรือแก้ตาราง: มีหัวข้อ "Data model" ตาม `.claude/rules/data-design.md` (หรือ ADR เมื่อเป็นการตัดสินใจเชิงโครงสร้าง) ก่อนเขียน migration
-- บรรทัด story: `- [ ] **S1 <ชื่อ>**` ติ๊กเป็น `- [x]` หลัง commit ของ story ไม่ติ๊กก่อน ไม่รวมติ๊กตอนจบ
+- ผลกระทบต่อ data model: มีทุก plan ไม่มีให้เขียน "ไม่มี" งานที่เพิ่มหรือแก้ตารางเขียนตาม `.claude/rules/data-design.md` (หรือ ADR เมื่อเป็นการตัดสินใจเชิงโครงสร้าง) ก่อนเขียน migration
+- บรรทัด story: `- [ ] **S1 <ชื่อ>** (R1) ทดสอบแยก: <...>` ติ๊กเป็น `- [x]` หลัง commit ของ story ไม่ติ๊กก่อน ไม่รวมติ๊กตอนจบ ท้ายทุก milestone มี `- [ ] **G2-M<n>** Gate 2`
+- Converge: story ที่ขาดต่อท้ายใต้ `## Converge <n> (M<k>)` เป็น `- [ ] **C<n> …** (R#)` (ครบให้เขียน `ครบ <วันที่>`) ห้ามแก้บรรทัดเดิม story ที่โยง R# เดิมทำต่อได้ ต้องมี R# ใหม่ให้ขอ Gate 1 ใหม่
 - plan เกิน 40 KB: ย้ายเนื้อ story ที่เสร็จไป `.claude/plans/completed/<plan>-history.md` เหลือ `- [x] **<ID> <ชื่อ>** → history`
 
-## รูปแบบการถาม (Gate 1)
+## รูปแบบการถาม (Clarify, Gate 1)
+- Clarify ถาม scope, requirement, data model ก่อนเขียน plan Gate 1 ถามเฉพาะ design ที่เกิดตอนเขียน plan ไม่มีก็ขออนุมัติอย่างเดียว
 - ข้อเท็จจริงเป็นหน้าที่ของ AI ต้องเปิดไฟล์หรือรันคำสั่งก่อนถาม
 - ถามคนเฉพาะ design, scope, data model และ content ส่วน tooling, ชื่อ class, ค่า default ให้ AI ตัดสินเองและบอกในบรรทัดเดียว
 - ทุกข้อมีคำตอบที่แนะนำพร้อมเหตุผลสั้น ผลที่ตามมาเป็นภาษาคน และทางเลือก A/B/C ห้ามถามปลายเปิดเชิงเทคนิค
