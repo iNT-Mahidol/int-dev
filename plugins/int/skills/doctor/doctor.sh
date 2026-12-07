@@ -63,10 +63,17 @@ if have_settings; then
   echo "legacy-env-glob=$(q -c '[.permissions.deny // [] | .[] | select(test("\\.env\\.\\*\\)$"))]' "$S")"
   # hook files no settings command names (init 0.2.0 dropped a project's hooks key); match by file name
   cmds=$(cat "$S" .claude/settings.local.json 2>/dev/null | jq -r '.hooks // {} | .. | .command? // empty' 2>/dev/null)
+  wired=(); unwired=()
   for h in .claude/hooks/*; do
     [ -f "$h" ] || continue
     case ${h##*/} in lib*|*.test.*) continue ;; esac
-    printf '%s\n' "$cmds" | grep -qF "${h##*/}" || echo "HOOK-UNWIRED $h"
+    if printf '%s\n' "$cmds" | grep -qF "${h##*/}"; then wired+=("$h"); else unwired+=("$h"); fi
+  done
+  # a helper a wired hook imports ('./util', './util.mjs') is not unwired; one level only
+  for h in ${unwired[@]+"${unwired[@]}"}; do  # bash 3.2 + set -u: empty array is unbound
+    n=${h##*/}; n=${n%.*}
+    [ ${#wired[@]} -gt 0 ] && grep -qF -- "/$n" "${wired[@]}" && continue
+    echo "HOOK-UNWIRED $h"
   done
 else
   echo "settings=missing (see check 1)"

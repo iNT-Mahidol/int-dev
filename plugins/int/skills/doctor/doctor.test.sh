@@ -72,4 +72,15 @@ echo '> INT-Gateway: ใช้ feature folder' >> ".claude/rules/stack/$f"
 run
 has   "R8 added '> X:' line counted" "OLD-OVERRIDE .claude/rules/stack/$f (1 lines"
 
+# --- case 4: helper a wired hook imports is not unwired (one level only)
+printf "import { x } from './util.mjs'\n" > .claude/hooks/guard.mjs
+printf "import { y } from './deep'\n" > .claude/hooks/util.mjs
+echo 'x' > .claude/hooks/deep.mjs
+echo 'x' > .claude/hooks/orphan.mjs
+run
+hasnt "R3 helper imported by wired hook skipped" "HOOK-UNWIRED .claude/hooks/util.mjs"
+has   "R3 helper of a helper still reported" "HOOK-UNWIRED .claude/hooks/deep.mjs"
+has   "R3 unreferenced file still reported" "HOOK-UNWIRED .claude/hooks/orphan.mjs"
+hasnt "R3 wired hook itself not reported" "HOOK-UNWIRED .claude/hooks/guard.mjs"
+
 exit $fail
