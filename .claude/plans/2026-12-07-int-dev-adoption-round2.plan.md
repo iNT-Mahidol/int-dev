@@ -1,6 +1,6 @@
 # int-dev 0.11.0: แก้ปัญหาที่ songnoi และ INT-Gateway เจอตอนนำ int 0.10.0 ไปใช้
 
-สถานะ: draft · ขนาด: L · อนุมัติโดย: - · ผู้ขอยืนยัน: หม่อน · Task: task_de9a75db0fa1 (songnoi `int-dev-adoption/round2/int-dev-issues.md` 14 ข้อ, INT-Gateway `int-dev-adoption.md` หัวข้อ 8 12 ข้อ)
+สถานะ: approved · ขนาด: L · อนุมัติโดย: หม่อน 2026-12-07 · ผู้ขอยืนยัน: หม่อน · Task: task_de9a75db0fa1 (songnoi `int-dev-adoption/round2/int-dev-issues.md` 14 ข้อ, INT-Gateway `int-dev-adoption.md` หัวข้อ 8 12 ข้อ)
 
 แตะ doctor, init, flow, verify, converge, analyze, intent, กฎ base, กฎ stack nextjs/supabase, source/ และ README พร้อมกัน และมีเรื่องที่เปลี่ยนมาตรฐาน (stack nextjs, รูปแบบ override) จึงเป็น L แบ่ง 2 milestone effort ของ session: high
 
@@ -31,7 +31,7 @@
 | P13 | `claude plugin update` อัปเดตแค่ scope เดียว, syntax `nextjs+supabase` ไม่มีคำอธิบาย | IG11, IG9 | เอง: R8 README |
 | P14 | ชื่อ skill (intent, clarify, analyze, converge) ซ้ำกับของโปรเจกต์ และ model เรียกได้แล้ว กระทบ repo ที่ไม่ใช้ int เมื่อเปิด plugin ระดับ user | sn9 | **ถาม Q1** |
 | P15 | กฎ nextjs สมมติ Prisma และ Clean Architecture (`src/domains/`, `application/validation/`) | IG3 | **ถาม Q2** |
-| P16 | worker รัน init ครั้งแรกไม่ได้ (ถามทีละไฟล์) และไม่มีโหมดย้ายจากกระบวนการอื่น | sn4, sn10 | **ถาม Q3** |
+| P16 | worker รัน init ครั้งแรกไม่ได้ (ถามทีละไฟล์) และไม่มีโหมดย้ายจากกระบวนการอื่น | sn4, sn10 | Q3 = B: ไม่แก้ int-dev (Ammie รัน init เอง) ตัดออก |
 | P17 | flow/plan รู้จักแค่ `.claude/plans/` branch ที่มี plan ที่อื่นถูกบอกว่าเป็นงาน S | sn5 | **ถาม Q4** |
 | P18 | รูปแบบ override `^> [^:]+:` หลวม blockquote ธรรมดาถูกนับเป็น override | sn7 | **ถาม Q5** |
 | P19 | `data-design.md` ไม่มีทางสำหรับโปรเจกต์เดิม (schema เดิม, Supabase roles, ถังขยะ/กู้คืน) | IG7 | **ถาม Q6** |
@@ -86,10 +86,11 @@ sn = songnoi ข้อที่, IG = INT-Gateway หัวข้อ 8 ข้อ
 | R8 | `README.md` | วิธีอัปเดต plugin ทุก scope, ความหมายของ `stack: nextjs+supabase` |
 | R9 | `int.md`, description ของ skill, `README.md` (ตาม Q1) | กันชื่อ skill ซ้ำ |
 | R10 | กฎ stack nextjs (ตาม Q2) | กฎ Prisma และ Clean Architecture ไม่บังคับโปรเจกต์ที่ไม่ได้ใช้ |
-| R11 | `init/SKILL.md`, `int.md` (ตาม Q3) | worker รับ int ครั้งแรกได้ และมีรายการตรวจตอนย้ายจากกระบวนการอื่น |
+| R11 | (ตัดออกตาม Q3 = B) | ไม่มี |
 | R12 | `flow/SKILL.md`, `int.md` (ตาม Q4) | branch ที่มี plan นอก `.claude/plans/` ไม่ถูกบอกว่าเป็นงาน S |
 | R13 | `int.md`, `doctor.sh`, `init/SKILL.md` (ตาม Q5) | รูปแบบ override ที่ไม่ชนกับ blockquote ธรรมดา |
 | R14 | `source/20-rules-base/data-design.md` และไฟล์ที่คัด (ตาม Q6) | ทางสำหรับโปรเจกต์ที่มี schema เดิม |
+| R15 | `templates/base/.claude/settings.json` (deny) | กัน `git push --force-with-lease`, push แบบ `+ref`, `--force`/`-f` ที่อยู่หลัง remote และ `git reset --hard` เปล่า (songnoi ข้อ 15–16 เพิ่มเข้า scope 2026-12-07) |
 
 ## Milestone M1: ข้อที่ตัดสินเองได้
 
@@ -107,11 +108,11 @@ sn = songnoi ข้อที่, IG = INT-Gateway หัวข้อ 8 ข้อ
 
 - [ ] **S9 กันชื่อ skill ซ้ำ** (S) (R9) ทดสอบแยก: `grep` บรรทัดใหม่ใน `int.md` และ README Done: ตาม Q1
 - [ ] **S10 กฎ nextjs ไม่บังคับ Prisma/Clean Architecture** (M) (R10) ทดสอบแยก: diff source/templates ว่าง, init ใน repo ชั่วคราวที่ไม่มี `prisma/` Done: ตาม Q2
-- [ ] **S11 รับ int ครั้งแรกโดย worker + ย้ายจากกระบวนการอื่น** (M) (R11) ทดสอบแยก: repo ชั่วคราวที่มี `CLAUDE.md` เดิม รันตามขั้นของโหมดใหม่ ไม่มีไฟล์ใดถูกเขียนนอก staging Done: ตาม Q3
 - [ ] **S12 plan ที่อื่น** (S) (R12) ทดสอบแยก: อ่านขั้นของ flow กับ branch ตัวอย่างที่มี `docs/work/1/plan.md` Done: ตาม Q4
 - [ ] **S13 รูปแบบ override** (M) (R13) ทดสอบแยก: ไฟล์กฎชั่วคราวที่มี `> หมายเหตุ: x` → doctor ข้อ 6 รายงาน CHANGED, ที่มี marker ใหม่ → OVERRIDE Done: ตาม Q5
 - [ ] **S14 data-design สำหรับโปรเจกต์เดิม** (S) (R14) ทดสอบแยก: diff source/templates ว่าง Done: ตาม Q6
-- [ ] **S-bump 0.11.0** (S) (R1–R14) ทดสอบแยก: `claude plugin validate --strict` ทั้งสองที่ผ่าน, CHANGELOG มี 0.11.0 Done: version ตรง
+- [ ] **S15 deny force push แบบอื่นและ reset --hard เปล่า** (S) (R15) ทดสอบแยก: `jq -e .` ผ่าน และ `doctor.sh` ข้อ 4 ใน repo ชั่วคราวที่ใช้ settings เดิมรายงาน key ใหม่เป็น missing Done: deny ครบ
+- [ ] **S-bump 0.11.0** (S) (R1–R15) ทดสอบแยก: `claude plugin validate --strict` ทั้งสองที่ผ่าน, CHANGELOG มี 0.11.0 Done: version ตรง
 - [ ] **G2-M2** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
 
 ## Risks
@@ -165,4 +166,12 @@ Analyze: สะอาด 2026-12-07 (ตรวจเองแบบอ่าน�
 
 ### คำตอบ Gate 1
 
-(รอ PO)
+หม่อน 2026-12-07 (ส่งผ่าน coordinator):
+- Q1: A README แนะนำให้เปิด plugin ระดับ project เท่านั้น
+- Q2: A บรรทัด "ใช้เฉพาะเมื่อโปรเจกต์ใช้ Prisma หรือ `src/domains/`"
+- Q3: B ไม่แก้ int-dev (Ammie รัน init เอง) ตัด R11/S11 ออก
+- Q4: A ใช้ `.claude/plans/` อย่างเดียว `/int:flow` เตือนแทนการเดาว่าเป็นงาน S
+- Q5: A รูปแบบ `> override: …` (doctor, เอกสาร, template) ไม่แก้ INT-Flow หรือ songnoi ใน PR นี้
+- Q6: A หัวข้อสั้น: ตารางเดิมไม่ต้องรื้อ, schema ที่ generate ใช้ได้, soft delete ได้สำหรับถังขยะ
+- เพิ่ม scope: R15 deny list (songnoi ข้อ 15–16)
+- PR ของ L: PR เดียวตอนจบ M2 (ไม่ push จนผ่าน Gate 2)
