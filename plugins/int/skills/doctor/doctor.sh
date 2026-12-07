@@ -13,6 +13,7 @@ q() { jq "$@" 2>&1 || true; }
 echo "== 0 AGENTS.md head"
 if [ -f AGENTS.md ]; then grep -m3 -E '^(int-dev|stack|design):' AGENTS.md; else echo "MISSING AGENTS.md"; fi
 VER=$(grep -m1 '^int-dev:' AGENTS.md 2>/dev/null | sed 's/^int-dev:[[:space:]]*//; s/[[:space:]\r]*$//')
+LEFTHOOK_OFF=$(grep -m1 '^> override: lefthook' AGENTS.md 2>/dev/null | sed 's/[[:space:]\r]*$//')
 STACK=$(grep -m1 '^stack:' AGENTS.md 2>/dev/null | sed 's/^stack:[[:space:]]*//; s/[[:space:]\r]*$//')
 command -v jq >/dev/null || echo "NO-JQ (checks 2, 3, 4, 6, 10 need jq: read the files instead)"
 
@@ -20,11 +21,19 @@ echo "== 1 required files"
 for f in CLAUDE.md AGENTS.md lefthook.yml .claude/settings.json .claude/plans/TEMPLATE.md .claude/prds/TEMPLATE.md .claude/rules/int.md \
   .claude/rules/agents.md .claude/rules/ux-writing.md .claude/rules/data-design.md .claude/agents/db-reviewer.md \
   .claude/agents/a11y-reviewer.md .claude/design/DESIGN.md; do
+  [ "$f" = lefthook.yml ] && [ -n "$LEFTHOOK_OFF" ] && continue
   [ -e "$f" ] || echo "MISSING $f"
 done
 
 echo "== 2 version"
 echo "project=${VER:-none} plugin=$(jq -r .version "$PLUGIN/.claude-plugin/plugin.json")"
+# a running session keeps the skill copy it loaded; a newer version folder in the same cache means restart
+# shortcut: assumes the cache keeps one folder per version (<cache>/int/<x.y.z>), says nothing otherwise
+cur=$(basename "$PLUGIN")
+if [[ $cur =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  newest=$(ls -1 "$(dirname "$PLUGIN")" | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+  [ "$newest" != "$cur" ] && echo "NEWER-INSTALLED $newest (this session runs $cur: open a new session)"
+fi
 
 echo "== 3 leftovers"
 for d in .claude/rules/ecc .claude/ecc .claude/ck; do [ -d "$d" ] && echo "DIR $d"; done
@@ -52,12 +61,21 @@ echo "== 4 permissions.deny"
 if have_settings; then
   echo "missing=$(q -c -n --slurpfile tpl "$PLUGIN/templates/base/.claude/settings.json" --slurpfile cur "$S" '$tpl[0].permissions.deny - ($cur[0].permissions.deny // [])')"
   echo "legacy-env-glob=$(q -c '[.permissions.deny // [] | .[] | select(test("\\.env\\.\\*\\)$"))]' "$S")"
+  # hook files no settings command names (init 0.2.0 dropped a project's hooks key); match by file name
+  cmds=$(cat "$S" .claude/settings.local.json 2>/dev/null | jq -r '.hooks // {} | .. | .command? // empty' 2>/dev/null)
+  for h in .claude/hooks/*; do
+    [ -f "$h" ] || continue
+    case ${h##*/} in lib*|*.test.*) continue ;; esac
+    printf '%s\n' "$cmds" | grep -qF "${h##*/}" || echo "HOOK-UNWIRED $h"
+  done
 else
   echo "settings=missing (see check 1)"
 fi
 
 echo "== 5 lefthook"
-for h in pre-commit pre-push; do
+[ -n "$LEFTHOOK_OFF" ] && echo "lefthook=override${LEFTHOOK_OFF#> override: lefthook}"
+[ "$LEFTHOOK_OFF" = "> override: lefthook" ] && echo "LEFTHOOK-OVERRIDE-NO-REASON"
+[ -z "$LEFTHOOK_OFF" ] && for h in pre-commit pre-push; do
   p=$(git rev-parse --git-path "hooks/$h")
   if [ ! -f "$p" ]; then echo "$h=missing"; elif grep -q lefthook "$p"; then echo "$h=ok"; else echo "$h=no-lefthook"; fi
 done
@@ -72,6 +90,12 @@ else
   else
     LAYERS=$(jq -r '.layers[]' "$PLUGIN/templates/stacks/$DIR/stack.json")
     [ "$STACK" != "$DIR" ] && LAYERS="$LAYERS $(echo "${STACK#*+}" | tr '+' ' ')"
+    # an addon's files live in .claude/rules/stack/<addon>/; without '+<addon>' in the header they are never compared
+    for d in .claude/rules/stack/*/; do
+      x=$(basename "$d")
+      [ -d "$PLUGIN/templates/stacks/$x" ] || continue
+      case " $(echo $LAYERS) " in *" $x "*) ;; *) echo "ADDON-NOT-IN-HEADER $x (add +$x to stack: in AGENTS.md)" ;; esac
+    done
     for L in $LAYERS; do
       base="$PLUGIN/templates/stacks/$L/.claude/rules/stack"
       [ -d "$base" ] || { echo "NO-LAYER $L"; continue; }
@@ -79,7 +103,8 @@ else
         f=${f#./}; t=".claude/rules/stack/$f"
         if [ ! -f "$t" ]; then echo "MISSING $t"; continue; fi
         n=$(grep -cE '^> override:' "$t")
-        o=$(grep -E '^> [^:]+:' "$t" | grep -cvE '^> override:')
+        # only '> X:' lines the project added; a blockquote the template already has is not an old override
+        o=$(diff "$base/$f" "$t" | grep -E '^> > [^:]+:' | grep -cvE '^> > override:')
         [ "$o" -gt 0 ] && echo "OLD-OVERRIDE $t ($o lines '> X:'; if they are 0.10.0 overrides change them to '> override:', otherwise they count as edits)"
         if diff -q -I '^> override:' "$base/$f" "$t" >/dev/null; then
           [ "$n" -gt 0 ] && echo "OVERRIDE $t ($n lines)" || echo "SAME $t"

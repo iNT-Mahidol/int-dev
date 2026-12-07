@@ -32,7 +32,7 @@ allowed-tools:
 
 `CLAUDE.md`, `AGENTS.md`, `lefthook.yml`, `.claude/settings.json`, `.claude/plans/TEMPLATE.md`, `.claude/prds/TEMPLATE.md`, `.claude/rules/int.md`, `.claude/rules/agents.md`, `.claude/rules/ux-writing.md`, `.claude/rules/data-design.md`, `.claude/agents/db-reviewer.md`, `.claude/agents/a11y-reviewer.md`, `.claude/design/DESIGN.md`
 
-แต่ละไฟล์ที่ขาดเป็น ❌ วิธีแก้: รัน `/int:init`
+แต่ละไฟล์ที่ขาดเป็น ❌ วิธีแก้: รัน `/int:init` (`lefthook.yml` ไม่บังคับเมื่อ `AGENTS.md` มีบรรทัด `> override: lefthook <เหตุผล>` ดูข้อ 5)
 
 ### 2. เวอร์ชัน
 
@@ -44,6 +44,8 @@ allowed-tools:
 | ใน AGENTS.md เก่ากว่า | ⚠️ | รัน `/int:init` ซ้ำ |
 | ใน AGENTS.md ใหม่กว่า | ⚠️ | อัปเดต plugin ด้วย `claude plugin update int@int-dev` |
 | ไม่มี หรือยังเป็น `{{VERSION}}` | ❌ | รัน `/int:init` |
+
+`doctor.sh` พิมพ์ `NEWER-INSTALLED <v>` เมื่อ cache ของ plugin มี version ใหม่กว่าที่ session นี้โหลด เป็น ⚠️ เพราะ session ที่เปิดอยู่ใช้ skill รุ่นเก่าจนกว่าจะเปิดใหม่ วิธีแก้: ปิด session แล้วเปิดใหม่ แล้วรัน `/int:doctor` ซ้ำ
 
 ### 3. ของเหลือจาก ECC และเวอร์ชันก่อน, superpowers
 
@@ -111,9 +113,13 @@ jq -n --slurpfile tpl "${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/settings.jso
 
 ถ้า `permissions.deny` ยังมีรายการแบบเดิมที่ครอบทุกไฟล์ `.env.*` เช่น `Read(./.env.*)` หรือ `Edit(./.env.*)` ให้เป็น ⚠️ เพราะ deny ชนะ allow ทำให้อ่าน `.env.example` ไม่ได้ วิธีแก้: ลบรายการนั้น รายการแยกชื่อของ template กันไฟล์ secret ไว้แล้ว
 
+`doctor.sh` พิมพ์ `HOOK-UNWIRED <ไฟล์>` เมื่อไฟล์ใน `.claude/hooks/` (ไม่นับ `lib*` และ `*.test.*` ไฟล์ helper ชื่ออื่นหรือ script ที่ lefthook เรียกอาจติดมาด้วย ให้ผู้ใช้ตัดสิน) ไม่มี `command` ใดใน `hooks` ของ `.claude/settings.json` หรือ `.claude/settings.local.json` อ้างชื่อไฟล์นั้น เป็น ⚠️ พร้อมรายชื่อไฟล์ เพราะ init 0.2.0 เคยลบ `hooks` ของโปรเจกต์ วิธีแก้: ต่อ hook นั้นกลับใน `hooks` ของ `.claude/settings.json` (ดู commit เก่าของไฟล์ด้วย `git log -p -- .claude/settings.json`) หรือลบไฟล์ถ้าไม่ใช้แล้ว
+
 รายการ `Bash(pnpm deploy:prod *)` เปลี่ยนชื่อได้ตามคำสั่ง deploy จริงของระบบ ถ้าขาดแต่รายการนี้และมีรายการ deny ที่ขึ้นต้น `Bash(` และมีคำว่า `deploy` ให้เป็น ⚠️ และให้ผู้ใช้ยืนยันว่าเป็นคำสั่งจริง
 
 ### 5. lefthook
+
+`AGENTS.md` มีบรรทัด `> override: lefthook <เหตุผล>` (`doctor.sh` พิมพ์ `lefthook=override <เหตุผล>`) คือโปรเจกต์ตัดสินแล้วว่าไม่ใช้ lefthook แสดง ⏭️ พร้อมเหตุผล ไม่ตรวจ hook และข้อ 1 ไม่ขอ `lefthook.yml` ถ้าบรรทัดไม่มีเหตุผล (`LEFTHOOK-OVERRIDE-NO-REASON`) เป็น ⚠️ ให้เขียนว่าใช้อะไรแทนและเพราะอะไร ไม่มีบรรทัดนี้ให้ตรวจตามนี้
 
 รัน `git rev-parse --git-path hooks/pre-commit` และ `git rev-parse --git-path hooks/pre-push` แล้วอ่านทั้งสองไฟล์ ทั้งคู่มีคำว่า `lefthook` คือ ✅ ถ้าไฟล์ใดไม่มีหรือไม่มีคำนี้เป็น ❌ พร้อมชื่อ hook วิธีแก้: `pnpm add -D -E lefthook --allow-build=lefthook` แล้ว `pnpm pkg set scripts.prepare="lefthook install"` ถ้ามี lefthook อยู่แล้วใช้ `pnpm exec lefthook install`
 
@@ -121,13 +127,15 @@ jq -n --slurpfile tpl "${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/settings.jso
 
 แยก `stack:` ด้วย `+` ค่าแรกคือ `STACK_DIR` ค่าที่เหลือคือ addon ชั้นที่ต้องเทียบคือ `.layers` ใน `${CLAUDE_PLUGIN_ROOT}/templates/stacks/<STACK_DIR>/stack.json` ต่อด้วย addon (เช่น `supabase`)
 
+มีโฟลเดอร์ `.claude/rules/stack/<x>/` ที่ `<x>` เป็นชั้นใน `${CLAUDE_PLUGIN_ROOT}/templates/stacks/` แต่ไม่อยู่ในชั้นที่ต้องเทียบ (`doctor.sh` พิมพ์ `ADDON-NOT-IN-HEADER <x>`) เป็น ⚠️ เพราะไฟล์ของ addon นั้นไม่ถูกเทียบเลย วิธีแก้: เพิ่ม `+<x>` ในบรรทัด `stack:` ของ `AGENTS.md`
+
 ใช้ Glob หา `${CLAUDE_PLUGIN_ROOT}/templates/stacks/<ชั้น>/.claude/rules/stack/**/*.md` ของแต่ละชั้น แล้วเทียบทุกไฟล์ที่ได้กับ path เดียวกันใต้ `.claude/rules/stack/`
 
 ```bash
 diff -u -I '^> override:' "${CLAUDE_PLUGIN_ROOT}/templates/stacks/<ชั้น>/.claude/rules/stack/<ไฟล์>" ".claude/rules/stack/<ไฟล์>"
 ```
 
-`-I` ข้ามบรรทัด override ของโปรเจกต์ (`> override: …` ตามหัวข้อ "Override กฎ" ใน `int.md`) ไฟล์ที่มีบรรทัดรูปแบบเก่าของ 0.10.0 (`> <ชื่อโปรเจกต์>: …`, `doctor.sh` พิมพ์ `OLD-OVERRIDE` ซึ่งจับ blockquote `> คำ:` อื่นด้วย) เป็น ⚠️ วิธีแก้: ถ้าเป็น override ให้เปลี่ยนเป็น `> override: …` (เนื้อความเดิม) ถ้าไม่ใช่ถือเป็นการแก้ไฟล์ตาม CHANGED ไฟล์ที่ต่างแค่บรรทัด override เป็น ✅ เขียนว่า "override N บรรทัด" ไฟล์ขาดหรือถูกแก้นอกเหนือจาก override เป็น ⚠️ แสดง diff ไม่เกิน 10 บรรทัดต่อไฟล์ วิธีแก้: รัน `/int:init` ซ้ำแล้วเลือกทับ ถ้าไฟล์มีบรรทัด override ให้เตือนว่าการทับจะลบ override และให้คัดบรรทัดเหล่านั้นกลับหลังทับ ไม่มี stack.json ของ `STACK_DIR` เป็น ❌ กรณี `stack: none` แสดง ✅ พร้อมหมายเหตุว่าไม่เกี่ยว
+`-I` ข้ามบรรทัด override ของโปรเจกต์ (`> override: …` ตามหัวข้อ "Override กฎ" ใน `int.md`) ไฟล์ที่มีบรรทัดรูปแบบเก่าของ 0.10.0 (`> <ชื่อโปรเจกต์>: …`, `doctor.sh` พิมพ์ `OLD-OVERRIDE` นับเฉพาะบรรทัด `> คำ:` ที่ไม่มีใน template จึงอาจเป็น blockquote ที่โปรเจกต์เพิ่มเอง) เป็น ⚠️ วิธีแก้: ถ้าเป็น override ให้เปลี่ยนเป็น `> override: …` (เนื้อความเดิม) ถ้าไม่ใช่ถือเป็นการแก้ไฟล์ตาม CHANGED ไฟล์ที่ต่างแค่บรรทัด override เป็น ✅ เขียนว่า "override N บรรทัด" ไฟล์ขาดหรือถูกแก้นอกเหนือจาก override เป็น ⚠️ แสดง diff ไม่เกิน 10 บรรทัดต่อไฟล์ วิธีแก้: รัน `/int:init` ซ้ำแล้วเลือกทับ ถ้าไฟล์มีบรรทัด override ให้เตือนว่าการทับจะลบ override และให้คัดบรรทัดเหล่านั้นกลับหลังทับ ไม่มี stack.json ของ `STACK_DIR` เป็น ❌ กรณี `stack: none` แสดง ✅ พร้อมหมายเหตุว่าไม่เกี่ยว
 
 ### 7. plan ที่อนุมัติแล้ว
 

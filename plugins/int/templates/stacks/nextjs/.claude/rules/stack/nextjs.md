@@ -4,9 +4,7 @@
 
 ## Stack (ห้ามเปลี่ยนโดยไม่มี ADR)
 - Next.js App Router, React 19, TypeScript strict; Next.js 16+ ใช้ proxy.ts ไม่ใช่ middleware.ts
-- Prisma 7, schema แยกไฟล์ตามโดเมนใน prisma/schema/
-- Better Auth (ห้าม NextAuth): production ใช้ ADFS OAuth, local ใช้ DEV_AUTH_ENABLED + DEV_AUTH_ALLOW_EMAILS
-- config อยู่ที่ src/domains/identity/infrastructure/auth/better-auth.ts, route อยู่ที่ src/app/api/auth/[...all]/route.ts
+- ฐานข้อมูล (Prisma) อยู่ใน `data-model.md`, auth (Better Auth) อยู่ใน `authz.md` ทั้งสองไฟล์โหลดเมื่อแตะไฟล์ที่เกี่ยว และห้ามเปลี่ยนโดยไม่มี ADR เหมือนกัน
 - shadcn/ui + Tailwind v4, @tanstack/react-table v8, Recharts ผ่าน shadcn charts, Zustand, Lexical
 - Zod สำหรับ validation, React Hook Form + @hookform/resolvers สำหรับฟอร์มที่เข้าเงื่อนไขใน react-hook-form.md
 - STORAGE_DRIVER = localfs | s3 | seaweedfs
