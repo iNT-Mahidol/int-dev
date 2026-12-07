@@ -175,3 +175,12 @@ Analyze: สะอาด 2026-12-07 (ตรวจเองแบบอ่าน�
 - Q6: A หัวข้อสั้น: ตารางเดิมไม่ต้องรื้อ, schema ที่ generate ใช้ได้, soft delete ได้สำหรับถังขยะ
 - เพิ่ม scope: R15 deny list (songnoi ข้อ 15–16)
 - PR ของ L: PR เดียวตอนจบ M2 (ไม่ push จนผ่าน Gate 2)
+
+## Converge 1 (M1)
+
+- [ ] **C1 standard ใน source/10 ตาม M1: base branch, Gate 2, PRD/AC** (R3, R5, R6) ทดสอบแยก: `grep -n 'main\.\.\.HEAD' source/10-claude-project-standard.md` ไม่เจอ, ตัวอย่าง AGENTS.md มี `- Gate 2:`, brief analyze/verifier ตรงกับ `agents.md`, อ้าง `.claude/prds/TEMPLATE.md`
+- [ ] **C2 standard ใน source/10 ตาม M1: monorepo, ขนาด L, marker, superpowers** (R1, R7) ทดสอบแยก: ตารางตรวจ stack พูดถึง `apps/*` `packages/*`, ตารางขนาด, marker, superpowers ตรงกับ `int.md`
+
+## Converge 2 (M2)
+
+- [ ] **C3 standard ใน source/10 ตาม M2: override, plan ที่เดียว, deny, ชื่อ skill** (R9, R12, R13, R15) ทดสอบแยก: `grep -n 'ชื่อโปรเจกต์>:'` เหลือแค่ประโยครูปแบบเก่า, deny list ตรงกับ `settings.json`, มีบรรทัดชื่อ skill และ plan ที่เดียว
