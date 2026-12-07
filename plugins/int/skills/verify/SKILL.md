@@ -7,7 +7,7 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 อาร์กิวเมนต์: $ARGUMENTS
 
-คำสั่งตรวจ = Check, Test, Build จาก `AGENTS.md` และคำสั่งตรวจก่อน Gate 2 ที่ `AGENTS.md` กำหนดไว้ ถ้ามี (เช่น `pnpm ci:local`) ทุกตัวต้องผ่าน
+คำสั่งตรวจ = Check, Test, Build จาก `AGENTS.md` และบรรทัด `- Gate 2:` ของ `AGENTS.md` ถ้ามีและไม่ใช่ `ไม่มี` (เช่น `pnpm ci:local`) ทุกตัวต้องผ่าน
 
 ## เลือก plan
 
