@@ -32,7 +32,7 @@
 | --- | --- | --- | --- |
 | S | แก้คำผิด, แก้ไฟล์เดียว, ปรับ style, อัปเกรดมาตรฐาน int-dev ที่คัด template ตรงตัว | ไม่มีไฟล์ plan ไม่มี Gate 1 | ไม่มี review ทำแค่ Verify |
 | M | ฟีเจอร์เล็กในโดเมนเดียว, อัปเกรดมาตรฐานที่ต้องตัดสิน dependency หรือ process | ไฟล์ plan + Gate 1 | review ครั้งเดียวตอนจบ |
-| L | ฟีเจอร์ข้ามโดเมน, migration, auth, หน้าจอใหม่ | ไฟล์ plan แบ่งเป็น milestone + Gate 1 | 1 milestone = 1 session, review ครั้งเดียวต่อ milestone |
+| L | ฟีเจอร์ข้ามโดเมน, migration, auth, หน้าจอใหม่, รับ INT ครั้งแรกในโปรเจกต์ที่มีกระบวนการเดิมอยู่แล้ว (แตะ CI, git hook และวิธีทำงานของทั้งทีม) | ไฟล์ plan แบ่งเป็น milestone + Gate 1 | 1 milestone = 1 session, review ครั้งเดียวต่อ milestone |
 
 ตัดสินขนาดก่อนเริ่มทุกครั้ง ถ้าไม่แน่ใจระหว่างสองขนาด ให้เลือกขนาดที่ใหญ่กว่า แล้วเขียนเหตุผลหนึ่งบรรทัดใน plan ไม่ต้องถาม Product Owner
 
@@ -71,7 +71,7 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 | Deploy | `/int:pr` | `git push -u` branch งาน + `gh pr create` คนเป็นผู้ merge | PR |
 | Maintain | — | ไม่มี agent ประจำ งานใหม่เปิดเป็น task แล้วเริ่ม `/int:intent` | plan ใหม่ |
 
-ตามขนาดงาน: S ไม่ใช้ `brainstorming` และ `writing-plans`, M และ L ใช้ `writing-plans` เขียนไฟล์ plan, `brainstorming` ใช้เมื่อ requirement ยังกำกวมหรือต้องมี PRD skill ของ superpowers ที่บันทึกไฟล์ให้ใช้ที่เก็บของ INT ข้างบน ไม่ใช่ `docs/superpowers/` ไม่ใช้ `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents` และ `requesting-code-review` เพราะขัดกับกฎคนเขียนทีละคน ห้ามสร้าง worktree เองนอก Orca และ review ผ่าน `/code-review` ไม่ใช้ `finishing-a-development-branch` (มีตัวเลือก merge เองและลบ worktree) และ `executing-plans` (ลบ workspace และ review ซ้ำกับ `/int:verify`)
+ตามขนาดงาน: S ไม่ใช้ `brainstorming` และ `writing-plans`, M และ L ใช้ `writing-plans` เขียนไฟล์ plan, `brainstorming` ใช้เมื่อ requirement ยังกำกวมหรือต้องมี PRD skill ของ superpowers ที่บันทึกไฟล์ให้ใช้ที่เก็บของ INT ข้างบน ไม่ใช่ `docs/superpowers/` ไม่ใช้ `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents` และ `requesting-code-review` เพราะขัดกับกฎคนเขียนทีละคน (เปิด superpowers ทั้ง plugin เพราะแยกเปิดทีละ skill ไม่ได้ ตัวที่ไม่ใช้แค่ไม่เรียก) ห้ามสร้าง worktree เองนอก Orca และ review ผ่าน `/code-review` ไม่ใช้ `finishing-a-development-branch` (มีตัวเลือก merge เองและลบ worktree) และ `executing-plans` (ลบ workspace และ review ซ้ำกับ `/int:verify`)
 
 ### Slash command ตามขั้น
 
@@ -114,7 +114,7 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 - ซักถาม plan: อะไรอาจพัง ขั้นไหนเสี่ยงที่สุด และทางเลือกที่ไม่เลือก วนจนคนที่ไม่เคยเห็นบทสนทนาลงมือตามได้
 - คำถามถึง Product Owner ใช้รูปแบบการถามใน `rules/int.md` หัวข้อ Gate 1 ของ plan ถามเฉพาะเรื่อง design ที่เกิดขึ้นตอนเขียน plan ไม่มีให้เขียน "ไม่มี" แล้วขออนุมัติอย่างเดียว
 - Product Owner ตอบในแชทหรือผ่าน coordinator แล้ว Claude แก้บรรทัดหัวเป็น `approved` ใส่ `อนุมัติโดย: <ชื่อ> <วันที่>` และบันทึกคำตอบใต้ `### คำตอบ Gate 1`
-- ผู้ขอยืนยัน Requirements แล้ว Product Owner อนุมัติ บันทึกเป็น `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` พร้อมบรรทัดสถานะ (ขึ้นต้นด้วย `สถานะ:` ตรงตัว ห้ามใช้แบบอื่นเช่น `**Status**:` เพราะ `/int:doctor` อ่านบรรทัดนี้) แล้ว commit (Gate 1) ไม่มีโค้ดก่อน commit นี้
+- ผู้ขอยืนยัน Requirements แล้ว Product Owner อนุมัติ บันทึกเป็น `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` พร้อมบรรทัดสถานะ (ขึ้นต้นด้วย `สถานะ:` ตรงตัว ห้ามใช้แบบอื่นเช่น `**Status**:` เพราะ `/int:doctor` อ่านบรรทัดนี้ marker ที่เครื่องมืออ่าน เช่น `สถานะ:`, `Analyze: สะอาด`, `ครบ`, `## Clarify`, `## Converge` คัดตรงตัว ห้ามแปลแม้ repo ใช้ภาษาอังกฤษ) แล้ว commit (Gate 1) ไม่มีโค้ดก่อน commit นี้
 
 โครงเต็มอยู่ใน `.claude/plans/TEMPLATE.md` (แหล่งจริง `source/12-plan-template.md`): บรรทัดหัว, เหตุผลขนาด, Intent, Clarify, Constitution check, ผลกระทบต่อ data model, Requirements (R#), Milestone + story, Risks, ตัดสินใจเอง, Gate 1 questions
 
@@ -226,7 +226,7 @@ pre-push:
 <repo>/
 ├── CLAUDE.md                 # ✏️ @AGENTS.md + เรื่องเฉพาะ Claude Code (ไม่เกิน 2 KB)
 ├── AGENTS.md                 # ✏️ หัวไฟล์ (int-dev, stack, design), คำสั่ง Check / Test / Build / Gate 2, Workflow (ไม่เกิน 8 KB)
-├── lefthook.yml              # ✏️ quality gate บนเครื่อง
+├── lefthook.yml              # ✏️ quality gate บนเครื่อง (ของโปรเจกต์ ตัดงานที่ซ้ำกับ Check ได้)
 ├── package.json              # "prepare": "lefthook install"
 ├── .mcp.json                 # MCP ที่ทีมใช้ร่วม (ถ้ามี)
 ├── .claude/
@@ -308,7 +308,7 @@ pre-push:
 
 | ชนิดโปรเจกต์ | ตรวจจาก | stack |
 | --- | --- | --- |
-| Next.js | `next` ใน package.json (มี `@supabase/supabase-js` เพิ่ม addon supabase) | `nextjs` |
+| Next.js | `next` ใน package.json ที่ root หรือ `apps/*`, `packages/*` ของ monorepo (มี `@supabase/supabase-js` เพิ่ม addon supabase) | `nextjs` |
 | WordPress theme | `style.css` มี `Theme Name:` | `wp-theme` |
 | WordPress plugin | ไฟล์ PHP ที่รากมี `Plugin Name:` | `wp-plugin` |
 | Event landing (Astro) | `astro.config.*` | `event-landing` |
@@ -468,7 +468,7 @@ design: <design>
 
 **4. กฎ token ที่ผูกกับไฟล์ใน repo** (plugin `int` ส่งให้ทุก repo)
 
-- plan เกิน 40 KB: ย้ายเนื้อ story ที่เสร็จแล้วไป `.claude/plans/completed/<plan>-history.md` เหลือบรรทัด `- [x] **<ID> <ชื่อ>** → history` ต่อ story
+- plan เกิน 40 KB: ย้ายเนื้อ story ที่เสร็จแล้วไป `.claude/plans/completed/<plan>-history.md` เหลือบรรทัด `- [x] **<ID> <ชื่อ>** → history` ต่อ story รายละเอียด design ที่ยาว (โครง module, รายชื่อไฟล์, key ของ i18n) ไปอยู่ใน PRD หรือ ADR plan เก็บ requirement และ story
 - CLAUDE.md ไม่เกิน 2 KB และ AGENTS.md ไม่เกิน 8 KB (`/int:doctor` เตือน)
 - ทุก stack มีคำสั่ง check แบบเงียบคำสั่งเดียว (`checkpoint`) ที่พิมพ์แค่ผลรวมกับสิ่งที่พัง
 - อ่าน `.env.example` ห้ามอ่าน `.env`

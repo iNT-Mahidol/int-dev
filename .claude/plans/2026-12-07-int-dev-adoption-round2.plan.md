@@ -179,7 +179,7 @@ Analyze: สะอาด 2026-12-07 (ตรวจเองแบบอ่าน�
 ## Converge 1 (M1)
 
 - [x] **C1 standard ใน source/10 ตาม M1: base branch, Gate 2, PRD/AC** (R3, R5, R6) ทดสอบแยก: `grep -n 'main\.\.\.HEAD' source/10-claude-project-standard.md` ไม่เจอ, ตัวอย่าง AGENTS.md มี `- Gate 2:`, brief analyze/verifier ตรงกับ `agents.md`, อ้าง `.claude/prds/TEMPLATE.md`
-- [ ] **C2 standard ใน source/10 ตาม M1: monorepo, ขนาด L, marker, superpowers** (R1, R7) ทดสอบแยก: ตารางตรวจ stack พูดถึง `apps/*` `packages/*`, ตารางขนาด, marker, superpowers ตรงกับ `int.md`
+- [x] **C2 standard ใน source/10 ตาม M1: monorepo, ขนาด L, marker, superpowers** (R1, R7) ทดสอบแยก: ตารางตรวจ stack พูดถึง `apps/*` `packages/*`, ตารางขนาด, marker, superpowers ตรงกับ `int.md`
 
 ## Converge 2 (M2)
 
