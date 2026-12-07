@@ -8,7 +8,7 @@
 
 ปัญหา: หลัง 0.12.0 โปรเจกต์ที่รับ int ยังเจอ 7 ข้อ (ตารางด้านล่าง) init รันซ้ำแล้วคัด `lefthook.yml` กลับมาทั้งที่โปรเจกต์ override แล้ว, doctor เตือน `HOOK-UNWIRED` กับไฟล์ helper, โปรเจกต์ feature folder ไม่ได้กฎ Better Auth, และวิธีอัปเดต plugin ใน worktree ไม่ชัด
 
-ผลที่ต้องการ: init เคารพ `> override: lefthook`, doctor ไม่เตือนไฟล์ helper ที่ hook ใช้, กฎ Better Auth ถึงโปรเจกต์ทุกแบบ, README บอกวิธีอัปเดต plugin ใน worktree และข้อจำกัดของ deny, plan รอบ 3 เป็น `done`
+ผลที่ต้องการ: init เคารพ `> override: lefthook`, doctor ไม่เตือนไฟล์ helper ที่ hook ใช้, กฎ Better Auth ถึงโปรเจกต์ทุกแบบ, README บอกวิธีอัปเดต plugin ใน worktree และข้อจำกัดของ deny (plan รอบ 3 เป็น `done` ทำแล้วก่อน plan นี้ใน 03e91ce)
 
 ขอบเขต: `plugins/int/` (skills init, doctor, templates nextjs), `source/` ที่เกี่ยว, `README.md`, version + CHANGELOG ไม่รวม: แก้ repo INT-Flow, songnoi, INT-Gateway, guard ของโปรเจกต์, แก้พฤติกรรมของ `claude plugin update` (เป็นของ Claude Code)
 
@@ -26,7 +26,7 @@
 
 ## Clarify
 
-- คำถามทั้งหมดรวมไว้ใน Gate 1 questions ตามที่ coordinator สั่ง (หยุดครั้งเดียวที่ Gate 1) ไม่มีคำถามเรื่อง scope หรือ data model Requirements R2, R3 เขียนตามคำตอบที่แนะนำ จะแก้ตามคำตอบจริงก่อน build
+- คำถามทั้งหมดรวมไว้ใน Gate 1 questions ตามที่ coordinator สั่ง (หยุดครั้งเดียวที่ Gate 1) ไม่มีคำถามเรื่อง scope หรือ data model Requirements R2, R3 เขียนตามคำตอบที่แนะนำ (ถ้าเลือกทางอื่น แก้ plan แล้ว analyze ใหม่ก่อน build) จะแก้ตามคำตอบจริงก่อน build
 
 ## Constitution check
 
@@ -36,10 +36,13 @@
 | ขนาดงาน: ไม่แน่ใจเลือกใหญ่กว่า | ✅ M เพราะแตะหลายไฟล์ แม้แต่ละข้อเล็ก |
 | Plan: ทุก R# มี story, story มีทดสอบแยก, ท้าย milestone มี G2 | ✅ |
 | Plan: marker ภาษาไทยคัดตรงตัว | ✅ |
+| Plan: ขอ Gate 1 ได้เมื่อ analyze สะอาด | ✅ ขอหลัง `Analyze: สะอาด` |
 | คนเขียนทีละคน | ✅ worker เดียว branch เดียว |
 | ข้อตรวจตอน review | ✅ review ครั้งเดียวตอนจบ (M) |
 | Corporate Identity | ✅ ไม่เกี่ยว (ไม่มี UI) |
 | ห้าม: push main, force push, `--no-verify`, แตะ secret | ✅ |
+| ห้าม: ลดหรือปิด lint/check | ✅ ไม่แตะ check (validate, diff, `doctor.test.sh`) |
+| ห้าม: อ้าง commit โดยไม่ได้ดู `git log` จริง | ✅ อ้าง 03e91ce จาก `git log` |
 
 | ก่อนออกแบบ | ผล |
 | --- | --- |
@@ -60,24 +63,24 @@
 | # | ที่ | เปลี่ยน |
 | --- | --- | --- |
 | R1 | `plugins/int/skills/init/SKILL.md` | `AGENTS.md` ของโปรเจกต์มีบรรทัด `> override: lefthook` → ลบ `$STAGE/lefthook.yml` ก่อนเทียบไฟล์ และไม่ตั้ง `scripts.prepare` ลงตารางเป็น "ข้าม (override: lefthook)" |
-| R2 | `source/21-rules-nextjs/nextjs.md`, `authz.md` + template | (ตาม Q1=B) บรรทัด Better Auth ใน `nextjs.md` เขียนกฎ stack ตรงๆ (Better Auth ห้าม NextAuth, production ADFS OAuth, local `DEV_AUTH_ENABLED` + `DEV_AUTH_ALLOW_EMAILS`, Better Auth ใช้ยืนยันตัวตนเท่านั้น) `authz.md` คงส่วน `can()`/`permissions.ts` ที่ผูก `src/domains/` และไม่ซ้ำบรรทัด stack |
-| R3 | `plugins/int/skills/doctor/doctor.sh`, `SKILL.md`, `doctor.test.sh` | (ตาม Q2=A) ไฟล์ใน `.claude/hooks/` ที่ชื่อ (ไม่มีนามสกุล) ถูกอ้างในไฟล์ hook ที่ต่อแล้ว ไม่พิมพ์ `HOOK-UNWIRED` SKILL.md บอกกติกานี้ |
+| R2 | `source/21-rules-nextjs/nextjs.md`, `authz.md` + template | (ตาม Q1=B) บรรทัด Better Auth ใน `nextjs.md` เขียนกฎ stack ตรงๆ (Better Auth ห้าม NextAuth, production ADFS OAuth, local `DEV_AUTH_ENABLED` + `DEV_AUTH_ALLOW_EMAILS`, Better Auth ใช้ยืนยันตัวตนเท่านั้น) `authz.md` คงส่วน `can()`/`permissions.ts` ที่ผูก `src/domains/` และไม่ซ้ำบรรทัด stack แก้ `nextjs.md:7` ที่บอกว่า auth อยู่ใน `authz.md` |
+| R3 | `plugins/int/skills/doctor/doctor.sh`, `SKILL.md`, `doctor.test.sh` | (ตาม Q2=A) ไฟล์ใน `.claude/hooks/` ที่ชื่อ (ไม่มีนามสกุล) ถูกอ้างในไฟล์ hook ที่ต่อแล้ว ไม่พิมพ์ `HOOK-UNWIRED` นับระดับเดียว (helper ที่ helper อีกตัว import ยังถูกเตือน) SKILL.md บอกกติกานี้ |
 | R4 | `source/10-claude-project-standard.md`, `README.md` | หนึ่งประโยค: deny จับ pattern ข้อความ กัน flag รวมได้ไม่ครบ (`-fu`/`-uf` เท่านั้น) ด่านจริงคือ guard hook ของโปรเจกต์และ branch protection |
 | R5 | `README.md` (หัวข้ออัปเดต) | ใน worktree: ดู `projectPath` ใน `~/.claude/plugins/installed_plugins.json` ว่า entry ไหนถูกอัปเดต ถ้าผิดให้รัน update จาก path หลักของ repo หรือติดตั้ง `--scope local` ใน worktree นั้น แล้ว restart session |
 | R6 | `plugin.json`, `CHANGELOG.md` | bump 0.13.0 พร้อม entry |
 
 ## Milestone M1: แก้ปัญหารอบ 4
 
-- [ ] **S1 init เคารพ override lefthook** (S) (R1) ทดสอบแยก: repo ชั่วคราวที่ `AGENTS.md` มี `> override: lefthook ใช้ husky` ทำตามขั้น stage ของ init ด้วยมือ → `$STAGE/lefthook.yml` ไม่อยู่และไม่มีบรรทัด `NEW lefthook.yml` ในผลเทียบ; ไม่มีบรรทัดนั้น → มี `NEW lefthook.yml` Done: ทั้งสองกรณีถูก
-- [ ] **S2 กฎ Better Auth ถึง feature folder** (S) (R2) ทดสอบแยก: `diff -r source/21-rules-nextjs plugins/int/templates/stacks/nextjs/.claude/rules/stack` ว่าง, `grep -n NextAuth` เจอใน `nextjs.md` และไม่ซ้ำใน `authz.md` Done: ตาม Q1
+- [ ] **S1 init เคารพ override lefthook** (S) (R1) ทดสอบแยก: repo ชั่วคราวที่ `AGENTS.md` มี `> override: lefthook ใช้ husky` ทำตามขั้น stage ของ init ด้วยมือ → `$STAGE/lefthook.yml` ไม่อยู่และไม่มีบรรทัด `NEW lefthook.yml` ในผลเทียบ และขั้น `prepare` ลงตารางเป็น "ข้าม (override: lefthook)" โดยไม่แตะ `package.json`; ไม่มีบรรทัดนั้น → มี `NEW lefthook.yml` และตั้ง `prepare` ตามเดิม Done: ทั้งสองกรณีถูก
+- [ ] **S2 กฎ Better Auth ถึง feature folder** (S) (R2) ทดสอบแยก: `diff -r source/21-rules-nextjs plugins/int/templates/stacks/nextjs/.claude/rules/stack` ว่าง, `grep -n NextAuth` เจอใน `nextjs.md` ไม่เจอใน `authz.md`, `grep -n 'can(' authz.md` ยังเจอ, `nextjs.md` ไม่อ้างว่า Better Auth อยู่ใน `authz.md` Done: ทั้งสาม grep ตามที่คาด
 - [ ] **S3 HOOK-UNWIRED ข้าม helper ที่ hook ใช้** (S) (R3) ทดสอบแยก: `bash plugins/int/skills/doctor/doctor.test.sh` มี case ใหม่: hook ที่ต่อแล้ว import `./util.mjs` → ไม่พิมพ์ `HOOK-UNWIRED .claude/hooks/util.mjs`; ไฟล์ที่ไม่มีใครอ้าง → ยังพิมพ์ Done: ไม่มี FAIL
 - [ ] **S4 เอกสาร deny และ worktree** (S) (R4, R5) ทดสอบแยก: อ่าน diff ของ README และ source/10 มีประโยคตาม R4 และขั้นตอนตาม R5 Done: ครบ
-- [ ] **S-bump 0.13.0** (S) (R6) ทดสอบแยก: `claude plugin validate --strict` ทั้งสองที่ผ่าน, diff ทุกคู่ใน CLAUDE.md ว่าง, CHANGELOG มี 0.13.0 Done: version ตรง
+- [ ] **S5 bump 0.13.0** (S) (R6) ทดสอบแยก: `claude plugin validate --strict` ทั้งสองที่ผ่าน, diff ทุกคู่ใน CLAUDE.md ว่าง, CHANGELOG มี 0.13.0 Done: version ตรง
 - [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
 
 ## Risks
 
-- R3 ข้ามไฟล์ที่ควรเตือน (ชื่อสั้นเช่น `a` ไปตรงกับข้อความอื่นใน hook) → match ชื่อไฟล์ไม่มีนามสกุลแบบ `grep -F` ในไฟล์ hook ที่ต่อแล้วเท่านั้น (ไม่ใช่ทั้ง repo) และ test มี case ไฟล์ที่ไม่มีใครอ้าง
+- R3 ข้ามไฟล์ที่ควรเตือน (ชื่อสั้นเช่น `a` ไปตรงกับข้อความอื่นใน hook) → match ชื่อไฟล์ไม่มีนามสกุลแบบ `grep -F` ในไฟล์ hook ที่ต่อแล้วเท่านั้น (ไม่ใช่ทั้ง repo) และ test มี case ไฟล์ที่ไม่มีใครอ้าง นับระดับเดียว helper ซ้อนสองชั้นยังถูกเตือน (ผู้ใช้ตัดสินเหมือนเดิม)
 - R1 init ข้าม `lefthook.yml` ของโปรเจกต์ที่ลืมลบบรรทัด override หลังกลับมาใช้ lefthook → doctor ข้อ 5 แสดง ⏭️ พร้อมเหตุผลอยู่แล้ว เห็นได้
 - R2 โปรเจกต์ที่ override บรรทัดใน `authz.md` ไว้ init จะเห็นเป็น DIFF → กติกาเดิมของ init ถามก่อนทับและแนะนำข้าม
 
@@ -103,6 +106,8 @@
 - B: โปรเจกต์เขียนบรรทัด `> override: hook-helper <ไฟล์>` ใน `AGENTS.md` doctor ข้ามไฟล์ที่ระบุ
 - C: กำหนดว่า helper ต้องอยู่ใน `.claude/hooks/lib/` (doctor ไม่ดูโฟลเดอร์ย่อยอยู่แล้ว) โปรเจกต์ต้องย้ายไฟล์และแก้ import
 - แนะนำ **A**: INT-Flow และ INT-Gateway ไม่ต้องแก้อะไร ไฟล์ helper ที่ไม่มีใครใช้ยังถูกเตือนเหมือนเดิม
+
+Analyze: สะอาด 2026-12-07 (MEDIUM/LOW 6 ข้อแก้แล้ว: A1 test prepare, A2 แถว constitution, A3 plan รอบ 3, A4 `nextjs.md:7` + grep, A5 ระดับเดียว, A6 ชื่อ S5)
 
 ### คำตอบ Gate 1
 
