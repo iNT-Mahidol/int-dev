@@ -183,4 +183,4 @@ Analyze: สะอาด 2026-12-07 (ตรวจเองแบบอ่าน�
 
 ## Converge 2 (M2)
 
-- [ ] **C3 standard ใน source/10 ตาม M2: override, plan ที่เดียว, deny, ชื่อ skill** (R9, R12, R13, R15) ทดสอบแยก: `grep -n 'ชื่อโปรเจกต์>:'` เหลือแค่ประโยครูปแบบเก่า, deny list ตรงกับ `settings.json`, มีบรรทัดชื่อ skill และ plan ที่เดียว
+- [x] **C3 standard ใน source/10 ตาม M2: override, plan ที่เดียว, deny, ชื่อ skill** (R9, R12, R13, R15) ทดสอบแยก: `grep -n 'ชื่อโปรเจกต์>:'` เหลือแค่ประโยครูปแบบเก่า, deny list ตรงกับ `settings.json`, มีบรรทัดชื่อ skill และ plan ที่เดียว

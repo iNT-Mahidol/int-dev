@@ -75,7 +75,7 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 
 ### Slash command ตามขั้น
 
-หนึ่งขั้นเป็นหนึ่ง command ของ plugin `int` ทุกตัวเป็น skill ที่ผู้ใช้หรือ coordinator ใน Orca สั่งทีละขั้น (worker เรียกผ่าน Skill tool ได้ จึงไม่ตั้ง `disable-model-invocation`) Claude ไม่เรียก skill เองถ้าไม่ได้ถูกสั่ง และไม่เรียก command ถัดไปต่อเอง `<base>` ในคำสั่ง git คือ branch ที่งานจะ merge เข้า (`git config branch.<branch งาน>.base` ถ้าตั้งไว้ ไม่ตั้งคือ `main`) ทุกตัวตรวจเงื่อนไขก่อนเริ่มจากไฟล์ ไม่ผ่านให้บอก command ที่ควรเรียกแทนแล้วหยุด และจบด้วยชื่อ command ถัดไป `/int:flow` อ่านอย่างเดียว บอกขั้นปัจจุบันและ command ที่ควรเรียกต่อ
+หนึ่งขั้นเป็นหนึ่ง command ของ plugin `int` ทุกตัวเป็น skill ที่ผู้ใช้หรือ coordinator ใน Orca สั่งทีละขั้น (worker เรียกผ่าน Skill tool ได้ จึงไม่ตั้ง `disable-model-invocation`) Claude ไม่เรียก skill เองถ้าไม่ได้ถูกสั่ง และไม่เรียก command ถัดไปต่อเอง `<base>` ในคำสั่ง git คือ branch ที่งานจะ merge เข้า (`git config branch.<branch งาน>.base` ถ้าตั้งไว้ ไม่ตั้งคือ `main`) ทุกตัวตรวจเงื่อนไขก่อนเริ่มจากไฟล์ ไม่ผ่านให้บอก command ที่ควรเรียกแทนแล้วหยุด และจบด้วยชื่อ command ถัดไป `/int:flow` อ่านอย่างเดียว บอกขั้นปัจจุบันและ command ที่ควรเรียกต่อ branch ที่ไม่มี plan แต่แก้ไฟล์ plan/spec/prd นอก `.claude/plans/` ได้คำเตือนแทนการเดาว่าเป็นงาน S skill ที่ไม่มี `int:` นำหน้า (เช่น `intent`) คือ skill ของโปรเจกต์ ติดตั้ง plugin ระดับ project ไม่ใช่ user เพราะชื่อ skill ชนกับ repo อื่นที่มี spec workflow ของตัวเอง
 
 | command | เงื่อนไขก่อนเริ่ม | ทำ | จบด้วย |
 | --- | --- | --- | --- |
@@ -114,7 +114,7 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 - ซักถาม plan: อะไรอาจพัง ขั้นไหนเสี่ยงที่สุด และทางเลือกที่ไม่เลือก วนจนคนที่ไม่เคยเห็นบทสนทนาลงมือตามได้
 - คำถามถึง Product Owner ใช้รูปแบบการถามใน `rules/int.md` หัวข้อ Gate 1 ของ plan ถามเฉพาะเรื่อง design ที่เกิดขึ้นตอนเขียน plan ไม่มีให้เขียน "ไม่มี" แล้วขออนุมัติอย่างเดียว
 - Product Owner ตอบในแชทหรือผ่าน coordinator แล้ว Claude แก้บรรทัดหัวเป็น `approved` ใส่ `อนุมัติโดย: <ชื่อ> <วันที่>` และบันทึกคำตอบใต้ `### คำตอบ Gate 1`
-- ผู้ขอยืนยัน Requirements แล้ว Product Owner อนุมัติ บันทึกเป็น `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` พร้อมบรรทัดสถานะ (ขึ้นต้นด้วย `สถานะ:` ตรงตัว ห้ามใช้แบบอื่นเช่น `**Status**:` เพราะ `/int:doctor` อ่านบรรทัดนี้ marker ที่เครื่องมืออ่าน เช่น `สถานะ:`, `Analyze: สะอาด`, `ครบ`, `## Clarify`, `## Converge` คัดตรงตัว ห้ามแปลแม้ repo ใช้ภาษาอังกฤษ) แล้ว commit (Gate 1) ไม่มีโค้ดก่อน commit นี้
+- ผู้ขอยืนยัน Requirements แล้ว Product Owner อนุมัติ บันทึกเป็น `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` (ที่เดียว เครื่องมือไม่อ่าน plan ที่อื่น) พร้อมบรรทัดสถานะ (ขึ้นต้นด้วย `สถานะ:` ตรงตัว ห้ามใช้แบบอื่นเช่น `**Status**:` เพราะ `/int:doctor` อ่านบรรทัดนี้ marker ที่เครื่องมืออ่าน เช่น `สถานะ:`, `Analyze: สะอาด`, `ครบ`, `## Clarify`, `## Converge` คัดตรงตัว ห้ามแปลแม้ repo ใช้ภาษาอังกฤษ) แล้ว commit (Gate 1) ไม่มีโค้ดก่อน commit นี้
 
 โครงเต็มอยู่ใน `.claude/plans/TEMPLATE.md` (แหล่งจริง `source/12-plan-template.md`): บรรทัดหัว, เหตุผลขนาด, Intent, Clarify, Constitution check, ผลกระทบต่อ data model, Requirements (R#), Milestone + story, Risks, ตัดสินใจเอง, Gate 1 questions
 
@@ -208,7 +208,9 @@ pre-push:
 
 ## Override กฎ
 
-- ไฟล์ที่คัดจาก template (`.claude/rules/`, `.claude/agents/`, `.claude/plans/TEMPLATE.md`) ไม่แก้ตรงๆ ถ้าโปรเจกต์ต้องทำต่างจากกฎข้อไหน ให้เพิ่มบรรทัด `> <ชื่อโปรเจกต์>: <ทำอะไรแทนและเพราะอะไร>` ใต้กฎข้อนั้น บรรทัดนี้ชนะกฎข้างบน `/int:doctor` เทียบไฟล์ด้วย `diff -I` ที่ข้ามบรรทัดแบบนี้ และ `/int:init` เตือนก่อนทับไฟล์ที่มีบรรทัดนี้
+- ไฟล์ที่คัดจาก template (`.claude/rules/`, `.claude/agents/`, `.claude/plans/TEMPLATE.md`, `.claude/prds/TEMPLATE.md`) ไม่แก้ตรงๆ ถ้าโปรเจกต์ต้องทำต่างจากกฎข้อไหน ให้เพิ่มบรรทัด `> override: <ทำอะไรแทนและเพราะอะไร>` ใต้กฎข้อนั้น (คำว่า `override:` ตรงตัว blockquote อื่นนับเป็นการแก้ไฟล์) บรรทัดนี้ชนะกฎข้างบน `/int:doctor` เทียบไฟล์ด้วย `diff -I` ที่ข้ามบรรทัดแบบนี้ และ `/int:init` เตือนก่อนทับไฟล์ที่มีบรรทัดนี้
+- บรรทัด override ใช้เพิ่มกฎได้ด้วย เช่น ไฟล์ constitution ของโปรเจกต์ที่ analyze ต้องตรวจเพิ่ม หรือ agent ของโปรเจกต์ที่ไม่ใช่ reviewer
+- รูปแบบเก่าของ 0.10.0 (`> <ชื่อโปรเจกต์>: …`) `/int:doctor` รายงานเป็น ⚠️ ให้เปลี่ยนเป็น `> override: …`
 
 ## Corporate Identity
 
@@ -295,6 +297,8 @@ pre-push:
       "Edit(**/secrets/**)",
       "Bash(git commit --no-verify *)", "Bash(git commit -n *)", "Bash(git push --no-verify *)",
       "Bash(git push * main)", "Bash(git push --force *)", "Bash(git push -f *)", "Bash(git reset --hard *)",
+      "Bash(git push --force)", "Bash(git push -f)", "Bash(git push --force-with-lease*)", "Bash(git push * --force*)",
+      "Bash(git push * -f)", "Bash(git push * -f *)", "Bash(git push *+*)", "Bash(git reset --hard)",
       "Bash(git diff *--output*)", "Bash(git log *--output*)", "Bash(git diff *--no-index*)",
       "Bash(pnpm deploy:prod *)"
     ]
@@ -542,4 +546,5 @@ design: <design>
 - repo เดิมที่ยังมีของจาก ECC อยู่ ให้ `/int:doctor` แสดงรายการที่ต้องเอาออก
 - 0.6.0 (6 Dec 2026): เครื่องมือตามเฟส SDLC เปิด superpowers, review ด้วย `/code-review` และ `/security-review` แทน `int:reviewer` และ `int:security-reviewer`, agent `db-reviewer` และ `a11y-reviewer` ใน `.claude/agents/`, หลักการใช้ subagent ตามเฟสและขนาด, effort ตามขนาดงาน
 - 0.10.0 (7 Dec 2026): skill เรียกผ่าน Skill tool ได้ (Orca worker), `doctor.sh` รันครั้งเดียว, `/int:init overwrite=unchanged`, หัวข้อ Override กฎ, verify รันคำสั่งก่อน Gate 2 ของโปรเจกต์
+- 0.11.0 (7 Dec 2026): monorepo (ตรวจ stack ใน `apps/*`, `packages/*`, `paths:` ขึ้นต้น `**/`), override เป็น `> override: …`, บรรทัด `- Gate 2:` ใน AGENTS.md, PRD template, `<base>` แทน `main`, deny force push แบบอื่น, กฎ Prisma/`src/domains/` ใช้เฉพาะเมื่อโปรเจกต์ใช้, data-design สำหรับ schema เดิม
 - 0.9.0 (7 Dec 2026): หนึ่งขั้น SDLC ต่อหนึ่ง slash command (`/int:intent` … `/int:pr`, `/int:flow`), plan template ตายตัวพร้อม constitution check และ Complexity Tracking, clarify ไม่เกิน 5 ข้อ, ป้าย NEEDS CLARIFICATION, analyze ก่อน Gate 1, converge หลัง build
