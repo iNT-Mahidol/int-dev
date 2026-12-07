@@ -1,6 +1,6 @@
 # int-dev 0.10.0: แก้ปัญหาที่ INT-Flow เจอตอนอัปเกรดเป็น 0.9.0 ผ่าน Orca worker
 
-สถานะ: draft · ขนาด: M · อนุมัติโดย: <PO> <วันที่> · ผู้ขอยืนยัน: หม่อน · Task: task_091b9ac2774c (รายงาน `int-0.9.0-report.md` ส่วน "Findings for int-dev")
+สถานะ: approved · ขนาด: M · อนุมัติโดย: worker ตัดสินแทน (coordinator หยุดโดยไม่ตอบ) 2026-12-07 รอหม่อนยืนยันที่ Gate 2 · ผู้ขอยืนยัน: หม่อน · Task: task_091b9ac2774c (รายงาน `int-0.9.0-report.md` ส่วน "Findings for int-dev")
 
 แก้หลายไฟล์ในโดเมนเดียว (plugin int) มีสคริปต์ใหม่หนึ่งตัวและต้องตัดสินเรื่อง process 5 ข้อ จึงไม่ใช่ S ไม่ข้ามโดเมนจึงไม่ใช่ L effort ของ session: medium
 
@@ -63,7 +63,7 @@ INT-Flow อัปเกรดเป็น int-dev 0.9.0 ผ่าน Orca worke
 
 ทุก story รัน "Verify" ใน `CLAUDE.md` ของ repo (validate 2 ตัว + diff source/template) ต้องผ่านก่อน commit
 
-- [ ] **S1 เปิดให้ worker เรียก skill** (S) (R1) ทดสอบแยก: `grep -L 'disable-model-invocation' plugins/int/skills/*/SKILL.md` ตรงกับรายการที่ Gate 1 เลือก และ `claude plugin validate --strict plugins/int` ผ่าน Done: frontmatter, `CLAUDE.md` และ int.md ตรงคำตอบข้อ 1
+- [x] **S1 เปิดให้ worker เรียก skill** (S) (R1) ทดสอบแยก: `grep -L 'disable-model-invocation' plugins/int/skills/*/SKILL.md` ตรงกับรายการที่ Gate 1 เลือก และ `claude plugin validate --strict plugins/int` ผ่าน Done: frontmatter, `CLAUDE.md` และ int.md ตรงคำตอบข้อ 1
 - [ ] **S2 intent: เวอร์ชัน, prefix branch, ตารางขนาด** (S) (R2, R6, R7) ทดสอบแยก: `grep -n 'chore/' plugins/int/skills/intent/SKILL.md` และ `grep -n 'อัปเกรดมาตรฐาน' plugins/int/templates/base/.claude/rules/int.md` เจอ Done: intent ไม่หยุดเมื่อเป็นงานอัปเกรด
 - [ ] **S3 init โหมดสำหรับ worker** (M) (R3) ทดสอบแยก: อ่านขั้น 6 ของ init ตามโหมดใหม่บน repo ทดลอง (git init + คัด template เวอร์ชันเดิม, แก้ไฟล์หนึ่งไฟล์) ไล่คำสั่งที่ skill กำหนดด้วยมือ Done: ไฟล์ที่ไม่ถูกแก้ถูกทับ ไฟล์ที่แก้ถูกข้ามและอยู่ในรายงาน ไม่มี AskUserQuestion
 - [ ] **S4 doctor.sh และ doctor ข้อ 3, 6** (M) (R4, R5, R9) ทดสอบแยก: สร้าง repo ทดลองใน scratchpad จาก `templates/base` + stack nextjs, ใส่บรรทัด override หนึ่งบรรทัดและคำว่า `finishing-a-development-branch` ใน CLAUDE.md แล้วรัน `bash plugins/int/skills/doctor/doctor.sh` ครั้งเดียว Done: ผลมีทุกหัวข้อ 1–10, override ไม่เป็น drift, ชื่อ skill ที่ห้ามถูกรายงาน, `shellcheck` ผ่าน (ถ้ามีในเครื่อง)
@@ -130,4 +130,4 @@ Analyze: สะอาด 2026-12-07 (ตรวจเองตาม brief analyz
 
 ### คำตอบ Gate 1
 
-(รอ PO)
+- coordinator หยุดโดยไม่ตอบคำถาม Gate 1 (msg_9da52589bf4e) และระบบให้ worker ตัดสินเอง worker เลือกตามแนะนำทุกข้อ: 1A 2A 3A 4A 5A 8A 10A (2026-12-07) ไม่ push จนหม่อนผ่าน Gate 2 หม่อนเปลี่ยนข้อไหนได้ที่ Gate 2
