@@ -10,17 +10,17 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## เลือก plan
 
-อาร์กิวเมนต์เป็น path หรือ slug ให้ใช้ไฟล์นั้น ไม่ใส่ให้ใช้ `.claude/plans/*.plan.md` (ไม่รวม `completed/`) ที่สถานะไม่ใช่ `done` มีหลายไฟล์ให้เลือกแบบ A/B/C ไม่มี plan และอยู่บน branch งาน = งาน S
+อาร์กิวเมนต์เป็น path หรือ slug ให้ใช้ไฟล์นั้น ไม่ใส่ให้ใช้ `.claude/plans/*.plan.md` (ไม่รวม `completed/`) ที่สถานะไม่ใช่ `done` มีหลายไฟล์ให้เลือกแบบ A/B/C อยู่บน branch งานและไม่มีไฟล์ plan ที่ถูกเพิ่มหรือแก้ใน `git log main..HEAD -- .claude/plans` = งาน S (plan เก่าที่ค้างใน repo ไม่นับ)
 
 ## เงื่อนไขก่อนเริ่ม
 
 - เจ้าของบอกว่าผ่าน Gate 2 แล้ว ในแชทหรือผ่าน coordinator ไม่แน่ใจให้ถาม ห้ามเดา
 - อยู่บน branch งาน ไม่ใช่ main
-- ถ้า PR ของ branch นี้ merge แล้ว (`gh pr view --json state` ได้ `MERGED`): ข้ามไปหัวข้อ "หลัง merge"
+- ถ้า PR ของ branch นี้ merge แล้ว (`gh pr view --json state` ได้ `MERGED`): ยังมี milestone ค้าง → แตก branch ใหม่จาก main ล่าสุด (`git switch main`, `git pull --ff-only`, `git switch -c <branch>-m<n>`) แล้วบอกให้ไป `/int:build` ไม่มี milestone ค้าง → ข้ามไปหัวข้อ "หลัง merge"
 
 ## เปิด PR
 
-1. M/L: ติ๊ก `G2-M<n>` ของ milestone นี้ แล้ว commit (`docs(plan): <slug> tick G2-M<n>`) งาน L ที่เจ้าของเลือก PR เดียวตอนจบและยังมี milestone ค้าง: หยุดตรงนี้ แล้วบอกให้ไป `/int:build`
+1. M/L: ติ๊ก `G2-M<n>` ของ milestone นี้ แล้ว commit (`docs(plan): <slug> tick G2-M<n>`) งาน L: ครั้งแรกให้ถามเจ้าของแบบ A/B (A: PR ทุก milestone, B: PR เดียวตอนจบ) แล้วบันทึกบรรทัด `PR ของ L: ทุก milestone` หรือ `PR ของ L: ตอนจบ` ใต้ `### คำตอบ Gate 1` (มีอยู่แล้วให้ใช้ตามนั้น) ถ้าเป็นตอนจบและยังมี milestone ค้าง: commit แล้วหยุดตรงนี้ บอกให้ไป `/int:build`
 2. `git push -u origin <branch งาน>` ห้าม push เข้า main ห้าม force push ห้าม `--no-verify`
 3. `gh pr create --base main` body มี: ลิงก์ plan, story ที่ทำ, ผล Check/Test/Build จริง, findings ที่เหลือ และคำตอบ Gate 2 ของเจ้าของ (งาน S ไม่มี plan ใส่สรุปงานแทน)
 4. รายงานลิงก์ PR

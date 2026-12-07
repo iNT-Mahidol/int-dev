@@ -10,7 +10,7 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## เลือก plan
 
-อาร์กิวเมนต์เป็น path หรือ slug ให้ใช้ไฟล์นั้น ไม่ใส่ให้ใช้ `.claude/plans/*.plan.md` (ไม่รวม `completed/`) ที่สถานะไม่ใช่ `done` มีหลายไฟล์ให้เลือกแบบ A/B/C ไม่มี plan และอยู่บน branch งาน = งาน S
+อาร์กิวเมนต์เป็น path หรือ slug ให้ใช้ไฟล์นั้น ไม่ใส่ให้ใช้ `.claude/plans/*.plan.md` (ไม่รวม `completed/`) ที่สถานะไม่ใช่ `done` มีหลายไฟล์ให้เลือกแบบ A/B/C อยู่บน branch งานและไม่มีไฟล์ plan ที่ถูกเพิ่มหรือแก้ใน `git log main..HEAD -- .claude/plans` = งาน S (plan เก่าที่ค้างใน repo ไม่นับ)
 
 ## เงื่อนไขก่อนเริ่ม
 

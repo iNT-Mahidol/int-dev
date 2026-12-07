@@ -10,7 +10,7 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## เลือก plan
 
-อาร์กิวเมนต์เป็น path หรือ slug ให้ใช้ไฟล์นั้น ไม่ใส่ให้ใช้ `.claude/plans/*.plan.md` (ไม่รวม `completed/`) ที่สถานะไม่ใช่ `done` มีหลายไฟล์ให้เลือกแบบ A/B/C ไม่มี plan และอยู่บน branch งาน = งาน S
+อาร์กิวเมนต์เป็น path หรือ slug ให้ใช้ไฟล์นั้น ไม่ใส่ให้ใช้ `.claude/plans/*.plan.md` (ไม่รวม `completed/`) ที่สถานะไม่ใช่ `done` มีหลายไฟล์ให้เลือกแบบ A/B/C อยู่บน branch งานและไม่มีไฟล์ plan ที่ถูกเพิ่มหรือแก้ใน `git log main..HEAD -- .claude/plans` = งาน S (plan เก่าที่ค้างใน repo ไม่นับ)
 
 ## เงื่อนไขก่อนเริ่ม
 
@@ -18,7 +18,7 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## ทีละ story
 
-เริ่มจาก story แรกที่ยังไม่ติ๊ก (`grep -n '^\s*- \[ \]' <plan>` ข้ามบรรทัด `G2-M<n>`) ทำทีละ story ตามลำดับ ภายใน milestone ปัจจุบันเท่านั้น
+milestone ปัจจุบัน = milestone แรกที่ `G2-M<n>` ยังไม่ติ๊ก ทำ story ที่ยังไม่ติ๊กของ milestone นั้นตามลำดับ: story ใต้หัวข้อ milestone ก่อน แล้วจึง story `C<n>` ใต้ `## Converge … (M<n>)` ของ milestone เดียวกัน (อยู่ท้ายไฟล์) ห้ามข้ามไป milestone ถัดไปขณะที่ยังมี `C<n>` ค้าง
 
 1. อ่าน story, R# ที่โยง และ "ทดสอบแยก:" ของ story
 2. `superpowers:test-driven-development`: เขียน test ที่ fail ก่อนตามตาราง "Test ก่อน ตามชนิดงาน" ของ stack แล้วเขียนโค้ดให้ผ่าน พังแบบไม่รู้สาเหตุใช้ `superpowers:systematic-debugging` build พัง ส่ง general-purpose ตาม `.claude/rules/agents.md`

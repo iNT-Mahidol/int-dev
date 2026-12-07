@@ -103,6 +103,10 @@
 - ใน Orca: คำถาม clarify/Gate ส่งผ่าน `orca orchestration ask` verifier เป็น worker แยกตาม `agents.md`
 - เวอร์ชัน 0.9.0 (minor: skill ใหม่ + template ใหม่)
 - เพิ่มจาก review M1 (G2-M1, 7 Dec 2026): งาน M มีไฟล์ plan เสมอ (เดิม "ในแชทได้" ขัดกับ `/int:plan` และการอ่านขั้นจากไฟล์), งาน S อ่านขั้นจาก branch (ไม่มี plan: ยังไม่มี commit → build, มี commit → verify), `/int:analyze` เขียนบรรทัด `Analyze: สะอาด <วันที่>` ใต้ `## Gate 1 questions` เพื่อแยก "รอ Gate 1" ออกจาก "ยังไม่ analyze", clarify ที่ไม่มีคำถามเขียน "ไม่มี", `/int:pr` ติ๊ก `G2-M<n>` หลัง PO บอกว่าผ่าน, งาน L ผ่าน Gate 2 ทุก milestone PO เลือก PR ทุก milestone หรือ PR เดียวตอนจบ เป็น `done` เมื่อ PR ที่มี milestone สุดท้าย merge
+- เพิ่มจาก review M2 และทดสอบจริง: `/int:intent` ร่าง PRD โดยไม่ถามคน (คำถามไป `/int:clarify`), `/int:clarify` รันซ้ำได้เมื่อมีป้าย NEEDS CLARIFICATION ค้าง, `/int:plan` ไม่ใช้ header และขั้นส่งต่อของ `writing-plans`, ลบบรรทัด `Analyze: สะอาด` เมื่อ plan ถูกแก้หลังสะอาด, งาน S commit เฉพาะ M/L
+- เพิ่มจาก review M3: `/int:build` ทำ story `C<n>` ของ milestone ปัจจุบันก่อนข้าม milestone, `/int:pr` ถามและบันทึก `PR ของ L: ทุก milestone | ตอนจบ` และแตก branch ใหม่หลัง PR ของ milestone merge, งาน S = branch ที่ไม่มีไฟล์ plan ใน `git log main..HEAD` (plan เก่าไม่นับ), `/int:flow` จำกัด allowed-tools เป็นคำสั่งอ่าน
+- นอก Requirements เดิม: แก้คำอธิบาย layout ใน CLAUDE.md ของ repo และ description ใน marketplace.json ให้ตรงกับ skill ใหม่ (ไม่แตะ version)
+- `G2-M1`, `G2-M2` ยังไม่ติ๊ก: review ด้วย context ใหม่ครบทุก milestone แล้ว แต่ coordinator สั่งให้ขอ Gate 2 ครั้งเดียวตอนจบ จะติ๊กเมื่อหม่อนผ่าน Gate 2
 
 ## Requirements
 
@@ -136,9 +140,9 @@
 
 ## Milestone M3: command หลัง Gate 1 + flow
 
-- [ ] **S5 build + converge** (M) (R6) ทดสอบแยก: build ปฏิเสธ plan `draft`, build ทำ story แรกที่ค้างแล้วติ๊กหลัง commit, converge บน diff ที่ขาด R ได้ story `C1` ต่อท้ายและบรรทัดเดิมไม่เปลี่ยน (`git diff` ของ plan มีแต่บรรทัดเพิ่ม) Done: งาน S ข้าม converge
-- [ ] **S6 verify + pr** (M) (R6) ทดสอบแยก: verify หยุดที่ Gate 2 ไม่ push, pr ปฏิเสธเมื่อยังไม่ผ่าน Gate 2, pr ไม่มีคำสั่ง merge (`grep -n merge` เจอเฉพาะข้อความห้าม) Done: PR body มีผลตรวจจริง
-- [ ] **S7 flow + housekeeping** (S) (R7, R8, R9) ทดสอบแยก: flow บอกขั้นถูกทั้ง 9 สถานะใน "รู้ขั้นจากไฟล์" บน plan ทดลอง, validate ×2 ผ่าน, diff ทุกบรรทัดใน CLAUDE.md ว่าง Done: CHANGELOG 0.9.0
+- [x] **S5 build + converge** (M) (R6) ทดสอบแยก: build ปฏิเสธ plan `draft`, build ทำ story แรกที่ค้างแล้วติ๊กหลัง commit, converge บน diff ที่ขาด R ได้ story `C1` ต่อท้ายและบรรทัดเดิมไม่เปลี่ยน (`git diff` ของ plan มีแต่บรรทัดเพิ่ม) Done: งาน S ข้าม converge
+- [x] **S6 verify + pr** (M) (R6) ทดสอบแยก: verify หยุดที่ Gate 2 ไม่ push, pr ปฏิเสธเมื่อยังไม่ผ่าน Gate 2, pr ไม่มีคำสั่ง merge (`grep -n merge` เจอเฉพาะข้อความห้าม) Done: PR body มีผลตรวจจริง
+- [x] **S7 flow + housekeeping** (S) (R7, R8, R9) ทดสอบแยก: flow บอกขั้นถูกทั้ง 9 สถานะใน "รู้ขั้นจากไฟล์" บน plan ทดลอง, validate ×2 ผ่าน, diff ทุกบรรทัดใน CLAUDE.md ว่าง Done: CHANGELOG 0.9.0
 - [ ] **G2-M3** Gate 2: `/code-review` + verifier (และ converge ของ plan นี้) แก้ Important แล้ว push และเปิด PR หม่อน merge เอง
 
 ## Risks

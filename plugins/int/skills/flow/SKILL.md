@@ -6,10 +6,10 @@ allowed-tools:
   - Read
   - Grep
   - Glob
-  - Bash(git branch *)
+  - Bash(git branch --show-current)
   - Bash(git rev-parse *)
-  - Bash(git log *)
-  - Bash(git status *)
+  - Bash(git log --oneline *)
+  - Bash(git status)
   - Bash(gh pr view *)
 ---
 
@@ -21,7 +21,7 @@ allowed-tools:
 
 ## 1. หา plan
 
-อาร์กิวเมนต์เป็น path หรือ slug ให้ใช้ไฟล์นั้น ไม่ใส่ให้ดู `.claude/plans/*.plan.md` (ไม่รวม `completed/`) ที่สถานะไม่ใช่ `done` หลายไฟล์ให้รายงานทุกไฟล์ ไม่มีเลยดู branch ปัจจุบัน (`git branch --show-current`)
+อาร์กิวเมนต์เป็น path หรือ slug ให้ใช้ไฟล์นั้น ไม่ใส่ให้ใช้ plan ที่ถูกเพิ่มหรือแก้ใน `git log --oneline main..HEAD -- .claude/plans` ไม่มีให้ดู `.claude/plans/*.plan.md` (ไม่รวม `completed/`) ที่สถานะไม่ใช่ `done` หลายไฟล์ให้รายงานทุกไฟล์ อยู่บน branch งานและไม่มี plan ของ branch นี้ = งาน S
 
 ## 2. หาขั้น
 
@@ -37,9 +37,9 @@ allowed-tools:
 
 ## 3. รายงาน
 
-ไม่เกิน 6 บรรทัด:
+ไม่เกิน 6 บรรทัดต่อ plan:
 
 - plan, ขนาด, สถานะ
 - ขั้นปัจจุบัน และเหตุผลหนึ่งบรรทัด (หลักฐานจากไฟล์ เช่น `S3` ยังไม่ติ๊ก)
-- command ที่ควรเรียกต่อ หรือ "รอเจ้าของ: Gate 1 / Gate 2 / merge"
+- command ที่ควรเรียกต่อ หรือ "รอเจ้าของ: Gate 1 / Gate 2 / merge" (`G2-M<n>` ยังไม่ติ๊กหลัง verify แปลว่ารอ Gate 2 หรือเจ้าของผ่านแล้วแต่ยังไม่รัน `/int:pr`)
 - สิ่งที่ผิดปกติ เช่น plan ไม่มีบรรทัด `สถานะ:` (แนะนำ `/int:doctor`)
