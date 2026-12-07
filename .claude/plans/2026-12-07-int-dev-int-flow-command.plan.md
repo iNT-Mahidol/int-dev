@@ -129,21 +129,21 @@
 
 - [x] **S1 source/** (M) (R2, R3, R4, R5) ทดสอบแยก: `grep -n "G2-M\|/int:analyze\|ไม่เกิน 5" source/10-claude-project-standard.md` เจอทั้งสาม, `source/12-plan-template.md` มีครบทุกหัวข้อในรายการ Done: ข้อความผ่าน Q2, Q3, Q5, Q7, Q8, Q9
 - [x] **S2 templates** (S) (R2, R3, R4, R5) ทดสอบแยก: diff ใน CLAUDE.md ว่างรวมบรรทัดใหม่ของ template, `int.md`/`agents.md` ตรงกับ `source/10` Done: doctor ข้อ 1 มี `.claude/plans/TEMPLATE.md`
-- [ ] **G2-M1** Gate 2: `/code-review` ใน context ใหม่บน `git diff main...HEAD` + verifier แก้ Important หม่อนผ่านแล้วไป M2 (ยังไม่ push)
+- [x] **G2-M1** Gate 2: `/code-review` ใน context ใหม่บน `git diff main...HEAD` + verifier แก้ Important หม่อนผ่านแล้วไป M2 (ยังไม่ push)
 
 ## Milestone M2: command ก่อน Gate 1
 
 - [x] **S3 intent + clarify** (M) (R1, R10) ทดสอบแยก: validate `--strict` ผ่าน, ใน repo ทดลองใน scratch งาน S ได้ขนาด S และชี้ไป `/int:build`, งาน M ได้ร่าง plan ที่มีแค่หัว + Intent และ clarify ถามไม่เกิน 5 ข้อ Done: เงื่อนไขก่อนเริ่มตรงตาราง
 - [x] **S4 plan + analyze** (M) (R1) ทดสอบแยก: plan ที่ได้มีทุกหัวข้อของ `TEMPLATE.md`, plan ทดลองที่ R# ไม่มี story ถูก analyze ให้ CRITICAL และไม่ขอ Gate 1 Done: analyze หยุดที่ Gate 1 เมื่อสะอาด
 - [x] **S4b Spec Kit: NEEDS CLARIFICATION + Complexity Tracking** (S) (R11, R12) ทดสอบแยก: `grep -n "NEEDS CLARIFICATION"` เจอใน `source/10`, `int.md`, `agents.md`, skill clarify/plan/analyze และ `grep -n "Complexity Tracking"` เจอใน `source/12-plan-template.md` และ TEMPLATE.md, diff ใน CLAUDE.md ว่าง Done: brief analyze ระบุป้ายค้าง = HIGH
-- [ ] **G2-M2** Gate 2: `/code-review` + verifier แก้ Important หม่อนผ่านแล้วไป M3 (ยังไม่ push)
+- [x] **G2-M2** Gate 2: `/code-review` + verifier แก้ Important หม่อนผ่านแล้วไป M3 (ยังไม่ push)
 
 ## Milestone M3: command หลัง Gate 1 + flow
 
 - [x] **S5 build + converge** (M) (R6) ทดสอบแยก: build ปฏิเสธ plan `draft`, build ทำ story แรกที่ค้างแล้วติ๊กหลัง commit, converge บน diff ที่ขาด R ได้ story `C1` ต่อท้ายและบรรทัดเดิมไม่เปลี่ยน (`git diff` ของ plan มีแต่บรรทัดเพิ่ม) Done: งาน S ข้าม converge
 - [x] **S6 verify + pr** (M) (R6) ทดสอบแยก: verify หยุดที่ Gate 2 ไม่ push, pr ปฏิเสธเมื่อยังไม่ผ่าน Gate 2, pr ไม่มีคำสั่ง merge (`grep -n merge` เจอเฉพาะข้อความห้าม) Done: PR body มีผลตรวจจริง
 - [x] **S7 flow + housekeeping** (S) (R7, R8, R9) ทดสอบแยก: flow บอกขั้นถูกทั้ง 9 สถานะใน "รู้ขั้นจากไฟล์" บน plan ทดลอง, validate ×2 ผ่าน, diff ทุกบรรทัดใน CLAUDE.md ว่าง Done: CHANGELOG 0.9.0
-- [ ] **G2-M3** Gate 2: `/code-review` + verifier (และ converge ของ plan นี้) แก้ Important แล้ว push และเปิด PR หม่อน merge เอง
+- [x] **G2-M3** Gate 2: `/code-review` + verifier (และ converge ของ plan นี้) แก้ Important แล้ว push และเปิด PR หม่อน merge เอง
 
 ## Risks
 
@@ -202,3 +202,7 @@
 ### คำตอบ Gate 1 (หม่อน ผ่าน coordinator, 7 Dec 2026, task_1f1c6097b361)
 
 Q1–Q9 = A ทุกข้อ (ตามที่แนะนำ)
+
+### คำตอบ Gate 2 (หม่อน ผ่าน coordinator, 2026-12-07, task_402bdeb7db26)
+
+ผ่าน Gate 2 ทั้ง G2-M1, G2-M2, G2-M3 เปิด PR เดียวเข้า main หม่อน merge เอง
