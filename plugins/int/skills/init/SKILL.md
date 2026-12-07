@@ -164,13 +164,13 @@ VERSION='...' STACK='...' DESIGN='...' CHECK_CMD='...' TEST_CMD='...' BUILD_CMD=
 grep -rn '{{' "$STAGE" --include='AGENTS.md' --include='lefthook.yml'
 ```
 
+ถ้า `grep` ยังเจอ `{{` ให้หยุดและรายงาน
+
 ถ้า `AGENTS.md` ของโปรเจกต์มีบรรทัด `> override: lefthook` (โปรเจกต์ตัดสินแล้วว่าไม่ใช้ lefthook ตาม `doctor` ข้อ 5) ให้เอา `lefthook.yml` ออกจาก staging ก่อนเทียบ ลงตาราง `lefthook.yml` เป็น "ข้าม (override: lefthook)" และข้ามหัวข้อ "เพิ่ม prepare ใน package.json" กับขั้นตอนที่ 2 ในสรุป เพราะไม่อย่างนั้น init รันซ้ำจะคัด `lefthook.yml` กลับมาเป็น `NEW`
 
 ```bash
-STAGE='...' && cd "ROOT" && grep -qm1 '^> override: lefthook' AGENTS.md 2>/dev/null && rm -f "$STAGE/lefthook.yml" && echo "LEFTHOOK-OVERRIDE"
+STAGE='...' && cd "ROOT" && grep -qm1 '^> override: lefthook' AGENTS.md 2>/dev/null && rm -f "$STAGE/lefthook.yml" && echo "LEFTHOOK-OVERRIDE" || true
 ```
-
-ถ้า `grep` ยังเจอ `{{` ให้หยุดและรายงาน
 
 ### เทียบกับโปรเจกต์
 

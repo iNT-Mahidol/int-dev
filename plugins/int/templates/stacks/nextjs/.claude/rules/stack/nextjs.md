@@ -4,7 +4,7 @@
 
 ## Stack (ห้ามเปลี่ยนโดยไม่มี ADR)
 - Next.js App Router, React 19, TypeScript strict; Next.js 16+ ใช้ proxy.ts ไม่ใช่ middleware.ts
-- ฐานข้อมูล (Prisma) อยู่ใน `data-model.md` โหลดเมื่อแตะไฟล์ที่เกี่ยว และห้ามเปลี่ยนโดยไม่มี ADR เหมือนกัน
+- ฐานข้อมูล (Prisma) อยู่ใน `data-model.md` โหลดเมื่อแตะไฟล์ที่เกี่ยว ห้ามเปลี่ยนโดยไม่มี ADR
 - Better Auth (ห้าม NextAuth): production ใช้ ADFS OAuth, local ใช้ DEV_AUTH_ENABLED + DEV_AUTH_ALLOW_EMAILS
 - Better Auth ใช้ยืนยันตัวตนเท่านั้น ไม่ใช้เก็บหรือตรวจสิทธิ์ (โปรเจกต์ `src/domains/` ตรวจสิทธิ์ตาม `authz.md`)
 - shadcn/ui + Tailwind v4, @tanstack/react-table v8, Recharts ผ่าน shadcn charts, Zustand, Lexical
