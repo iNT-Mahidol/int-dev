@@ -11,6 +11,7 @@ paths:
 ## เมื่อไรใช้ RHF
 - ใช้ RHF เมื่อฟอร์มมีอย่างน้อยหนึ่งข้อ: field array, หลายขั้นตอน, ช่องที่ขึ้นกับค่าช่องอื่น, controlled component (date picker, combobox, select ของ shadcn/ui) หรือต้องตรวจทันทีระหว่างกรอก
 - นอกนั้นใช้ฟอร์มธรรมดา ห้ามใช้ RHF กับฟอร์มสั้นที่ไม่เข้าข้อใด
+- `package.json` ยังไม่มี `react-hook-form` และ `@hookform/resolvers`: ฟอร์มที่เข้าเงื่อนไขต้องเสนอเพิ่ม dependency เป็นคำถาม Gate 1 ก่อน (dependency ใหม่เป็นการตัดสินใจ architecture) ระหว่างรอหรือถ้าไม่อนุมัติ ใช้ฟอร์มธรรมดา
 - component ฟอร์มที่ใช้ RHF ชื่อไฟล์ `<ชื่อ>-form.tsx` (เช่น `project-form.tsx`) test คู่กันชื่อ `<ชื่อ>-form.test.tsx`
 
 ## ฟอร์มธรรมดา
