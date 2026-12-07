@@ -24,7 +24,7 @@ argument-hint: "[migrate | overwrite=unchanged] [stack=nextjs|wp-theme|wp-plugin
 - ไฟล์ `DIFF` (ยกเว้น `.claude/settings.json`, `AGENTS.md`, `.claude/design/DESIGN.md`) ทับด้วย `cp` เมื่อผ่านทั้งสามข้อ ลงตารางเป็นทับ นอกนั้นไม่แตะ ลงตารางเป็น "ข้าม (<ข้อที่ไม่ผ่าน>)"
   1. commit `BASE` วางไฟล์นี้เอง: `git diff-tree --root -r --name-only BASE -- <ไฟล์>` พิมพ์ชื่อไฟล์ (ไฟล์ที่ init ครั้งก่อนข้ามไว้จะไม่อยู่ใน BASE จึงไม่ถูกทับ)
   2. โปรเจกต์ไม่ได้แก้หลังจากนั้น: `git diff --quiet BASE -- <ไฟล์>` คืน 0
-  3. ไม่มีบรรทัด override: `grep -qE '^> [^:]+:' <ไฟล์>` ไม่เจอ
+  3. ไม่มีบรรทัด override: `grep -qE '^> [^:]+:' <ไฟล์>` ไม่เจอ (จับทั้ง `> override:` และรูปแบบเก่า `> <ชื่อโปรเจกต์>:` เพื่อไม่ทับ override ที่ยังไม่ได้แปลง)
 - `AGENTS.md` และ `.claude/design/DESIGN.md` ไม่ทับในโหมดนี้เสมอ (มีเนื้อหาของโปรเจกต์ เช่น บรรทัด `- Gate 2:` และแบรนด์ลูกค้า) ลงตารางเป็นข้าม และเขียนในสรุปว่า `AGENTS.md` ต้องรวมเองรวมถึงบรรทัด `int-dev:`
 - `.claude/settings.json`: รวมโดยไม่ถามเมื่อ `rc` เป็น 0 และไม่ถูกห้ามเขียน (การรวมไม่ลบของโปรเจกต์) บรรทัด `WARN` ไปอยู่ในสรุป
 - `package.json` ที่ `prepare` เป็นค่าอื่น หรือ diff เปลี่ยนบรรทัดอื่นด้วย: ข้าม
@@ -171,7 +171,7 @@ grep -rn '{{' "$STAGE" --include='AGENTS.md' --include='lefthook.yml'
 ```bash
 cd "$STAGE" && find . -type f ! -path ./gitignore.append | sort | while IFS= read -r f; do
   t="ROOT/${f#./}"
-  if [ ! -e "$t" ]; then echo "NEW $f"; elif cmp -s "$f" "$t"; then echo "SAME $f"; elif diff -q -I '^> [^:][^:]*:' "$f" "$t" >/dev/null; then echo "OVERRIDE $f"; else echo "DIFF $f"; fi
+  if [ ! -e "$t" ]; then echo "NEW $f"; elif cmp -s "$f" "$t"; then echo "SAME $f"; elif diff -q -I '^> override:' "$f" "$t" >/dev/null; then echo "OVERRIDE $f"; else echo "DIFF $f"; fi
 done
 ```
 
@@ -186,7 +186,7 @@ done
 กติกาการถามไฟล์ `DIFF` (ผู้ใช้ไม่เห็นผลของ tool และไม่เห็นข้อความก่อนหน้าขณะ dialog เปิด):
 
 - ใช้ AskUserQuestion หนึ่งครั้งต่อหนึ่งไฟล์ รอคำตอบก่อนไปไฟล์ถัดไป ห้ามรวมหลายไฟล์ในการเรียกเดียว
-- ไฟล์เดิมมีบรรทัด override (`grep -nE '^> [^:]+:' <ไฟล์เดิม>` เจอ ตามหัวข้อ "Override กฎ" ใน `int.md`): ใส่ในคำถามว่า "ทับแล้ว override N บรรทัดจะหาย" พร้อมบรรทัดนั้น ตัวเลือกแรกคือ "ข้าม (แนะนำ)" ถ้าเลือกทับ ให้แสดงบรรทัด override ที่หายในสรุปเพื่อให้ผู้ใช้คัดกลับ
+- ไฟล์เดิมมีบรรทัด override (`grep -nE '^> [^:]+:' <ไฟล์เดิม>` เจอ ตามหัวข้อ "Override กฎ" ใน `int.md` รวมรูปแบบเก่า `> <ชื่อโปรเจกต์>:`): ใส่ในคำถามว่า "ทับแล้ว override N บรรทัดจะหาย" พร้อมบรรทัดนั้น ตัวเลือกแรกคือ "ข้าม (แนะนำ)" ถ้าเลือกทับ ให้แสดงบรรทัด override ที่หายในสรุปเพื่อให้ผู้ใช้คัดกลับ
 - ตัวเลือก "ทับ" และ "ข้าม" ต้องมีฟิลด์ `preview` ที่เป็นผล `diff -u` จริงแบบไม่สรุป ยาวเกิน 80 บรรทัดให้ตัดและบอกจำนวนบรรทัดทั้งหมด
 - ถ้าไม่มี AskUserQuestion ให้พิมพ์ diff เป็น code block แล้วถามในข้อความ
 

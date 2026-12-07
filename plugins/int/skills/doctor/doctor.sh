@@ -62,7 +62,7 @@ for h in pre-commit pre-push; do
   if [ ! -f "$p" ]; then echo "$h=missing"; elif grep -q lefthook "$p"; then echo "$h=ok"; else echo "$h=no-lefthook"; fi
 done
 
-echo "== 6 stack rules (override lines '> <Project>:' ignored)"
+echo "== 6 stack rules (override lines '> override:' ignored)"
 if [ -z "$STACK" ] || [ "$STACK" = none ]; then
   echo "stack=${STACK:-unknown}"
 else
@@ -78,12 +78,14 @@ else
       (cd "$base" && find . -name '*.md' | sort) | while IFS= read -r f; do
         f=${f#./}; t=".claude/rules/stack/$f"
         if [ ! -f "$t" ]; then echo "MISSING $t"; continue; fi
-        n=$(grep -cE '^> [^:]+:' "$t")
-        if diff -q -I '^> [^:][^:]*:' "$base/$f" "$t" >/dev/null; then
+        n=$(grep -cE '^> override:' "$t")
+        o=$(grep -E '^> [^:]+:' "$t" | grep -cvE '^> override:')
+        [ "$o" -gt 0 ] && echo "OLD-OVERRIDE $t ($o lines '> <Project>:', change to '> override:')"
+        if diff -q -I '^> override:' "$base/$f" "$t" >/dev/null; then
           [ "$n" -gt 0 ] && echo "OVERRIDE $t ($n lines)" || echo "SAME $t"
         else
           echo "CHANGED $t (override lines: $n)"
-          diff -u -I '^> [^:][^:]*:' "$base/$f" "$t" | sed -n '3,12p'
+          diff -u -I '^> override:' "$base/$f" "$t" | sed -n '3,12p'
         fi
       done
     done
