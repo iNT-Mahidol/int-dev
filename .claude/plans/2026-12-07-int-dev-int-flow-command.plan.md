@@ -1,8 +1,8 @@
-# int-dev: /int:flow พาไปตามขั้น SDLC ของ INT
+# int-dev: หนึ่งขั้น SDLC ต่อหนึ่ง slash command (/int:intent … /int:pr)
 
 สถานะ: draft · ขนาด: L · อนุมัติโดย: <PO> <วันที่> · ผู้ขอยืนยัน: หม่อน · Task: Orca task_a1f5f87fd351, task_ee87d96c6359
 
-ขนาด L (เดิม M): ยังเป็นโดเมนเดียวคือข้อความมาตรฐาน แต่เปลี่ยนกระบวนการของทุก INT repo มีไฟล์ใหม่ที่ init ต้องวาง (plan template) และแก้ `int.md`, `agents.md`, `source/10`, doctor และ skill ใหม่ ไม่แน่ใจจึงเลือกขนาดที่ใหญ่กว่าตาม `int.md` แบ่ง 2 milestone review ทุก milestone effort ของ session: high (เป็นงาน plan/process ตาม `agents.md`)
+ขนาด L (เดิม M): ยังเป็นโดเมนเดียวคือข้อความมาตรฐาน แต่เปลี่ยนกระบวนการของทุก INT repo และมี skill ใหม่ 8–9 ตัว, plan template ที่ init ต้องวาง และต้องแก้ `int.md`, `agents.md`, `source/10` และ doctor แบ่ง 3 milestone review ทุก milestone effort ของ session: high (งาน plan/process ตาม `agents.md`)
 
 ฐาน: main หลัง PR #5 (0.8.0) merge แล้ว branch นี้ rebase บน main แล้ว
 
@@ -10,26 +10,29 @@
 
 หม่อนใช้ 10 ขั้นเดิมกับทุก repo แต่กฎกระจายอยู่ใน `int.md`, `agents.md`, `AGENTS.md` และ `source/10` agent ต้องจำเองว่างานอยู่ขั้นไหน จึงข้ามขั้น ลืมหยุดรอ Gate หรือเลือก skill ผิด (เช่น `finishing-a-development-branch` มีตัวเลือก merge เอง)
 
-ผลที่ต้องการ: `/int:flow` อ่านสถานะจากไฟล์ใน repo บอกว่างานอยู่ขั้นไหน ทำขั้นนั้นด้วยเครื่องมือที่มาตรฐานกำหนด แล้ว**หยุดที่ Gate 1, Gate 2 และหลังเปิด PR** และรับ 5 แนวคิดจากกระบวนการของ songnoi (`songnoi/.claude/skills/{clarify,analyze,converge,impl-plan}`, `docs/constitution.md`) ในแบบที่เบาตามขนาดงาน ใช้ `int.md` เป็น constitution ไม่สร้างไฟล์ constitution ใหม่
+ผลที่ต้องการ: **หนึ่งขั้นเป็นหนึ่ง slash command** (`/int:intent`, `/int:clarify`, `/int:plan`, `/int:analyze`, `/int:build`, `/int:converge`, `/int:verify`, `/int:pr`) แต่ละตัวประกอบจาก skill ที่มีอยู่แล้ว ตรวจเงื่อนไขก่อนเริ่มจากไฟล์ใน repo และหยุดที่ Gate ของตัวเอง `/int:flow` เป็นแค่ตัวบอกว่างานอยู่ขั้นไหนและควรเรียก command ไหนต่อ (หรือตัดทิ้ง ตาม Q1) รับ 5 แนวคิดจาก songnoi (`songnoi/.claude/skills/{clarify,analyze,converge,impl-plan}`, `docs/constitution.md`) แบบเบาตามขนาดงาน ใช้ `int.md` เป็น constitution ไม่สร้างไฟล์ constitution ใหม่
 
 ไม่รับจาก songnoi: subagent ที่เขียนโค้ดหรือเขียน artifact แทน session หลัก (requirements-analyst, solution-architect ฯลฯ), การเขียนขนานกัน และ 4 ไฟล์ต่องาน (intent/spec/plan/tasks) เพราะขัดกับ `agents.md` ("งานที่แก้ไฟล์ต่อเนื่องให้ session หลักทำ", "subagent ที่แก้ไฟล์ได้ทำงานทีละตัว") และ `int.md` ("1 change = 1 ไฟล์")
 
 ## Clarify
 
-ตอบแล้วโดยหม่อนผ่าน coordinator (task_ee87d96c6359, 7 Dec 2026): รับ 5 แนวคิด (constitution check, analyze, converge, โครง plan ตายตัว + template จริง, clarify ≤ 5 ข้อ) และขนาดของแต่ละขั้นเบาตาม S/M/L งาน S ข้าม analyze และ converge คำถามที่ยังเปิดอยู่ท้ายไฟล์ (Q1–Q9)
+หม่อนตอบผ่าน coordinator (task_ee87d96c6359, 7 Dec 2026):
+- รับ 5 แนวคิด (constitution check, analyze, converge, โครง plan ตายตัว + template จริง, clarify ≤ 5 ข้อ) ขนาดแต่ละขั้นเบาตาม S/M/L งาน S ข้าม analyze และ converge
+- หนึ่งขั้นหนึ่ง slash command ที่ประกอบจาก skill ที่มีอยู่ ถ้าต้องเป็น skill ที่ตั้ง `disable-model-invocation` (แบบ songnoi) ก็ได้ ให้ระบุในข้อตัดสิน
+คำถามที่ยังเปิดอยู่ท้ายไฟล์ (Q1–Q9)
 
 ## Constitution check (`int.md`)
 
 | กฎ | ผล |
 | --- | --- |
 | 5 ขั้น / Gate 1 ก่อนโค้ด | ✅ plan นี้ยังเป็น draft ไม่มีโค้ด |
-| Gate 2 / Merge คนทำ | ✅ G2 ทุก milestone, หม่อน merge เอง |
+| Gate 2 / Merge คนทำ | ✅ G2 ทุก milestone, หม่อน merge เอง, `/int:pr` ไม่ merge |
 | ขนาดงาน + เหตุผลหนึ่งบรรทัด | ✅ L พร้อมเหตุผลด้านบน |
 | Plan header `สถานะ:` | ✅ |
 | รูปแบบการถาม A/B/C + ที่แนะนำ | ✅ Q1–Q9 |
-| คนเขียนทีละคน / ไม่ใช้ skill ที่ห้าม | ✅ analyze และ verifier อ่านอย่างเดียว ไม่มีการเขียนขนาน flow ไม่เรียก `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents`, `requesting-code-review` |
-| ห้าม push main / force push / `--no-verify` | ✅ flow push เฉพาะ branch งานหลัง Gate 2 |
-| ห้ามเรียก subagent นอก `agents.md` | ✅ analyze เพิ่มเป็นแถวใน `agents.md` (R3) ก่อน skill ใช้ |
+| คนเขียนทีละคน / skill ที่ห้าม | ✅ analyze, converge, verifier อ่านอย่างเดียว ไม่เขียนขนาน ไม่มี command ไหนเรียก `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents`, `requesting-code-review` |
+| ห้าม push main / force push / `--no-verify` | ✅ `/int:pr` push เฉพาะ branch งานหลัง Gate 2 |
+| ห้ามเรียก subagent นอก `agents.md` | ✅ แถว analyze และ converge เพิ่มใน `agents.md` (R3) ก่อน command ใช้ |
 
 ## ผลกระทบต่อ data model
 
@@ -41,8 +44,8 @@
 | --- | --- | --- |
 | 1 รับงาน S/M/L | `int.md` "ขนาดงาน", `agents.md` "Effort" | ไม่มีจุดบังคับให้ประเมินก่อนเริ่ม |
 | 2 เช็ก repo | `/int:init`, `/int:doctor` | doctor มี `disable-model-invocation: true` skill อื่นเรียกไม่ได้ (Q4) |
-| 3 intent | `int.md` เครื่องมือตามเฟส, `source/10:81` | PRD เฉพาะงานกำกวมหรือใหญ่ (Q3), **ไม่มีขั้น clarify ที่จำกัดจำนวนคำถาม** |
-| 4 plan | `int.md` "Plan", doctor ข้อ 7, 9 | **ไม่มี template ไฟล์จริง, ไม่บังคับ constitution check, ไม่บังคับโยง R# กับ story, ไม่บังคับบอกวิธีทดสอบแยกของ story** (หัวข้อ Data model บังคับเฉพาะงานที่แก้ตาราง) |
+| 3 intent | `int.md` เครื่องมือตามเฟส, `source/10:81` | PRD เฉพาะงานกำกวมหรือใหญ่ (Q3), **ไม่มี clarify ที่จำกัดจำนวนคำถาม** |
+| 4 plan | `int.md` "Plan", doctor ข้อ 7, 9 | **ไม่มี template จริง, ไม่บังคับ constitution check, R# โยง story, วิธีทดสอบแยกของ story** (Data model บังคับเฉพาะงานที่แก้ตาราง) |
 | 4.5 analyze | — | **ไม่มีการตรวจความสอดคล้อง prd/plan/story ก่อน Gate 1** |
 | 5 Gate 1 | `int.md` "Gate", "รูปแบบการถาม" | ไม่ได้กำหนดว่าใครแก้ `draft` → `approved` (Q5) |
 | 6 ลงมือ + ตรวจ | `AGENTS.md` Check/Test/Build, lefthook pre-push | — |
@@ -50,95 +53,101 @@
 | 7 verifier + Gate 2 | `agents.md` | **verifier ไม่มี brief ตายตัว, ไม่มีที่บันทึกว่าผ่าน Gate 2** (plan ของ int-dev ใช้ `- [ ] **G2-M1**` อยู่แล้ว) (Q2) |
 | 8 PR คน merge | `int.md` Gate/ห้าม, deny | `finishing-a-development-branch` เสนอ "merge locally" |
 | 9 deploy คนทำ | `source/10` "Deploy: คนกดเอง" | — |
-| 10 automation | `source/10:147` | นอกขอบเขต flow บอกทางเท่านั้น |
+| 10 automation | `source/10:147` | นอกขอบเขต บอกทางเท่านั้น |
 
 ## แบบของ command
 
-**ชื่อ:** `/int:flow` เป็น skill `plugins/int/skills/flow/SKILL.md` เหมือน init/doctor (CLAUDE.md ของ repo ห้ามเพิ่ม commands)
+ทุกตัวเป็น skill ที่ `plugins/int/skills/<ชื่อ>/SKILL.md` ตั้ง `disable-model-invocation: true` (เรียกได้ด้วย `/int:<ชื่อ>` เท่านั้น model เรียกเองไม่ได้) อาร์กิวเมนต์ตัวเดียวไม่บังคับ: path หรือ slug ของ plan ไม่ใส่ใช้ plan ที่ยังไม่ `done` (หลายไฟล์ให้เลือก A/B/C) ยกเว้น `/int:intent` ที่รับข้อความงานใหม่ ทุกตัวตรวจ **เงื่อนไขก่อนเริ่ม** ถ้าไม่ผ่านให้บอกว่าควรเรียก command ไหนแทนแล้วหยุด ไม่ลงมือ
 
-**อาร์กิวเมนต์:** ตัวเดียว ไม่บังคับ
-- ไม่มี: หา plan ที่ยังไม่ `done` ใน `.claude/plans/` (ไม่รวม `completed/`) หนึ่งไฟล์ใช้ไฟล์นั้น หลายไฟล์ให้เลือก A/B/C ไม่มีเลยถามว่างานคืออะไร
-- path หรือ slug ของ plan: ใช้ plan นั้น
-- ข้อความอื่น: งานใหม่ เริ่มขั้น 1
+| command | ขั้น | เงื่อนไขก่อนเริ่ม (อ่านจากไฟล์) | skill / agent ที่ใช้ | ผลลัพธ์ | จบด้วย |
+| --- | --- | --- | --- | --- | --- |
+| `/int:intent <งาน>` | 1–3 | ยังไม่มี plan ของงานนี้ | เช็ก repo เบา (Q4), `superpowers:brainstorming` เมื่อต้องมี PRD (Q3) | ขนาด S/M/L + เหตุผล, effort ตาม `agents.md`, branch จาก main, `.claude/prds/<name>.prd.md` หรือร่าง plan ที่มีแค่บรรทัดหัว + `## Intent` | S → `/int:build`, M/L → `/int:clarify` |
+| `/int:clarify` | 3 | M/L, plan ยังไม่มี Requirements | ไม่มี skill ใช้ "รูปแบบการถาม" ใน `int.md` (Orca: `orca orchestration ask`) | ถาม ≤ 5 ข้อ ผลกระทบมากก่อน A/B/C + ที่แนะนำ บันทึกใต้ `## Clarify` | **หยุด** รอคำตอบ → `/int:plan` |
+| `/int:plan` | 4 | M/L, clarify ตอบครบหรือไม่มีคำถาม | `superpowers:writing-plans`, `.claude/plans/TEMPLATE.md`, agent Explore (L), agent Plan + ADR เมื่อมีการตัดสินใจเชิงโครงสร้าง, `a11y-reviewer` เมื่อมีหน้าจอใหม่ | plan ครบตาม template รวม constitution check | → `/int:analyze` |
+| `/int:analyze` | 4.5 + Gate 1 | M/L, `สถานะ: draft` | agent Plan (อ่านอย่างเดียว) brief ตายตัวใน `agents.md` | ตาราง findings CRITICAL/HIGH/MEDIUM/LOW session หลักแก้ plan แล้วรันซ้ำจนไม่มี CRITICAL/HIGH | **หยุด** Gate 1: แสดง plan, findings ที่เหลือ, คำถาม Gate 1 (Q9) |
+| `/int:build` | 6 | S หรือ `approved` มี story `- [ ]` | `superpowers:test-driven-development`, `superpowers:systematic-debugging`, general-purpose แก้ build เมื่อ build พัง | ทีละ story: test fail ก่อน → โค้ด → Check/Test/Build ใน `AGENTS.md` → commit → ติ๊ก test fail แก้โค้ด ไม่แก้ test | จบ milestone (หรือ S เสร็จ) → `/int:converge` (S → `/int:verify`) |
+| `/int:converge` | 6.5 | M/L, story ของ milestone ติ๊กครบ | agent Plan (อ่านอย่างเดียว) brief converge ใน `agents.md` | เทียบ `git diff main...HEAD` กับ story/R# ขาด → session หลักต่อท้าย `## Converge <n>` เป็น `- [ ] **C<n> …** (R#) ทดสอบแยก: …` (Q8) ห้ามแก้บรรทัดเดิม | ขาด → `/int:build`, ครบ → `/int:verify` |
+| `/int:verify` | 7 + Gate 2 | build เสร็จ (และ converge ครบสำหรับ M/L), `G2-M<n>` ยังไม่ติ๊ก | `/code-review`, `/security-review` / `db-reviewer` / `a11y-reviewer` ตาม diff, `superpowers:verification-before-completion`, verifier = general-purpose context ใหม่ (Orca: worker แยก) | แก้ Important แล้วแสดง findings + ผลรันจริง (S: แค่ Check/Test/Build ไม่มี reviewer) | **หยุด** Gate 2 |
+| `/int:pr` | 8–10 | เจ้าของผ่าน Gate 2 (บอกในแชทหรือ `G2-M<n>` ติ๊กแล้ว) | `git push -u`, `gh pr create`, `gh pr view --json state` | ติ๊ก `G2-M<n>`, push branch งาน, PR พร้อมผลตรวจจริงใน body ถ้า PR merged แล้ว: `สถานะ: done` บอกว่า deploy เป็นหน้าที่เจ้าของ งานต่อไปเปิด task ใหม่ | **หยุด** เจ้าของ merge เอง (L: milestone ถัดไป → `/int:build`) |
+| `/int:flow` (Q1) | — | — | อ่านอย่างเดียว | บอกขั้นปัจจุบันจากตาราง "รู้ขั้นจากไฟล์" และ command ที่ควรเรียกต่อ | ไม่ลงมือ |
 
 **ขั้นตามขนาด** (✔ ทำ, — ข้าม)
 
-| ขั้น | S | M | L |
+| command | S | M | L |
 | --- | --- | --- | --- |
-| clarify ≤ 5 ข้อ | — | ✔ เมื่อมีจุดกำกวม (0 ข้อได้) | ✔ |
-| plan จาก template + constitution check | — (ไม่มี plan) | ✔ | ✔ แบ่ง milestone |
-| analyze (อ่านอย่างเดียว) | — | ✔ ครั้งเดียวก่อน Gate 1 | ✔ ครั้งเดียวก่อน Gate 1 |
-| converge (รวมใน verifier) | — | ✔ ตอนจบ | ✔ ทุก milestone |
-| verifier + `/code-review` | — (Verify ด้วยคำสั่งตรวจ) | ✔ ตอนจบ | ✔ ทุก milestone |
+| `/int:intent` | ✔ (ไม่มี PRD, ไม่มี plan) | ✔ | ✔ |
+| `/int:clarify` | — | ✔ เมื่อมีจุดกำกวม (0 ข้อได้) | ✔ |
+| `/int:plan` | — | ✔ | ✔ แบ่ง milestone |
+| `/int:analyze` | — | ✔ ครั้งเดียวก่อน Gate 1 | ✔ ครั้งเดียวก่อน Gate 1 |
+| `/int:build` | ✔ | ✔ | ✔ |
+| `/int:converge` | — | ✔ ตอนจบ | ✔ ทุก milestone |
+| `/int:verify` | ✔ เฉพาะ Check/Test/Build | ✔ ตอนจบ | ✔ ทุก milestone |
+| `/int:pr` | ✔ | ✔ | ✔ |
 
-**รู้ขั้นจากไฟล์ (ตรวจบนลงล่าง ข้อแรกที่ตรงคือขั้นปัจจุบัน):**
-
-| สถานะที่อ่านได้ | ขั้น | flow ทำ | หยุด? |
-| --- | --- | --- | --- |
-| ไม่มี plan (งานใหม่) | 1–2 | ประเมินขนาด + เหตุผลหนึ่งบรรทัด, effort ตาม `agents.md`, เช็ก repo (Q4), แตก branch จาก main | S: ไปขั้น 6 |
-| M/L ยังไม่มี plan | 3 clarify | อ่าน intent/prd + `int.md` แล้วถามไม่เกิน 5 ข้อ เรียงผลกระทบมากก่อน แต่ละข้อ A/B/C + ที่แนะนำ ตาม "รูปแบบการถาม" ใช้ `superpowers:brainstorming` เมื่อต้องมี PRD (Q3) | **หยุด** เมื่อมีคำถาม |
-| คำตอบ clarify ครบ | 4 plan | `superpowers:writing-plans` บันทึกที่ `.claude/plans/` ตาม `TEMPLATE.md` เขียนคำตอบลงหัวข้อที่เกี่ยวและบันทึกใต้ `## Clarify` | — |
-| `draft` ยังไม่ผ่าน analyze | 4.5 analyze | agent Plan (อ่านอย่างเดียว) ด้วย brief ตายตัว ได้ตาราง findings ระดับ CRITICAL/HIGH/MEDIUM/LOW session หลักแก้ plan แล้ว analyze ซ้ำจนไม่มี CRITICAL/HIGH | — |
-| `draft` analyze สะอาด | 5 Gate 1 | แสดง plan, findings MEDIUM/LOW ที่เหลือ และคำถาม Gate 1 (Q9) | **หยุด** |
-| `approved` มี story `- [ ]` | 6 build | story แรกที่ยังไม่ติ๊ก: `superpowers:test-driven-development` (+ `systematic-debugging`), Check/Test/Build จาก `AGENTS.md`, commit, ติ๊ก test fail ให้แก้โค้ด ไม่แก้ test | L: จบ milestone ไปขั้น 7 |
-| story ของ milestone ครบ `G2-M<n>` ยังไม่ติ๊ก | 6.5–7 | `/code-review` (+ `/security-review`, `db-reviewer`, `a11y-reviewer` ตาม diff) แก้ Important, `verification-before-completion`, verifier ใน context ใหม่ (รวม converge) ถ้า verifier เสนอ story ที่ขาด session หลักต่อท้าย plan ใต้ `## Converge <n>` แล้วกลับขั้น 6 (Q8) ไม่ขาดแล้วแสดง findings + ผลรันจริง | **หยุด** Gate 2 |
-| เจ้าของผ่าน Gate 2 | 8 | ติ๊ก `G2-M<n>`, `git push -u` branch งาน, `gh pr create` ใส่ผลตรวจจริงใน body | **หยุด** เจ้าของ merge |
-| PR merged (`gh pr view --json state`) | 9–10 | `สถานะ: done`, บอกว่า deploy เป็นหน้าที่เจ้าของ งานต่อไปเปิดเป็น task ใหม่ | จบ |
-
-**กับ superpowers และ /code-review:** flow เลือกและสั่ง skill ตาม "เครื่องมือตามเฟส" ใน `int.md` ไม่ทำงานแทน skill และไม่เรียก skill ที่ `int.md` ห้าม
+**รู้ขั้นจากไฟล์** (ใช้ร่วมกันใน `/int:flow` และเงื่อนไขก่อนเริ่มของแต่ละ command ตรวจบนลงล่าง ข้อแรกที่ตรงคือขั้นปัจจุบัน): ไม่มี plan → intent · มีแค่ Intent → clarify · มี Clarify ไม่มี Requirements → plan · `draft` → analyze · `approved` + story ค้าง → build · story ครบ ยังไม่มีผล converge → converge · converge ครบ `G2-M<n>` ไม่ติ๊ก → verify · `G2-M<n>` ติ๊ก PR ยังไม่ merge → pr · merged → done
 
 ## ตัดสินใจเอง (technical, decided)
 
-- skill ไม่ใช่ command ไม่มี hook, `disable-model-invocation: true` เหมือน init/doctor
-- ขั้น 8 ใช้ `git push -u` + `gh pr create` ตรงๆ ไม่ใช้ `finishing-a-development-branch` (มีตัวเลือก merge locally และลบ worktree) ขั้น 6 ไม่ใช้ `executing-plans` (ลบ workspace และมี review ซ้ำกับขั้น 7)
+- **slash command = skill ที่ตั้ง `disable-model-invocation: true`** (แบบ songnoi และแบบ init/doctor ที่มีอยู่) ไม่ใช่ไฟล์ใน `commands/` เพราะ CLAUDE.md ของ repo ห้ามเพิ่ม commands และ hook ผลคือ model เรียกต่อกันเองไม่ได้ เจ้าของเรียกทีละขั้น (ตรงกับที่ต้องการให้คนคุม Gate) แต่ทำให้ `/int:flow` แบบ orchestrator ที่เรียก command อื่นเองเป็นไปไม่ได้ ถ้าไม่เปิด model invocation (Q1)
+- แต่ละ command อ้างกฎด้วยชื่อหัวข้อใน `int.md`/`agents.md` ไม่คัดลอกเนื้อ ตาราง "เครื่องมือตามเฟส" ใน `int.md` ชี้ไปที่ command แทนชื่อ skill ตรงๆ (R2)
+- `/int:pr` ใช้ `git push -u` + `gh pr create` ตรงๆ ไม่ใช้ `finishing-a-development-branch` (มีตัวเลือก merge locally และลบ worktree) `/int:build` ไม่ใช้ `executing-plans` (ลบ workspace และมี review ซ้ำกับ `/int:verify`)
 - คำสั่งตรวจรวม = Check, Test, Build ใน `AGENTS.md` ชุดเดียวกับ lefthook pre-push ไม่เพิ่มคำสั่งใน stack.json
-- **analyze** ใช้ agent Plan ในตัว (ไม่มี Edit/Write จึงอ่านอย่างเดียวโดยเครื่องมือ) brief ตายตัวใน `agents.md`: "อ่าน prd (ถ้ามี), plan และ `int.md` ตรวจ: ทุก R# มี story, ทุก story โยง R# และมีวิธีทดสอบแยก, constitution check ครบและ ❌ มีเหตุผล, หัวข้อ data model มีอยู่, ไม่มีงานนอก Intent ผลเป็นตาราง ID/ระดับ/ตำแหน่ง/สรุป/วิธีแก้ ไม่เกิน 10 ข้อ ห้ามแก้ไฟล์" ระดับ: CRITICAL = ขัดกฎ `int.md` หรือ R# ไม่มี story, HIGH = story ไม่มีวิธีทดสอบหรือขัดกับ prd/Intent, MEDIUM/LOW แสดงที่ Gate 1 ไม่บล็อก
-- **converge** ไม่มี agent ใหม่ เป็นส่วนหนึ่งของ brief verifier ใน `agents.md`: "...และเทียบ `git diff main...HEAD` กับ story และ R# ใน plan เสนอ story ที่ขาดในรูป `- [ ] **C<n> <ชื่อ>** (R#) ทดสอบแยก: ...`" verifier อ่านอย่างเดียว session หลักเป็นคนต่อท้าย plan ห้ามแก้หรือลบบรรทัดเดิม
-- **constitution** = `int.md` ไม่สร้างไฟล์ใหม่ ส่วนที่นับเป็นกฎตาม Q7 plan ใส่เฉพาะกฎที่เกี่ยวกับงาน หนึ่งบรรทัดต่อกฎ ✅/❌ + เหตุผล ❌ ต้องแก้หรือมีเหตุผลใน plan
-- **plan template**: แหล่งจริงที่ `source/12-plan-template.md` คัดไป `plugins/int/templates/base/.claude/plans/TEMPLATE.md` (ไม่ลงท้าย `.plan.md` เพื่อไม่ให้ doctor ข้อ 7, 9 สแกน) init คัดให้เองเพราะ `cp -R templates/base/.` เพิ่มบรรทัด diff ใน Verify ของ CLAUDE.md และเพิ่มในรายการไฟล์บังคับ doctor ข้อ 1 หัวข้อ: บรรทัดหัว, เหตุผลขนาด, Intent (หรือลิงก์ prd), Clarify, Constitution check, ผลกระทบต่อ data model ("ไม่มี" ถ้าไม่มี), Requirements (R1…), Milestone + story `- [ ] **S1 <ชื่อ>** (R1, R2) ทดสอบแยก: <คำสั่งหรือ test> Done: <...>`, `G2-M<n>`, Risks, ตัดสินใจเอง, คำตอบ Gate 1
-- งาน S ไม่มี plan จึงไม่มี constitution check, analyze, converge (ตามที่หม่อนสั่ง)
-- ใน Orca: คำถาม clarify/Gate ส่งผ่าน `orca orchestration ask` verifier เป็น worker แยกตาม `agents.md` เดิม
-- doctor ข้อ 9 รับ `- [x] **G2-M1**` และ `**C1**` อยู่แล้ว (regex `[A-Za-z0-9-]+`) ไม่ต้องแก้
+- **analyze**: agent Plan ในตัว (ไม่มี Edit/Write จึงอ่านอย่างเดียวโดยเครื่องมือ) brief: "อ่าน prd (ถ้ามี), plan และ `int.md` ตรวจ: ทุก R# มี story, ทุก story โยง R# และมีวิธีทดสอบแยก, constitution check ครบและ ❌ มีเหตุผล, มีหัวข้อผลกระทบต่อ data model, ไม่มีงานนอก Intent ผลเป็นตาราง ID/ระดับ/ตำแหน่ง/สรุป/วิธีแก้ ไม่เกิน 10 ข้อ ห้ามแก้ไฟล์" CRITICAL = ขัดกฎ `int.md` หรือ R# ไม่มี story, HIGH = story ไม่มีวิธีทดสอบหรือขัดกับ prd/Intent, MEDIUM/LOW แสดงที่ Gate 1 ไม่บล็อก
+- **converge**: agent Plan อ่านอย่างเดียว brief: "เทียบ `git diff main...HEAD` กับ story และ R# ใน plan เสนอ story ที่ขาด ไม่เกิน 10 ข้อ ห้ามแก้ไฟล์" session หลักเป็นคนต่อท้าย plan เท่านั้น verifier ใน `/int:verify` ยังตรวจเทียบ prd/plan ตามเดิม converge แยกออกมาเพื่อให้รู้ว่าขาดงานก่อนเรียก reviewer
+- **verifier** brief ตายตัวใน `agents.md`: "อ่าน plan ส่วนของ milestone นี้ + `git diff main...HEAD` รัน Check, Test, Build ยกผลจริง ตรวจ Requirements ทีละข้อพร้อม file:line ห้ามแก้ไฟล์ ผลไม่เกิน 10 ข้อ"
+- **constitution** = `int.md` ไม่สร้างไฟล์ใหม่ ส่วนที่นับตาม Q7 plan ใส่เฉพาะกฎที่เกี่ยว หนึ่งบรรทัดต่อกฎ ✅/❌ + เหตุผล ❌ ต้องแก้หรือมีเหตุผล
+- **plan template**: แหล่งจริง `source/12-plan-template.md` คัดไป `plugins/int/templates/base/.claude/plans/TEMPLATE.md` (ไม่ลงท้าย `.plan.md` doctor ข้อ 7, 9 จึงไม่สแกน) init คัดให้เองด้วย `cp -R templates/base/.` เพิ่ม diff ใน Verify ของ CLAUDE.md และไฟล์บังคับ doctor ข้อ 1 หัวข้อ: บรรทัดหัว, เหตุผลขนาด, Intent (หรือลิงก์ prd), Clarify, Constitution check, ผลกระทบต่อ data model ("ไม่มี" ถ้าไม่มี), Requirements (R1…), Milestone + story `- [ ] **S1 <ชื่อ>** (R1, R2) ทดสอบแยก: <คำสั่งหรือ test> Done: <...>`, `G2-M<n>`, Risks, ตัดสินใจเอง, คำตอบ Gate 1
+- doctor ข้อ 9 รับ `**G2-M1**` และ `**C1**` อยู่แล้ว (regex `[A-Za-z0-9-]+`) ไม่ต้องแก้ ข้อ 1 เพิ่มแค่ `TEMPLATE.md`
+- ใน Orca: คำถาม clarify/Gate ส่งผ่าน `orca orchestration ask` verifier เป็น worker แยกตาม `agents.md`
 - เวอร์ชัน 0.9.0 (minor: skill ใหม่ + template ใหม่)
 
 ## Requirements
 
 | # | ที่ | เปลี่ยน |
 | --- | --- | --- |
-| R1 | `plugins/int/skills/flow/SKILL.md` (ใหม่) | skill ตามแบบข้างบน ไม่เกิน ~150 บรรทัด อ้างกฎด้วยชื่อหัวข้อใน `int.md`/`agents.md` ไม่คัดลอกเนื้อ |
-| R2 | `source/10` + `int.md` "Plan" | plan ใช้ `TEMPLATE.md`, หัวข้อบังคับ (constitution check, ผลกระทบต่อ data model, R# โยง story, ทดสอบแยก), บรรทัด `G2-M<n>` (Q2), intent ตาม Q3, ส่วนกฎที่นับเป็น constitution (Q7) |
-| R3 | `source/10` + `agents.md` | แถว "Analyze ก่อน Gate 1" (M/L, agent Plan, brief ตายตัว, CRITICAL/HIGH บล็อก Gate 1), brief verifier ตายตัวรวม converge, ตารางตามขนาดเพิ่ม analyze |
-| R4 | `source/10` + `int.md` "รูปแบบการถาม" | clarify ไม่เกิน 5 ข้อก่อนเขียน plan (M/L), แบ่งหน้าที่กับคำถาม Gate 1 ตาม Q9, story จาก converge ตาม Q8 |
+| R1 | `plugins/int/skills/{intent,clarify,plan,analyze}/SKILL.md` (ใหม่) | 4 command ตามตาราง แต่ละตัว ≤ ~60 บรรทัด มีเงื่อนไขก่อนเริ่ม, skill ที่ใช้, จุดหยุด, command ถัดไป |
+| R2 | `source/10` + `int.md` "Plan", "เครื่องมือตามเฟส" | plan ใช้ `TEMPLATE.md`, หัวข้อบังคับ (constitution check, ผลกระทบต่อ data model, R# โยง story, ทดสอบแยก), บรรทัด `G2-M<n>` (Q2), intent ตาม Q3, ส่วนกฎที่นับเป็น constitution (Q7), ตารางเฟสชี้ไปที่ command |
+| R3 | `source/10` + `agents.md` | แถว Analyze และ Converge (M/L, agent Plan, brief ตายตัว, CRITICAL/HIGH บล็อก Gate 1), brief verifier ตายตัว, ตารางตามขนาด |
+| R4 | `source/10` + `int.md` "รูปแบบการถาม" | clarify ≤ 5 ข้อก่อนเขียน plan (M/L), แบ่งหน้าที่กับคำถาม Gate 1 (Q9), story จาก converge (Q8), ใครแก้ `approved` (Q5) |
 | R5 | `source/12-plan-template.md` → `templates/base/.claude/plans/TEMPLATE.md`, CLAUDE.md Verify, doctor ข้อ 1 | template จริง + diff check + ไฟล์บังคับ |
-| R6 | `templates/base/AGENTS.md` Workflow, `README.md` | หนึ่งบรรทัด: "เดินตามขั้นด้วย `/int:flow`" |
-| R7 | `plugin.json`, `CHANGELOG.md` | 0.9.0 + entry |
-| R8 | ตาม Q4 | ถ้า Q4=B: ลบ `disable-model-invocation` ของ doctor |
+| R6 | `plugins/int/skills/{build,converge,verify,pr}/SKILL.md` (ใหม่) | 4 command ตามตาราง ≤ ~60 บรรทัดต่อตัว |
+| R7 | `plugins/int/skills/flow/SKILL.md` (ตาม Q1) | ตัวบอกขั้นแบบอ่านอย่างเดียว หรือไม่ทำ |
+| R8 | `templates/base/AGENTS.md` Workflow, `README.md`, plugin.json `description` | ลำดับ command หนึ่งบรรทัด |
+| R9 | `plugin.json`, `CHANGELOG.md` | 0.9.0 + entry |
+| R10 | ตาม Q4 | ถ้า Q4=B: ลบ `disable-model-invocation` ของ doctor |
 
 ## Milestone M1: มาตรฐานและ template
 
-- [ ] **S1 source/** (M) (R2, R3, R4, R5) ทดสอบแยก: `grep -n "G2-M\|Analyze ก่อน Gate 1\|ไม่เกิน 5" source/10-claude-project-standard.md` เจอทั้งสาม, `source/12-plan-template.md` มีครบทุกหัวข้อในรายการข้างบน Done: ข้อความผ่าน Q2, Q3, Q7, Q8, Q9
-- [ ] **S2 templates** (S) (R2, R3, R4, R5, R6) ทดสอบแยก: diff ใน CLAUDE.md ว่างรวมบรรทัดใหม่ของ template, `int.md`/`agents.md` ตรงกับ `source/10` Done: doctor ข้อ 1 มี `.claude/plans/TEMPLATE.md`
+- [ ] **S1 source/** (M) (R2, R3, R4, R5) ทดสอบแยก: `grep -n "G2-M\|/int:analyze\|ไม่เกิน 5" source/10-claude-project-standard.md` เจอทั้งสาม, `source/12-plan-template.md` มีครบทุกหัวข้อในรายการ Done: ข้อความผ่าน Q2, Q3, Q5, Q7, Q8, Q9
+- [ ] **S2 templates** (S) (R2, R3, R4, R5) ทดสอบแยก: diff ใน CLAUDE.md ว่างรวมบรรทัดใหม่ของ template, `int.md`/`agents.md` ตรงกับ `source/10` Done: doctor ข้อ 1 มี `.claude/plans/TEMPLATE.md`
 - [ ] **G2-M1** Gate 2: `/code-review` ใน context ใหม่บน `git diff main...HEAD` + verifier แก้ Important หม่อนผ่านแล้วไป M2 (ยังไม่ push)
 
-## Milestone M2: skill flow
+## Milestone M2: command ก่อน Gate 1
 
-- [ ] **S3 skill flow** (M) (R1, R8) ทดสอบแยก: `claude plugin validate --strict plugins/int` ผ่าน, เดินมือใน repo ทดลองใน scratch ที่มี plan ครบ 7 สถานะ (ไม่มี, draft ก่อน analyze, draft สะอาด, approved ค้าง, ครบไม่ผ่าน G2, ผ่าน G2, done) flow บอกขั้นถูกทุกกรณี และ plan ที่ R# ไม่มี story ถูก analyze บล็อก Done: ทุกแถวในตาราง "รู้ขั้นจากไฟล์" มีใน skill
-- [ ] **S4 housekeeping** (S) (R6, R7) ทดสอบแยก: validate ×2 ผ่าน, diff ทุกบรรทัดใน CLAUDE.md ว่าง Done: CHANGELOG 0.9.0
-- [ ] **G2-M2** Gate 2: `/code-review` ใน context ใหม่บน `git diff main...HEAD` + verifier (รวม converge) แก้ Important แล้ว push และเปิด PR หม่อน merge เอง
+- [ ] **S3 intent + clarify** (M) (R1, R10) ทดสอบแยก: validate `--strict` ผ่าน, ใน repo ทดลองใน scratch งาน S ได้ขนาด S และชี้ไป `/int:build`, งาน M ได้ร่าง plan ที่มีแค่หัว + Intent และ clarify ถามไม่เกิน 5 ข้อ Done: เงื่อนไขก่อนเริ่มตรงตาราง
+- [ ] **S4 plan + analyze** (M) (R1) ทดสอบแยก: plan ที่ได้มีทุกหัวข้อของ `TEMPLATE.md`, plan ทดลองที่ R# ไม่มี story ถูก analyze ให้ CRITICAL และไม่ขอ Gate 1 Done: analyze หยุดที่ Gate 1 เมื่อสะอาด
+- [ ] **G2-M2** Gate 2: `/code-review` + verifier แก้ Important หม่อนผ่านแล้วไป M3 (ยังไม่ push)
+
+## Milestone M3: command หลัง Gate 1 + flow
+
+- [ ] **S5 build + converge** (M) (R6) ทดสอบแยก: build ปฏิเสธ plan `draft`, build ทำ story แรกที่ค้างแล้วติ๊กหลัง commit, converge บน diff ที่ขาด R ได้ story `C1` ต่อท้ายและบรรทัดเดิมไม่เปลี่ยน (`git diff` ของ plan มีแต่บรรทัดเพิ่ม) Done: งาน S ข้าม converge
+- [ ] **S6 verify + pr** (M) (R6) ทดสอบแยก: verify หยุดที่ Gate 2 ไม่ push, pr ปฏิเสธเมื่อยังไม่ผ่าน Gate 2, pr ไม่มีคำสั่ง merge (`grep -n merge` เจอเฉพาะข้อความห้าม) Done: PR body มีผลตรวจจริง
+- [ ] **S7 flow + housekeeping** (S) (R7, R8, R9) ทดสอบแยก: flow บอกขั้นถูกทั้ง 9 สถานะใน "รู้ขั้นจากไฟล์" บน plan ทดลอง, validate ×2 ผ่าน, diff ทุกบรรทัดใน CLAUDE.md ว่าง Done: CHANGELOG 0.9.0
+- [ ] **G2-M3** Gate 2: `/code-review` + verifier (และ converge ของ plan นี้) แก้ Important แล้ว push และเปิด PR หม่อน merge เอง
 
 ## Risks
 
-- flow ซ้ำกับกฎใน `int.md` แล้วสองที่เพี้ยนกัน → R1 อ้างชื่อหัวข้อ ไม่คัดลอกเนื้อ
-- ขั้นเพิ่ม (clarify, analyze, converge) ทำให้งาน M ช้า → ข้ามตามตารางขนาด, analyze ครั้งเดียว, converge อยู่ใน verifier เดิม ไม่เพิ่ม subagent ใหม่สำหรับ converge
+- command หลายตัวซ้ำกฎกับ `int.md` แล้วเพี้ยนกัน → อ้างชื่อหัวข้อ ไม่คัดลอกเนื้อ ตาราง "รู้ขั้นจากไฟล์" อยู่ใน `int.md` ที่เดียว command อ้างถึง
+- 8–9 command ทำให้งาน M ช้าและจำยาก → ตารางขนาดข้ามขั้น, analyze ครั้งเดียว, ทุก command จบด้วยชื่อ command ถัดไป (และ `/int:flow` ถ้า Q1=A)
 - repo เก่าที่ plan ไม่มีหัวข้อใหม่ → analyze ใช้กับ plan ใหม่เท่านั้น doctor ไม่ตรวจหัวข้อของ plan เก่า
 - ตรวจ PR state ต้องมี `gh` login ไม่มีให้ถามเจ้าของ
 
 ## Gate 1 questions (สำหรับหม่อน ตอบทีละข้อ)
 
-**Q1. flow เดินแค่ไหนต่อการเรียกหนึ่งครั้ง** แนะนำ A
-- A: เดินต่อเนื่องจนถึงจุดหยุดถัดไป (clarify, Gate 1, Gate 2, PR) แล้วหยุด (แนะนำ: เรียกครั้งเดียวได้งานเป็นก้อน แต่หยุดทุกจุดที่ต้องให้หม่อนตัดสิน)
-- B: ทำแค่ขั้นปัจจุบันขั้นเดียวแล้วหยุด (คุมละเอียดแต่ต้องเรียกบ่อย)
-- C: แค่บอกขั้นปัจจุบันและขั้นต่อไป ไม่ลงมือ
+**Q1. `/int:flow` ยังต้องมีไหม** แนะนำ A
+- A: เหลือเป็นตัวบอกขั้นแบบอ่านอย่างเดียว บอกขั้นปัจจุบันและ command ที่ควรเรียกต่อ (แนะนำ: กลับมาทำงานต่อข้าม session ได้โดยไม่ต้องจำ ไฟล์สั้น ไม่ลงมือเอง)
+- B: ตัดทิ้ง แต่ละ command บอก command ถัดไปเองตอนจบ (ไฟล์น้อยลงหนึ่งตัว แต่เปิด session ใหม่แล้วต้องเดาว่าอยู่ขั้นไหน)
+- C: เป็น orchestrator ที่เรียก command อื่นต่อจนถึง Gate (ต้องเอา `disable-model-invocation` ออกจากทุก command ทำให้ model เรียกขั้นเองได้)
 
 **Q2. บันทึกการผ่าน Gate 2 ไว้ที่ไหน** แนะนำ A
 - A: บรรทัด `- [ ] **G2-M<n>**` ท้ายแต่ละ milestone ติ๊กเมื่อผ่าน (แนะนำ: plan ของ int-dev ใช้อยู่แล้ว doctor รับอยู่แล้ว)
@@ -150,34 +159,34 @@
 - B: งาน M และ L มีไฟล์ PRD เสมอ (analyze ตรวจได้ครบกว่า แต่ M ช้าขึ้น)
 - C: ทุกงานรวม S มี PRD
 
-**Q4. ขั้น 2 เช็ก repo อย่างไร** (doctor เรียกจาก skill อื่นไม่ได้) แนะนำ A
-- A: flow เช็กเบาเอง (มี `AGENTS.md` และ `int-dev:` ตรงกับเวอร์ชัน plugin) ไม่ตรงให้บอกให้รัน `/int:init` หรือ `/int:doctor` แล้วหยุด (แนะนำ: เร็ว doctor ยังเป็นของที่คนเรียก)
-- B: เอา `disable-model-invocation` ออกจาก doctor ให้ flow เรียกเต็มทุกครั้ง (ครบแต่ช้าและกิน token ทุกงาน)
+**Q4. `/int:intent` เช็ก repo อย่างไร** (doctor เรียกจาก skill อื่นไม่ได้) แนะนำ A
+- A: เช็กเบาเอง (มี `AGENTS.md` และ `int-dev:` ตรงกับเวอร์ชัน plugin) ไม่ตรงให้บอกให้รัน `/int:init` หรือ `/int:doctor` แล้วหยุด (แนะนำ: เร็ว doctor ยังเป็นของที่คนเรียก)
+- B: เอา `disable-model-invocation` ออกจาก doctor ให้เรียกเต็มทุกงาน (ครบแต่ช้าและกิน token ทุกงาน)
 - C: ไม่เช็ก หม่อนรัน doctor เองเป็นระยะ
 
 **Q5. ใครแก้ `draft` → `approved` หลัง Gate 1** แนะนำ A
-- A: หม่อนตอบในแชทหรือผ่าน coordinator แล้ว flow แก้บรรทัดหัว ใส่ `อนุมัติโดย: <ชื่อ> <วันที่>` บันทึกคำตอบใน plan แล้ว commit (แนะนำ: ทำแบบนี้กับ plan ของ int-dev อยู่แล้ว)
-- B: หม่อนแก้บรรทัดหัวเอง flow ไม่แตะ
-- C: flow แก้ได้เฉพาะเมื่อหม่อนพิมพ์ "อนุมัติ" ตรงตัว
+- A: หม่อนตอบในแชทหรือผ่าน coordinator แล้ว `/int:analyze` แก้บรรทัดหัว ใส่ `อนุมัติโดย: <ชื่อ> <วันที่>` บันทึกคำตอบใน plan แล้ว commit (แนะนำ: ทำแบบนี้กับ plan ของ int-dev อยู่แล้ว)
+- B: หม่อนแก้บรรทัดหัวเอง command ไม่แตะ
+- C: แก้ได้เฉพาะเมื่อหม่อนพิมพ์ "อนุมัติ" ตรงตัว
 
-**Q6. งาน S ผ่าน flow อย่างไร** แนะนำ A
-- A: ไม่มี plan ไม่มี clarify/analyze/converge ทำแล้วรัน Check/Test/Build แสดงผลจริง หยุดรอ Gate 2 ก่อน push (แนะนำ: ตรงกับ `int.md` และยังมีจุดให้หม่อนเห็นก่อนออกนอกเครื่อง)
-- B: S ไม่ผ่าน flow flow บอกว่า "ทำตรงได้เลย" แล้วจบ
+**Q6. งาน S เดินอย่างไร** แนะนำ A
+- A: `/int:intent` → `/int:build` → `/int:verify` (แค่ Check/Test/Build) → หยุดรอ Gate 2 → `/int:pr` ไม่มี plan, clarify, analyze, converge (แนะนำ: ตรงกับ `int.md` และยังมีจุดให้หม่อนเห็นก่อนออกนอกเครื่อง)
+- B: S ไม่ใช้ command ทำตรงได้เลย
 - C: S มี plan สั้นหนึ่งไฟล์ เพื่อให้ติดตามได้จากไฟล์
 
 **Q7. กฎข้อไหนใน `int.md` นับเป็น MUST ของ constitution check** แนะนำ A
-- A: ทุกบรรทัดในหัวข้อ Gate, ขนาดงาน, Plan, คนเขียนทีละคน, ข้อตรวจตอน review, Corporate Identity และ ห้าม นับเป็น MUST ไม่แก้ `int.md` เพิ่ม (แนะนำ: ไม่ต้องติดป้ายใหม่ทั้งไฟล์ plan ยกเฉพาะข้อที่เกี่ยว)
+- A: ทุกบรรทัดในหัวข้อ Gate, ขนาดงาน, Plan, คนเขียนทีละคน, ข้อตรวจตอน review, Corporate Identity และ ห้าม ไม่แก้ `int.md` เพิ่ม (แนะนำ: ไม่ต้องติดป้ายทั้งไฟล์ plan ยกเฉพาะข้อที่เกี่ยว)
 - B: ติดป้าย `MUST`/`SHOULD` ทุกบรรทัดใน `int.md` (ชัดที่สุด แต่ไฟล์ยาวขึ้นและทุก repo ต้อง init ใหม่)
 - C: เฉพาะหัวข้อ ห้าม และ Gate (สั้นที่สุด แต่พลาดเรื่อง data model, CI, review)
 
-**Q8. story ที่ converge ต่อท้าย plan ต้องขออนุมัติไหม** แนะนำ A
+**Q8. story ที่ `/int:converge` ต่อท้าย plan ต้องขออนุมัติไหม** แนะนำ A
 - A: story ที่โยงกับ R# เดิมทำต่อได้เลย แสดงรายการที่ Gate 2 ถ้าต้องมี R# ใหม่ให้หยุดและขอ Gate 1 ใหม่ (แนะนำ: ตรงกับกฎ "requirements เปลี่ยนหลัง Gate 1 ขอ Gate 1 ใหม่")
-- B: ทุก story ที่ต่อท้ายต้องให้หม่อนตกลงก่อนลงมือ (คุมเข้ม แต่เพิ่มจุดหยุดอีกหนึ่ง)
+- B: ทุก story ที่ต่อท้ายต้องให้หม่อนตกลงก่อนลงมือ (คุมเข้ม แต่เพิ่มจุดหยุด)
 - C: converge แค่รายงาน ไม่เขียน plan หม่อนตัดสินที่ Gate 2
 
-**Q9. clarify กับคำถาม Gate 1 แบ่งกันอย่างไร** แนะนำ A
-- A: clarify (≤ 5 ข้อ) ถามเรื่อง scope, requirement และ data model ก่อนเขียน plan Gate 1 ถามเฉพาะเรื่อง design ที่เกิดขึ้นตอนเขียน plan (ไม่มีก็อนุมัติอย่างเดียว) (แนะนำ: คำถามส่วนใหญ่ตอบก่อนเขียน plan จึงไม่ต้องเขียนใหม่)
-- B: ถามทุกอย่างที่ clarify Gate 1 อนุมัติหรือไม่อนุมัติอย่างเดียว (หม่อนตอบรอบเดียว แต่คำถาม design ที่เพิ่งเห็นตอนเขียน plan ไม่มีที่ถาม)
+**Q9. `/int:clarify` กับคำถาม Gate 1 แบ่งกันอย่างไร** แนะนำ A
+- A: clarify (≤ 5 ข้อ) ถาม scope, requirement, data model ก่อนเขียน plan Gate 1 ถามเฉพาะ design ที่เกิดตอนเขียน plan (ไม่มีก็อนุมัติอย่างเดียว) (แนะนำ: คำถามส่วนใหญ่ตอบก่อนเขียน plan จึงไม่ต้องเขียนใหม่)
+- B: ถามทุกอย่างที่ clarify Gate 1 อนุมัติหรือไม่อย่างเดียว (หม่อนตอบรอบเดียว แต่คำถาม design ที่เพิ่งเห็นไม่มีที่ถาม)
 - C: clarify เฉพาะงาน L งาน M ถามทั้งหมดที่ Gate 1 เหมือนเดิม
 
 ### คำตอบ Gate 1
