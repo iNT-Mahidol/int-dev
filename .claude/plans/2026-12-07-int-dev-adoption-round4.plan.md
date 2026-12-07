@@ -1,6 +1,6 @@
 # int-dev 0.13.0: แก้ปัญหาที่ INT-Flow, songnoi และ INT-Gateway เจอตอนใช้ int 0.12.0 (รอบ 4)
 
-สถานะ: draft · ขนาด: M · อนุมัติโดย: <PO> <วันที่> · ผู้ขอยืนยัน: หม่อน · Task: task_639f68762059 (backlog `ammie-2/memory/int-dev-backlog.md` 8 บรรทัด)
+สถานะ: approved · ขนาด: M · อนุมัติโดย: หม่อน 2026-12-07 · ผู้ขอยืนยัน: หม่อน · Task: task_639f68762059 (backlog `ammie-2/memory/int-dev-backlog.md` 8 บรรทัด)
 
 แตะ init, doctor (script + test), กฎ nextjs (source + template), README และ source/10 แต่ทุกข้อเล็กและไม่ข้ามโดเมนของมาตรฐาน ไม่มี migration หรือ auth ของระบบจริง จึงเป็น M (milestone เดียว, 1 PR) effort ของ session: medium
 
@@ -111,4 +111,5 @@ Analyze: สะอาด 2026-12-07 (MEDIUM/LOW 6 ข้อแก้แล้ว
 
 ### คำตอบ Gate 1
 
-รอเจ้าของตอบ
+- Q1: **B** ย้าย 3 บรรทัดกฎ Better Auth ไป `nextjs.md`, `authz.md` เหลือส่วน `can()` (หม่อน 2026-12-07 ผ่าน coordinator)
+- Q2: **A** doctor ข้าม helper ที่ hook ที่ต่อแล้วอ้างถึง ระดับเดียว (หม่อน 2026-12-07 ผ่าน coordinator)
