@@ -6,6 +6,8 @@ paths:
 ---
 # Authorization (ที่มา: Profile: Next.js → Authorization (RBAC))
 
+ใช้เฉพาะเมื่อโปรเจกต์วางโค้ดแบบ `src/domains/` (Clean Architecture ตาม Profile: Next.js) โปรเจกต์แบบ feature folder ข้ามไฟล์นี้
+
 - Better Auth ใช้ยืนยันตัวตนเท่านั้น สิทธิ์อยู่ในโดเมน identity
 - ตรวจสิทธิ์ใน use-case เสมอ ด้วย can(actor, "<domain>:<action>") → ไม่มีสิทธิ์คืน err("FORBIDDEN")
 - ห้ามตรวจ role ตรงๆ เช่น actor.roles.includes("admin")

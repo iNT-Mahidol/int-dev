@@ -107,7 +107,7 @@ sn = songnoi ข้อที่, IG = INT-Gateway หัวข้อ 8 ข้อ
 ## Milestone M2: ข้อที่เจ้าของตัดสิน (เขียนตามคำตอบที่แนะนำ แก้ตามคำตอบจริง)
 
 - [x] **S9 กันชื่อ skill ซ้ำ** (S) (R9) ทดสอบแยก: `grep` บรรทัดใหม่ใน `int.md` และ README Done: ตาม Q1
-- [ ] **S10 กฎ nextjs ไม่บังคับ Prisma/Clean Architecture** (M) (R10) ทดสอบแยก: diff source/templates ว่าง, init ใน repo ชั่วคราวที่ไม่มี `prisma/` Done: ตาม Q2
+- [x] **S10 กฎ nextjs ไม่บังคับ Prisma/Clean Architecture** (M) (R10) ทดสอบแยก: diff source/templates ว่าง, init ใน repo ชั่วคราวที่ไม่มี `prisma/` Done: ตาม Q2
 - [ ] **S12 plan ที่อื่น** (S) (R12) ทดสอบแยก: อ่านขั้นของ flow กับ branch ตัวอย่างที่มี `docs/work/1/plan.md` Done: ตาม Q4
 - [ ] **S13 รูปแบบ override** (M) (R13) ทดสอบแยก: ไฟล์กฎชั่วคราวที่มี `> หมายเหตุ: x` → doctor ข้อ 6 รายงาน CHANGED, ที่มี marker ใหม่ → OVERRIDE Done: ตาม Q5
 - [ ] **S14 data-design สำหรับโปรเจกต์เดิม** (S) (R14) ทดสอบแยก: diff source/templates ว่าง Done: ตาม Q6

@@ -6,6 +6,8 @@ paths:
 ---
 # Domains (ที่มา: Profile: Next.js → กฎกำกับสถาปัตยกรรม)
 
+ใช้เฉพาะเมื่อโปรเจกต์วางโค้ดแบบ `src/domains/` (Clean Architecture ตาม Profile: Next.js) โปรเจกต์แบบ feature folder ข้ามไฟล์นี้
+
 ## โครงของโดเมน
 - src/domains/<domain>/: index.ts (ทางเข้าเดียว), domain/, application/, infrastructure/, ui/<aggregate>/
 - domain/types.ts บังคับ; <domain>-machine.ts เมื่อ entity มีสถานะมากกว่า 2; policies/ เมื่อมีการคำนวณ

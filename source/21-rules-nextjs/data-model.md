@@ -6,6 +6,8 @@ paths:
 ---
 # การออกแบบตารางใน Prisma
 
+ใช้เฉพาะเมื่อโปรเจกต์ใช้ Prisma โปรเจกต์ที่ใช้อย่างอื่น (เช่น postgres.js, Supabase client, SQL migration ตรง) ข้ามไฟล์นี้ กฎการออกแบบตารางยังใช้ `.claude/rules/data-design.md`
+
 กฎการออกแบบ (3NF, ค่าคำนวณ, JSON, การตั้งชื่อ, data contract, หัวข้อ Data model ใน plan) อยู่ใน `.claude/rules/data-design.md` ไฟล์นี้บอกแค่วิธีทำใน Prisma
 
 ## Schema
