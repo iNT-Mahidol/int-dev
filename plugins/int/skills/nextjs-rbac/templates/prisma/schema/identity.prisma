@@ -1,0 +1,155 @@
+/// ผู้ใช้ (ตารางของ Better Auth) สิทธิ์ไม่อยู่ที่นี่ ดู user_role
+model User {
+  id            String     @id
+  name          String
+  email         String     @unique
+  emailVerified Boolean    @default(false) @map("email_verified")
+  image         String?
+  /// active = ใช้งานได้, disabled = ปิดแล้ว ทุก request ตรวจ (authz.md)
+  status        UserStatus @default(active)
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+  sessions      Session[]
+  accounts      Account[]
+  userRoles     UserRole[] @relation("UserRoleUser")
+
+  rolesCreated           Role[]           @relation("RoleCreatedBy")
+  rolesUpdated           Role[]           @relation("RoleUpdatedBy")
+  rolePermissionsCreated RolePermission[] @relation("RolePermissionCreatedBy")
+  rolePermissionsUpdated RolePermission[] @relation("RolePermissionUpdatedBy")
+  userRolesCreated       UserRole[]       @relation("UserRoleCreatedBy")
+  userRolesUpdated       UserRole[]       @relation("UserRoleUpdatedBy")
+  auditLogs              AuditLog[]
+
+  @@map("user")
+}
+
+enum UserStatus {
+  active
+  disabled
+
+  @@map("user_status")
+}
+
+/// session ของ Better Auth (ลบแถว = revoke)
+model Session {
+  id        String   @id
+  expiresAt DateTime @map("expires_at") @db.Timestamptz
+  token     String   @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+/// บัญชีของผู้ให้บริการ login (ADFS, magic link) ของ Better Auth
+model Account {
+  id                    String    @id
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  userId                String    @map("user_id")
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([userId])
+  @@map("account")
+}
+
+/// token ชั่วคราวของ Better Auth (magic link, OAuth state)
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+/// role (lookup) ผู้มีสิทธิ์ role:manage เพิ่มได้โดยไม่ deploy code super_admin สงวนในโค้ด
+model Role {
+  code        String           @id
+  nameTh      String           @map("name_th")
+  sortOrder   Int              @default(0) @map("sort_order")
+  /// role ที่ปิดแล้วไม่ให้สิทธิ์ใดๆ
+  isActive    Boolean          @default(true) @map("is_active")
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+  createdById String?          @map("created_by_id")
+  updatedById String?          @map("updated_by_id")
+  createdBy   User?            @relation("RoleCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy   User?            @relation("RoleUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  permissions RolePermission[]
+  userRoles   UserRole[]
+
+  @@map("role")
+}
+
+/// grant: role ได้ permission ใด (รหัสจาก PERMISSIONS ในโค้ด)
+model RolePermission {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  roleCode    String   @map("role_code")
+  permission  String
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  createdById String?  @map("created_by_id")
+  updatedById String?  @map("updated_by_id")
+  role        Role     @relation(fields: [roleCode], references: [code], onDelete: Restrict)
+  createdBy   User?    @relation("RolePermissionCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy   User?    @relation("RolePermissionUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@unique([roleCode, permission])
+  @@map("role_permission")
+}
+
+/// assignment: user มี role ใน scope ใด (all = ทั้งองค์กร)
+model UserRole {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  userId      String   @map("user_id")
+  roleCode    String   @map("role_code")
+  /// หน่วยงานที่ role นี้มีผล ห้ามว่าง ทั้งองค์กรใช้ all
+  scope       String
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  createdById String?  @map("created_by_id")
+  updatedById String?  @map("updated_by_id")
+  user        User     @relation("UserRoleUser", fields: [userId], references: [id], onDelete: Cascade)
+  role        Role     @relation(fields: [roleCode], references: [code], onDelete: Restrict)
+  createdBy   User?    @relation("UserRoleCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy   User?    @relation("UserRoleUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@unique([userId, roleCode, scope])
+  @@index([roleCode])
+  @@map("user_role")
+}
+
+/// การเปลี่ยนสิทธิ์ (เพิ่มแถวอย่างเดียว) เก็บแค่ id, code และ permission
+model AuditLog {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  action      String
+  targetType  String   @map("target_type")
+  targetRef   String   @map("target_ref")
+  before      Json?
+  after       Json?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  createdById String   @map("created_by_id")
+  createdBy   User     @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([targetType, targetRef])
+  @@map("audit_log")
+}
