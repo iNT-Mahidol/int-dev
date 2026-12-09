@@ -20,9 +20,9 @@
 
 ## Clarify
 
-coordinator ไม่ตอบข้อ 1 (msg_0d559655f92b) และระบบบอกให้ worker ตัดสินเอง ทุกข้อจึงใช้คำตอบที่แนะนำ และให้หม่อนยืนยันหรือเปลี่ยนที่ Gate 1 (เปลี่ยนข้อไหนให้แก้ plan แล้ว analyze ใหม่ก่อน build)
+Q1 หม่อนตอบผ่าน coordinator ข้อที่เหลือถามทีละข้อ ข้อที่ยังเขียนว่า "รอยืนยัน" คือคำตอบที่แนะนำ จนกว่าจะได้คำตอบจริง
 
-- Q1: ติดตั้งแบบไหน → A: เปิด plugin ของ Google ผ่าน `extraKnownMarketplaces` + `enabledPlugins` ใน `templates/base/.claude/settings.json` แบบเดียวกับ superpowers ไม่ vendor ไฟล์ (B vendor ทำให้ repo โต 2.6 MB ต่อรอบและต้องคัดเอง, C `npx skills add` ทำให้แต่ละโปรเจกต์ได้คนละเวอร์ชัน) (worker ตามที่แนะนำ 2026-12-09 รอหม่อนยืนยันที่ Gate 1)
+- Q1: ติดตั้งแบบไหน → A: เปิด plugin ของ Google ผ่าน `extraKnownMarketplaces` + `enabledPlugins` ใน `templates/base/.claude/settings.json` แบบเดียวกับ superpowers ไม่ vendor ไฟล์ (B vendor ทำให้ repo โต 2.6 MB ต่อรอบและต้องคัดเอง, C `npx skills add` ทำให้แต่ละโปรเจกต์ได้คนละเวอร์ชัน) (หม่อน 2026-12-09 ผ่าน coordinator)
 - Q2: ทุก repo หรือเฉพาะ repo ที่มีหน้าเว็บ → A: ทุก repo (อยู่ใน base) เพราะ description ของ skill บอกเองว่าไม่เรียกกับงาน backend, infra และ tooling และ stack ไม่มี settings.json ของตัวเอง repo ที่ไม่มีหน้าเว็บตั้ง `false` ได้และ init เคารพค่านั้น (worker ตามที่แนะนำ 2026-12-09 รอยืนยัน)
 - Q3: เอา chrome-extensions ด้วยไหม → A: ได้มาด้วยและไม่ต้องทำอะไร เพราะเป็น plugin เดียวกัน แยกเปิดทีละ skill ไม่ได้ (ตามแบบที่ใช้กับ superpowers) และเรียกเฉพาะงานสร้าง Chrome extension (worker ตามที่แนะนำ 2026-12-09 รอยืนยัน)
 - Q4: อัปเดตเวอร์ชันอย่างไร และยอม `npx @latest` ไหม → A: ล็อกทั้งสองที่ marketplace ใช้ `ref: v1.0.4` และกฎใน `int.md` สั่งให้รัน `npx -y modern-web-guidance@1.0.4` แทน `@latest` โดย allow เฉพาะคำสั่งที่ล็อกเวอร์ชัน (`@latest` ไม่อยู่ใน allow จึงต้องขออนุญาตทุกครั้ง) อัปเดตโดยเปลี่ยนเลขทั้งสามที่ใน int-dev release เดียว แล้วโปรเจกต์รัน `/int:init` (worker ตามที่แนะนำ 2026-12-09 รอยืนยัน)
