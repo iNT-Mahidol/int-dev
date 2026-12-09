@@ -207,7 +207,7 @@ plugin `int` มี skill `int:owasp-top-10` (OWASP Top 10:2025 แบบ refere
 
 4. ถ้าจะอัปเดต owasp-top-10: หา commit ใหม่ด้วย `gh api "repos/microsoft/hve-core/commits?path=.github/skills/security/owasp-top-10&per_page=1" --jq '.[0].sha'` คัด `SKILL.md` และ `references/*` ของ commit นั้นทับใน `plugins/int/skills/owasp-top-10/` (ห้ามแก้เนื้อหา) แล้วแก้ commit ใน `ATTRIBUTION.md` ใน release เดียวกัน ตรวจว่าสัญญาอนุญาตยังเป็น CC BY-SA 4.0
 5. ถ้าจะอัปเดต modern-web-guidance: หา commit ของ tag ใหม่ด้วย `gh api repos/GoogleChrome/modern-web-guidance/git/ref/tags/<tag> --jq .object.sha` (ถ้า `.object.type` เป็น `tag` ให้ตามต่อไปที่ commit) แล้วแก้ `ref` ของ `googlechrome` ใน `plugins/int/templates/base/.claude/settings.json` และใน JSON ของ `source/10-claude-project-standard.md` และเลขเวอร์ชันในตาราง plugin ของ source/10 ใน release เดียวกัน
-5. รวมเข้า `main` แล้วติด tag ด้วย `claude plugin tag plugins/int`
+6. รวมเข้า `main` แล้วติด tag ด้วย `claude plugin tag plugins/int`
 
 ### ผู้ใช้อัปเดตอย่างไร
 
