@@ -253,4 +253,4 @@ S8, S9, S10 ข้างบนเป็นของ M3
 - [x] **C16 log `access_denied` ของ mutation ที่หน้าจอใช้** (R3, R10) ทดสอบแยก: spy `process.stderr` กับ `createRole`, `updateRole` (ไม่มีสิทธิ์และ role ของตัวเอง), `updateRoleGrants`, `reactivateUser` ได้ log ครั้งละบรรทัด ไม่มีอีเมล
 - [x] **C17 เปิด role กลับและลบ role ที่มีคนถือไม่ได้** (R10) ทดสอบแยก: `updateRole(isActive: true)` ผู้ถือได้สิทธิ์คืนพร้อม audit, `prisma.role.delete` ของ role ที่มี `user_role` ถูก DB ปฏิเสธ
 - [x] **C18 กรองประวัติตามวันและผู้ทำ** (R10) ทดสอบแยก: `listAudit` ด้วย `from`/`to` คร่อมเที่ยงคืนเวลาไทย และ `actorId` ได้เฉพาะแถวที่ตรง
-- [ ] **C19 route ค้นผู้ใช้ได้ 400 เมื่อ body ไม่ใช่ object** (R10) ทดสอบแยก: `route.test.ts` ใช้ `listUsers` ที่ตอบ VALIDATION แล้ว POST `[]` และ `"x"` ได้ 400
+- [x] **C19 route ค้นผู้ใช้ได้ 400 เมื่อ body ไม่ใช่ object** (R10) ทดสอบแยก: `route.test.ts` ใช้ `listUsers` ที่ตอบ VALIDATION แล้ว POST `[]` และ `"x"` ได้ 400

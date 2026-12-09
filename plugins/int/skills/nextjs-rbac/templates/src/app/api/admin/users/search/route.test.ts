@@ -29,4 +29,11 @@ describe("POST /api/admin/users/search", () => {
     expect((await post("not json")).status).toBe(200);
     expect(m.listUsers).toHaveBeenCalledWith({ userId: "a1" }, {});
   });
+
+  it("body ที่ไม่ใช่ object ได้ 400 จาก VALIDATION ของ use-case", async () => {
+    m.requireActor.mockResolvedValue({ ok: true, value: { userId: "a1" } });
+    m.listUsers.mockResolvedValue({ ok: false, code: "VALIDATION", fieldErrors: { "": ["Invalid input"] } });
+    for (const body of ["[]", '"x"']) expect((await post(body)).status).toBe(400);
+    expect(m.listUsers.mock.calls.map((c) => c[1])).toEqual([[], "x"]);
+  });
 });
