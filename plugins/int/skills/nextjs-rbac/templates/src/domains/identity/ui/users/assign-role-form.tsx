@@ -1,6 +1,9 @@
 "use client";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { InfoIcon } from "lucide-react";
 import { useState, useTransition } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
+import type { z } from "zod";
 import { Field } from "@/components/int/field";
 import { FormDialog } from "@/components/int/form-dialog";
 import { runAction } from "@/components/lib/action";
@@ -8,30 +11,33 @@ import { Textarea } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { assignRoleAction } from "@/domains/identity/application/actions/rbac";
+import { assignRoleSchema } from "@/domains/identity/application/validation/rbac";
 import { ALL_SCOPE } from "@/domains/identity/domain/permissions";
 import type { AssignOptions } from "@/domains/identity/application/use-cases/admin-queries";
-import { FormError, useFocusError } from "../form-error";
-import { failure, unwrap, type ActionResult } from "../result";
+import { focusById, useFocusError } from "../form-error";
+import { errorText, failure, unwrap, type ActionResult } from "../result";
 
-
-const FIELD_IDS = { roleCode: "assign-role", scope: "assign-scope", reason: "assign-reason" };
+type Input = z.input<typeof assignRoleSchema>;
+const FIELD_IDS = { roleCode: "assign-role", scope: "assign-scope", reason: "assign-reason" } as const;
+const FIELDS = Object.keys(FIELD_IDS) as (keyof typeof FIELD_IDS)[];
 
 function summary(perms: string[]) {
   if (perms.length === 0) return "ยังไม่มีสิทธิ์";
   return perms.length <= 3 ? `${perms.length} สิทธิ์: ${perms.join(", ")}` : `${perms.length} สิทธิ์ รวม ${perms.slice(0, 2).join(", ")}`;
 }
 
-// มอบบทบาท: ใช้ schema เดียวกับ use-case ผ่าน action ไม่เชื่อค่า disabled ฝั่ง client (react-hook-form.md)
+// มอบบทบาท: react-hook-form + zodResolver ใช้ schema เดียวกับ use-case ไม่เชื่อค่า disabled ฝั่ง client (react-hook-form.md)
 export function AssignRoleForm({ open, onOpenChange, user, options }: { open: boolean; onOpenChange: (open: boolean) => void; user: { id: string; name: string }; options: AssignOptions }) {
   const [pending, startTransition] = useTransition();
-  const [roleCode, setRoleCode] = useState("");
+  const blank: Input = { userId: user.id, roleCode: "", scope: "", reason: "" };
+  const form = useForm<Input, unknown, z.output<typeof assignRoleSchema>>({ resolver: zodResolver(assignRoleSchema), defaultValues: blank, shouldFocusError: false });
+  const errors = form.formState.errors;
+  // "ทั้งองค์กร"/"เฉพาะหน่วยงาน" เป็นสถานะของหน้าจอ ค่าที่ส่งคือ scope (ALL_SCOPE หรือรหัสหน่วยงาน)
   const [scopeKind, setScopeKind] = useState<"" | "all" | "unit">("");
-  const [unitCode, setUnitCode] = useState("");
   const [result, setResult] = useState<Extract<ActionResult, { ok: false }> | null>(null);
   const units = options.units.filter((u) => u.code !== ALL_SCOPE);
   const canAll = options.units.some((u) => u.code === ALL_SCOPE);
-  const scope = scopeKind === "all" ? ALL_SCOPE : scopeKind === "unit" ? unitCode : "";
-  const fe = result?.fieldErrors;
+  const scope = useWatch({ control: form.control, name: "scope" });
   useFocusError(result, FIELD_IDS, "assign-error");
   // permission แรกที่ผู้มอบไม่ได้ถือในขอบเขตที่เลือก ยังไม่เลือกขอบเขต: ปิดเฉพาะบทบาทที่เกินทุกขอบเขต
   const missingFor = (r: AssignOptions["roles"][number]) => {
@@ -42,25 +48,35 @@ export function AssignRoleForm({ open, onOpenChange, user, options }: { open: bo
 
   function reset(next: boolean) {
     if (!next) {
-      setRoleCode("");
+      form.reset(blank);
       setScopeKind("");
-      setUnitCode("");
       setResult(null);
     }
     onOpenChange(next);
   }
 
-  function submit(data: FormData) {
-    startTransition(async () => {
-      const input = { userId: user.id, roleCode, scope, reason: String(data.get("reason") ?? "") };
-      try {
-        await runAction(unwrap(assignRoleAction(input)), { loading: "กำลังมอบบทบาท…", success: "มอบบทบาทแล้ว" });
-        reset(false);
-      } catch (e) {
-        setResult(failure(e));
-      }
-    });
-  }
+  const submit = form.handleSubmit(
+    (input) => {
+      setResult(null);
+      startTransition(async () => {
+        try {
+          await runAction(unwrap(assignRoleAction(input)), { loading: "กำลังมอบบทบาท…", success: "มอบบทบาทแล้ว" });
+          reset(false);
+        } catch (e) {
+          const r = failure(e);
+          // VALIDATION เข้าช่องด้วย setError ที่ไม่มีช่อง (และ code อื่น) ไป root.server
+          for (const k of FIELDS) if (r.fieldErrors?.[k]) form.setError(k, { type: "server", message: r.fieldErrors[k][0] });
+          const other = r.fieldErrors ? Object.entries(r.fieldErrors).filter(([k]) => !(k in FIELD_IDS)).flatMap(([, v]) => v) : [errorText(r)];
+          if (other.length > 0) form.setError("root.server", { type: r.code, message: other.join(" ") });
+          setResult(r); // ให้ useFocusError โฟกัสช่องแรกที่ผิดหรือกล่อง alert
+        }
+      });
+    },
+    (errs) => {
+      const first = FIELDS.find((k) => errs[k]);
+      if (first) focusById(FIELD_IDS[first]);
+    },
+  );
 
   return (
     <FormDialog
@@ -70,13 +86,18 @@ export function AssignRoleForm({ open, onOpenChange, user, options }: { open: bo
       description="บทบาทใหม่มีผลทันทีที่บันทึก และถูกบันทึกในประวัติพร้อมเหตุผล"
       submitLabel="มอบบทบาท"
       pending={pending}
-      onSubmit={submit}
+      onSubmit={() => void submit()}
     >
-      <FormError id="assign-error" result={result} fields={Object.keys(FIELD_IDS)} />
+      {errors.root?.server && (
+        <div id="assign-error" role="alert" tabIndex={-1} className="rounded-md border border-destructive p-3 text-sm text-destructive outline-hidden">
+          {errors.root.server.message}
+        </div>
+      )}
       <p className="text-sm text-muted-foreground">แสดงเฉพาะบทบาทที่อยู่ในสิทธิ์ของคุณ คุณมอบได้เฉพาะสิทธิ์ที่คุณถืออยู่ และในขอบเขตไม่เกินขอบเขตของคุณ</p>
       <fieldset className="flex flex-col gap-2">
         <legend id="assign-role-label" className="mb-2 text-sm font-medium">บทบาท</legend>
-        <RadioGroup id="assign-role" aria-labelledby="assign-role-label" value={roleCode} onValueChange={setRoleCode} aria-invalid={fe?.roleCode ? true : undefined} aria-describedby={fe?.roleCode ? "assign-role-error" : undefined}>
+        <Controller control={form.control} name="roleCode" render={({ field }) => (
+        <RadioGroup id="assign-role" aria-labelledby="assign-role-label" value={field.value} onValueChange={field.onChange} aria-invalid={errors.roleCode ? true : undefined} aria-describedby={errors.roleCode ? "assign-role-error" : undefined}>
           {options.roles.map((r) => {
             const missing = missingFor(r);
             const id = `assign-role-${r.code}`;
@@ -99,13 +120,16 @@ export function AssignRoleForm({ open, onOpenChange, user, options }: { open: bo
             );
           })}
         </RadioGroup>
-        {fe?.roleCode && <p id="assign-role-error" className="text-sm text-destructive">{fe.roleCode[0]}</p>}
+        )} />
+        {errors.roleCode && <p id="assign-role-error" className="text-sm text-destructive">{errors.roleCode.message}</p>}
       </fieldset>
       <fieldset className="flex flex-col gap-2">
         <legend id="assign-scope-label" className="mb-2 text-sm font-medium">
           ขอบเขต <span className="font-normal text-muted-foreground">(ต้องเลือก ไม่มีค่าเริ่มต้น)</span>
         </legend>
-        <RadioGroup id="assign-scope" aria-labelledby="assign-scope-label" value={scopeKind} onValueChange={(v) => setScopeKind(v as "all" | "unit")} aria-invalid={fe?.scope ? true : undefined} aria-describedby={fe?.scope ? "assign-scope-error" : undefined} className="flex flex-wrap gap-4">
+        <Controller control={form.control} name="scope" render={({ field }) => (
+        <>
+        <RadioGroup id="assign-scope" aria-labelledby="assign-scope-label" value={scopeKind} onValueChange={(v) => { setScopeKind(v as "all" | "unit"); field.onChange(v === "all" ? ALL_SCOPE : ""); }} aria-invalid={errors.scope ? true : undefined} aria-describedby={errors.scope ? "assign-scope-error" : undefined} className="flex flex-wrap gap-4">
           {canAll && (
             <label className="inline-flex items-center gap-2 text-sm"><RadioGroupItem value="all" />ทั้งองค์กร</label>
           )}
@@ -114,17 +138,19 @@ export function AssignRoleForm({ open, onOpenChange, user, options }: { open: bo
           )}
         </RadioGroup>
         {scopeKind === "unit" && (
-          <Select value={unitCode} onValueChange={setUnitCode}>
-            <SelectTrigger aria-label="หน่วยงาน" aria-invalid={fe?.scope ? true : undefined} aria-describedby={fe?.scope ? "assign-scope-error" : undefined}><SelectValue placeholder="เลือกหน่วยงาน" /></SelectTrigger>
+          <Select value={field.value} onValueChange={field.onChange}>
+            <SelectTrigger aria-label="หน่วยงาน" aria-invalid={errors.scope ? true : undefined} aria-describedby={errors.scope ? "assign-scope-error" : undefined}><SelectValue placeholder="เลือกหน่วยงาน" /></SelectTrigger>
             <SelectContent>
               {units.map((u) => <SelectItem key={u.code} value={u.code}>{u.nameTh}</SelectItem>)}
             </SelectContent>
           </Select>
         )}
-        {fe?.scope && <p id="assign-scope-error" className="text-sm text-destructive">{fe.scope[0]}</p>}
+        </>
+        )} />
+        {errors.scope && <p id="assign-scope-error" className="text-sm text-destructive">{errors.scope.message}</p>}
       </fieldset>
-      <Field id="assign-reason" label="เหตุผล" help="จำเป็นต้องกรอก บันทึกไว้ในประวัติการเปลี่ยนสิทธิ์" error={fe?.reason?.[0]}>
-        <Textarea name="reason" maxLength={500} />
+      <Field id="assign-reason" label="เหตุผล" help="จำเป็นต้องกรอก บันทึกไว้ในประวัติการเปลี่ยนสิทธิ์" error={errors.reason?.message}>
+        <Textarea {...form.register("reason")} maxLength={500} />
       </Field>
     </FormDialog>
   );

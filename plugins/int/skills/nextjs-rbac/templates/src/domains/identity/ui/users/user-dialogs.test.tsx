@@ -2,6 +2,7 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ALL_SCOPE } from "@/domains/identity/domain/permissions";
 import { assignRoleSchema } from "@/domains/identity/application/validation/rbac";
 import { LAST_SUPER_ADMIN } from "@/domains/identity/domain/policies/grant-guard";
 import { validationError } from "@/shared/validation";
@@ -60,7 +61,25 @@ describe("AssignRoleForm", () => {
     // โฟกัสไปช่องแรกที่ผิด (ขอบเขต) และช่องนั้นบอกว่าผิด
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("radio", { name: "ทั้งองค์กร" })));
     expect(document.getElementById("assign-scope")?.getAttribute("aria-invalid")).toBe("true");
-    expect(actions.assignRoleAction).toHaveBeenCalledWith({ userId: "u1", roleCode: "viewer", scope: "", reason: "เริ่มงาน" });
+    // zodResolver ตรวจก่อนส่ง จึงไม่เรียก action
+    expect(actions.assignRoleAction).not.toHaveBeenCalled();
+  });
+
+  it("error จาก server: fieldErrors ลงใต้ช่อง code อื่นขึ้นกล่อง alert", async () => {
+    actions.assignRoleAction.mockResolvedValueOnce({ ok: false, code: "VALIDATION", fieldErrors: { reason: ["เหตุผลยาวเกิน"] } });
+    actions.assignRoleAction.mockResolvedValueOnce({ ok: false, code: "CONFLICT" });
+    const user = userEvent.setup();
+    render(<AssignRoleForm open onOpenChange={() => {}} user={{ id: "u1", name: "มานี" }} options={options as never} />);
+    await user.click(screen.getByRole("radio", { name: /ผู้ดู/ }));
+    await user.click(screen.getByRole("radio", { name: "ทั้งองค์กร" }));
+    await user.type(screen.getByLabelText("เหตุผล"), "เริ่มงาน");
+    await user.click(screen.getByRole("button", { name: "มอบบทบาท" }));
+    await waitFor(() => expect(screen.getByText("เหตุผลยาวเกิน")).toBeTruthy());
+    expect(actions.assignRoleAction).toHaveBeenCalledWith({ userId: "u1", roleCode: "viewer", scope: ALL_SCOPE, reason: "เริ่มงาน" });
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText("เหตุผล")));
+    await user.click(screen.getByRole("button", { name: "มอบบทบาท" }));
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("ข้อมูลนี้มีอยู่แล้วหรือถูกเปลี่ยนไปแล้ว โหลดหน้าใหม่แล้วลองอีกครั้ง"));
+    expect(document.activeElement).toBe(screen.getByRole("alert"));
   });
 });
 

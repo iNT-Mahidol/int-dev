@@ -22,8 +22,13 @@ export function useFocusError(result: Failure | null, fieldIds: Record<string, s
   useEffect(() => {
     if (!result) return;
     const key = Object.keys(fieldIds).find((k) => result.fieldErrors?.[k]);
-    const el = document.getElementById(key ? fieldIds[key] : alertId);
-    const target = el?.matches(FOCUSABLE) ? el : el?.querySelector<HTMLElement>(FOCUSABLE);
-    target?.focus();
+    focusById(key ? fieldIds[key] : alertId);
   }, [result, fieldIds, alertId]);
+}
+
+// โฟกัส element ตาม id หรือตัวแรกข้างในที่โฟกัสได้ (เช่น radio ตัวแรกที่ไม่ disabled)
+export function focusById(id: string) {
+  const el = document.getElementById(id);
+  const target = el?.matches(FOCUSABLE) ? el : el?.querySelector<HTMLElement>(FOCUSABLE);
+  target?.focus();
 }
