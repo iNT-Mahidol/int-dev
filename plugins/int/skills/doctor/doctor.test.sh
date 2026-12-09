@@ -85,4 +85,20 @@ has   "R3 unreferenced file still reported" "HOOK-UNWIRED .claude/hooks/orphan.m
 has   "R3 name prefix of an import still reported" "HOOK-UNWIRED .claude/hooks/uti.mjs"
 hasnt "R3 wired hook itself not reported" "HOOK-UNWIRED .claude/hooks/guard.mjs"
 
+
+# --- case 5: modern-web-guidance state and pin
+cp "$plugin/templates/base/.claude/settings.json" .claude/settings.json
+run
+has   "MW enabled from template" "modern-web=true"
+has   "MW pin same as template" "modern-web-pin=same"
+jq 'del(.enabledPlugins["modern-web-guidance@googlechrome"], .extraKnownMarketplaces.googlechrome)' .claude/settings.json > "$tmp/s.json" && mv "$tmp/s.json" .claude/settings.json
+run
+has   "MW missing key" "modern-web=null"
+has   "MW missing pin" "modern-web-pin=differs project=null"
+jq '.enabledPlugins["modern-web-guidance@googlechrome"] = false | .extraKnownMarketplaces.googlechrome = {source:{source:"github",repo:"GoogleChrome/modern-web-guidance",ref:"v1.0.0"}}' .claude/settings.json > "$tmp/s.json" && mv "$tmp/s.json" .claude/settings.json
+run
+has   "MW false" "modern-web=false"
+has   "MW old pin shows project value" 'modern-web-pin=differs project={"source":{"source":"github","repo":"GoogleChrome/modern-web-guidance","ref":"v1.0.0"}}'
+has   "MW old pin shows template value" 'template={"source":{"source":"github","repo":"GoogleChrome/modern-web-guidance","ref":"583b65a74d801452949eee62242c1e432b804b1e"}}'
+
 exit $fail

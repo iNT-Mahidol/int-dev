@@ -63,6 +63,8 @@ jq '[.hooks // {} | .. | .command? // empty | select(test("\\bck-|\\becc\\b|/ck\
 grep -niE '\becc\b|/ck\b' CLAUDE.md AGENTS.md
 jq '.enabledPlugins["superpowers@claude-plugins-official"]' .claude/settings.json
 jq '.enabledPlugins["int@int-dev"]' .claude/settings.json
+jq '.enabledPlugins["modern-web-guidance@googlechrome"]' .claude/settings.json
+jq -c '.extraKnownMarketplaces.googlechrome' .claude/settings.json "${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/settings.json"
 grep -rnE 'int:(reviewer|security-reviewer)' .claude/rules .claude/agents CLAUDE.md AGENTS.md
 ```
 
@@ -78,6 +80,8 @@ grep -rnE 'int:(reviewer|security-reviewer)' .claude/rules .claude/agents CLAUDE
 | hook ที่มีคำ `ck-`, `/ck` หรือ `ecc` (ไม่นับ `check-` เป็นต้น) | `jq` ไม่ใช่ `[]` | ❌ แสดงคำสั่งที่เจอ |
 | บรรทัด `ecc` หรือ `/ck` ใน CLAUDE.md, AGENTS.md | `grep` เจอบรรทัด | ❌ แสดง `file:line` ไม่เกิน 10 บรรทัด |
 | `int@int-dev` | เป็น `false` (❌) หรือไม่มี key (⚠️) | วิธีแก้: ตั้ง `"int@int-dev": true` |
+| modern-web-guidance (`modern-web=`) | ไม่มี key (`null`) | ⚠️ วิธีแก้: รัน `/int:init` (รวม settings) ถ้าเป็น `false` ✅ โปรเจกต์ปิดเอง (repo ที่ไม่มีหน้าเว็บ) |
+| ล็อก marketplace `googlechrome` (`modern-web-pin=`) | `differs` (ไม่มี หรือต่างจาก template ของ plugin ที่รันอยู่) | ⚠️ แสดงค่า project และ template วิธีแก้: รัน `/int:init` (init ใช้ค่าของ template เสมอ) |
 | superpowers | ไม่ใช่ `true` | ❌ วิธีแก้: ตั้ง `"superpowers@claude-plugins-official": true` ใน `.claude/settings.json` หรือรัน `/int:init` (รวม settings) |
 | อ้าง skill ของ superpowers ที่ `int.md` ห้ามใช้ (`finishing-a-development-branch`, `executing-plans`, `subagent-driven-development`, `dispatching-parallel-agents`, `requesting-code-review`, `using-git-worktrees`) ใน `CLAUDE.md`, `AGENTS.md`, `.claude/rules`, `.claude/agents` (ไม่นับ `int.md` ที่เขียนข้อห้ามเอง) | `grep -rnE '<ชื่อ skill คั่นด้วย \|>'` เจอบรรทัด | ⚠️ แสดง `file:line` ไม่เกิน 10 บรรทัด วิธีแก้: แก้ข้อความให้ใช้ขั้นตาม "Slash command ตามขั้น" ใน `int.md` (เช่น `/int:pr` แทน `finishing-a-development-branch`) เอกสารประวัติใน `docs/` ไม่ตรวจ |
 | อ้าง `int:reviewer` หรือ `int:security-reviewer` (ลบใน 0.6.0) | `grep` เจอบรรทัด | ⚠️ แสดง `file:line` ไม่เกิน 10 บรรทัด วิธีแก้: รัน `/int:init` ซ้ำ ให้ rules ใช้ `/code-review`, `/security-review`, `db-reviewer`, `a11y-reviewer` |
