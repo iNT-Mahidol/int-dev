@@ -183,6 +183,7 @@ Analyze: สะอาด 2026-12-09 (เหลือ MEDIUM: story S3/S5/S6 ท�
 ### คำตอบ Gate 1
 
 หม่อนอนุมัติตามที่แนะนำ 2026-12-09 ผ่าน coordinator: Q1 A (ไม่เปิด plugin admin, use-case ตั้ง `status = disabled` และลบ session ใน transaction เดียวกัน, แก้ `authz.md`), Q2 A (`user_role` หลายแถว scope NOT NULL), Q3 A (PR เดียวหลัง G2-M2) ขอ Gate 2 ทุก milestone ห้าม push ก่อนผ่าน G2-M2
+PR ของ L: ตอนจบ (Gate 1 Q3 A, M3 ยังเป็น PR เดียวตาม Q4 A)
 
 ## Converge 1 (M1)
 
@@ -232,7 +233,7 @@ Analyze: สะอาด 2026-12-09 (เหลือ MEDIUM: story S3/S5/S6 ท�
 
 S8, S9, S10 ข้างบนเป็นของ M3
 - คำตอบหม่อนก่อน G2-M3 (2026-12-09 ผ่าน coordinator): Q1 A เพิ่ม `react-hook-form` และ `@hookform/resolvers` ฟอร์มมอบบทบาทใช้ `zodResolver(assignRoleSchema)` (หม่อนอนุมัติ dependency 2 ตัวนี้) · Q2 A ใช้ข้อความที่เขียนเอง
-- [ ] **G2-M3** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
+- [x] **G2-M3** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง (หม่อนผ่าน 2026-12-09 ผ่าน coordinator โดยมีเงื่อนไขว่า verifier รอบใหม่ต้องไม่เจอ Important ใหม่ รอบแรกเจอ 3 ข้อ แก้แล้วใน 80adabb รอบสองสะอาด coordinator ไม่ตอบคำถามยืนยัน จึงตัดสินตามเงื่อนไขเดิม)
 
 ## Converge 5 (M2)
 
