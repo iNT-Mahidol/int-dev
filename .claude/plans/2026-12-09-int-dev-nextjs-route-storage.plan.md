@@ -78,7 +78,7 @@
 - [x] **S3 nextjs.md ชี้ storage.md** (S) (R3) ทดสอบแยก: `grep -n 'STORAGE_DRIVER.*storage.md' source/21-rules-nextjs/nextjs.md` เจอ 1 บรรทัด และ `diff -r source/21-rules-nextjs plugins/int/templates/stacks/nextjs/.claude/rules/stack` ว่าง Done: ตามนั้น
 - [x] **S4 ปิด plan data-protection** (S) (R4) ทดสอบแยก (หลัง rebase บน main ที่มี #15): `sed -n 3p .claude/plans/2026-12-09-int-dev-data-protection.plan.md | grep -c '^สถานะ: done'` = 1 Done: 1
 - [x] **S5 bump 0.18.0 และ CHANGELOG** (S) (R5) ทดสอบแยก: `claude plugin validate --strict plugins/int` และ `claude plugin validate --strict .` ผ่าน, diff ทุกคู่ในหัวข้อ Verify ของ `CLAUDE.md` (10 คำสั่ง) ว่าง, `jq -r .version plugins/int/.claude-plugin/plugin.json` = 0.18.0, `grep -c '^## 0.18.0' CHANGELOG.md` = 1 Done: ตามนั้น
-- [ ] **G2-M1** Gate 2: `/int:verify` (รวม `/security-review`) แล้ว PO อ่าน findings และผลรันจริง
+- [x] **G2-M1** Gate 2: `/int:verify` (รวม `/security-review`) แล้ว PO อ่าน findings และผลรันจริง (ผ่าน หม่อน 2026-12-09 ที่ 5e5b549 รวมจุดที่ต่างจาก plan: ตาราง `file` ผูกด้วย FK จริงแทน `files` + entity_type/entity_id)
 
 ## Risks
 
