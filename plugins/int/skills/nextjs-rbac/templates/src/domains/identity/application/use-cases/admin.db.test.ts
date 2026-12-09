@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Actor } from "@/domains/identity/domain/types";
 import { loadActor } from "@/domains/identity/infrastructure/db-functions/actor";
 import { prisma } from "@/shared/db/prisma";
@@ -224,5 +224,47 @@ describe("getRolesMatrix / listAudit", () => {
     const v = await user();
     await give(v.id, "admin");
     expect(await listAudit(await actorOf(v.id), {})).toMatchObject({ code: "FORBIDDEN" });
+  });
+});
+
+describe("input ที่ไม่ใช่ object", () => {
+  it("listUsers และ listAudit ได้ VALIDATION ไม่ throw", async () => {
+    const { a } = await superAdmin();
+    for (const bad of [[], "x", 1]) {
+      expect(await listUsers(a, bad)).toMatchObject({ ok: false, code: "VALIDATION" });
+      expect(await listAudit(a, bad)).toMatchObject({ ok: false, code: "VALIDATION" });
+    }
+  });
+});
+
+describe("log ของ FORBIDDEN และ NOT_FOUND ในหน้าตั้งค่าสิทธิ์", () => {
+  it("ทุก query ที่ถูกปฏิเสธลง access_denied หนึ่งบรรทัด ไม่มีอีเมล", async () => {
+    const v = await user();
+    await give(v.id, "viewer");
+    const m = await user();
+    await give(m.id, "unit_manager", "unit-a");
+    const inB = await user();
+    await give(inB.id, "viewer", "unit-b");
+    const [va, ma] = [await actorOf(v.id), await actorOf(m.id)];
+    const lines: string[] = [];
+    const spy = vi.spyOn(process.stderr, "write").mockImplementation((chunk) => (lines.push(String(chunk)), true));
+    try {
+      expect(await listUsers(va, {})).toMatchObject({ code: "FORBIDDEN" });
+      expect(await getAssignOptions(va)).toMatchObject({ code: "FORBIDDEN" });
+      expect(await getRolesMatrix(va)).toMatchObject({ code: "FORBIDDEN" });
+      expect(await listAudit(va, {})).toMatchObject({ code: "FORBIDDEN" });
+      expect(await getUserDetail(ma, inB.id)).toMatchObject({ code: "NOT_FOUND" });
+    } finally {
+      spy.mockRestore();
+    }
+    const logs = lines.filter((l) => l.includes("access_denied")).map((l) => JSON.parse(l));
+    expect(logs.map((l) => [l.permission, l.result])).toEqual([
+      ["user:read", "FORBIDDEN"],
+      ["role:assign", "FORBIDDEN"],
+      ["role:manage", "FORBIDDEN"],
+      ["audit:read", "FORBIDDEN"],
+      ["user:read", "NOT_FOUND"],
+    ]);
+    expect(lines.join("")).not.toMatch(/@example\.com/);
   });
 });

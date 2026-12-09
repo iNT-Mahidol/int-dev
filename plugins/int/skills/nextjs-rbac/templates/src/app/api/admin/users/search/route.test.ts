@@ -1,0 +1,32 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const m = vi.hoisted(() => ({ requireActor: vi.fn(), listUsers: vi.fn() }));
+vi.mock("@/domains/identity/infrastructure/auth/require-actor", () => ({ requireActor: m.requireActor }));
+vi.mock("@/domains/identity/application/use-cases/admin-queries", () => ({ listUsers: m.listUsers }));
+
+const { POST } = await import("./route");
+const post = (body: string) => POST(new Request("http://localhost/api/admin/users/search", { method: "POST", body, headers: { "content-type": "application/json" } }));
+
+beforeEach(() => vi.clearAllMocks());
+
+describe("POST /api/admin/users/search", () => {
+  it("ไม่ได้ login ได้ 401 และไม่เรียก use-case", async () => {
+    m.requireActor.mockResolvedValue({ ok: false, code: "UNAUTHENTICATED" });
+    expect((await post("{}")).status).toBe(401);
+    expect(m.listUsers).not.toHaveBeenCalled();
+  });
+
+  it("ส่ง actor และ body ให้ use-case แล้วแปลง Result เป็น HTTP", async () => {
+    m.requireActor.mockResolvedValue({ ok: true, value: { userId: "a1" } });
+    m.listUsers.mockResolvedValue({ ok: false, code: "FORBIDDEN" });
+    expect((await post('{"q":"มานี"}')).status).toBe(403);
+    expect(m.listUsers).toHaveBeenCalledWith({ userId: "a1" }, { q: "มานี" });
+  });
+
+  it("body ที่ไม่ใช่ JSON ส่งต่อเป็น {} ให้ use-case ตัดสิน", async () => {
+    m.requireActor.mockResolvedValue({ ok: true, value: { userId: "a1" } });
+    m.listUsers.mockResolvedValue({ ok: true, value: { rows: [], total: 0 } });
+    expect((await post("not json")).status).toBe(200);
+    expect(m.listUsers).toHaveBeenCalledWith({ userId: "a1" }, {});
+  });
+});

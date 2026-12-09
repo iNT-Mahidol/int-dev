@@ -6,6 +6,7 @@ import type { Actor } from "@/domains/identity/domain/types";
 import * as q from "@/domains/identity/infrastructure/db-functions/admin-queries";
 import { logAccessDenied } from "@/shared/log/access-denied";
 import { err, ok, type Result } from "@/shared/result";
+import { validationError } from "@/shared/validation";
 import { listAuditSchema, listUsersSchema } from "../validation/rbac";
 
 const hasScope = (s: ReturnType<typeof scopesFor>) => s === ALL_SCOPE || s.length > 0;
@@ -28,7 +29,10 @@ export function adminMenu(actor: Actor) {
 export async function listUsers(actor: Actor, input: unknown) {
   const scopes = scopesFor(actor, "user:read");
   if (!hasScope(scopes)) return denied(actor, "user:read", "user:*", err("FORBIDDEN"));
-  const f = listUsersSchema.parse(input ?? {});
+  // ค่า field ที่ผิดกลับเป็นค่าเริ่มต้น (searchParams) แต่ body ที่ไม่ใช่ object เป็น VALIDATION
+  const parsed = listUsersSchema.safeParse(input ?? {});
+  if (!parsed.success) return validationError(parsed.error);
+  const f = parsed.data;
   const [page, roles, units] = await Promise.all([q.listUsers(scopes, f), q.listRoles(), q.listUnits()]);
   // ตัวเลือกของตัวกรอง: หน่วยงานเฉพาะที่ผู้ดูเห็น
   return ok({
@@ -82,7 +86,9 @@ export async function getRolesMatrix(actor: Actor) {
 
 export async function listAudit(actor: Actor, input: unknown) {
   if (!can(actor, "audit:read", ALL_SCOPE)) return denied(actor, "audit:read", "audit:*", err("FORBIDDEN"));
-  const f = listAuditSchema.parse(input ?? {});
+  const parsed = listAuditSchema.safeParse(input ?? {});
+  if (!parsed.success) return validationError(parsed.error);
+  const f = parsed.data;
   const [page, actors] = await Promise.all([auditWithNames(f), q.listAuditActors()]);
   return ok({ ...page, actors });
 }
