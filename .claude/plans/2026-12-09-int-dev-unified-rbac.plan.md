@@ -160,3 +160,7 @@ Analyze: สะอาด 2026-12-09 (รอบ 2: HIGH 3 ข้อรอบ 1 �
 ### คำตอบ Gate 1
 
 - อนุมัติ และเลือก B: ตัด file:line, branch และ commit ของ INT-Flow/INT-Gateway ออก เหลือระดับตาราง เพราะ int-dev เป็น repo public (หม่อน 2026-12-09 ผ่าน coordinator)
+
+## Converge 1 (M1)
+
+ครบ 2026-12-09
