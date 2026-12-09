@@ -133,7 +133,7 @@
 - [x] **S5 vendor owasp-top-10** (M) (R5) ทดสอบแยก: ทุกไฟล์ใน `plugins/int/skills/owasp-top-10/` (ยกเว้น `ATTRIBUTION.md`) ตรงกับ `gh api repos/microsoft/hve-core/contents/.github/skills/security/owasp-top-10/<file>?ref=<commit>` (`C=1bf0c2bf858692f9122807f59b20b4f7d9d5b677; B=.github/skills/security/owasp-top-10; for f in SKILL.md $(cd plugins/int/skills/owasp-top-10 && ls references/*); do gh api "repos/microsoft/hve-core/contents/$B/$f?ref=$C" --jq .content | base64 -d | cmp -s - plugins/int/skills/owasp-top-10/$f || echo DIFF $f; done` ไม่พิมพ์อะไร และ `ls plugins/int/skills/owasp-top-10/references | wc -l` = 11), `claude plugin validate --strict plugins/int` ผ่าน (ไม่ผ่านเพราะ frontmatter ของต้นทาง ให้เขียน `BLOCKED:` แล้วหยุดถาม ห้ามแก้ไฟล์ต้นทาง), `grep -n 'CC BY-SA 4.0' plugins/int/skills/owasp-top-10/ATTRIBUTION.md` เจอ, `grep -n 'owasp-top-10' CLAUDE.md` เจอ Done: ตามที่คาด
 - [x] **S6 review อ้าง owasp-top-10** (S) (R6) ทดสอบแยก: `grep -n 'owasp-top-10' plugins/int/templates/base/.claude/rules/agents.md plugins/int/templates/base/.claude/rules/int.md plugins/int/skills/verify/SKILL.md source/10-claude-project-standard.md` เจอทุกไฟล์ และ `agents.md` แถว `/security-review` มีคำว่า authz หรือ permission Done: ตามที่คาด
 - [x] **S7 README, bump 0.16.0** (S) (R7) ทดสอบแยก: `claude plugin validate --strict plugins/int` และ `.` ผ่าน, diff ทุกคู่ใน CLAUDE.md ว่าง, `jq -r .version plugins/int/.claude-plugin/plugin.json` = 0.16.0, CHANGELOG มี 0.16.0 พร้อมรายการจุดที่โปรเจกต์เดิมต้องตรวจ และ `awk '/^## 0.16.0/,/^## 0.15.0/' CHANGELOG.md | grep -c 'INT-Flow\|INT-Gateway'` = 0, `grep -n 'owasp-top-10' README.md` เจอทั้งส่วนที่มาและขั้นอัปเดต Done: ผ่านทั้งหมด
-- [ ] **G2-M2** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง จากนั้น `/int:pr`
+- [x] **G2-M2** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง จากนั้น `/int:pr` (ผ่าน หม่อน 2026-12-09 ที่ 980eefd)
 
 ## Risks
 
@@ -161,6 +161,7 @@ Analyze: สะอาด 2026-12-09 (รอบ 2: HIGH 3 ข้อรอบ 1 �
 ### คำตอบ Gate 1
 
 - อนุมัติ และเลือก B: ตัด file:line, branch และ commit ของ INT-Flow/INT-Gateway ออก เหลือระดับตาราง เพราะ int-dev เป็น repo public (หม่อน 2026-12-09 ผ่าน coordinator)
+- PR ของ L: ตอนจบ (M1 และ M2 รวม PR เดียว หม่อนสั่งเปิด PR หลัง Gate 2 M2 ผ่าน coordinator 2026-12-09)
 
 ## Converge 1 (M1)
 
