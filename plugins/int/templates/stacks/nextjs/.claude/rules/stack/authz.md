@@ -25,7 +25,7 @@ paths:
 - permission ที่อ่อนไหวเป็นแถว grant ปกติ หน้าจัดการ role เตือนก่อนให้
 - ไม่บังคับ role admin ทุกระบบ: super admin (จากโค้ด) จัดการ role และ user ส่วน role อื่นกำหนดตามระบบ
 - Better Auth ใช้ยืนยันตัวตนเท่านั้น (ดู `nextjs.md`) แบบ `src/domains/` config อยู่ที่ `src/domains/identity/infrastructure/auth/better-auth.ts` route อยู่ที่ `src/app/api/auth/[...all]/route.ts`
-- ห้ามใช้ `user.role` หรือ access control ของ plugin `admin`/`organization` ของ Better Auth เป็นระบบสิทธิ์ที่สอง ถ้าเปิด plugin `admin` (เพื่อ ban หรือ revoke session) ให้ endpoint `/api/auth/admin/*` ใช้ได้เฉพาะ super admin
+- ห้ามใช้ `user.role` หรือ access control ของ plugin `admin`/`organization` ของ Better Auth เป็นระบบสิทธิ์ที่สอง ไม่เปิด plugin `admin` เพื่อ ban หรือ revoke session เพราะ endpoint ของมันตรวจ `user.role`/`adminUserIds` ของผู้เรียก (วิธี revoke ดูหัวข้อ Session, audit, SoD)
 
 ## ตรวจที่ไหน
 - ตรวจ `can(actor, "<domain>:<action>")` ฝั่ง server ใน use-case หรือ data access layer (DAL) ไม่ใช่ UI หรือ proxy (ASVS 8.3.1, Next.js authentication guide) ไม่มีสิทธิ์คืน `err("FORBIDDEN")` แบบ feature folder ใช้ gate ใน `src/lib/auth/gates.ts` และ guard ใน `src/lib/auth/guard.ts` บรรทัดแรก
@@ -54,7 +54,7 @@ paths:
 - ข้อมูลที่ผู้ใช้ไม่มีสิทธิ์เห็นคืน `NOT_FOUND` ไม่ใช่ `FORBIDDEN`
 
 ## Session, audit, SoD
-- ปิด user = ตั้ง `status` ใน DB ซึ่งทุก request ตรวจ (ด่านหลัก) แล้ว revoke session ของ user นั้น: Better Auth ใช้ `banUser` หรือ `revokeUserSessions` ของ plugin `admin` (ถ้าเปิด `session.cookieCache` session ที่ revoke แล้วยังใช้ได้จน `maxAge` หมด จึงต้องพึ่ง status), Supabase ดู `supabase/rbac.md` การเปลี่ยน role ไม่ต้องตัด session เพราะอ่าน grant ใหม่ทุก request
+- ปิด user = ตั้ง `status` ใน DB ซึ่งทุก request ตรวจ (ด่านหลัก) แล้ว revoke session ของ user นั้น: Better Auth ลบแถว `session` ของ user ใน transaction เดียวกับการตั้ง `status` (ถ้าใช้ `secondaryStorage` ลบที่นั่นด้วย, ถ้าเปิด `session.cookieCache` session ที่ revoke แล้วยังใช้ได้จน `maxAge` หมด จึงต้องพึ่ง status ที่อ่านจาก DB: DAL เรียก `getSession` ด้วย `disableCookieCache: true` ไม่ใช่ `status` จาก cookie) และ hook `databaseHooks.session.create.before` ไม่สร้าง session ให้ user ที่ปิดแล้ว, Supabase ดู `supabase/rbac.md` การเปลี่ยน role ไม่ต้องตัด session เพราะอ่าน grant ใหม่ทุก request
 - การเปลี่ยน role, grant และ assignment ลง audit table (ใคร, อะไร, ค่าเดิม, ค่าใหม่, เมื่อไร) ใน transaction เดียวกับการเปลี่ยน
 - ทุก `FORBIDDEN` และ `NOT_FOUND` ที่เกิดจากสิทธิ์หรือ scope ลง log แบบมีโครงสร้าง (actor, permission, resource, เวลา) ไม่มีข้อมูลส่วนบุคคลเกินจำเป็น จะลง audit table ด้วยก็ได้
 - ระบบที่มี flow อนุมัติ: maker ≠ checker คนที่สร้างหรือแก้รายการอนุมัติรายการนั้นเองไม่ได้ ตรวจใน use-case และมี test (NIST RBAC separation of duty)

@@ -152,6 +152,16 @@ init ตรวจ `package.json` ที่ root, `apps/*` และ `packages/*`
 
 plugin `int` มี skill `int:owasp-top-10` (OWASP Top 10:2025 แบบ reference ให้ agent อ่าน `user-invocable: false`) คัดตรงตัวจาก [microsoft/hve-core](https://github.com/microsoft/hve-core) ที่ commit ใน `plugins/int/skills/owasp-top-10/ATTRIBUTION.md` เนื้อหาเป็นของ OWASP Foundation สัญญาอนุญาต CC BY-SA 4.0 ทุก repo ที่เปิด plugin `int` ได้ทันทีโดยไม่ต้องรัน `/int:init` `/security-review` ใน `/int:verify` ใช้ skill นี้เป็นเกณฑ์ และเรียกเมื่อ diff แตะ auth หรือ permission
 
+### nextjs-better-auth, nextjs-prisma, nextjs-rbac
+
+skill how-to ของ stack nextjs ทำงานเดียวกันแบบเดียวกันทุกโปรเจกต์ กฎยังอยู่ใน `.claude/rules/stack/` และชนะเมื่อขัดกัน skill บอกแค่ขั้นตอน ไม่ใช่ขั้นของ SDLC จึง Claude เรียกเองได้เมื่องานตรงกับ description และใช้ได้เฉพาะโปรเจกต์ที่มี `.claude/rules/stack/nextjs.md` ไม่ต้องรัน `/int:init` ใหม่
+
+- `int:nextjs-prisma`: Prisma 7 แบบ schema หลายไฟล์, `prisma.config.ts`, client ตัวเดียวพร้อม adapter, migration (agent สร้างด้วย `--create-only` คนเป็นคน apply), seed แบบรันซ้ำได้, query ใน db-function, transaction, `pnpm test:db` กับ Postgres ใน docker พร้อม guard ที่หยุดเมื่อ DB ไม่ใช่ DB ทดสอบ
+- `int:nextjs-better-auth`: Better Auth กับ App Router และ Prisma adapter, ADFS ผ่าน OIDC (generic OAuth), magic link เฉพาะ dev, อ่าน session ใน DAL, cookie, ปิด user แล้ว revoke session, mock OIDC ใน docker และ test
+- `int:nextjs-rbac`: scaffold RBAC ตาม `authz.md` จาก `templates/` (schema, seed, `PERMISSIONS`, `can()`, กันยกสิทธิ์, super admin คนสุดท้าย, audit, test matrix, permission matrix) และ checklist ตรวจโปรเจกต์เดิม
+
+เขียนเองโดยอ้างเอกสารทางการ ไม่ vendor: `better-auth/skills` ไม่มี license และ `prisma/skills` (MIT) สอน `migrate deploy`/`migrate reset` และบริการเสียเงินซึ่งขัดกฎของมาตรฐาน
+
 ## /int:doctor
 
 ```text
