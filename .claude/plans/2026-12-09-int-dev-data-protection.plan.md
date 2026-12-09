@@ -1,6 +1,6 @@
 # int-dev: นโยบายเข้ารหัสและปกป้องข้อมูล
 
-สถานะ: approved · ขนาด: L · อนุมัติโดย: หม่อน 2026-12-09 · ผู้ขอยืนยัน: หม่อน · Task: task_57251c40cbcb
+สถานะ: done · ขนาด: L · อนุมัติโดย: หม่อน 2026-12-09 · ผู้ขอยืนยัน: หม่อน · Task: task_57251c40cbcb
 
 เป็นกฎ security (crypto, key, PII) ที่ข้ามหลาย stack (base, nextjs, supabase, wordpress, wp-plugin) และแก้ TEMPLATE plan กับกฎ review ตรงกับแถว L "auth" และ "ข้ามโดเมน" effort ของ session: high (บังคับตาม `agents.md` เพราะเป็น security)
 
