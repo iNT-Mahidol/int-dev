@@ -247,3 +247,10 @@ S8, S9, S10 ข้างบนเป็นของ M3
 - [x] **C12 route ค้นผู้ใช้คืน VALIDATION และมี test** (R10) ทดสอบแยก: test ของ `POST /api/admin/users/search` ไม่ได้ login ได้ 401, ไม่มี `user:read` ได้ 403, body เป็น array หรือ string ได้ 400 ไม่ใช่ 500
 - [x] **C13 log ของ FORBIDDEN/NOT_FOUND ใน query ของหน้าจอ** (R3, R10) ทดสอบแยก: spy `process.stderr` แล้วเรียก `listUsers`, `getAssignOptions`, `getRolesMatrix`, `listAudit` โดยไม่มีสิทธิ์ และ `getUserDetail` นอก scope ได้ log `access_denied` ครั้งละบรรทัด ไม่มีอีเมล
 - [x] **C14 component test ของตาราง role × permission** (R10) ทดสอบแยก: jsdom ว่าคอลัมน์ super admin disabled ทั้งหมด, role ที่ตัวเองถือล็อกพร้อมเหตุผล, แถว super-admin-only ล็อก, เพิ่ม permission อ่อนไหวแล้วบันทึกต้องผ่าน ConfirmDialog และ action ได้ `acknowledgeSensitive: true`
+
+## Converge 8 (M3)
+- [ ] **C15 audit ของ createRole, updateRole, enableUser และ grant หลาย role อยู่ใน transaction เดียว** (R3, R10) ทดสอบแยก: ghost actor แล้ว role ใหม่ไม่เกิด, ชื่อและ `isActive` ไม่เปลี่ยน, status ยังเป็น `disabled`, ไม่มี role ใดถูกเปลี่ยน
+- [ ] **C16 log `access_denied` ของ mutation ที่หน้าจอใช้** (R3, R10) ทดสอบแยก: spy `process.stderr` กับ `createRole`, `updateRole` (ไม่มีสิทธิ์และ role ของตัวเอง), `updateRoleGrants`, `reactivateUser` ได้ log ครั้งละบรรทัด ไม่มีอีเมล
+- [ ] **C17 เปิด role กลับและลบ role ที่มีคนถือไม่ได้** (R10) ทดสอบแยก: `updateRole(isActive: true)` ผู้ถือได้สิทธิ์คืนพร้อม audit, `prisma.role.delete` ของ role ที่มี `user_role` ถูก DB ปฏิเสธ
+- [ ] **C18 กรองประวัติตามวันและผู้ทำ** (R10) ทดสอบแยก: `listAudit` ด้วย `from`/`to` คร่อมเที่ยงคืนเวลาไทย และ `actorId` ได้เฉพาะแถวที่ตรง
+- [ ] **C19 route ค้นผู้ใช้ได้ 400 เมื่อ body ไม่ใช่ object** (R10) ทดสอบแยก: `route.test.ts` ใช้ `listUsers` ที่ตอบ VALIDATION แล้ว POST `[]` และ `"x"` ได้ 400
