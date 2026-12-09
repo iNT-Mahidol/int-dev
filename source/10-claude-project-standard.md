@@ -144,7 +144,7 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 - คำสั่ง Check, Test, Build ต้องรันได้ด้วยคำสั่งเดียวและคืนค่า non-zero เมื่อพัง (กำหนดใน AGENTS.md และแท็บ Profile)
 - Check ของทุก story และทุกข้อใน Success Criteria ต้องตรวจด้วยคำสั่งได้
 - Converge (M/L, ก่อน review): agent Plan (อ่านอย่างเดียว) เทียบ `git diff <base>...HEAD` กับ story และ R# ของ milestone ใน plan ตาม brief ใน `rules/agents.md` session หลักต่อท้าย plan ด้วยหัวข้อ `## Converge <n> (M<k>)` ทุกครั้ง ถ้าขาดใส่ story `- [ ] **C<n> <ชื่อ>** (R#) ทดสอบแยก: ...` ถ้าครบใส่บรรทัด `ครบ <วันที่>` ห้ามแก้หรือลบบรรทัดเดิม story ที่โยง R# เดิมทำต่อได้และแสดงที่ Gate 2 ถ้าต้องมี R# ใหม่ให้หยุดและขอ Gate 1 ใหม่
-- Review: `/code-review` ใน context ใหม่ ตรวจ `git diff <base>...HEAD` เทียบกับข้อตรวจใน `rules/int.md` แก้ Important ทั้งหมด ที่เหลือแจ้งที่ Gate 2 reviewer เฉพาะทางตาม diff: `/security-review` (auth, permission/authz, API, ข้อมูลส่วนบุคคล, secret, upload, input จากภายนอก ใช้ skill `int:owasp-top-10` หมวดที่ตรงกับ diff เป็นเกณฑ์), `db-reviewer` (schema, migration, query: `prisma/`, db-functions, `supabase/migrations/`, SQL), `a11y-reviewer` (UI ที่โต้ตอบได้)
+- Review: `/code-review` ใน context ใหม่ ตรวจ `git diff <base>...HEAD` เทียบกับข้อตรวจใน `rules/int.md` แก้ Important ทั้งหมด ที่เหลือแจ้งที่ Gate 2 reviewer เฉพาะทางตาม diff: `/security-review` (auth, permission/authz, API, ข้อมูลส่วนบุคคล, secret, upload, input จากภายนอก, คอลัมน์ระดับอ่อนไหวหรือความลับ, crypto, key, export ข้อมูลส่วนบุคคล · ใช้ skill `int:owasp-top-10` หมวดที่ตรงกับ diff เป็นเกณฑ์ เรื่องข้อมูลและ crypto ใช้หมวด A04), `db-reviewer` (schema, migration, query: `prisma/`, db-functions, `supabase/migrations/`, SQL), `a11y-reviewer` (UI ที่โต้ตอบได้)
 - Verify: `superpowers:verification-before-completion` แล้ว verifier ใน context ใหม่รัน Check, Test, Build และบรรทัด `- Gate 2:` ของ AGENTS.md (ถ้ามีและไม่ใช่ `ไม่มี`) จริง ดู coverage ตามเกณฑ์ และเทียบกับ prd/plan พร้อมหลักฐาน งานหน้าจอเทียบ screenshot ทุกธีมที่ระบบมี (light และ dark หรือ light อย่างเดียวตาม DESIGN.md ของระบบ) กับ mockup ผ่าน `int:screenshot-verdict`
 - Gate 2: git hook ผ่าน และ Product Owner อ่าน findings กับผลรันจริง รายงานว่าเสร็จได้เมื่อแนบผลการรันจริงเท่านั้น
 
@@ -244,6 +244,7 @@ pre-push:
 │   │   ├── agents.md         # ✏️ subagent ไหนใช้เมื่อไร, model และ effort
 │   │   ├── ux-writing.md     # ✏️ ข้อความบนหน้าจอ ภาษาไทย
 │   │   ├── data-design.md    # ✏️ ออกแบบตาราง (3NF, view, JSON, data contract) โหลดเมื่อแตะ schema, migration, SQL, ADR
+│   │   ├── data-protection.md # ✏️ ระดับข้อมูล 4 ระดับ, TLS, เข้ารหัสคอลัมน์อ่อนไหว, รหัสผ่าน/token, กุญแจ, ไฟล์และ export (OWASP A04) โหลดเมื่อแตะ schema, migration, SQL, ADR, plan, crypto
 │   │   └── stack/            # ✏️ rule ของ stack (ถ้ามี) addon supabase อยู่ใน stack/supabase/
 │   ├── agents/               # ✏️ db-reviewer.md, a11y-reviewer.md
 │   ├── design/DESIGN.md      # ✏️ Corporate Identity ของ repo นี้
@@ -404,8 +405,8 @@ design: <design>
 - ขนาดงาน S/M/L ตัดสินก่อนเริ่มทุกครั้งตามตาราง "ขนาดงาน S/M/L" ถ้าไม่แน่ใจให้เลือกขนาดที่ใหญ่กว่า แล้วเขียนเหตุผลหนึ่งบรรทัดใน plan
 - UI ตาม `.claude/design/DESIGN.md` และ Nielsen's 10 Heuristics
 - coverage ของโค้ดที่แก้ 80% ขึ้นไป วัดไม่ได้ให้เขียน "ไม่ได้วัด" พร้อมเหตุผล
-- ข้อตรวจตอน review: ตรงกับ Requirements ของ plan, ไม่มีงานนอกขอบเขต, ไม่มี secret หรือข้อมูลส่วนบุคคลใน log, โค้ดทำตาม rule ใน `rules/stack/` ที่ `paths:` ตรงกับไฟล์ที่แก้ Important คือสิ่งที่ทำให้ระบบพัง ข้อมูลรั่ว หรือผิดนโยบาย เรื่องชื่อและสไตล์เป็น Nit
-- reviewer เฉพาะทางเรียกเมื่อ diff เข้าเงื่อนไขเท่านั้น: `/security-review` (auth, permission/authz, API, ข้อมูลส่วนบุคคล, secret, upload, input จากภายนอก ใช้ skill `int:owasp-top-10` หมวดที่ตรงกับ diff เป็นเกณฑ์), `db-reviewer` (schema, migration, query: `prisma/`, db-functions, `supabase/migrations/`, SQL), `a11y-reviewer` (UI ที่โต้ตอบได้) reviewer เพิ่มของ stack เป็นของแต่ละ repo rule ใน `rules/stack/` เตือนซ้ำตอน Claude แตะไฟล์ในโฟลเดอร์นั้น
+- ข้อตรวจตอน review: ตรงกับ Requirements ของ plan, ไม่มีงานนอกขอบเขต, ไม่มี secret หรือข้อมูลส่วนบุคคลใน log, คอลัมน์ใหม่หรือที่เปลี่ยนความหมายมีระดับใน `## ระดับข้อมูล` ของ plan และป้องกันตาม `rules/data-protection.md` (ระดับอ่อนไหว/ความลับ, crypto หรือ key ผ่าน `/security-review` ด้วย `int:owasp-top-10` หมวด A04), โค้ดทำตาม rule ใน `rules/stack/` ที่ `paths:` ตรงกับไฟล์ที่แก้ Important คือสิ่งที่ทำให้ระบบพัง ข้อมูลรั่ว หรือผิดนโยบาย เรื่องชื่อและสไตล์เป็น Nit
+- reviewer เฉพาะทางเรียกเมื่อ diff เข้าเงื่อนไขเท่านั้น: `/security-review` (auth, permission/authz, API, ข้อมูลส่วนบุคคล, secret, upload, input จากภายนอก, คอลัมน์ระดับอ่อนไหวหรือความลับ, crypto, key, export ข้อมูลส่วนบุคคล · ใช้ skill `int:owasp-top-10` หมวดที่ตรงกับ diff เป็นเกณฑ์ เรื่องข้อมูลและ crypto ใช้หมวด A04), `db-reviewer` (schema, migration, query: `prisma/`, db-functions, `supabase/migrations/`, SQL), `a11y-reviewer` (UI ที่โต้ตอบได้) reviewer เพิ่มของ stack เป็นของแต่ละ repo rule ใน `rules/stack/` เตือนซ้ำตอน Claude แตะไฟล์ในโฟลเดอร์นั้น
 - รูปแบบการถามที่ Gate: ข้อเท็จจริงให้ AI เปิดไฟล์ หรือรันคำสั่งหาเอง ถามคนเฉพาะ design, scope, data model และ content ทุกข้อมีคำตอบที่แนะนำพร้อมเหตุผลสั้น ผลที่ตามมาเป็นภาษาคน และทางเลือกให้เลือก ห้ามถามปลายเปิดเชิงเทคนิค
 - plan ตาม `.claude/plans/TEMPLATE.md`: constitution check, ผลกระทบต่อ data model, R# โยง story, วิธีทดสอบแยก, `G2-M<n>` ท้ายทุก milestone, clarify ไม่เกิน 5 ข้อก่อนเขียน plan, คำถาม Gate 1 เฉพาะ design ที่เกิดตอนเขียน plan
 - slash command ตามขั้น (`/int:intent` … `/int:pr`) และ "รู้ขั้นจากไฟล์"
@@ -444,7 +445,7 @@ design: <design>
 | Build | ไม่ใช้ ยกเว้น build พัง ให้ general-purpose แก้ build ตาม brief |
 | Converge | ทุกงาน M/L (M ตอนจบ, L ทุก milestone): agent Plan (อ่านอย่างเดียว) เทียบ diff กับ story ใน plan |
 | Review | ทุกงาน M/L ด้วย `/code-review` ผู้รีวิวต้องไม่ใช่คนเขียน |
-| Reviewer เฉพาะทาง | ประเมินตาม diff: `/security-review` (auth, permission/authz, API, ข้อมูลส่วนบุคคล, secret, upload, input จากภายนอก ใช้ skill `int:owasp-top-10` หมวดที่ตรงกับ diff เป็นเกณฑ์), `db-reviewer` (schema, migration, query: `prisma/`, db-functions, `supabase/migrations/`, SQL), `a11y-reviewer` (UI ที่โต้ตอบได้) |
+| Reviewer เฉพาะทาง | ประเมินตาม diff: `/security-review` (auth, permission/authz, API, ข้อมูลส่วนบุคคล, secret, upload, input จากภายนอก, คอลัมน์ระดับอ่อนไหวหรือความลับ, crypto, key, export ข้อมูลส่วนบุคคล · ใช้ skill `int:owasp-top-10` หมวดที่ตรงกับ diff เป็นเกณฑ์ เรื่องข้อมูลและ crypto ใช้หมวด A04), `db-reviewer` (schema, migration, query: `prisma/`, db-functions, `supabase/migrations/`, SQL), `a11y-reviewer` (UI ที่โต้ตอบได้) |
 | Verify ก่อน Gate 2 | ทุกงาน M/L: verifier ใน context ใหม่ ตรวจเทียบ prd/plan พร้อมหลักฐาน (ใน Orca เป็น worker แยก) |
 | E2E | ประเมิน (งาน L หรือแตะ flow หลัก): subagent กรอง log เหลือเฉพาะที่ fail |
 | Deploy, Docs | ไม่ใช้ |
@@ -557,4 +558,5 @@ design: <design>
 - 0.11.0 (7 Dec 2026): monorepo (ตรวจ stack ใน `apps/*`, `packages/*`, `paths:` ขึ้นต้น `**/`), override เป็น `> override: …`, บรรทัด `- Gate 2:` ใน AGENTS.md, PRD template, `<base>` แทน `main`, deny force push แบบอื่น, กฎ Prisma/`src/domains/` ใช้เฉพาะเมื่อโปรเจกต์ใช้, data-design สำหรับ schema เดิม
 - 0.12.0 (7 Dec 2026): `> override: lefthook <เหตุผล>` ใน AGENTS.md, doctor เตือน hook ที่ไม่ได้ต่อ, addon ที่ไม่อยู่ในหัว และ plugin ใหม่กว่า session, analyze ใช้ `int.md` ของ plugin ระหว่างรับ int, deny `git push -fu`/`-uf`, Prisma/Better Auth ย้ายออกจาก `nextjs.md`, เทสต์ฟอร์มตามนโยบายโปรเจกต์
 - 0.13.0 (7 Dec 2026): init ไม่คัด `lefthook.yml` เมื่อมี `> override: lefthook`, กฎ stack ของ Better Auth ย้ายไป `nextjs.md`, doctor ไม่เตือน helper ที่ hook ที่ต่อแล้ว import, ข้อจำกัดของ deny กับ flag รวม
+- 0.17.0 (9 Dec 2026): กฎ base `data-protection.md` (ระดับข้อมูล 4 ระดับ, TLS, เข้ารหัสคอลัมน์อ่อนไหวในแอป, รหัสผ่าน/token, กุญแจ, ไฟล์และ export ตาม OWASP A04), TEMPLATE หัวข้อ `## ระดับข้อมูล`, review ส่งคอลัมน์อ่อนไหว/ความลับไป `/security-review` A04, ส่วน stack nextjs, supabase, wp-plugin
 - 0.9.0 (7 Dec 2026): หนึ่งขั้น SDLC ต่อหนึ่ง slash command (`/int:intent` … `/int:pr`, `/int:flow`), plan template ตายตัวพร้อม constitution check และ Complexity Tracking, clarify ไม่เกิน 5 ข้อ, ป้าย NEEDS CLARIFICATION, analyze ก่อน Gate 1, converge หลัง build
