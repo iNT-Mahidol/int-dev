@@ -214,3 +214,15 @@ Analyze: สะอาด 2026-12-09 (เหลือ MEDIUM: story S3/S5/S6 ท�
 - [ ] **S8 use-case และ db-function ที่หน้าจอต้องใช้** (R3, R10) ทดสอบแยก: db test ของ list user, list role พร้อม grant, อ่าน audit แบบกรอง, สร้าง role, แก้ชื่อ role, ปิด/เปิด role (`super_admin` ปิดหรือแก้ไม่ได้ได้ INVARIANT, role ที่มีคนถือปิดได้ ลบไม่ได้), เหตุผลของการมอบ/ถอนลง audit ทุกตัวมีกรณีมีสิทธิ์และไม่มีสิทธิ์ (FORBIDDEN พร้อม log) และ audit ใน transaction เดียวกัน
 - [ ] **S9 หน้าจอ App Router 6 แบบ** (R10) ทดสอบแยก: ใน scratch `pnpm typecheck`, `pnpm build` ผ่าน, test ของ server action ว่าเรียก `requireActor()` และ use-case, component test ของ FormDialog (scope บังคับ, role เกินสิทธิ์ disabled) และ ConfirmDialog (คนสุดท้ายกดยืนยันไม่ได้), screenshot ทุกหน้าเทียบ mockup ผ่าน `int:screenshot-verdict`, `a11y-reviewer` ตรวจ
 - [ ] **S10 SKILL และ release note ของหน้าจอ** (R4, R10) ทดสอบแยก: SKILL.md มีขั้นคัดหน้าจอและติดตั้ง component, CHANGELOG 0.19.0 มีหน้าจอ, `validate --strict` ผ่าน
+
+### ตัดสินใจเรื่องหน้าจอ (worker ตัดสินเอง 2026-12-09 เพราะ coordinator หยุดโดยไม่ตอบ)
+
+- Q1 A: ใช้ layout และ copy ของ mockup แต่พฤติกรรมตาม `authz.md` (role `super_admin` จากโค้ด, `user:manage` เป็นของ super admin เท่านั้น, ล็อกการแก้ role ของตัวเอง, เตือนก่อนให้ permission อ่อนไหว, คำค้นชื่อ/อีเมลไม่ลง URL)
+- Q2 A: ข้อมูลเฉพาะที่ 6 หน้าต้องใช้ ไม่ทำ เพิ่ม user เอง, export audit, version กันแก้ชน, audit ของคำขอที่ถูกปฏิเสธ
+- Q3 A: lookup table `unit` และ `user_role.scope` เป็น FK (มีแถว `all`)
+- Q4 A: S8–S10 ย้ายเป็น milestone M3 มี Gate 2 ของตัวเอง ยังเป็น PR เดียวหลัง G2-M3 (Gate 1 Q3 ยังถือ: ไม่ push จนผ่าน Gate สุดท้าย) M2 ขอ G2-M2 ด้วย skill 3 ตัวตามเดิม
+
+## M3 หน้าจอ RBAC (R10)
+
+S8, S9, S10 ข้างบนเป็นของ M3
+- [ ] **G2-M3** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
