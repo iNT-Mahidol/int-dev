@@ -233,31 +233,10 @@ export const signInWithDevLink = (email: string) => authClient.signIn.magicLink(
 
 ## 7. ปิด user และ revoke session
 
-ตาม `authz.md` ให้ทำ 2 อย่างใน transaction เดียวกัน: ตั้ง `status = disabled` ซึ่งเป็นด่านหลักที่ทุก request ตรวจ แล้วลบแถว `session` ทั้งหมดของ user นั้น:
+ตาม `authz.md` ให้ทำ 2 อย่างใน transaction เดียวกัน: ตั้ง `status = disabled` ซึ่งเป็นด่านหลักที่ทุก request ตรวจ แล้วลบแถว `session` ทั้งหมดของ user นั้น
 
-```ts
-import "server-only";
-import { prisma } from "@/shared/db/prisma";
-import { err, ok } from "@/shared/result";
-
-export async function isUserActive(userId: string): Promise<boolean> {
-  const u = await prisma.user.findUnique({ where: { id: userId }, select: { status: true } });
-  return u?.status === "active";
-}
-
-// ปิด user: status ก่อน (ด่านหลักที่ทุก request ตรวจ) แล้วลบ session ทั้งหมดใน transaction เดียวกัน
-export async function disableUser(userId: string) {
-  return prisma.$transaction(async (tx) => {
-    const r = await tx.user.updateMany({ where: { id: userId }, data: { status: "disabled" } });
-    if (r.count === 0) return err("NOT_FOUND");
-    const { count } = await tx.session.deleteMany({ where: { userId } });
-    return ok({ revokedSessions: count });
-  });
-}
-```
-
-- วางไฟล์ที่ `src/domains/identity/infrastructure/db-functions/user-status.ts` (feature folder: `src/features/accounts/`)
-- use-case ที่เรียกฟังก์ชันนี้ตรวจสิทธิ์ ป้องกันการปิดตัวเอง ป้องกันการปิด super admin คนสุดท้าย และลง audit ตาม `templates/` ของ skill `int:nextjs-rbac`
+- ใช้ `disableUser(actorId, userId)` ใน `templates/src/domains/identity/infrastructure/db-functions/rbac.ts` ของ skill `int:nextjs-rbac` ผ่าน use-case `deactivateUser` ฟังก์ชันนี้ตั้ง status ลบ session กันการปิด super admin คนสุดท้าย และลง audit ใน transaction เดียว ทั้งระบบต้องมีทางปิด user ทางเดียว ห้ามเขียน `user.update({ status })` ที่อื่น
+- `isUserActive(userId)` ที่ hook ในขั้น 2 เรียกอยู่ใน `templates/src/domains/identity/infrastructure/db-functions/user-status.ts` ของ skill เดียวกัน (feature folder: `src/features/accounts/`)
 - ถ้าโปรเจกต์ตั้ง `secondaryStorage` (เช่น Redis) session อยู่ที่นั่นด้วย ต้องลบ key ของ user นั้นใน use-case เดียวกัน
 - เปลี่ยน role ไม่ต้อง revoke เพราะสิทธิ์อ่านจาก DB ทุก request
 
@@ -304,15 +283,17 @@ test ที่ต้องมี (`*.db.test.ts` รันด้วย `pnpm tes
 const t = (await testAuth.$context).test;
 
 it("ปิด user แล้ว session เดิมใช้ไม่ได้", async () => {
+  const admin = await t.saveUser(t.createUser({ email: "admin@example.com", name: "Admin" }));
   const user = await t.saveUser(t.createUser({ email: "a@example.com", name: "A" }));
   const headers = await t.getAuthHeaders({ userId: user.id });
   expect((await testAuth.api.getSession({ headers }))?.user.id).toBe(user.id);
-  expect(await disableUser(user.id)).toMatchObject({ ok: true });
+  // disableUser จาก db-functions/rbac.ts ของ int:nextjs-rbac: actor ต้องเป็น user จริงเพราะ audit_log.created_by_id เป็น FK
+  expect(await disableUser(admin.id, user.id)).toMatchObject({ ok: true });
   expect(await testAuth.api.getSession({ headers })).toBeNull();
 });
 ```
 
-- ปิด user: session หาย, `status` เป็น `disabled` และ user ที่ไม่มีอยู่คืน `NOT_FOUND`
+- ปิด user: session หาย, `status` เป็น `disabled` และ user ที่ไม่มีอยู่คืน `NOT_FOUND` (test ชุดเต็มอยู่ใน `rbac.db.test.ts` ของ `int:nextjs-rbac`)
 - ตั้ง `status = disabled` ตรงๆ โดยไม่ลบ session แล้ว `getSession({ headers, query: { disableCookieCache: true } })` ต้องได้ `status` เป็น `disabled` (DAL จะปฏิเสธ)
 - user ที่ปิดแล้ว `t.getAuthHeaders({ userId })` ต้อง reject และไม่มีแถว session ใหม่ (ทดสอบ hook)
 - `buildAuthOptions({ ...process.env, NODE_ENV: "production", DEV_AUTH_ENABLED: "true" }).plugins` ต้องไม่มี id `magic-link`
