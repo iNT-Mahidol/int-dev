@@ -242,3 +242,8 @@ S8, S9, S10 ข้างบนเป็นของ M3
 ครบ 2026-12-09
 - หม่อนยืนยันคำตอบหน้าจอ Q1–Q4 ตามที่แนะนำ 2026-12-09 ผ่าน coordinator พร้อมผ่าน G2-M2
 - S8 ทำต่างจาก plan: `user_role.scope` เปลี่ยนเป็น `unit_code` (FK ไป lookup `unit` ตาม data-design.md ชื่อ FK) domain ยังเรียก scope · `audit_log.reason` NOT NULL ทุกการเปลี่ยน · `PERMISSIONS` มี label, group, sensitive และเพิ่ม `user:read`, `audit:read` · `updateRoleGrants` รับหลาย role ใน transaction เดียว (หน้าบทบาทบันทึกทีเดียวด้วยเหตุผลเดียว) และต้อง `acknowledgeSensitive` เมื่อเพิ่มสิทธิ์อ่อนไหว · ผู้ดูระดับหน่วยงานเห็นผู้ใช้ในหน่วยงานตัวเองและผู้ที่ยังไม่มีบทบาท · ปิดบัญชีที่ปิดอยู่แล้วได้ CONFLICT (เดิม Nit audit ซ้ำ) · ข้อความ error เป็นภาษาไทยทั้งหมด (mockup C13)
+
+## Converge 7 (M3)
+- [ ] **C12 route ค้นผู้ใช้คืน VALIDATION และมี test** (R10) ทดสอบแยก: test ของ `POST /api/admin/users/search` ไม่ได้ login ได้ 401, ไม่มี `user:read` ได้ 403, body เป็น array หรือ string ได้ 400 ไม่ใช่ 500
+- [ ] **C13 log ของ FORBIDDEN/NOT_FOUND ใน query ของหน้าจอ** (R3, R10) ทดสอบแยก: spy `process.stderr` แล้วเรียก `listUsers`, `getAssignOptions`, `getRolesMatrix`, `listAudit` โดยไม่มีสิทธิ์ และ `getUserDetail` นอก scope ได้ log `access_denied` ครั้งละบรรทัด ไม่มีอีเมล
+- [ ] **C14 component test ของตาราง role × permission** (R10) ทดสอบแยก: jsdom ว่าคอลัมน์ super admin disabled ทั้งหมด, role ที่ตัวเองถือล็อกพร้อมเหตุผล, แถว super-admin-only ล็อก, เพิ่ม permission อ่อนไหวแล้วบันทึกต้องผ่าน ConfirmDialog และ action ได้ `acknowledgeSensitive: true`
