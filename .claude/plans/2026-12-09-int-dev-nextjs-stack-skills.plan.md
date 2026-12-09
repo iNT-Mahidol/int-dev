@@ -192,3 +192,8 @@ Analyze: สะอาด 2026-12-09 (เหลือ MEDIUM: story S3/S5/S6 ท�
 
 ไม่เพิ่ม C3 (db test นอก scope ไม่เห็น): template มีแล้วที่ `revokeRole` แถวนอก scope ได้ `NOT_FOUND` ใน `rbac.db.test.ts` ส่วน query ที่กรองด้วย `scopesFor` ของโดเมนอื่นเป็นของแต่ละโปรเจกต์ (skill บอกให้มี test นอก scope ใน §7)
 - C1 และ C2 อยู่ commit เดียวกันเพราะแก้ `rbac.db.test.ts` ไฟล์เดียวกัน C2 เจอว่า `revokeRole` และ `disableUser` โยน error แทนคืน `Result` เมื่อ DB ปฏิเสธ (การเปลี่ยนถอยกลับถูกต้อง) จึงต่อ `.catch(mapKnown)` แบบเดียวกับ write อื่น · test เดิมที่ให้แก้ grant ของ role ตัวเองได้ เปลี่ยนเป็นแก้ role ที่ไม่ได้ถือ เพราะขัด `authz.md`
+
+## Converge 3 (M2)
+
+- [ ] **C5 test ถอน role สำเร็จพร้อม audit** (R3) ทดสอบแยก: db test `revokeRole` แบบ unit_manager ถอน viewer ของคนอื่นใน unit-a และ super admin ถอน super_admin ของอีกคนที่ยังเหลือ super admin ได้ `ok: true`, แถวหาย, audit `user_role.delete` หนึ่งแถว
+- [ ] **C6 test log ของ FORBIDDEN และ NOT_FOUND** (R3) ทดสอบแยก: spy `process.stderr.write` แล้ว FORBIDDEN (มอบนอก scope) และ NOT_FOUND (ถอนนอก scope) ได้ JSON หนึ่งบรรทัด มี `event`, `actorId`, `permission`, `resource`, `result`, `at` และไม่มีอีเมล
