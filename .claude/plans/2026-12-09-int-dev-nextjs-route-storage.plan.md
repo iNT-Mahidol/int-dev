@@ -11,3 +11,7 @@
 ผลที่ต้องการ: `app-router.md` มีหัวข้อ Route path และมี rule ใหม่ `stack/storage.md` ตามข้อเสนอที่หม่อนเห็นชอบในหลักการ เรื่องไฟล์ระดับอ่อนไหวหรือความลับอ้างกฎ data-protection (`stack/data-protection.md`) ไม่เขียนซ้ำ
 
 ขอบเขต: `source/21-rules-nextjs/` และ `plugins/int/templates/stacks/nextjs/.claude/rules/stack/` (คัดตรงตัว), `nextjs.md` บรรทัด STORAGE_DRIVER ชี้ไป `storage.md`, version + CHANGELOG ไม่รวม: แก้โปรเจกต์อื่น, script ตรวจอัตโนมัติ (เช่น lint route), stack supabase, wordpress
+
+## Clarify
+
+- ไม่มีคำถามเรื่อง scope หรือ data model: หม่อนเห็นชอบเนื้อหาในหลักการแล้ว (ข้อเสนอใน task) คำถาม design ที่เกิดตอนเขียน plan รวมไว้ใน Gate 1 questions เงื่อนไข PR #15 (int 0.17.0) ถามก่อน build
