@@ -165,6 +165,8 @@ template มี test ชุดนี้ ห้ามลบ ถ้าเปลี
   - log ของ FORBIDDEN และ NOT_FOUND: JSON หนึ่งบรรทัด มีแค่ id ไม่มีอีเมล (spy `process.stderr.write` เปลี่ยนเมื่อใช้ logger ของโปรเจกต์)
   - audit อยู่ใน transaction เดียวกับการเปลี่ยน: ส่ง actor ที่ไม่มีอยู่ (audit ชน FK) แล้ว grant, user_role, status และ session ต้องเหมือนเดิม
 - `admin.db.test.ts`: query ของหน้าจอเห็นเฉพาะผู้ใช้และบทบาทใน scope ของผู้ดู, ประวัติต้องมี `audit:read` ทั้งองค์กร, ตัวเลือกมอบบทบาทบอก permission แรกที่ผู้มอบไม่ได้ถือ, กรองประวัติตามวัน ผู้ทำ และเป้าหมาย
+- `roles-matrix.test.tsx`: คอลัมน์ super admin, บทบาทที่ตัวเองถือ และแถว super-admin-only ล็อก, เพิ่ม permission อ่อนไหวต้องผ่านคำเตือนก่อนบันทึก
+- `route.test.ts` ของ `api/admin/users/search`: ไม่ได้ login ได้ 401, Result แปลงเป็น HTTP
 - `actions/rbac.test.ts`: ทุก action เรียก `requireActor()` ก่อน ส่งต่อ use-case และ revalidate ไม่ได้ login แล้วไม่เรียก use-case
 - `audit-format.test.ts`: ข้อความค่าเดิม → ค่าใหม่ของ audit แต่ละ action
 - `user-dialogs.test.tsx` (jsdom + Testing Library): บทบาทที่เกินสิทธิ์ผู้มอบเลือกไม่ได้และบอกเหตุผล, ขอบเขตไม่มีค่าเริ่มต้น, ผู้ดูแลระบบสูงสุดคนสุดท้ายได้กล่อง "รับทราบ" แทนปุ่มยืนยัน ทั้งจากข้อมูลบนหน้าและจาก INVARIANT ของ server

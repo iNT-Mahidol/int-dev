@@ -246,4 +246,4 @@ S8, S9, S10 ข้างบนเป็นของ M3
 ## Converge 7 (M3)
 - [x] **C12 route ค้นผู้ใช้คืน VALIDATION และมี test** (R10) ทดสอบแยก: test ของ `POST /api/admin/users/search` ไม่ได้ login ได้ 401, ไม่มี `user:read` ได้ 403, body เป็น array หรือ string ได้ 400 ไม่ใช่ 500
 - [x] **C13 log ของ FORBIDDEN/NOT_FOUND ใน query ของหน้าจอ** (R3, R10) ทดสอบแยก: spy `process.stderr` แล้วเรียก `listUsers`, `getAssignOptions`, `getRolesMatrix`, `listAudit` โดยไม่มีสิทธิ์ และ `getUserDetail` นอก scope ได้ log `access_denied` ครั้งละบรรทัด ไม่มีอีเมล
-- [ ] **C14 component test ของตาราง role × permission** (R10) ทดสอบแยก: jsdom ว่าคอลัมน์ super admin disabled ทั้งหมด, role ที่ตัวเองถือล็อกพร้อมเหตุผล, แถว super-admin-only ล็อก, เพิ่ม permission อ่อนไหวแล้วบันทึกต้องผ่าน ConfirmDialog และ action ได้ `acknowledgeSensitive: true`
+- [x] **C14 component test ของตาราง role × permission** (R10) ทดสอบแยก: jsdom ว่าคอลัมน์ super admin disabled ทั้งหมด, role ที่ตัวเองถือล็อกพร้อมเหตุผล, แถว super-admin-only ล็อก, เพิ่ม permission อ่อนไหวแล้วบันทึกต้องผ่าน ConfirmDialog และ action ได้ `acknowledgeSensitive: true`
