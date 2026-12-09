@@ -9,3 +9,12 @@ COMMENT ON TABLE "user_role" IS 'assignment: user มี role ใน scope ใ�
 COMMENT ON COLUMN "user_role"."scope" IS 'หน่วยงานที่ role มีผล all = ทั้งองค์กร';
 COMMENT ON TABLE "audit_log" IS 'การเปลี่ยนสิทธิ์ เพิ่มแถวอย่างเดียว';
 COMMENT ON COLUMN "user"."status" IS 'active หรือ disabled ทุก request ตรวจ';
+
+-- audit_log เพิ่มได้อย่างเดียว (authz.md, OWASP A09): DB ปฏิเสธ UPDATE และ DELETE ทุกแถว
+CREATE FUNCTION audit_log_append_only() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  RAISE EXCEPTION 'audit_log เพิ่มได้อย่างเดียว';
+END;
+$$;
+CREATE TRIGGER audit_log_append_only BEFORE UPDATE OR DELETE ON audit_log
+  FOR EACH ROW EXECUTE FUNCTION audit_log_append_only();

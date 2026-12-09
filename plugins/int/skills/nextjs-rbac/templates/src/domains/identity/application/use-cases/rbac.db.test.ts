@@ -344,3 +344,13 @@ describe("role key ไม่เปลี่ยน", () => {
     expect(await prisma.role.count({ where: { code: { in: ["viewer2", "admin2"] } } })).toBe(0);
   });
 });
+
+describe("audit_log เพิ่มได้อย่างเดียว", () => {
+  it("DB ปฏิเสธ UPDATE และ DELETE", async () => {
+    const u = await user("first@example.com");
+    await seedRbac("first@example.com");
+    await expect(prisma.auditLog.updateMany({ data: { action: "x" } })).rejects.toThrow();
+    await expect(prisma.auditLog.deleteMany({})).rejects.toThrow();
+    expect(await prisma.auditLog.count({ where: { createdById: u.id } })).toBe(1);
+  });
+});

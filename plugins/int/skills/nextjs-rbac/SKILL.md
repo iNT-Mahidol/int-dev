@@ -68,7 +68,7 @@ template ทดสอบแล้ว (2026-12) กับ better-auth 1.7.30, Pri
 - `role` เป็น lookup (`code` PK, `name_th`, `sort_order`, `is_active`) ตาม `data-design.md` FK ที่ชี้ `role` จึงชื่อ `role_code` และเป็น `ON UPDATE RESTRICT` เพราะ role key ไม่เปลี่ยน (`authz.md`) แก้ได้แค่ `name_th`
 - ไม่มี CHECK ที่ไล่ชื่อ role หรือรายการ super-admin-only เพราะ `authz.md` ห้ามเก็บรายชื่อ role ใน check constraint การกันอยู่ใน `grant-guard.ts` และ test
 - `user_role.scope` เป็น `NOT NULL` และไม่มี default ทั้งองค์กรใช้ `all` (`ALL_SCOPE`) ระบบที่ plan เขียนว่า "ไม่มี scope" ยังเก็บคอลัมน์นี้ไว้และใช้ `all` ทุกแถว ทำให้เพิ่มหน่วยงานทีหลังได้โดยไม่ต้องย้ายข้อมูล
-- `audit_log` เพิ่มแถวอย่างเดียว เก็บแค่ id, code และ permission ไม่เก็บอีเมลหรือชื่อ (`data-protection.md`)
+- `audit_log` เพิ่มแถวอย่างเดียว (trigger ใน `rbac.sql` ปฏิเสธ UPDATE และ DELETE ส่วน `TRUNCATE` ใน test ยังใช้ได้) เก็บแค่ id, code และ permission ไม่เก็บอีเมลหรือชื่อ (`data-protection.md`)
 - ลบ user จริงได้เฉพาะ user ที่ไม่เคยเขียน audit เพราะ `audit_log.created_by_id` เป็น RESTRICT ระบบปกติปิด user แทนการลบ template ไม่มีฟังก์ชันลบ user ถ้าโปรเจกต์ต้องเพิ่ม ให้เป็น db-function ทางเดียวที่ตรวจ super admin คนสุดท้ายใน transaction แบบ Serializable แบบเดียวกับ `disableUser` (`user_role` ลบตาม user แบบ CASCADE จึงไม่มี FK กันให้) และมี test ห้ามเปิด `user.deleteUser` ของ Better Auth เพราะลบโดยไม่ผ่านด่านนี้
 - scope เป็น text ถ้าโปรเจกต์มีตารางหน่วยงานอยู่แล้ว ให้ plan ตัดสินว่าจะเปลี่ยน `scope` เป็น FK ไปตารางนั้นหรือไม่ แล้วแก้ `ALL_SCOPE` ให้ตรง
 
@@ -149,6 +149,7 @@ template มี test ชุดนี้ ห้ามลบ ถ้าเปลี
   - `assignRole` และ `revokeRole`: ในหรือนอก scope, permission เกินที่มี, มอบให้ตัวเอง, role ที่ปิดแล้ว, scope ว่าง, มอบซ้ำได้ CONFLICT โดยไม่มี audit เกิน, ถอนแถวนอก scope ได้ NOT_FOUND, ถอนของตัวเอง
   - `deactivateUser`: session หายและลง audit, ไม่ใช่ super admin ได้ FORBIDDEN แม้มีแถว grant `user:manage`, ปิดตัวเองไม่ได้
   - super admin คนสุดท้าย: ถอน role หรือปิดคนสุดท้ายที่ยังใช้งานได้ไม่ได้ ทดสอบที่ db-function เพราะ use-case กันการแก้ของตัวเองไว้ก่อนแล้ว
+  - `audit_log` เพิ่มได้อย่างเดียว และ role key แก้ไม่ได้ (DB ปฏิเสธ)
   - seed: รันซ้ำได้ผลเท่าเดิม, มอบ super admin พร้อม audit และครั้งเดียว (ถอนแล้วรันซ้ำไม่คืน)
   - `revokeRole` สำเร็จ (ใน scope และถอน super admin ที่ยังเหลือคนอื่น) พร้อม audit
   - log ของ FORBIDDEN และ NOT_FOUND: JSON หนึ่งบรรทัด มีแค่ id ไม่มีอีเมล (spy `process.stderr.write` เปลี่ยนเมื่อใช้ logger ของโปรเจกต์)
