@@ -3,14 +3,29 @@ import { ALL_SCOPE, SUPER_ADMIN_ONLY, SUPER_ADMIN_ROLE, isPermission, type Permi
 import type { Actor } from "../types";
 import { can } from "./can";
 
+export const SUPER_ADMIN_LOCKED = "สิทธิ์ของผู้ดูแลระบบสูงสุดกำหนดในโค้ด แก้ไม่ได้";
+export const LAST_SUPER_ADMIN = "ต้องมีผู้ดูแลระบบสูงสุดที่ใช้งานอยู่อย่างน้อยหนึ่งคน";
+
+// แก้ชื่อหรือปิด/เปิด role: role super_admin แก้ไม่ได้, ห้ามแก้ role ที่ตัวเองถือ
+export function checkEditRole(actor: Actor, roleCode: string): Result<true> {
+  if (roleCode === SUPER_ADMIN_ROLE) return err("INVARIANT", SUPER_ADMIN_LOCKED);
+  if (actor.roleCodes.includes(roleCode)) return err("FORBIDDEN"); // กันแก้ของตัวเอง
+  return ok(true);
+}
+
+// permission แรกของ role ที่ผู้มอบไม่ได้ถือใน scope นั้น (null = มอบได้) ใช้แสดงเหตุผลที่ตัวเลือกถูกปิด
+export function firstMissingPermission(actor: Actor, rolePermissions: readonly Permission[], scope: string): Permission | null {
+  return rolePermissions.find((p) => !can(actor, p, scope)) ?? null;
+}
+
 // แก้ grant ของ role: ห้ามแก้ role ที่ตัวเองถือ, ให้ได้เฉพาะ permission ที่ตัวเองมีทั้งองค์กร (role ไม่มี scope จึงมีผลทุกหน่วย)
 export function checkSetRoleGrants(actor: Actor, roleCode: string, permissions: readonly string[]): Result<Permission[]> {
-  if (roleCode === SUPER_ADMIN_ROLE) return err("INVARIANT", "สิทธิ์ของ super admin มาจากโค้ด แก้ไม่ได้");
+  if (roleCode === SUPER_ADMIN_ROLE) return err("INVARIANT", SUPER_ADMIN_LOCKED);
   if (actor.roleCodes.includes(roleCode)) return err("FORBIDDEN"); // กันแก้ของตัวเอง ไม่ใช่การตัดสินสิทธิ์จากชื่อ role
   const unknown = permissions.filter((p) => !isPermission(p));
-  if (unknown.length) return err("VALIDATION", `ไม่รู้จัก permission: ${unknown.join(", ")}`);
+  if (unknown.length) return err("VALIDATION", `ไม่รู้จักสิทธิ์: ${unknown.join(", ")}`);
   const perms = permissions as Permission[];
-  if (perms.some((p) => SUPER_ADMIN_ONLY.includes(p))) return err("INVARIANT", "permission นี้ให้ผ่าน role ไม่ได้");
+  if (perms.some((p) => SUPER_ADMIN_ONLY.includes(p))) return err("INVARIANT", "สิทธิ์นี้ให้ผ่านบทบาทไม่ได้");
   if (perms.some((p) => !can(actor, p, ALL_SCOPE))) return err("FORBIDDEN");
   return ok([...new Set(perms)]);
 }
@@ -23,7 +38,7 @@ export function checkAssignRole(
   if (input.userId === actor.userId) return err("FORBIDDEN");
   if (input.roleCode === SUPER_ADMIN_ROLE) {
     if (!actor.isSuperAdmin) return err("FORBIDDEN");
-    return input.scope === ALL_SCOPE ? ok(true) : err("VALIDATION", "super admin ต้องมี scope ทั้งองค์กร");
+    return input.scope === ALL_SCOPE ? ok(true) : err("VALIDATION", "ผู้ดูแลระบบสูงสุดต้องมีขอบเขตทั้งองค์กร");
   }
   if (!can(actor, "role:assign", input.scope)) return err("FORBIDDEN");
   if (input.rolePermissions.some((p) => !can(actor, p, input.scope))) return err("FORBIDDEN");
@@ -38,5 +53,5 @@ export function checkRevokeRole(actor: Actor, assignment: { userId: string; role
 }
 
 export function checkNotLastSuperAdmin(remainingActiveSuperAdmins: number): Result<true> {
-  return remainingActiveSuperAdmins > 0 ? ok(true) : err("INVARIANT", "ต้องมี super admin ที่ใช้งานได้อย่างน้อยหนึ่งคน");
+  return remainingActiveSuperAdmins > 0 ? ok(true) : err("INVARIANT", LAST_SUPER_ADMIN);
 }

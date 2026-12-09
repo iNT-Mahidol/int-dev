@@ -1,11 +1,14 @@
 import { pathToFileURL } from "node:url";
-import { DEFAULT_ROLES } from "../src/domains/identity/domain/default-roles";
+import { DEFAULT_ROLES, DEFAULT_UNITS } from "../src/domains/identity/domain/default-roles";
 import { ALL_SCOPE, SUPER_ADMIN_ROLE } from "../src/domains/identity/domain/permissions";
 import { Prisma } from "../src/generated/prisma/client";
 import { prisma } from "../src/shared/db/prisma";
 
 // idempotent: สร้างเฉพาะที่ยังไม่มี ไม่ทับ grant ที่ผู้ดูแลแก้แล้ว
 export async function seedRbac(superAdminEmail = process.env.SEED_SUPER_ADMIN_EMAIL) {
+  for (const u of DEFAULT_UNITS) {
+    await prisma.unit.upsert({ where: { code: u.code }, create: u, update: {} });
+  }
   for (const r of DEFAULT_ROLES) {
     // role กับ grant ใน transaction เดียว: seed ล้มกลางทางแล้วไม่เหลือ role ที่ไม่มี grant
     await prisma.$transaction(async (tx) => {
@@ -22,10 +25,10 @@ export async function seedRbac(superAdminEmail = process.env.SEED_SUPER_ADMIN_EM
     const user = await tx.user.findUnique({ where: { email: superAdminEmail }, select: { id: true } });
     if (!user) return;
     const data = { userId: user.id, roleCode: SUPER_ADMIN_ROLE, scope: ALL_SCOPE };
-    const ur = await tx.userRole.create({ data, select: { id: true } });
+    const ur = await tx.userRole.create({ data: { userId: user.id, roleCode: SUPER_ADMIN_ROLE, unitCode: ALL_SCOPE }, select: { id: true } });
     // ไม่มีผู้มอบ จึงลง audit ในชื่อผู้รับ (bootstrap) ตาม authz.md ที่ทุกการมอบต้องมี audit
     await tx.auditLog.create({
-      data: { action: "user_role.create", targetType: "user_role", targetRef: ur.id, before: Prisma.DbNull, after: { ...data, via: "seed" }, createdById: user.id },
+      data: { action: "user_role.create", targetType: "user_role", targetRef: ur.id, before: Prisma.DbNull, after: data, reason: "ตั้งผู้ดูแลระบบสูงสุดคนแรกจาก seed", createdById: user.id },
     });
   }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 }

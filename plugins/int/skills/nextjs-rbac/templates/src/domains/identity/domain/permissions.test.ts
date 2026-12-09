@@ -10,6 +10,7 @@ describe("permission matrix", () => {
         "admin": [
           "project:read",
           "project:write",
+          "user:read",
           "role:assign",
         ],
         "super_admin": [],

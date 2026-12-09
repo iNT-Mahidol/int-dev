@@ -20,6 +20,8 @@ model User {
   userRolesCreated       UserRole[]       @relation("UserRoleCreatedBy")
   userRolesUpdated       UserRole[]       @relation("UserRoleUpdatedBy")
   auditLogs              AuditLog[]
+  unitsCreated           Unit[]           @relation("UnitCreatedBy")
+  unitsUpdated           Unit[]           @relation("UnitUpdatedBy")
 
   @@map("user")
 }
@@ -117,28 +119,47 @@ model RolePermission {
   @@map("role_permission")
 }
 
-/// assignment: user มี role ใน scope ใด (all = ทั้งองค์กร)
+/// หน่วยงาน (lookup) ที่ใช้เป็น scope ของ assignment แถว all = ทั้งองค์กร
+model Unit {
+  code        String     @id
+  nameTh      String     @map("name_th")
+  sortOrder   Int        @default(0) @map("sort_order")
+  isActive    Boolean    @default(true) @map("is_active")
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+  createdById String?    @map("created_by_id")
+  updatedById String?    @map("updated_by_id")
+  createdBy   User?      @relation("UnitCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy   User?      @relation("UnitUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  userRoles   UserRole[]
+
+  @@map("unit")
+}
+
+/// assignment: user มี role ในหน่วยงานใด (unit all = ทั้งองค์กร)
 model UserRole {
   id          String   @id @default(uuid(7)) @db.Uuid
   userId      String   @map("user_id")
   roleCode    String   @map("role_code")
-  /// หน่วยงานที่ role นี้มีผล ห้ามว่าง ทั้งองค์กรใช้ all
-  scope       String
+  /// หน่วยงานที่ role นี้มีผล (scope) ทั้งองค์กรใช้ all
+  unitCode    String   @map("unit_code")
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
   createdById String?  @map("created_by_id")
   updatedById String?  @map("updated_by_id")
   user        User     @relation("UserRoleUser", fields: [userId], references: [id], onDelete: Cascade)
   role        Role     @relation(fields: [roleCode], references: [code], onDelete: Restrict, onUpdate: Restrict)
+  unit        Unit     @relation(fields: [unitCode], references: [code], onDelete: Restrict, onUpdate: Restrict)
   createdBy   User?    @relation("UserRoleCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   updatedBy   User?    @relation("UserRoleUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
 
-  @@unique([userId, roleCode, scope])
+  @@unique([userId, roleCode, unitCode])
   @@index([roleCode])
+  @@index([unitCode])
   @@map("user_role")
 }
 
-/// การเปลี่ยนสิทธิ์ (เพิ่มแถวอย่างเดียว) เก็บแค่ id, code และ permission
+/// การเปลี่ยนสิทธิ์ (เพิ่มแถวอย่างเดียว) before/after เก็บแค่ id, code และ permission
 model AuditLog {
   id          String   @id @default(uuid(7)) @db.Uuid
   action      String
@@ -146,6 +167,8 @@ model AuditLog {
   targetRef   String   @map("target_ref")
   before      Json?
   after       Json?
+  /// เหตุผลที่ผู้ทำกรอก (ข้อความอิสระ อาจมีชื่อคน ห้ามลง log)
+  reason      String
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
   createdById String   @map("created_by_id")
   createdBy   User     @relation(fields: [createdById], references: [id], onDelete: Restrict)

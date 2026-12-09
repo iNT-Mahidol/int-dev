@@ -212,7 +212,7 @@ Analyze: สะอาด 2026-12-09 (เหลือ MEDIUM: story S3/S5/S6 ท�
 
 - R10: template หน้าจอ 6 แบบ: รายชื่อผู้ใช้ `/admin/users`, รายละเอียดผู้ใช้ `/admin/users/[userId]`, FormDialog มอบบทบาท (scope บังคับ, เหตุผล, role ที่เกินสิทธิ์ผู้มอบ disabled), บทบาทและสิทธิ์ `/admin/roles` (matrix, role super admin ล็อกเพราะกำหนดในโค้ด), ประวัติการเปลี่ยนสิทธิ์ `/admin/audit`, ConfirmDialog ที่ถอด super admin คนสุดท้ายไม่ได้ ทุกหน้าตรวจสิทธิ์ใน use-case ไม่ใช่แค่ UI
 
-- [ ] **S8 use-case และ db-function ที่หน้าจอต้องใช้** (R3, R10) ทดสอบแยก: db test ของ list user, list role พร้อม grant, อ่าน audit แบบกรอง, สร้าง role, แก้ชื่อ role, ปิด/เปิด role (`super_admin` ปิดหรือแก้ไม่ได้ได้ INVARIANT, role ที่มีคนถือปิดได้ ลบไม่ได้), เหตุผลของการมอบ/ถอนลง audit ทุกตัวมีกรณีมีสิทธิ์และไม่มีสิทธิ์ (FORBIDDEN พร้อม log) และ audit ใน transaction เดียวกัน
+- [x] **S8 use-case และ db-function ที่หน้าจอต้องใช้** (R3, R10) ทดสอบแยก: db test ของ list user, list role พร้อม grant, อ่าน audit แบบกรอง, สร้าง role, แก้ชื่อ role, ปิด/เปิด role (`super_admin` ปิดหรือแก้ไม่ได้ได้ INVARIANT, role ที่มีคนถือปิดได้ ลบไม่ได้), เหตุผลของการมอบ/ถอนลง audit ทุกตัวมีกรณีมีสิทธิ์และไม่มีสิทธิ์ (FORBIDDEN พร้อม log) และ audit ใน transaction เดียวกัน
 - [ ] **S9 หน้าจอ App Router 6 แบบ** (R10) ทดสอบแยก: ใน scratch `pnpm typecheck`, `pnpm build` ผ่าน, test ของ server action ว่าเรียก `requireActor()` และ use-case, component test ของ FormDialog (scope บังคับ, role เกินสิทธิ์ disabled) และ ConfirmDialog (คนสุดท้ายกดยืนยันไม่ได้), screenshot ทุกหน้าเทียบ mockup ผ่าน `int:screenshot-verdict`, `a11y-reviewer` ตรวจ
 - [ ] **S10 SKILL และ release note ของหน้าจอ** (R4, R10) ทดสอบแยก: SKILL.md มีขั้นคัดหน้าจอและติดตั้ง component, CHANGELOG 0.19.0 มีหน้าจอ, `validate --strict` ผ่าน
 
@@ -239,3 +239,4 @@ S8, S9, S10 ข้างบนเป็นของ M3
 
 ครบ 2026-12-09
 - หม่อนยืนยันคำตอบหน้าจอ Q1–Q4 ตามที่แนะนำ 2026-12-09 ผ่าน coordinator พร้อมผ่าน G2-M2
+- S8 ทำต่างจาก plan: `user_role.scope` เปลี่ยนเป็น `unit_code` (FK ไป lookup `unit` ตาม data-design.md ชื่อ FK) domain ยังเรียก scope · `audit_log.reason` NOT NULL ทุกการเปลี่ยน · `PERMISSIONS` มี label, group, sensitive และเพิ่ม `user:read`, `audit:read` · `updateRoleGrants` รับหลาย role ใน transaction เดียว (หน้าบทบาทบันทึกทีเดียวด้วยเหตุผลเดียว) และต้อง `acknowledgeSensitive` เมื่อเพิ่มสิทธิ์อ่อนไหว · ผู้ดูระดับหน่วยงานเห็นผู้ใช้ในหน่วยงานตัวเองและผู้ที่ยังไม่มีบทบาท · ปิดบัญชีที่ปิดอยู่แล้วได้ CONFLICT (เดิม Nit audit ซ้ำ) · ข้อความ error เป็นภาษาไทยทั้งหมด (mockup C13)

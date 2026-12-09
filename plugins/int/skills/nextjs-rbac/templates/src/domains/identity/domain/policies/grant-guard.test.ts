@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Actor } from "../types";
-import { checkAssignRole, checkNotLastSuperAdmin, checkRevokeRole, checkSetRoleGrants } from "./grant-guard";
+import { checkAssignRole, checkEditRole, checkNotLastSuperAdmin, checkRevokeRole, checkSetRoleGrants, firstMissingPermission } from "./grant-guard";
 
 const manager: Actor = {
   userId: "m",
@@ -50,4 +50,17 @@ describe("checkRevokeRole / checkNotLastSuperAdmin", () => {
   it("ถอน super_admin ได้เฉพาะ super admin", () =>
     expect(checkRevokeRole(manager, { userId: "x", roleCode: "super_admin", scope: "all" })).toMatchObject({ ok: false, code: "FORBIDDEN" }));
   it("เหลือ 0 คนไม่ได้", () => expect(checkNotLastSuperAdmin(0)).toMatchObject({ ok: false, code: "INVARIANT" }));
+});
+
+describe("checkEditRole / firstMissingPermission", () => {
+  it("แก้บทบาท super_admin ไม่ได้ แก้บทบาทของตัวเองไม่ได้", () => {
+    expect(checkEditRole(manager, "super_admin")).toMatchObject({ code: "INVARIANT" });
+    expect(checkEditRole(manager, "manager")).toMatchObject({ code: "FORBIDDEN" });
+    expect(checkEditRole(manager, "viewer")).toMatchObject({ ok: true });
+  });
+  it("บอก permission แรกที่ผู้มอบไม่ได้ถือใน scope นั้น", () => {
+    expect(firstMissingPermission(manager, ["project:read"], "unit-a")).toBeNull();
+    expect(firstMissingPermission(manager, ["project:read", "project:write"], "unit-a")).toBe("project:write");
+    expect(firstMissingPermission(superAdmin, ["project:write"], "unit-a")).toBeNull();
+  });
 });
