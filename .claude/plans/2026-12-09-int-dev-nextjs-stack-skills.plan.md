@@ -1,6 +1,6 @@
 # int-dev: skill Better Auth, Prisma และ RBAC สำหรับ stack nextjs
 
-สถานะ: draft · ขนาด: L · อนุมัติโดย: - · ผู้ขอยืนยัน: หม่อน · Task: task_cddb8cfd01eb
+สถานะ: approved · ขนาด: L · อนุมัติโดย: หม่อน 2026-12-09 · ผู้ขอยืนยัน: หม่อน · Task: task_cddb8cfd01eb
 
 สาม skill ครอบ auth, schema/migration และสิทธิ์ ตรงแถว L "auth" และ "ข้ามโดเมน" effort ของ session: high (บังคับตาม `agents.md` เพราะเป็น auth/security และ schema)
 
@@ -177,4 +177,4 @@ Analyze: สะอาด 2026-12-09 (เหลือ MEDIUM: story S3/S5/S6 ท�
 
 ### คำตอบ Gate 1
 
-(รอ PO)
+หม่อนอนุมัติตามที่แนะนำ 2026-12-09 ผ่าน coordinator: Q1 A (ไม่เปิด plugin admin, use-case ตั้ง `status = disabled` และลบ session ใน transaction เดียวกัน, แก้ `authz.md`), Q2 A (`user_role` หลายแถว scope NOT NULL), Q3 A (PR เดียวหลัง G2-M2) ขอ Gate 2 ทุก milestone ห้าม push ก่อนผ่าน G2-M2
