@@ -107,7 +107,7 @@ model Project {
 
 ## 4. client
 
-ไฟล์ `src/shared/db/prisma.ts` มีได้ instance เดียว:
+ไฟล์ `src/shared/db/prisma.ts` มีได้ instance เดียว ไฟล์นี้ config ของ Better Auth และ `prisma/seed.ts` เป็นข้อยกเว้นใน `data.md` ที่ import client ได้ เพราะไม่ใช่ที่ query:
 
 ```ts
 import { PrismaPg } from "@prisma/adapter-pg";
@@ -133,7 +133,7 @@ if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
 4. ให้คนรัน `prisma migrate dev` เพื่อ apply กับ DB dev หรือรัน `pnpm test:db` กับ DB ทดสอบ (ขั้น 9)
 
 - Prisma ขอ reset, แจ้ง drift หรือ CLI ขอ consent (`PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION`): หยุดแล้วบอกคน ห้ามสร้างข้อความยินยอมเอง
-- agent ไม่รัน `migrate deploy`, `migrate reset` หรือ `db push` นอก `pnpm test:db` (`data.md`)
+- agent ไม่รัน `migrate reset` หรือ `db push` เลย และไม่รัน `migrate deploy` นอก `pnpm test:db` (`data.md`)
 - `migrate dev` ใน Prisma 7 ไม่รัน seed ให้แล้ว
 
 ## 6. seed
@@ -215,40 +215,48 @@ services:
 
 ```js
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { parseEnv } from "node:util";
 
-const ALLOWED_HOSTS = new Set(["localhost", "127.0.0.1", ...(process.env.TEST_DB_SERVICE_HOSTS ?? "").split(",").filter(Boolean)]);
+// host ของ DB ทดสอบ: เครื่องตัวเอง และชื่อ service ใน compose.test.yaml (แก้ที่นี่ ไม่รับจาก env)
+const ALLOWED_HOSTS = new Set(["localhost", "127.0.0.1", "db-test"]);
 
-export function assertTestDatabase(url) {
+export function assertTestDatabase(url, expectedUrl) {
   if (!url) throw new Error("ไม่มี DATABASE_URL");
+  if (expectedUrl && url !== expectedUrl) throw new Error("DATABASE_URL ไม่ตรงกับ .env.test");
   const u = new URL(url);
-  const db = u.pathname.replace(/^\//, "");
+  if (u.search) throw new Error("DATABASE_URL ของ test ห้ามมี query string"); // ?host= เปลี่ยน host ได้
+  const db = decodeURIComponent(u.pathname.replace(/^\//, ""));
   if (!db.endsWith("_test")) throw new Error(`DB "${db}" ไม่ลงท้าย _test`);
   if (!ALLOWED_HOSTS.has(u.hostname)) throw new Error(`host "${u.hostname}" ไม่ใช่ DB ทดสอบ`);
 }
 
-function run(cmd, args) {
-  const r = spawnSync(cmd, args, { stdio: "inherit", env: process.env });
+function run(cmd, args, env) {
+  const r = spawnSync(cmd, args, { stdio: "inherit", env });
   if (r.status !== 0) process.exit(r.status ?? 1);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  if (existsSync(".env.test")) process.loadEnvFile(".env.test");
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const expected = existsSync(".env.test") ? parseEnv(readFileSync(".env.test", "utf8")) : {};
+  const url = process.env.DATABASE_URL ?? expected.DATABASE_URL;
   try {
-    assertTestDatabase(process.env.DATABASE_URL);
+    assertTestDatabase(url, expected.DATABASE_URL);
   } catch (e) {
     console.error(`test:db หยุด: ${e.message}`);
     process.exit(2);
   }
-  run("pnpm", ["exec", "prisma", "migrate", "deploy"]);
-  run("pnpm", ["exec", "vitest", "run", "--config", "vitest.db.config.ts", ...process.argv.slice(2)]);
+  const env = { ...expected, ...process.env, DATABASE_URL: url };
+  run("pnpm", ["exec", "prisma", "migrate", "deploy"], env);
+  run("pnpm", ["exec", "vitest", "run", "--config", "vitest.db.config.ts", ...process.argv.slice(2)], env);
 }
 ```
 
-- `process.loadEnvFile` ไม่ทับตัวแปรที่ตั้งไว้แล้ว ถ้า shell มี `DATABASE_URL` ของที่อื่นค้างอยู่ ด่านกันจะหยุดให้
-- `TEST_DB_SERVICE_HOSTS` ใช้กับ CI ที่ DB เป็น service ใน compose เช่น `TEST_DB_SERVICE_HOSTS=db-test`
+- ด่านกันหยุดเมื่อ `DATABASE_URL` ใน shell ไม่ตรงกับ `.env.test` (เช่นค้างจาก DB อื่นหรือคนละ port), เมื่อมี query string (`?host=` เปลี่ยน host ที่ driver ต่อได้) และเมื่อ host ไม่อยู่ในรายการที่เขียนตายตัวในไฟล์
+- CI ที่ไม่มี `.env.test` ตั้ง `DATABASE_URL` ชี้ service `db-test` ของ compose ชื่อ service อื่นให้แก้ `ALLOWED_HOSTS` ในไฟล์ ห้ามรับจาก env
 - `package.json`: `"test:db": "node scripts/test-db.mjs"` แยกจาก `"test": "vitest run"` ที่ pre-push เรียก
 - ไฟล์ test ชื่อ `*.db.test.ts` ส่วน `vitest.config.ts` ใส่ `exclude: ["src/**/*.db.test.ts"]`
+- coverage 80% ของ `testing.md` วัดรวมทั้งสองชุด: db-functions ส่วนใหญ่มีแค่ db test จึงต้องรัน `pnpm test:db -- --coverage` ด้วย และรวมรายงานตามที่ repo ตั้งไว้ (เช่น `vitest --merge-reports`) ห้ามตัด `infrastructure/` ออกจาก coverage เพื่อให้ผ่าน
 
 `vitest.db.config.ts`:
 
@@ -270,7 +278,7 @@ export default defineConfig({
 - `src/test-utils/server-only.ts` มีบรรทัดเดียวคือ `export {};` เพราะ package `server-only` throw เมื่อ import นอก React Server Component
 - ล้างข้อมูลใน `beforeEach` ด้วย `TRUNCATE TABLE … RESTART IDENTITY CASCADE` ไม่ reset schema และปิด connection ใน `afterAll(() => prisma.$disconnect())`
 - ทุก db-function ที่แปลง error มี test ของ CONFLICT และ NOT_FOUND ส่วน transaction มี test ว่าแถวหนึ่งพังแล้วทั้งชุดไม่ถูกเขียน
-- test ของด่านกันเอง (`scripts/test-db.test.mjs`) ต้องครอบกรณี DB ไม่ลงท้าย `_test`, host ภายนอก และไม่มี URL
+- test ของด่านกันเอง (`scripts/test-db.test.mjs`) ต้องครอบกรณี DB ไม่ลงท้าย `_test`, host ภายนอก, `?host=`, URL ไม่ตรง `.env.test` และไม่มี URL
 - คำสั่งเริ่ม DB ทดสอบ: `docker compose -f compose.test.yaml up -d --wait`
 
 ## Checklist ตรวจโปรเจกต์เดิม
@@ -283,10 +291,10 @@ export default defineConfig({
 - [ ] client มี instance เดียว และใช้ `@prisma/adapter-pg`
 - [ ] ทุก model และ enum มี `@@map` เป็น snake_case เอกพจน์ คอลัมน์มี `@map` เวลาเป็น `@db.Timestamptz` เงินเป็น `Decimal @db.Decimal(14, 2)` ตาม `data-model.md`
 - [ ] ไม่มี `Json` หรือ `String[]` เก็บข้อมูลธุรกิจนอกกรณีที่ `data-design.md` อนุญาต
-- [ ] import Prisma อยู่แค่ใน `infrastructure/db-functions/` และ `composition/queries/` (ตรวจด้วย `pnpm check:prisma-boundary` หรือ grep `generated/prisma`)
+- [ ] import Prisma อยู่แค่ใน `infrastructure/db-functions/`, `composition/queries/` และข้อยกเว้นใน `data.md` (client, config ของ Better Auth, seed) ตรวจด้วย `pnpm check:prisma-boundary` หรือ grep `generated/prisma` และ `shared/db/prisma`
 - [ ] db-function แปลง P2002 เป็น CONFLICT และ P2025 เป็น NOT_FOUND ที่เหลือ throw
 - [ ] transaction ไม่มี I/O ภายนอกข้างใน
 - [ ] migration มี COMMENT ON และ CHECK ที่ plan ระบุ และไม่มีไฟล์ migration ที่ถูกแก้หลัง apply แล้ว
 - [ ] seed idempotent (รัน 2 ครั้งแล้วจำนวนแถวเท่าเดิม) ไม่มีข้อมูลส่วนบุคคลจริง
-- [ ] มี `pnpm test:db` พร้อมด่านกัน `_test` + host และมี test ของด่านกัน
+- [ ] มี `pnpm test:db` พร้อมด่านกัน (`_test`, host ตายตัว, ไม่มี query string, ตรง `.env.test`) และมี test ของด่านกัน
 - [ ] ไม่มี script หรือ CI step ที่รัน `migrate reset` หรือ `db push` และ `migrate deploy` อยู่เฉพาะใน `test:db` หรือขั้น deploy ที่คนกด
