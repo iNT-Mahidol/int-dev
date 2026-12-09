@@ -6,6 +6,9 @@ paths:
   - "**/src/lib/db/**"
   - "**/prisma/**"
   - "**/next.config.*"
+  - "**/src/domains/**/application/**"
+  - "**/src/**/actions.ts"
+  - "**/src/app/**/route.ts"
 ---
 # การเข้ารหัสข้อมูลใน Next.js
 
@@ -29,10 +32,12 @@ type Keyring = { current: string; keys: Map<string, Buffer> };
 // DATA_KEYS="k2:<base64 32 byte>,k1:<base64 32 byte>" ตัวแรกคือ key ที่ใช้เข้ารหัส ตัวที่เหลือใช้ถอดของเก่า
 export function parseKeyring(raw: string | undefined): Keyring {
   const keys = new Map<string, Buffer>();
-  for (const part of (raw ?? "").split(",").filter(Boolean)) {
-    const [id, b64] = part.split(":");
-    const key = Buffer.from(b64 ?? "", "base64");
-    if (!id || key.length !== 32) throw new Error("DATA_KEYS ไม่ถูกต้อง");
+  for (const part of (raw ?? "").split(",").map((p) => p.trim()).filter(Boolean)) {
+    const [id, b64 = ""] = part.split(":");
+    const key = Buffer.from(b64, "base64");
+    if (!id || !/^[A-Za-z0-9_-]+$/.test(id) || key.length !== 32 || key.toString("base64") !== b64) {
+      throw new Error("DATA_KEYS ไม่ถูกต้อง");
+    }
     keys.set(id, key);
   }
   const current = keys.keys().next().value;
@@ -40,37 +45,42 @@ export function parseKeyring(raw: string | undefined): Keyring {
   return { current, keys };
 }
 
-const aad = (keyId: string, column: string, rowId: string) => Buffer.from(`${keyId}|${column}|${rowId}`);
+// AAD ผูก ciphertext กับ key id, "<ตาราง>.<คอลัมน์>" และ primary key ของแถว (JSON กันค่าที่มีตัวคั่นปน)
+const aad = (keyId: string, column: string, rowId: string) => Buffer.from(JSON.stringify([keyId, column, rowId]));
 
-// column = "<ตาราง>.<คอลัมน์>", rowId = primary key ของแถว (สร้างในแอปก่อน insert)
 export function encrypt(ring: Keyring, plain: string, column: string, rowId: string): string {
   const keyId = ring.current;
   const iv = randomBytes(12);
-  const c = createCipheriv("aes-256-gcm", ring.keys.get(keyId)!, iv);
+  const c = createCipheriv("aes-256-gcm", ring.keys.get(keyId)!, iv, { authTagLength: 16 });
   c.setAAD(aad(keyId, column, rowId));
   const ct = Buffer.concat([c.update(plain, "utf8"), c.final()]);
   return ["v1", keyId, iv.toString("base64url"), c.getAuthTag().toString("base64url"), ct.toString("base64url")].join(":");
 }
 
 export function decrypt(ring: Keyring, value: string, column: string, rowId: string): string {
-  const [v, keyId, iv, tag, ct] = value.split(":");
-  const key = keyId ? ring.keys.get(keyId) : undefined;
-  if (v !== "v1" || !key || !iv || !tag || ct === undefined) throw new Error("ถอดรหัสไม่ได้");
+  const parts = value.split(":");
+  const [v, keyId = "", ivB64 = "", tagB64 = "", ctB64 = ""] = parts;
+  const key = ring.keys.get(keyId);
+  const iv = Buffer.from(ivB64, "base64url");
+  const tag = Buffer.from(tagB64, "base64url");
+  if (parts.length !== 5 || v !== "v1" || !key || iv.length !== 12 || tag.length !== 16) throw new Error("ถอดรหัสไม่ได้");
   try {
-    const d = createDecipheriv("aes-256-gcm", key, Buffer.from(iv, "base64url"));
-    d.setAAD(aad(keyId!, column, rowId));
-    d.setAuthTag(Buffer.from(tag, "base64url"));
-    return Buffer.concat([d.update(Buffer.from(ct, "base64url")), d.final()]).toString("utf8");
+    // authTagLength: 16 กัน tag ที่ถูกตัดสั้น (Node ยอมรับ tag 4–15 byte ถ้าไม่ระบุ)
+    const d = createDecipheriv("aes-256-gcm", key, iv, { authTagLength: 16 });
+    d.setAAD(aad(keyId, column, rowId));
+    d.setAuthTag(tag);
+    return Buffer.concat([d.update(Buffer.from(ctB64, "base64url")), d.final()]).toString("utf8");
   } catch {
     throw new Error("ถอดรหัสไม่ได้"); // ไม่บอกสาเหตุ
   }
 }
 
-// normalize รุ่น n1: NFKC, ตัดช่องว่างและขีด, ตัวเล็ก เปลี่ยนวิธีต้องเปลี่ยนรุ่นและคำนวณ _bidx ใหม่ทุกแถว
-const normalize = (s: string) => s.normalize("NFKC").replace(/[\s-]/g, "").toLowerCase();
+// normalize รุ่น n1: NFKC, ตัดช่องว่าง, ขีดทุกแบบ และอักขระความกว้างศูนย์, ตัวเล็ก เปลี่ยนวิธีต้องเปลี่ยนรุ่นและคำนวณ _bidx ใหม่ทุกแถว
+const normalize = (s: string) => s.normalize("NFKC").replace(/[\s\-‐-―​-‍﻿]/g, "").toLowerCase();
 
 // BIDX_KEY คนละตัวกับ DATA_KEYS · key ต่อคอลัมน์ derive ด้วย HKDF info = "<ตาราง>.<คอลัมน์>|n1"
 export function blindIndex(bidxKey: Buffer, plain: string, column: string): string {
+  if (bidxKey.length !== 32) throw new Error("BIDX_KEY ไม่ถูกต้อง");
   const k = Buffer.from(hkdfSync("sha256", bidxKey, Buffer.alloc(0), `${column}|n1`, 32));
   return createHmac("sha256", k).update(normalize(plain)).digest("base64url");
 }
@@ -83,14 +93,15 @@ export function blindIndex(bidxKey: Buffer, plain: string, column: string): stri
 - round-trip: `decrypt(encrypt(x))` ได้ `x`
 - เข้ารหัสค่าเดิมสองครั้งได้ ciphertext ต่างกัน (IV ไม่ซ้ำ)
 - แก้ ciphertext หรือ tag หนึ่งตัวอักษรแล้ว `decrypt` throw
+- tag ที่ตัดสั้นกว่า 16 byte หรือค่าที่มีส่วนเกินแล้ว throw
 - ถอดด้วยแถวหรือคอลัมน์อื่นแล้ว throw (AAD)
 - หลัง rotate (เพิ่ม key ใหม่หน้ารายการ) ถอดค่าที่เข้ารหัสด้วย key เก่าได้ และค่าใหม่ใช้ key id ใหม่
-- `blindIndex` ได้ค่าเดิมเมื่อรูปแบบต่างกัน (มีขีดหรือช่องว่าง) และได้ค่าต่างกันเมื่อเป็นคนละคอลัมน์
+- `blindIndex` ได้ค่าเดิมเมื่อรูปแบบต่างกัน (มีขีด, en dash, ช่องว่าง, zero-width space หรือตัวเลขเต็มความกว้าง) และได้ค่าต่างกันเมื่อเป็นคนละคอลัมน์
 
 ## รหัสผ่าน, token และ HTTPS
 
 - รหัสผ่านใช้ Better Auth (`nextjs.md`) ค่าเริ่ม scrypt ห้ามเขียน hash เอง ตาราง `session`, `account`, `verification` ของ Better Auth ทำตาม library
-- token ที่ระบบออกเอง (API key, invite ที่เขียนเอง): `randomBytes(32).toString("base64url")` แสดงครั้งเดียว เก็บ `createHash("sha256").update(token).digest("base64url")` ค้นด้วย hash
+- token ที่ระบบออกเอง (API key, invite, reset link หรือ magic link ที่เขียนเองนอก Better Auth): `randomBytes(32).toString("base64url")` แสดงครั้งเดียว เก็บ `createHash("sha256").update(token).digest("base64url")` ค้นด้วย hash
 - secret ที่แอปต้องอ่านกลับ (OAuth token ของบริการภายนอกที่เก็บเอง, webhook secret) เข้ารหัสด้วย `encrypt` เหมือนระดับอ่อนไหว
-- HSTS: ตรวจด้วย `curl -sI https://<โดเมน> | grep -i strict-transport` ถ้า host ไม่ได้ใส่ให้ ตั้งใน `headers()` ของ `next.config` ค่าตาม `data-protection.md`
+- HSTS: ตรวจด้วย `curl -sI https://<โดเมน> | grep -i strict-transport` ถ้า host ไม่ได้ใส่ให้ ตั้งใน `headers()` ของ `next.config` ค่าตาม `.claude/rules/data-protection.md`
 - connection string ของ DB ใน staging/production มี `sslmode=verify-full` และ `sslrootcert=<ไฟล์ CA ของผู้ให้บริการ>`
