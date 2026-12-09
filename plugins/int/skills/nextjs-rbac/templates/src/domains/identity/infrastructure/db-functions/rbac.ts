@@ -24,7 +24,7 @@ function audit(tx: Tx, actorId: string, action: string, targetType: string, targ
 function mapKnown(e: unknown): Result<never> {
   if (e instanceof Prisma.PrismaClientKnownRequestError) {
     if (e.code === "P2002") return err("CONFLICT");
-    if (e.code === "P2025" || e.code === "P2003") return err("NOT_FOUND");
+    if (e.code === "P2025") return err("NOT_FOUND");
   }
   throw e;
 }
@@ -74,6 +74,7 @@ export async function setRoleGrants(actorId: string, roleCode: string, permissio
 export async function assignRole(actorId: string, input: { userId: string; roleCode: string; scope: string }) {
   try {
     return await prisma.$transaction(async (tx) => {
+      if (!(await tx.user.findUnique({ where: { id: input.userId }, select: { id: true } }))) return err("NOT_FOUND");
       const ur = await tx.userRole.create({ data: { ...input, createdById: actorId, updatedById: actorId }, select: { id: true } });
       await audit(tx, actorId, "user_role.create", "user_role", ur.id, null, input);
       return ok(ur);

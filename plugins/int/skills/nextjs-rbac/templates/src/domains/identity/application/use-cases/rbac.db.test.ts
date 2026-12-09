@@ -233,30 +233,37 @@ describe("super admin คนสุดท้าย (db-function)", () => {
 });
 
 describe("audit อยู่ใน transaction เดียวกับการเปลี่ยน", () => {
-  // actor ที่ไม่มีอยู่ทำให้ insert audit ชน FK created_by_id การเปลี่ยนก่อนหน้าต้องถอยกลับ
+  // actor ที่ไม่มีอยู่ทำให้ insert audit ชน FK created_by_id: throw (data.md) และการเปลี่ยนก่อนหน้าต้องถอยกลับ
   const ghost = crypto.randomUUID();
   it("setRoleGrants", async () => {
     const before = await prisma.rolePermission.findMany({ where: { roleCode: "viewer" }, select: { permission: true } });
-    expect((await db.setRoleGrants(ghost, "viewer", ["project:read", "project:write"])).ok).toBe(false);
+    await expect(db.setRoleGrants(ghost, "viewer", ["project:read", "project:write"])).rejects.toThrow();
     expect(await prisma.rolePermission.findMany({ where: { roleCode: "viewer" }, select: { permission: true } })).toEqual(before);
   });
   it("assignRole", async () => {
     const u = await user();
-    expect((await db.assignRole(ghost, { userId: u.id, roleCode: "viewer", scope: "unit-a" })).ok).toBe(false);
+    await expect(db.assignRole(ghost, { userId: u.id, roleCode: "viewer", scope: "unit-a" })).rejects.toThrow();
     expect(await prisma.userRole.count({ where: { userId: u.id } })).toBe(0);
   });
   it("revokeRole", async () => {
     const u = await user();
     const ur = await give(u.id, "viewer");
-    expect((await db.revokeRole(ghost, ur.id)).ok).toBe(false);
+    await expect(db.revokeRole(ghost, ur.id)).rejects.toThrow();
     expect(await prisma.userRole.count({ where: { id: ur.id } })).toBe(1);
   });
   it("disableUser", async () => {
     const u = await user();
     await prisma.session.create({ data: { id: crypto.randomUUID(), token: crypto.randomUUID(), userId: u.id, expiresAt: new Date(Date.now() + 60_000) } });
-    expect((await db.disableUser(ghost, u.id)).ok).toBe(false);
+    await expect(db.disableUser(ghost, u.id)).rejects.toThrow();
     expect((await prisma.user.findUniqueOrThrow({ where: { id: u.id } })).status).toBe("active");
     expect(await prisma.session.count({ where: { userId: u.id } })).toBe(1);
+  });
+});
+
+describe("assignRole db-function", () => {
+  it("user ที่ไม่มีอยู่ได้ NOT_FOUND", async () => {
+    const s = await user();
+    expect(await db.assignRole(s.id, { userId: crypto.randomUUID(), roleCode: "viewer", scope: "unit-a" })).toMatchObject({ ok: false, code: "NOT_FOUND" });
   });
 });
 
