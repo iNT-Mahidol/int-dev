@@ -25,7 +25,7 @@ paths:
 ## Migration
 - agent สร้างไฟล์ด้วย `prisma migrate dev --create-only` แล้วแก้ SQL ถ้า Prisma ขอ reset ฐานข้อมูล ให้หยุดแล้วบอกคน
 - CHECK constraint, COMMENT, view, materialized view และ GRANT เขียนเองในไฟล์ migration เพราะ Prisma ไม่สร้างให้
-- ห้ามรัน `prisma migrate reset`, `migrate deploy` หรือ `db push` เอง (ดู data.md)
+- ห้ามรัน `prisma migrate reset`, `migrate deploy` หรือ `db push` เอง ยกเว้นผ่าน `pnpm test:db` กับ DB `_test` บน `localhost`/`127.0.0.1`/service ใน compose (ดู data.md)
 
 ## View
 - SQL ของ view อยู่ใน migration เท่านั้น ห้ามเปิด `previewFeatures = ["views"]` และห้ามประกาศ `view` ใน schema
