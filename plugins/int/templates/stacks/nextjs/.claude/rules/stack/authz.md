@@ -54,7 +54,7 @@ paths:
 - ข้อมูลที่ผู้ใช้ไม่มีสิทธิ์เห็นคืน `NOT_FOUND` ไม่ใช่ `FORBIDDEN`
 
 ## Session, audit, SoD
-- ปิด user = ตั้ง `status` ใน DB ซึ่งทุก request ตรวจ (ด่านหลัก) แล้ว revoke session ของ user นั้น: Better Auth ลบแถว `session` ของ user ใน transaction เดียวกับการตั้ง `status` (ถ้าใช้ `secondaryStorage` ลบที่นั่นด้วย, ถ้าเปิด `session.cookieCache` session ที่ revoke แล้วยังใช้ได้จน `maxAge` หมด จึงต้องพึ่ง status), Supabase ดู `supabase/rbac.md` การเปลี่ยน role ไม่ต้องตัด session เพราะอ่าน grant ใหม่ทุก request
+- ปิด user = ตั้ง `status` ใน DB ซึ่งทุก request ตรวจ (ด่านหลัก) แล้ว revoke session ของ user นั้น: Better Auth ลบแถว `session` ของ user ใน transaction เดียวกับการตั้ง `status` (ถ้าใช้ `secondaryStorage` ลบที่นั่นด้วย, ถ้าเปิด `session.cookieCache` session ที่ revoke แล้วยังใช้ได้จน `maxAge` หมด จึงต้องพึ่ง status ที่อ่านจาก DB: DAL เรียก `getSession` ด้วย `disableCookieCache: true` ไม่ใช่ `status` จาก cookie) และ hook `databaseHooks.session.create.before` ไม่สร้าง session ให้ user ที่ปิดแล้ว, Supabase ดู `supabase/rbac.md` การเปลี่ยน role ไม่ต้องตัด session เพราะอ่าน grant ใหม่ทุก request
 - การเปลี่ยน role, grant และ assignment ลง audit table (ใคร, อะไร, ค่าเดิม, ค่าใหม่, เมื่อไร) ใน transaction เดียวกับการเปลี่ยน
 - ทุก `FORBIDDEN` และ `NOT_FOUND` ที่เกิดจากสิทธิ์หรือ scope ลง log แบบมีโครงสร้าง (actor, permission, resource, เวลา) ไม่มีข้อมูลส่วนบุคคลเกินจำเป็น จะลง audit table ด้วยก็ได้
 - ระบบที่มี flow อนุมัติ: maker ≠ checker คนที่สร้างหรือแก้รายการอนุมัติรายการนั้นเองไม่ได้ ตรวจใน use-case และมี test (NIST RBAC separation of duty)
