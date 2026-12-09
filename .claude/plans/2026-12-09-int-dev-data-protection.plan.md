@@ -35,7 +35,7 @@
 - Better Auth email-password docs: ค่าเริ่ม scrypt, override ผ่าน `emailAndPassword.password: { hash, verify }`
 - Supabase: ssl-enforcement "The strongest mode offered by Postgres is `verify-full`" CA ดาวน์โหลดจาก Database Settings · Vault "the encryption key is never stored in the database alongside the encrypted data" · Storage private bucket + `createSignedUrl(path, expiresIn)` (วินาที)
 - WordPress: `wp_hash_password` ใช้ bcrypt ตั้งแต่ 6.8.0 · `wp_salt()` คืน key+salt จาก constant ใน `wp-config.php` ถ้าไม่มี constant จะสุ่มแล้วเก็บใน DB (จึงไม่ใช้ `wp_salt` เป็น key เข้ารหัส ใช้ได้กับ hash IP ตามกฎเดิม)
-- Node.js `node:crypto`: authenticated mode (GCM) ใช้ `cipher.getAuthTag()` หลัง `final()` (ชื่อ cipher `aes-256-gcm` ตรวจซ้ำตอน build S5)
+- Node.js `node:crypto`: authenticated mode (GCM) ใช้ `cipher.getAuthTag()` หลัง `final()` (ตัวอย่าง `aes-256-gcm` + `setAAD` ใน S5 รันจริงด้วย `node --test` บน Node 24 ผ่าน 6/6 และ test AAD fail เมื่อลบ `setAAD`)
 
 ## Constitution check
 
