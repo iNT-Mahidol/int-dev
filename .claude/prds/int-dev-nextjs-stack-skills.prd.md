@@ -37,7 +37,9 @@
 
 ## Design
 
-[NEEDS CLARIFICATION: แยกสาม skill หรือรวมเป็น skill เดียว และ skill เรียกเองได้ (model-invocable) หรือเรียกเมื่อสั่งเท่านั้น]
-[NEEDS CLARIFICATION: vendor skill ทางการ/ชุมชนหรือเขียนเอง (รอผลวิจัย)]
-[NEEDS CLARIFICATION: scaffold เป็นไฟล์ตัวอย่างโค้ดใน skill หรือเป็นขั้นตอนข้อความให้ agent เขียนตามโปรเจกต์]
-[NEEDS CLARIFICATION: skill ส่งให้ทุกโปรเจกต์ผ่าน plugin หรือคัดเข้าโปรเจกต์ด้วย /int:init เฉพาะ stack nextjs]
+- สาม skill: `plugins/int/skills/nextjs-better-auth/`, `nextjs-prisma/`, `nextjs-rbac/` agent เรียกเองได้ในโปรเจกต์ INT stack nextjs (Clarify Q2)
+- เขียนเองทั้งหมด อ้างเอกสารทางการเป็นลิงก์ ไม่ vendor (Clarify Q1)
+- RBAC มีไฟล์ตัวอย่างโค้ดใน `nextjs-rbac/templates/` อีกสอง skill เป็นขั้นตอน + snippet (Clarify Q3)
+- login: ADFS ผ่าน `genericOAuth`, mock OIDC ใน e2e, dev login = magic link ลง log ภายใต้ `DEV_AUTH_*` (Clarify Q4)
+- test DB: `pnpm test:db` apply migration เฉพาะ DB `_test` ใน docker (Clarify Q5)
+- ส่งผ่าน plugin (skill ของ plugin โหลดทุกโปรเจกต์ที่ติดตั้ง int) ไม่คัดเข้าโปรเจกต์ด้วย `/int:init` description จำกัดว่าใช้เฉพาะโปรเจกต์ที่มี `.claude/rules/stack/nextjs.md`
