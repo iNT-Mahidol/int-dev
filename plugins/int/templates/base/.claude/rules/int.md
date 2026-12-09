@@ -12,7 +12,7 @@ Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน �
 | Design | `/int:plan` | ADR ใน `docs/adr/`, agent Plan, `a11y-reviewer` เมื่อมีหน้าจอใหม่ |
 | Plan | `/int:plan`, `/int:analyze` | `superpowers:writing-plans` → `.claude/plans/` ตาม `.claude/plans/TEMPLATE.md` |
 | Build | `/int:build`, `/int:converge` | `superpowers:test-driven-development`, `superpowers:systematic-debugging`, `modern-web-guidance` (งาน HTML/CSS/JS ฝั่ง client) |
-| Review, Verify | `/int:verify` | `/code-review`, `/security-review`, `db-reviewer`, `a11y-reviewer`, `superpowers:verification-before-completion` + verifier ตาม `.claude/rules/agents.md` |
+| Review, Verify | `/int:verify` | `/code-review`, `/security-review` (เกณฑ์ `int:owasp-top-10`), `db-reviewer`, `a11y-reviewer`, `superpowers:verification-before-completion` + verifier ตาม `.claude/rules/agents.md` |
 | Deploy | `/int:pr` | `git push -u` branch งาน + `gh pr create` คนเป็นผู้ merge |
 
 - ตามขนาด: S ไม่ใช้ `brainstorming` และ `writing-plans`, M และ L ใช้ `writing-plans` เขียนไฟล์ plan, `brainstorming` เมื่อ requirement กำกวมหรือต้องมี PRD

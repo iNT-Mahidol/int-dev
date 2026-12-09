@@ -7,6 +7,7 @@ Claude Code plugin marketplace with one plugin, `int`. `/int:init` copies the IN
 - `source/`: source of truth for the INT standard. Do not edit it to fit the templates. Change the source first, then re-copy.
 - `plugins/int/templates/`, `plugins/int/design-profiles/`: what gets shipped to target projects, copied from `source/`.
 - `plugins/int/skills/*/SKILL.md`: the skills. Skills do not set `disable-model-invocation` (Orca workers call them through the Skill tool). Each description ends with "เรียกเมื่อผู้ใช้หรือ coordinator สั่ง /int:<name> เท่านั้น".
+- `plugins/int/skills/owasp-top-10/`: vendored from `microsoft/hve-core` (CC BY-SA 4.0), copied unchanged at the commit in its `ATTRIBUTION.md`. It is the one exception to the description rule above: it is `user-invocable: false` and keeps the upstream description. Update it only by re-copying from a new commit (see README).
 - `OPEN-QUESTIONS.md`: unresolved questions about the standard.
 
 ## Verify
