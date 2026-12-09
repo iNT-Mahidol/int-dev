@@ -104,7 +104,7 @@
 - [x] **S2 TEMPLATE หัวข้อระดับข้อมูล** (S) (R2) ทดสอบแยก: `diff source/12-plan-template.md plugins/int/templates/base/.claude/plans/TEMPLATE.md` ว่าง, `grep -n "## ระดับข้อมูล"` เจอทั้งสองไฟล์ Done: หัวข้ออยู่ใต้ "ผลกระทบต่อ data model" และ plan นี้เองมีหัวข้อนั้น
 - [x] **S3 review เรียก A04** (S) (R3) ทดสอบแยก: `grep -n "A04" plugins/int/templates/base/.claude/rules/{int,agents}.md plugins/int/templates/base/.claude/agents/db-reviewer.md` และ source/10 บรรทัดข้อตรวจตอน review ตรงกับ `int.md` Done: ทุกจุดอ้าง `int:owasp-top-10` A04 และ "ระดับข้อมูล"
 - [x] **S4 init/doctor/Verify รู้จักไฟล์ใหม่** (S) (R4) ทดสอบแยก: `bash plugins/int/skills/doctor/doctor.test.sh` ผ่าน, `ls plugins/int/templates/base/.claude/rules/data-protection.md` และ `grep -n 'templates/base/\.' plugins/int/skills/init/SKILL.md` (init คัดทั้ง base, AC7), `grep -n data-protection plugins/int/skills/doctor/doctor.sh plugins/int/skills/doctor/SKILL.md CLAUDE.md README.md source/10-claude-project-standard.md` เจอทุกไฟล์, `claude plugin validate --strict plugins/int` และ `.` ผ่าน Done: repo ที่ไม่มีไฟล์ใหม่ doctor รายงาน MISSING
-- [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
+- [x] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
 
 ## Milestone M2: ส่วน stack และ release
 
