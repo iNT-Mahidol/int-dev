@@ -67,7 +67,7 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 | Design | `/int:plan` | ADR, agent Plan, `a11y-reviewer` เมื่อมีหน้าจอใหม่ | `docs/adr/NNNN-*.md` |
 | Plan (Gate 1) | `/int:plan`, `/int:analyze` | `superpowers:writing-plans`, `.claude/plans/TEMPLATE.md`, agent Plan (analyze) | `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` พร้อมบรรทัดหัวของ INT |
 | Build | `/int:build`, `/int:converge` | `superpowers:test-driven-development`, `superpowers:systematic-debugging`, `modern-web-guidance` (งาน HTML/CSS/JS ฝั่ง client), agent Plan (converge) | commit ทีละ story |
-| Test/Review (Gate 2) | `/int:verify` | `/code-review` (ข้อตรวจ = `rules/int.md`), `/security-review`, `db-reviewer`, `a11y-reviewer`, `superpowers:verification-before-completion` + verifier ใน context ใหม่ | findings และผลรันจริง |
+| Test/Review (Gate 2) | `/int:verify` | `/code-review` (ข้อตรวจ = `rules/int.md`), `/security-review` (เกณฑ์ `int:owasp-top-10`), `db-reviewer`, `a11y-reviewer`, `superpowers:verification-before-completion` + verifier ใน context ใหม่ | findings และผลรันจริง |
 | Deploy | `/int:pr` | `git push -u` branch งาน + `gh pr create` คนเป็นผู้ merge | PR |
 | Maintain | — | ไม่มี agent ประจำ งานใหม่เปิดเป็น task แล้วเริ่ม `/int:intent` | plan ใหม่ |
 
@@ -144,7 +144,7 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 - คำสั่ง Check, Test, Build ต้องรันได้ด้วยคำสั่งเดียวและคืนค่า non-zero เมื่อพัง (กำหนดใน AGENTS.md และแท็บ Profile)
 - Check ของทุก story และทุกข้อใน Success Criteria ต้องตรวจด้วยคำสั่งได้
 - Converge (M/L, ก่อน review): agent Plan (อ่านอย่างเดียว) เทียบ `git diff <base>...HEAD` กับ story และ R# ของ milestone ใน plan ตาม brief ใน `rules/agents.md` session หลักต่อท้าย plan ด้วยหัวข้อ `## Converge <n> (M<k>)` ทุกครั้ง ถ้าขาดใส่ story `- [ ] **C<n> <ชื่อ>** (R#) ทดสอบแยก: ...` ถ้าครบใส่บรรทัด `ครบ <วันที่>` ห้ามแก้หรือลบบรรทัดเดิม story ที่โยง R# เดิมทำต่อได้และแสดงที่ Gate 2 ถ้าต้องมี R# ใหม่ให้หยุดและขอ Gate 1 ใหม่
-- Review: `/code-review` ใน context ใหม่ ตรวจ `git diff <base>...HEAD` เทียบกับข้อตรวจใน `rules/int.md` แก้ Important ทั้งหมด ที่เหลือแจ้งที่ Gate 2 reviewer เฉพาะทางตาม diff: `/security-review` (auth, API, ข้อมูลส่วนบุคคล, secret, upload, input จากภายนอก), `db-reviewer` (schema, migration, query: `prisma/`, db-functions, `supabase/migrations/`, SQL), `a11y-reviewer` (UI ที่โต้ตอบได้)
+- Review: `/code-review` ใน context ใหม่ ตรวจ `git diff <base>...HEAD` เทียบกับข้อตรวจใน `rules/int.md` แก้ Important ทั้งหมด ที่เหลือแจ้งที่ Gate 2 reviewer เฉพาะทางตาม diff: `/security-review` (auth, permission/authz, API, ข้อมูลส่วนบุคคล, secret, upload, input จากภายนอก ใช้ skill `int:owasp-top-10` หมวดที่ตรงกับ diff เป็นเกณฑ์), `db-reviewer` (schema, migration, query: `prisma/`, db-functions, `supabase/migrations/`, SQL), `a11y-reviewer` (UI ที่โต้ตอบได้)
 - Verify: `superpowers:verification-before-completion` แล้ว verifier ใน context ใหม่รัน Check, Test, Build และบรรทัด `- Gate 2:` ของ AGENTS.md (ถ้ามีและไม่ใช่ `ไม่มี`) จริง ดู coverage ตามเกณฑ์ และเทียบกับ prd/plan พร้อมหลักฐาน งานหน้าจอเทียบ screenshot ทุกธีมที่ระบบมี (light และ dark หรือ light อย่างเดียวตาม DESIGN.md ของระบบ) กับ mockup ผ่าน `int:screenshot-verdict`
 - Gate 2: git hook ผ่าน และ Product Owner อ่าน findings กับผลรันจริง รายงานว่าเสร็จได้เมื่อแนบผลการรันจริงเท่านั้น
 
@@ -405,7 +405,7 @@ design: <design>
 - UI ตาม `.claude/design/DESIGN.md` และ Nielsen's 10 Heuristics
 - coverage ของโค้ดที่แก้ 80% ขึ้นไป วัดไม่ได้ให้เขียน "ไม่ได้วัด" พร้อมเหตุผล
 - ข้อตรวจตอน review: ตรงกับ Requirements ของ plan, ไม่มีงานนอกขอบเขต, ไม่มี secret หรือข้อมูลส่วนบุคคลใน log, โค้ดทำตาม rule ใน `rules/stack/` ที่ `paths:` ตรงกับไฟล์ที่แก้ Important คือสิ่งที่ทำให้ระบบพัง ข้อมูลรั่ว หรือผิดนโยบาย เรื่องชื่อและสไตล์เป็น Nit
-- reviewer เฉพาะทางเรียกเมื่อ diff เข้าเงื่อนไขเท่านั้น: `/security-review` (auth, API, ข้อมูลส่วนบุคคล, secret, upload, input จากภายนอก), `db-reviewer` (schema, migration, query: `prisma/`, db-functions, `supabase/migrations/`, SQL), `a11y-reviewer` (UI ที่โต้ตอบได้) reviewer เพิ่มของ stack เป็นของแต่ละ repo rule ใน `rules/stack/` เตือนซ้ำตอน Claude แตะไฟล์ในโฟลเดอร์นั้น
+- reviewer เฉพาะทางเรียกเมื่อ diff เข้าเงื่อนไขเท่านั้น: `/security-review` (auth, permission/authz, API, ข้อมูลส่วนบุคคล, secret, upload, input จากภายนอก ใช้ skill `int:owasp-top-10` หมวดที่ตรงกับ diff เป็นเกณฑ์), `db-reviewer` (schema, migration, query: `prisma/`, db-functions, `supabase/migrations/`, SQL), `a11y-reviewer` (UI ที่โต้ตอบได้) reviewer เพิ่มของ stack เป็นของแต่ละ repo rule ใน `rules/stack/` เตือนซ้ำตอน Claude แตะไฟล์ในโฟลเดอร์นั้น
 - รูปแบบการถามที่ Gate: ข้อเท็จจริงให้ AI เปิดไฟล์ หรือรันคำสั่งหาเอง ถามคนเฉพาะ design, scope, data model และ content ทุกข้อมีคำตอบที่แนะนำพร้อมเหตุผลสั้น ผลที่ตามมาเป็นภาษาคน และทางเลือกให้เลือก ห้ามถามปลายเปิดเชิงเทคนิค
 - plan ตาม `.claude/plans/TEMPLATE.md`: constitution check, ผลกระทบต่อ data model, R# โยง story, วิธีทดสอบแยก, `G2-M<n>` ท้ายทุก milestone, clarify ไม่เกิน 5 ข้อก่อนเขียน plan, คำถาม Gate 1 เฉพาะ design ที่เกิดตอนเขียน plan
 - slash command ตามขั้น (`/int:intent` … `/int:pr`) และ "รู้ขั้นจากไฟล์"
@@ -444,7 +444,7 @@ design: <design>
 | Build | ไม่ใช้ ยกเว้น build พัง ให้ general-purpose แก้ build ตาม brief |
 | Converge | ทุกงาน M/L (M ตอนจบ, L ทุก milestone): agent Plan (อ่านอย่างเดียว) เทียบ diff กับ story ใน plan |
 | Review | ทุกงาน M/L ด้วย `/code-review` ผู้รีวิวต้องไม่ใช่คนเขียน |
-| Reviewer เฉพาะทาง | ประเมินตาม diff: `/security-review` (auth, API, ข้อมูลส่วนบุคคล, secret, upload, input จากภายนอก), `db-reviewer` (schema, migration, query: `prisma/`, db-functions, `supabase/migrations/`, SQL), `a11y-reviewer` (UI ที่โต้ตอบได้) |
+| Reviewer เฉพาะทาง | ประเมินตาม diff: `/security-review` (auth, permission/authz, API, ข้อมูลส่วนบุคคล, secret, upload, input จากภายนอก ใช้ skill `int:owasp-top-10` หมวดที่ตรงกับ diff เป็นเกณฑ์), `db-reviewer` (schema, migration, query: `prisma/`, db-functions, `supabase/migrations/`, SQL), `a11y-reviewer` (UI ที่โต้ตอบได้) |
 | Verify ก่อน Gate 2 | ทุกงาน M/L: verifier ใน context ใหม่ ตรวจเทียบ prd/plan พร้อมหลักฐาน (ใน Orca เป็น worker แยก) |
 | E2E | ประเมิน (งาน L หรือแตะ flow หลัก): subagent กรอง log เหลือเฉพาะที่ fail |
 | Deploy, Docs | ไม่ใช้ |

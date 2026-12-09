@@ -26,7 +26,7 @@ argument-hint: "[path หรือ slug ของ plan]"
 ## งาน M/L
 
 1. `/code-review` ใน context ใหม่ บน `git diff <base>...HEAD` ข้อตรวจตามหัวข้อ "ข้อตรวจตอน review" ใน `int.md`
-2. reviewer เฉพาะทางเมื่อ diff เข้าเงื่อนไขใน `.claude/rules/agents.md`: `/security-review`, `db-reviewer`, `a11y-reviewer` (เรียกพร้อมกันได้เพราะอ่านอย่างเดียว)
+2. reviewer เฉพาะทางเมื่อ diff เข้าเงื่อนไขใน `.claude/rules/agents.md`: `/security-review` (บอกให้ใช้ skill `int:owasp-top-10` หมวดที่ตรงกับ diff เป็นเกณฑ์), `db-reviewer`, `a11y-reviewer` (เรียกพร้อมกันได้เพราะอ่านอย่างเดียว)
 3. แก้ Important ทั้งหมด (commit ทีละเรื่อง) reviewer ไม่เจอปัญหาไม่ต้องเรียกตัวที่สอง
 4. `superpowers:verification-before-completion`
 5. verifier: general-purpose ใน context ใหม่ (ใน Orca เป็น worker แยก) ด้วย brief verifier ใน `agents.md` หัวข้อ "Brief ตายตัว" งานหน้าจอเทียบ screenshot ผ่าน `int:screenshot-verdict`
