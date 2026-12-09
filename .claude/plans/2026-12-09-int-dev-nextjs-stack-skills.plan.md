@@ -178,3 +178,7 @@ Analyze: สะอาด 2026-12-09 (เหลือ MEDIUM: story S3/S5/S6 ท�
 ### คำตอบ Gate 1
 
 หม่อนอนุมัติตามที่แนะนำ 2026-12-09 ผ่าน coordinator: Q1 A (ไม่เปิด plugin admin, use-case ตั้ง `status = disabled` และลบ session ใน transaction เดียวกัน, แก้ `authz.md`), Q2 A (`user_role` หลายแถว scope NOT NULL), Q3 A (PR เดียวหลัง G2-M2) ขอ Gate 2 ทุก milestone ห้าม push ก่อนผ่าน G2-M2
+
+## Converge 1 (M1)
+
+ครบ 2026-12-09
