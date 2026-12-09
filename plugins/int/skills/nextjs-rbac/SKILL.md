@@ -188,7 +188,7 @@ export function checkNotMaker(actor: Actor, item: { createdById: string; updated
 - [ ] proxy ทำแค่ redirect และ UI ไม่ใช่ที่เดียวที่กันสิทธิ์
 
 กติกาการตัดสิน
-- [ ] ไม่มีการเทียบชื่อ role (grep `role ===`, `roles.includes`, `role in`) นอก `isSuperAdmin`
+- [ ] ไม่มีการเทียบชื่อ role (grep `role ===`, `roles.includes`, `role in`) นอก `isSuperAdmin` ยกเว้นการกันแก้ของตัวเอง (`actor.roleCodes.includes` ใน `checkSetRoleGrants`) และการหา super admin ใน `loadActor` ซึ่งไม่ใช่การตัดสินสิทธิ์จากชื่อ role
 - [ ] อ่าน grant และ status จาก DB ทุก request ไม่มี `'use cache'`, `unstable_cache` หรือ cache ระดับ module ของสิทธิ์
 - [ ] ไม่ตัดสินสิทธิ์จาก JWT, claim ของ session หรือ metadata
 - [ ] รหัส permission ที่ไม่รู้จักใน DB ถูกข้าม และอ่านไม่สำเร็จแล้วปฏิเสธ
