@@ -235,7 +235,7 @@ export const signInWithDevLink = (email: string) => authClient.signIn.magicLink(
 
 ตาม `authz.md` ให้ทำ 2 อย่างใน transaction เดียวกัน: ตั้ง `status = disabled` ซึ่งเป็นด่านหลักที่ทุก request ตรวจ แล้วลบแถว `session` ทั้งหมดของ user นั้น
 
-- ใช้ `disableUser(actorId, userId)` ใน `templates/src/domains/identity/infrastructure/db-functions/rbac.ts` ของ skill `int:nextjs-rbac` ผ่าน use-case `deactivateUser` ฟังก์ชันนี้ตั้ง status ลบ session กันการปิด super admin คนสุดท้าย และลง audit ใน transaction เดียว ทั้งระบบต้องมีทางปิด user ทางเดียว ห้ามเขียน `user.update({ status })` ที่อื่น
+- ใช้ `disableUser(actorId, userId, reason)` ใน `templates/src/domains/identity/infrastructure/db-functions/rbac.ts` ของ skill `int:nextjs-rbac` ผ่าน use-case `deactivateUser` ฟังก์ชันนี้ตั้ง status ลบ session กันการปิด super admin คนสุดท้าย และลง audit ใน transaction เดียว ทั้งระบบต้องมีทางปิด user ทางเดียว ห้ามเขียน `user.update({ status })` ที่อื่น
 - `isUserActive(userId)` ที่ hook ในขั้น 2 เรียกอยู่ใน `templates/src/domains/identity/infrastructure/db-functions/user-status.ts` ของ skill เดียวกัน (feature folder: `src/features/accounts/`)
 - ถ้าโปรเจกต์ตั้ง `secondaryStorage` (เช่น Redis) session อยู่ที่นั่นด้วย ต้องลบ key ของ user นั้นใน use-case เดียวกัน
 - เปลี่ยน role ไม่ต้อง revoke เพราะสิทธิ์อ่านจาก DB ทุก request
@@ -288,7 +288,7 @@ it("ปิด user แล้ว session เดิมใช้ไม่ได้"
   const headers = await t.getAuthHeaders({ userId: user.id });
   expect((await testAuth.api.getSession({ headers }))?.user.id).toBe(user.id);
   // disableUser จาก db-functions/rbac.ts ของ int:nextjs-rbac: actor ต้องเป็น user จริงเพราะ audit_log.created_by_id เป็น FK
-  expect(await disableUser(admin.id, user.id)).toMatchObject({ ok: true });
+  expect(await disableUser(admin.id, user.id, "ทดสอบ")).toMatchObject({ ok: true });
   expect(await testAuth.api.getSession({ headers })).toBeNull();
 });
 ```
