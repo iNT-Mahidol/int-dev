@@ -260,4 +260,4 @@ S8, S9, S10 ข้างบนเป็นของ M3
 
 ## Converge 10 (M3)
 - [x] **C21 กล่องผู้ดูแลระบบสูงสุดคนสุดท้ายตอนเพิกถอนบทบาท** (R10) ทดสอบแยก: `user-dialogs.test.tsx` กดเพิกถอนแถว `super_admin` เมื่อ `lastSuperAdmin` ได้ alertdialog ปุ่ม "รับทราบ" ปุ่มเดียว ไม่เรียก action และ INVARIANT `LAST_SUPER_ADMIN` จาก `revokeRoleAction` เปิดกล่องเดียวกัน
-- [ ] **C22 frontmatter และลิงก์เอกสารของหน้าจอใน nextjs-rbac** (R4) ทดสอบแยก: description บอกเรื่องหน้าจอ `/admin/*`, อ้างอิงมีลิงก์ทางการของ TanStack Table, Testing Library, shadcn CLI, `validate --strict` ผ่าน
+- [x] **C22 frontmatter และลิงก์เอกสารของหน้าจอใน nextjs-rbac** (R4) ทดสอบแยก: description บอกเรื่องหน้าจอ `/admin/*`, อ้างอิงมีลิงก์ทางการของ TanStack Table, Testing Library, shadcn CLI, `validate --strict` ผ่าน

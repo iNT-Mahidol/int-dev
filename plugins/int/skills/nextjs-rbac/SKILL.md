@@ -1,6 +1,6 @@
 ---
 name: nextjs-rbac
-description: scaffold ระบบสิทธิ์ RBAC มาตรฐานเดียวตาม stack/authz.md ในโปรเจกต์ INT stack nextjs (ตาราง role/grant/assignment/audit, seed, PERMISSIONS, can(), กันยกสิทธิ์, super admin คนสุดท้าย, ปิด user แล้ว revoke session, test matrix) จากไฟล์ใน templates/ และ checklist ตรวจโปรเจกต์เดิม ใช้เมื่อตั้งระบบสิทธิ์ใหม่ เพิ่ม permission หรือ role ตรวจสิทธิ์ใน use-case หรือตรวจโปรเจกต์เดิมว่าตรง authz.md ในโปรเจกต์ที่มี .claude/rules/stack/nextjs.md เท่านั้น
+description: scaffold ระบบสิทธิ์ RBAC มาตรฐานเดียวตาม stack/authz.md ในโปรเจกต์ INT stack nextjs (ตาราง role/grant/assignment/audit, seed, PERMISSIONS, can(), กันยกสิทธิ์, super admin คนสุดท้าย, ปิด user แล้ว revoke session, test matrix, หน้าจอตั้งค่าสิทธิ์ /admin/* ด้วย INT System Standard) จากไฟล์ใน templates/ และ checklist ตรวจโปรเจกต์เดิม ใช้เมื่อตั้งระบบสิทธิ์ใหม่ ทำหน้าจอจัดการผู้ใช้ บทบาท และประวัติสิทธิ์ เพิ่ม permission หรือ role ตรวจสิทธิ์ใน use-case หรือตรวจโปรเจกต์เดิมว่าตรง authz.md ในโปรเจกต์ที่มี .claude/rules/stack/nextjs.md เท่านั้น
 ---
 
 # RBAC ใน stack nextjs
@@ -269,3 +269,7 @@ Test และเอกสาร
 - OWASP ASVS 5.0 หมวด 8 Authorization: https://owasp.org/www-project-application-security-verification-standard/
 - NIST RBAC (separation of duty): https://csrc.nist.gov/projects/role-based-access-control
 - Prisma transaction และ isolation level: https://www.prisma.io/docs/orm/prisma-client/queries/transactions
+- TanStack Table v8: https://tanstack.com/table/v8/docs/introduction
+- React Testing Library: https://testing-library.com/docs/react-testing-library/intro/
+- shadcn CLI (`add`): https://ui.shadcn.com/docs/cli
+- Next.js typed routes: https://nextjs.org/docs/app/api-reference/config/typescript#statically-typed-links
