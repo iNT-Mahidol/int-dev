@@ -141,3 +141,7 @@ Analyze: สะอาด 2026-12-09 (รอบ 2, MEDIUM/LOW แก้แล้�
 ### คำตอบ Gate 1
 
 - อนุมัติโดย หม่อน 2026-12-09 ผ่าน coordinator (msg_75f72ed45939) · G1-Q1 → A: ไฟล์ใหม่ `stack/data-protection.md` ใน nextjs
+
+## Converge 1 (M1)
+
+- [ ] **C1 รหัส ASVS 14.2.2 และ 14.2.7 ในกฎ base อยู่ในแหล่งอ้างอิงที่ตรวจแล้ว** (R1) ทดสอบแยก: ทุกรหัสจาก `grep -o '1[1-4]\.[0-9]\.[0-9]\|6\.5\.2' source/20-rules-base/data-protection.md` อยู่ในหัวข้อ "แหล่งอ้างอิงที่ตรวจแล้ว" ของ plan และ `diff` source กับ template ว่าง
