@@ -263,6 +263,28 @@ describe("audit อยู่ใน transaction เดียวกับการ
     await expect(db.revokeRole(ghost, ur.id, "r")).rejects.toThrow();
     expect(await prisma.userRole.count({ where: { id: ur.id } })).toBe(1);
   });
+  it("setRoleGrants หลาย role: ตัวไหนก็ไม่เปลี่ยน", async () => {
+    const before = await prisma.rolePermission.findMany({ where: { roleCode: { in: ["viewer", "admin"] } }, select: { roleCode: true, permission: true }, orderBy: [{ roleCode: "asc" }, { permission: "asc" }] });
+    await expect(
+      db.setRoleGrants(ghost, [{ roleCode: "viewer", permissions: ["project:write"] }, { roleCode: "admin", permissions: ["project:read"] }], "r"),
+    ).rejects.toThrow();
+    expect(await prisma.rolePermission.findMany({ where: { roleCode: { in: ["viewer", "admin"] } }, select: { roleCode: true, permission: true }, orderBy: [{ roleCode: "asc" }, { permission: "asc" }] })).toEqual(before);
+  });
+  it("createRole", async () => {
+    await expect(db.createRole(ghost, { code: "ghost_role", nameTh: "ผี" }, "r")).rejects.toThrow();
+    expect(await prisma.role.count({ where: { code: "ghost_role" } })).toBe(0);
+  });
+  it("updateRole", async () => {
+    await expect(db.updateRole(ghost, "viewer", { nameTh: "เปลี่ยน", isActive: false }, "r")).rejects.toThrow();
+    expect(await prisma.role.findUniqueOrThrow({ where: { code: "viewer" } })).toMatchObject({ isActive: true });
+    expect((await prisma.role.findUniqueOrThrow({ where: { code: "viewer" } })).nameTh).not.toBe("เปลี่ยน");
+  });
+  it("enableUser", async () => {
+    const u = await user();
+    await prisma.user.update({ where: { id: u.id }, data: { status: "disabled" } });
+    await expect(db.enableUser(ghost, u.id, "r")).rejects.toThrow();
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: u.id } })).status).toBe("disabled");
+  });
   it("disableUser", async () => {
     const u = await user();
     await prisma.session.create({ data: { id: crypto.randomUUID(), token: crypto.randomUUID(), userId: u.id, expiresAt: new Date(Date.now() + 60_000) } });
