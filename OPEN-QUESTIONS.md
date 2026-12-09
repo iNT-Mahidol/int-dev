@@ -16,12 +16,12 @@
 | 21 | deny `.env` แบบแยกชื่อไม่ครอบชื่อที่ไม่รู้จัก (เช่น `.env.mymode`) และไม่ครอบ secret นอกรูป `.env` (`wp-config.php`, `.dev.vars`, `auth.json`) ส่วน `.env-*` `.env_*` กัน template ชื่อ `.env-example` `.env_sample` ไปด้วย | S21 security review | คงรายการไว้ (ถ้า deny `.env*` ทั้งหมดจะอ่าน `.env.example` ไม่ได้) ใช้ sandbox และ hook เป็นด่านหลัง เพิ่ม deny `wp-config.php` ใน stack wordpress เมื่อ PO ตกลง และให้ตั้งชื่อ template ว่า `.env.example` เท่านั้น |
 | 22 | INT-Flow ขอให้ `nextjs.md` เขียน `STORAGE_DRIVER` เป็น "อย่างน้อยหนึ่งใน" localfs, s3, seaweedfs | INT-Flow alignment plan C3b | ยังไม่แก้ ให้ PO ตัดสิน INT-Flow ใช้ localfs อย่างเดียวไปก่อน |
 | 23 | INT-Flow ขอให้ "เอง" ใน `data.md` (ห้ามรัน migrate deploy เอง) หมายถึงฐานข้อมูลที่ใช้ร่วมกัน และยอมให้ agent migrate ฐานข้อมูลแยกที่ทิ้งได้ | INT-Flow alignment plan C4 | คงกฎเดิม agent ห้ามรัน migrate deploy ทุกกรณี จนกว่า PO ตัดสิน |
-| 24 | เงินใน `data-design.md` เป็น `decimal(14,2)` แต่ handbook ของ INT Database Hub (v0.2) ล็อก `numeric(15,2)` | 0.14.0 | ใช้ `decimal(14,2)` ตามมาตรฐาน (รับยอดได้ถึงราว 9.9 แสนล้านบาท เกินยอดของ INT มาก) ให้ PO ยืนยัน แล้วแก้ handbook ของ Hub ให้ตรง |
 
 ## ปิดแล้ว
 
 | # | เรื่อง | เหตุที่ปิด |
 | --- | --- | --- |
+| 24 | เงินใน `data-design.md` เป็น `decimal(14,2)` แต่ handbook ของ INT Database Hub (v0.2) ล็อก `numeric(15,2)` | 0.14.0 PO ยืนยันใช้ `decimal(14,2)` ทุกระบบรวมถึง Hub (รับยอดได้ถึงราว 9.9 แสนล้านบาท เกินยอดของ INT มาก) handbook ของ Hub แก้ให้ตรงมาตรฐาน |
 | 9 | `permissions.allow` ผูกกับ pnpm (`pnpm check:*`, `pnpm test *`, `pnpm build`) แต่บาง stack ไม่ใช้ pnpm | 0.5.0 ย้าย allow ของ pnpm ไปไว้ใน `stack.json` ของแต่ละ stack base เหลือแค่ git กับ `Read(./.env.example)` |
 | 14 | lefthook ผูกกับ pnpm และต้องรัน `pnpm add -D lefthook --allow-build=lefthook` ก่อน `pnpm install` ไม่เช่นนั้น `prepare` fail | 0.5.0 ทุก stack ยังใช้ pnpm (wp-theme, wp-plugin ใช้กับ e2e และ build) ลำดับติดตั้งในสรุปของ init ใช้ได้ทุก stack ถ้ามี stack ที่ไม่มี pnpm ให้เปิดข้อใหม่ |
 | 1 | `source/10` บอกว่า INT ไม่เขียน skill ของตัวเอง แต่ plugin มี 2 skill | 0.4.0 แก้หลักการข้อ 5 ใน `source/10` เป็น "แต่ละโปรเจกต์เก็บเฉพาะมาตรฐานของตัวเอง" |
