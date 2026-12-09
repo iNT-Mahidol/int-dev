@@ -198,3 +198,19 @@ Analyze: สะอาด 2026-12-09 (เหลือ MEDIUM: story S3/S5/S6 ท�
 - [x] **C5 test ถอน role สำเร็จพร้อม audit** (R3) ทดสอบแยก: db test `revokeRole` แบบ unit_manager ถอน viewer ของคนอื่นใน unit-a และ super admin ถอน super_admin ของอีกคนที่ยังเหลือ super admin ได้ `ok: true`, แถวหาย, audit `user_role.delete` หนึ่งแถว
 - [x] **C6 test log ของ FORBIDDEN และ NOT_FOUND** (R3) ทดสอบแยก: spy `process.stderr.write` แล้ว FORBIDDEN (มอบนอก scope) และ NOT_FOUND (ถอนนอก scope) ได้ JSON หนึ่งบรรทัด มี `event`, `actorId`, `permission`, `resource`, `result`, `at` และไม่มีอีเมล
 - C5 และ C6 อยู่ commit เดียวกันเพราะเพิ่ม test ใน `rbac.db.test.ts` ไฟล์เดียวกัน C6 ตรวจแล้วว่า fail เมื่อปิดการเรียก `logAccessDenied`
+
+## Converge 4 (M2)
+
+ผล converge 4 เสนอ C7 (use-case สร้าง/ปิด role พร้อม guard ของ `super_admin`) และ C8 (ลบ super admin คนสุดท้ายไม่ได้) C7 รวมเข้า S8 ข้างล่างเพราะหน้าจอ `/admin/roles` ต้องใช้
+
+- [ ] **C8 ลบ user ผ่านทางเดียวที่กัน super admin คนสุดท้าย** (R3) ทดสอบแยก: template ไม่มีฟังก์ชันลบ user SKILL บอกว่าถ้าโปรเจกต์เพิ่ม ต้องเป็น db-function ที่ตรวจ super admin คนสุดท้ายใน transaction แบบ Serializable เดียวกับ `disableUser` และมี test, grep SKILL ว่ามีข้อนี้ทั้งใน §2 และ checklist
+
+## เพิ่มหลัง Gate 1: หน้าจอ RBAC (หม่อนสั่งตรงผ่าน coordinator 2026-12-09)
+
+หม่อนสั่งเพิ่มใน M2 หลัง Gate 1: skill nextjs-rbac มีแบบหน้าจอตั้งค่าสิทธิ์มาตรฐานเดียวทุกระบบ ตาม mockup ที่หม่อนดูแล้ว ใช้ component ของ INT System Standard (shadcn/ui + tokens) เป็นหน้า App Router ใน `templates/` ที่ต่อกับ use-case และ `can()` ของ template ส่วนที่ mockup ใช้ markup แทน component (PageHeader, Tooltip, Select) ใช้ component จริง รวมใน verify และ G2-M2
+
+- R10: template หน้าจอ 6 แบบ: รายชื่อผู้ใช้ `/admin/users`, รายละเอียดผู้ใช้ `/admin/users/[userId]`, FormDialog มอบบทบาท (scope บังคับ, เหตุผล, role ที่เกินสิทธิ์ผู้มอบ disabled), บทบาทและสิทธิ์ `/admin/roles` (matrix, role super admin ล็อกเพราะกำหนดในโค้ด), ประวัติการเปลี่ยนสิทธิ์ `/admin/audit`, ConfirmDialog ที่ถอด super admin คนสุดท้ายไม่ได้ ทุกหน้าตรวจสิทธิ์ใน use-case ไม่ใช่แค่ UI
+
+- [ ] **S8 use-case และ db-function ที่หน้าจอต้องใช้** (R3, R10) ทดสอบแยก: db test ของ list user, list role พร้อม grant, อ่าน audit แบบกรอง, สร้าง role, แก้ชื่อ role, ปิด/เปิด role (`super_admin` ปิดหรือแก้ไม่ได้ได้ INVARIANT, role ที่มีคนถือปิดได้ ลบไม่ได้), เหตุผลของการมอบ/ถอนลง audit ทุกตัวมีกรณีมีสิทธิ์และไม่มีสิทธิ์ (FORBIDDEN พร้อม log) และ audit ใน transaction เดียวกัน
+- [ ] **S9 หน้าจอ App Router 6 แบบ** (R10) ทดสอบแยก: ใน scratch `pnpm typecheck`, `pnpm build` ผ่าน, test ของ server action ว่าเรียก `requireActor()` และ use-case, component test ของ FormDialog (scope บังคับ, role เกินสิทธิ์ disabled) และ ConfirmDialog (คนสุดท้ายกดยืนยันไม่ได้), screenshot ทุกหน้าเทียบ mockup ผ่าน `int:screenshot-verdict`, `a11y-reviewer` ตรวจ
+- [ ] **S10 SKILL และ release note ของหน้าจอ** (R4, R10) ทดสอบแยก: SKILL.md มีขั้นคัดหน้าจอและติดตั้ง component, CHANGELOG 0.19.0 มีหน้าจอ, `validate --strict` ผ่าน
