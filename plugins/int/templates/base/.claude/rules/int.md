@@ -11,12 +11,13 @@ Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน �
 | Requirement | `/int:intent`, `/int:clarify` | `superpowers:brainstorming` → `.claude/prds/<name>.prd.md` ตาม `.claude/prds/TEMPLATE.md` (L หรือกำกวม) หรือ `## Intent` ใน plan |
 | Design | `/int:plan` | ADR ใน `docs/adr/`, agent Plan, `a11y-reviewer` เมื่อมีหน้าจอใหม่ |
 | Plan | `/int:plan`, `/int:analyze` | `superpowers:writing-plans` → `.claude/plans/` ตาม `.claude/plans/TEMPLATE.md` |
-| Build | `/int:build`, `/int:converge` | `superpowers:test-driven-development`, `superpowers:systematic-debugging` |
+| Build | `/int:build`, `/int:converge` | `superpowers:test-driven-development`, `superpowers:systematic-debugging`, `modern-web-guidance` (งาน HTML/CSS/JS ฝั่ง client) |
 | Review, Verify | `/int:verify` | `/code-review`, `/security-review`, `db-reviewer`, `a11y-reviewer`, `superpowers:verification-before-completion` + verifier ตาม `.claude/rules/agents.md` |
 | Deploy | `/int:pr` | `git push -u` branch งาน + `gh pr create` คนเป็นผู้ merge |
 
 - ตามขนาด: S ไม่ใช้ `brainstorming` และ `writing-plans`, M และ L ใช้ `writing-plans` เขียนไฟล์ plan, `brainstorming` เมื่อ requirement กำกวมหรือต้องมี PRD
 - skill ของ superpowers บันทึกไฟล์ที่ที่เก็บข้างบน ห้ามใช้ `docs/superpowers/`
+- `modern-web-guidance@googlechrome` (Google Chrome) เปิดทุก repo และล็อก commit ของ marketplace ไว้ใน `.claude/settings.json` ทำตาม SKILL.md ของ skill (รัน `modern-web-guidance@latest` ผ่าน `npx -y` หรือ `pnpx` ที่ allow ไว้) ไม่มีเน็ตหรือ Node ต่ำกว่า 22 ให้ทำงานต่อโดยไม่ใช้ guide และบอกในสรุป repo ที่ไม่มีหน้าเว็บตั้ง `"modern-web-guidance@googlechrome": false` ได้ `/int:init` ไม่เปลี่ยนกลับ ได้ skill `chrome-extensions` มาด้วยเพราะอยู่ใน plugin เดียวกัน
 - ไม่ใช้ `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents`, `requesting-code-review`, `finishing-a-development-branch`, `executing-plans` (เปิด superpowers ทั้ง plugin เพราะ skill ที่ใช้อยู่ใน plugin เดียวกันและแยกเปิดทีละ skill ไม่ได้ ตัวที่ไม่ใช้แค่ไม่เรียก)
 
 ## Slash command ตามขั้น
