@@ -126,7 +126,7 @@
 - [x] **S3 nextjs.md และ OPEN-QUESTIONS** (S) (R3) ทดสอบแยก: `diff source/21-rules-nextjs/nextjs.md plugins/int/templates/stacks/nextjs/.claude/rules/stack/nextjs.md` ว่าง, `grep -n 'src/domains/.*authz' source/21-rules-nextjs/nextjs.md` ไม่เจอ, `grep -n '22-rules-supabase/rbac.md' OPEN-QUESTIONS.md` ไม่เจอ Done: ตามที่คาด
 - [x] **S4 ปิด plan modern-web-guidance** (S) (R4) ทดสอบแยก: `sed -n 3p .claude/plans/2026-12-09-int-dev-modern-web-guidance.plan.md | grep -c '^สถานะ: done'` = 1 Done: 1
 - [x] **S8 ตรวจหัวข้อผลกระทบ** (S) (R8) ทดสอบแยก: `grep -c 'INT-Flow\|INT-Gateway' .claude/plans/2026-12-09-int-dev-unified-rbac.plan.md` ≥ 4 และ `grep -n '^| role \|^| can()/authorize() อ่านจาก\|^| scope ' .claude/plans/2026-12-09-int-dev-unified-rbac.plan.md` เจอ 3 แถว และ `awk '/^## ผลกระทบต่อ repo/,/^## Constitution/' .claude/plans/2026-12-09-int-dev-unified-rbac.plan.md | grep -cE '\.(ts|tsx|sql):[0-9]|[0-9a-f]{7,}'` = 0 Done: ตามที่คาด
-- [ ] **G2-M1** Gate 2: `/int:verify` (รวม `/security-review`) แล้ว PO อ่าน findings และผลรันจริง
+- [x] **G2-M1** Gate 2: `/int:verify` (รวม `/security-review`) แล้ว PO อ่าน findings และผลรันจริง (ผ่าน หม่อน 2026-12-09 ที่ f763dd1 รวมสองจุดที่ต่างจาก plan: scope NOT NULL, ปิด user ฝั่ง Supabase ด้วย status + ban)
 
 ## Milestone M2: skill owasp-top-10 และ release
 
