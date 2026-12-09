@@ -91,11 +91,12 @@
 - `user` (ของ Better Auth, `@@map("user")`) เพิ่ม `status` enum `user_status` (`active`, `disabled`) ค่าเริ่ม `active` ผ่าน `user.additionalFields` (`input: false`) ไม่ใช้ `user.role`
 - `role` (lookup ตาม `data-design.md` เพราะผู้ดูแลเพิ่มได้): `code` text PK (ไม่เปลี่ยน), `name_th`, `sort_order`, `is_active`, `created_at`, `updated_at`, `created_by_id`, `updated_by_id` · code `super_admin` สงวนในโค้ด (`SUPER_ADMIN_ROLE`)
 - `role_permission` (grant): `id`, `role_code` FK → `role`, `permission` text, `created_at`, `updated_at`, `created_by_id`, `updated_by_id`, unique (`role_code`, `permission`) · ห้ามแถวของ `super_admin` และ permission ใน `SUPER_ADMIN_ONLY` กันใน `grant-guard.ts` (ไม่ใช้ CHECK เพราะ `authz.md` ห้ามรายชื่อ role ใน check constraint และห้ามเทียบชื่อ role ใน SQL) ยืนยันด้วย test matrix
-- `user_role` (assignment): `id`, `user_id` FK, `role_code` FK, `scope` text NOT NULL ไม่มี default (ค่า `all` = ทั้งองค์กร), `created_at`, `updated_at`, `created_by_id`, `updated_by_id`, unique (`user_id`, `role_code`, `scope`) · ระบบหน่วยเดียวลบคอลัมน์ scope ตาม `authz.md` (ดู Gate 1 Q2)
-- `audit_log` (เพิ่มแถวอย่างเดียวแบบตาราง `_event` ของ `data-design.md` จึงไม่มี `updated_at`): `id`, `action`, `target_type`, `target_ref` (text ไม่เป็น FK เพราะชี้ได้หลายตารางและต้องอยู่แม้แถวเป้าหมายถูกลบ), `before` Json, `after` Json, `created_at`, `created_by_id` FK user (Json ได้ตามข้อ payload ก่อน/หลังใน audit ของ `data-design.md`)
+- `unit` (lookup หน่วยงาน เพิ่มใน M3 Q3 A): `code` text PK (`^[a-z0-9][a-z0-9_-]*$`), `name_th`, `sort_order`, `is_active`, `created_at`, `updated_at`, `created_by_id`, `updated_by_id` · seed สร้างแถว `all` ("ทั้งองค์กร")
+- `user_role` (assignment): `id`, `user_id` FK, `role_code` FK, `unit_code` FK → `unit` NOT NULL ไม่มี default (ค่า `all` = ทั้งองค์กร, ใน M2 เป็น `scope` text), `created_at`, `updated_at`, `created_by_id`, `updated_by_id`, unique (`user_id`, `role_code`, `unit_code`) · ระบบหน่วยเดียวลบคอลัมน์ scope ตาม `authz.md` (ดู Gate 1 Q2)
+- `audit_log` (เพิ่มแถวอย่างเดียวแบบตาราง `_event` ของ `data-design.md` จึงไม่มี `updated_at`): `id`, `action`, `target_type`, `target_ref` (text ไม่เป็น FK เพราะชี้ได้หลายตารางและต้องอยู่แม้แถวเป้าหมายถูกลบ), `before` Json, `after` Json, `reason` text NOT NULL (1–500 ตัวอักษร, M3), `subject_user_id` text (user ที่ได้รับผล ใช้กรองประวัติแทนการค้นใน Json ตาม `data-design.md` ไม่เป็น FK เหตุผลเดียวกับ `target_ref`, M3), `created_at`, `created_by_id` FK user (Json ได้ตามข้อ payload ก่อน/หลังใน audit ของ `data-design.md`) · index (`target_type`, `target_ref`, `created_at`), (`subject_user_id`, `created_at`), (`created_by_id`, `created_at`), (`created_at`) · CHECK `target_type` ใน (`user`, `user_role`, `role`)
 - ทุก model มี `///` comment และ COMMENT ON ใน SQL ตัวอย่าง
 - ลบ user จริงได้เฉพาะ user ที่ไม่เคยเขียน audit (`user_role` CASCADE, `audit_log` RESTRICT) ที่เหลือปิดด้วย `status = disabled`
-- ข้อที่เบี่ยงจาก `data-design.md` (บันทึกใน Complexity Tracking ให้ db-reviewer ตรวจ): `audit_log` ไม่มี `updated_*`, `target_ref` ไม่มี FK, FK ชื่อ `role_code`
+- ข้อที่เบี่ยงจาก `data-design.md` (บันทึกใน Complexity Tracking ให้ db-reviewer ตรวจ): `audit_log` ไม่มี `updated_*`, `target_ref` และ `subject_user_id` ไม่มี FK, FK ชื่อ `role_code` และ `unit_code` (lookup ที่ PK เป็น code ตาม `data-design.md` ข้อ lookup ไม่ใช่ `<table>_id`)
 - cardinality, `ON DELETE`, 3NF และ ER อยู่ใน PRD หัวข้อ "Data model ของ template RBAC"
 
 ## ระดับข้อมูล
@@ -104,7 +105,9 @@
 
 | ตาราง.คอลัมน์ | ระดับ | วิธีป้องกัน |
 | --- | --- | --- |
-| `user.status`, `role.*`, `role_permission.*`, `user_role.*` | ทั่วไป | ไม่มีเพิ่ม |
+| `user.status`, `role.*`, `role_permission.*`, `unit.*`, `user_role.*`, `audit_log.subject_user_id` | ทั่วไป | ไม่มีเพิ่ม |
+| `audit_log.reason` | ส่วนบุคคล | ข้อความอิสระที่อาจมีชื่อคน ห้ามลง log และ URL แสดงเฉพาะผู้มี `audit:read` |
+| `user.email`, `user.name` บนหน้าจอผู้ใช้ | ส่วนบุคคล | use-case ปิดบังอีเมลก่อนส่งให้ client ค้นด้วยอีเมลผ่าน POST ไม่ขึ้น URL, response `no-store` |
 | `audit_log.before`, `audit_log.after` | ทั่วไป | template เก็บแค่ id, code และ permission ไม่เก็บอีเมลหรือชื่อ |
 | `session.token`, `account.access_token`, `refresh_token`, `id_token` (ตารางของ Better Auth) | ความลับ | ทำตามวิธีของ library ตาม `data-protection.md` ข้อตารางที่ auth library จัดการเอง ไม่เพิ่มคอลัมน์ secret ของเราในตารางนี้ (ผล db-review M2) |
 
