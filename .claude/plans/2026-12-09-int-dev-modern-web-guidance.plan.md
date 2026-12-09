@@ -34,8 +34,14 @@ Q1 หม่อนตอบผ่าน coordinator ส่วน Q2–Q4 หม�
 | --- | --- |
 | Gate: ไม่เขียนโค้ดก่อน Gate 1 | ✅ หยุดที่ Gate 1 |
 | Gate: Requirements เปลี่ยนหลัง Gate 1 ต้องขอใหม่ | ✅ Q4 ได้ C ต่างจากที่แนะนำ แก้ R1, R3, R5 แล้ว analyze ใหม่ก่อนขอ Gate 1 อีกครั้ง |
-| Gate: PO ผ่าน Gate 2, คนเป็นผู้ merge, ไม่ deploy production | ✅ PR ให้หม่อน merge, repo นี้ไม่มี deploy |
+| Gate: PO ผ่าน Gate 2 | ✅ หยุดที่ G2-M1 |
+| Gate: คนเป็นผู้ merge | ✅ PR ให้หม่อน merge |
+| Gate: ไม่ deploy production | ✅ repo นี้ไม่มี deploy |
 | ขนาดงาน: ไม่แน่ใจเลือกใหญ่กว่า | ✅ M (dependency + process) ไม่ใช่ S เพราะต้องตัดสินหลายเรื่อง |
+| Plan: ที่เก็บ `.claude/plans/<date>-<slug>.plan.md` ครบทุกหัวข้อของ TEMPLATE | ✅ |
+| Plan: บรรทัดหัว `สถานะ:` ตรงตัว | ✅ |
+| Plan: Constitution check และ Complexity Tracking | ✅ ข้อ ❌ มีแถวใน Complexity Tracking |
+| Plan: ไม่เกิน 40 KB | ✅ ราว 20 KB |
 | Plan: Clarify ถามก่อนเขียน plan | ✅ Q1–Q4 หม่อนตอบแล้ว |
 | Plan: มีผลกระทบต่อ data model | ✅ "ไม่มี" |
 | Plan: ไม่มีป้าย NEEDS CLARIFICATION ค้าง | ✅ |
@@ -45,7 +51,7 @@ Q1 หม่อนตอบผ่าน coordinator ส่วน Q2–Q4 หม�
 | Plan: ขอ Gate 1 ได้เมื่อ analyze สะอาด | ✅ ขอหลัง `Analyze: สะอาด` |
 | คนเขียนทีละคน | ✅ worker เดียว branch เดียว |
 | ข้อตรวจตอน review | ✅ review ครั้งเดียวตอนจบ (M) |
-| ข้อตรวจ: coverage | ไม่ได้วัด: repo เป็น Markdown/JSON + shell script ไม่มีเครื่องมือวัด coverage ทดสอบด้วย integration test ของ script ทุกกรณีใน R2, R4 แทน |
+| ข้อตรวจ: coverage | ✅ ไม่ได้วัด: repo เป็น Markdown/JSON + shell script ไม่มีเครื่องมือวัด coverage ทดสอบด้วย integration test ของ script ทุกกรณีใน R2, R4 แทน |
 | Corporate Identity | ✅ ไม่เกี่ยว (ไม่มี UI) |
 | ห้าม: push main, force push, `--no-verify`, แตะ secret, deploy | ✅ |
 | ห้าม: ลดหรือปิด lint/check | ✅ เพิ่ม case ใน test ไม่ลบ |
@@ -72,19 +78,19 @@ Q1 หม่อนตอบผ่าน coordinator ส่วน Q2–Q4 หม�
 
 | # | ที่ | เปลี่ยน |
 | --- | --- | --- |
-| R1 | `plugins/int/templates/base/.claude/settings.json` | เพิ่ม `extraKnownMarketplaces.googlechrome` = `{"source":{"source":"github","repo":"GoogleChrome/modern-web-guidance","ref":"v1.0.4"}}` (ถ้า S1 พบว่า Claude Code รับ `sha` ให้ล็อก `583b65a74d801452949eee62242c1e432b804b1e` ซึ่งเป็น commit ของ tag v1.0.4 ด้วย), `enabledPlugins["modern-web-guidance@googlechrome"]: true` และ `permissions.allow` `Bash(npx -y modern-web-guidance@latest *)`, `Bash(pnpx modern-web-guidance@latest *)` (ตามที่ SKILL.md ของต้นทางแนะนำให้ allowlist เฉพาะคำสั่งนี้ ไม่ใช่ `npx *`) |
+| R1 | `plugins/int/templates/base/.claude/settings.json` | เพิ่ม `extraKnownMarketplaces.googlechrome` = `{"source":{"source":"github","repo":"GoogleChrome/modern-web-guidance", <ล็อก>}}` โดย `<ล็อก>` เลือกอย่างเดียวตาม Q4: `"sha":"583b65a74d801452949eee62242c1e432b804b1e"` (commit ของ tag v1.0.4) ถ้า S1 พบว่า Claude Code รับ `sha` ไม่รับให้ใช้ `"ref":"v1.0.4"`, `enabledPlugins["modern-web-guidance@googlechrome"]: true` และ `permissions.allow` `Bash(npx -y modern-web-guidance@latest *)`, `Bash(pnpx modern-web-guidance@latest *)` (ตามที่ SKILL.md ของต้นทางแนะนำให้ allowlist เฉพาะคำสั่งนี้ ไม่ใช่ `npx *`) |
 | R2 | `plugins/int/skills/init/merge-settings.sh`, `merge-settings.test.sh`, `init/SKILL.md` | รวม settings แล้ว `extraKnownMarketplaces.googlechrome` เป็นค่าของ template เสมอ (ref ใหม่ถึงโปรเจกต์ตอนรัน init ซ้ำ) ถ้าค่าเดิมต่างให้พิมพ์ `WARN modern-web ...` ส่วน `enabledPlugins["modern-web-guidance@googlechrome"]` ใช้ค่าของโปรเจกต์ถ้ามี (`false` คงไว้) ไม่มีจึงเป็น `true` SKILL.md บอกกติกานี้และ kind `modern-web` ในรายการ WARN |
 | R3 | `plugins/int/templates/base/.claude/rules/int.md`, `source/10-claude-project-standard.md` | แถว Build ของ "เครื่องมือตามเฟส" เพิ่ม `modern-web-guidance` (HTML/CSS/JS ฝั่ง client) และ bullet: ทำตาม SKILL.md ของ skill (รัน `modern-web-guidance@latest` ผ่าน npx/pnpx), ไม่มีเน็ตหรือ Node < 22 ให้ทำต่อโดยไม่ใช้ guide และบอกในสรุป, repo ที่ไม่มีหน้าเว็บตั้ง `false` ได้ source/10 เพิ่มแถวในตาราง plugin (บรรทัด ~336) และแถว Build ให้ตรงกัน |
-| R4 | `plugins/int/skills/doctor/doctor.sh`, `doctor.test.sh`, `doctor/SKILL.md` | doctor พิมพ์ค่า `enabledPlugins["modern-web-guidance@googlechrome"]` และ `extraKnownMarketplaces.googlechrome.source.ref` SKILL.md: ไม่มี key → ⚠️ รัน `/int:init`, `false` → ✅ ปิดเอง, ref ไม่ตรงกับ `${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/settings.json` (doctor.sh อ่านไฟล์นั้นด้วย `jq` แล้วพิมพ์ทั้งสองค่า) → ⚠️ รัน `/int:init` |
-| R5 | `README.md`, `plugins/int/.claude-plugin/plugin.json`, `CHANGELOG.md` | README บอกว่าได้ modern-web-guidance, วิธีปิด และขั้นอัปเดตเวอร์ชันในหัวข้อ "ออกเวอร์ชันใหม่" (เปลี่ยน ref และ sha ใน template ใน release เดียว ส่วนแพ็กเกจ npm ตามล่าสุดเองเพราะใช้ `@latest`) bump 0.15.0 พร้อม entry |
+| R4 | `plugins/int/skills/doctor/doctor.sh`, `doctor.test.sh`, `doctor/SKILL.md` | doctor พิมพ์ค่า `enabledPlugins["modern-web-guidance@googlechrome"]` และ `extraKnownMarketplaces.googlechrome` ทั้ง object (ครอบทั้ง `sha` และ `ref`) SKILL.md: ไม่มี key → ⚠️ รัน `/int:init`, `false` → ✅ ปิดเอง, object ไม่ตรงกับ `${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/settings.json` (doctor.sh อ่านไฟล์นั้นด้วย `jq` แล้วพิมพ์ทั้งสองค่า) → ⚠️ รัน `/int:init` |
+| R5 | `README.md`, `plugins/int/.claude-plugin/plugin.json`, `CHANGELOG.md` | README บอกว่าได้ modern-web-guidance, วิธีปิด (`false`), ความเสี่ยงของ `@latest` (และข้อจำกัดของ tag ถ้าล็อก sha ไม่ได้) และขั้นอัปเดตเวอร์ชันในหัวข้อ "ออกเวอร์ชันใหม่" (เปลี่ยน `sha` หรือ `ref` ใน template ตามที่ R1 เลือก ใน release เดียว ส่วนแพ็กเกจ npm ตามล่าสุดเองเพราะใช้ `@latest`) bump 0.15.0 พร้อม entry |
 
 ## Milestone M1: modern-web-guidance ใน base
 
-- [ ] **S1 settings ของ template** (S) (R1) ทดสอบแยก: (1) `jq -e '.extraKnownMarketplaces.googlechrome.source.ref == "v1.0.4" and .enabledPlugins["modern-web-guidance@googlechrome"] == true' plugins/int/templates/base/.claude/settings.json` (2) ตรวจด้วยมือ ต้องต่อเน็ต: สร้าง git repo ชั่วคราวใน scratchpad คัด settings.json นี้ไปเป็น `.claude/settings.json` แล้วรัน `claude plugin install modern-web-guidance@googlechrome --scope local` ในนั้น และ `claude plugin list --json` เห็น `modern-web-guidance@googlechrome` version 1.0.4 แล้ว uninstall และ `claude plugin marketplace remove googlechrome` เพื่อคืนเครื่อง Done: jq ผ่านและ (2) ได้ 1.0.4 (ถ้า Claude Code ไม่รับ `ref` ให้หยุดถาม)
+- [ ] **S1 settings ของ template** (S) (R1) ทดสอบแยก: (1) `jq -e '(.extraKnownMarketplaces.googlechrome.source | .sha == "583b65a74d801452949eee62242c1e432b804b1e" or .ref == "v1.0.4") and .enabledPlugins["modern-web-guidance@googlechrome"] == true and (.permissions.allow | index("Bash(npx -y modern-web-guidance@latest *)") and index("Bash(pnpx modern-web-guidance@latest *)"))' plugins/int/templates/base/.claude/settings.json` (2) ตรวจด้วยมือ ต้องต่อเน็ต: สร้าง git repo ชั่วคราวใน scratchpad คัด settings.json นี้ไปเป็น `.claude/settings.json` แล้วรัน `claude plugin install modern-web-guidance@googlechrome --scope local` ในนั้น และ `claude plugin list --json` เห็น `modern-web-guidance@googlechrome` version 1.0.4 แล้ว uninstall และ `claude plugin marketplace remove googlechrome` เพื่อคืนเครื่อง Done: jq ผ่านและ (2) ได้ 1.0.4 (ไม่รับ `sha` ให้เปลี่ยนเป็น `ref` แล้วตรวจซ้ำ ไม่รับทั้งคู่ ติดหน้าถามความเชื่อถือ หรือ install ไม่ได้ด้วยเหตุอื่น ให้เขียน `BLOCKED:` แล้วหยุดถาม)
 - [ ] **S2 init รวม settings** (S) (R2) ทดสอบแยก: `bash plugins/int/skills/init/merge-settings.test.sh` มี case ใหม่: ไม่มี key → ได้ marketplace + `true`; มี `false` → คง `false`; ref เก่า → ได้ ref ใหม่และมี `WARN modern-web` Done: ไม่มี FAIL
 - [ ] **S3 กฎใน int.md และ source/10** (S) (R3) ทดสอบแยก: `grep -n 'modern-web-guidance' plugins/int/templates/base/.claude/rules/int.md` เจอแถว Build และ bullet, `grep -c 'modern-web-guidance' source/10-claude-project-standard.md` ≥ 3 (แถว Build, bullet, ตาราง plugin) และ `grep -n '1\.0\.4' plugins/int/templates/base/.claude/rules/int.md` ไม่เจอ (ไม่มีกฎล็อกเลข npx) Done: ตามที่คาด
-- [ ] **S4 doctor** (S) (R4) ทดสอบแยก: `bash plugins/int/skills/doctor/doctor.test.sh` มี case: ไม่มี key → `modern-web=null`, `false` → `modern-web=false`, ref เก่า → พิมพ์ ref ของโปรเจกต์และของ template ที่ต่างกัน Done: ไม่มี FAIL
-- [ ] **S5 README, bump 0.15.0** (S) (R5) ทดสอบแยก: `claude plugin validate --strict plugins/int` และ `.` ผ่าน, diff ทุกคู่ใน CLAUDE.md ว่าง, README หัวข้อ "ออกเวอร์ชันใหม่" มีขั้นเปลี่ยน ref ของ `googlechrome`, CHANGELOG มี 0.15.0 Done: ผ่านทั้งหมด
+- [ ] **S4 doctor** (S) (R4) ทดสอบแยก: `bash plugins/int/skills/doctor/doctor.test.sh` มี case: ไม่มี key → `modern-web=null`, `false` → `modern-web=false`, ล็อกเก่า (`sha` หรือ `ref` ต่าง) → พิมพ์ค่าของโปรเจกต์และของ template ที่ต่างกัน Done: ไม่มี FAIL
+- [ ] **S5 README, bump 0.15.0** (S) (R5) ทดสอบแยก: `claude plugin validate --strict plugins/int` และ `.` ผ่าน, diff ทุกคู่ใน CLAUDE.md ว่าง, README หัวข้อ "ออกเวอร์ชันใหม่" มีขั้นเปลี่ยนล็อกของ `googlechrome`, `grep -n 'modern-web-guidance@googlechrome": false' README.md` เจอ (วิธีปิด), `grep -n '@latest' README.md` เจอในบรรทัดความเสี่ยง supply chain, `jq -r .version plugins/int/.claude-plugin/plugin.json` = 0.15.0, CHANGELOG มี 0.15.0 Done: ผ่านทั้งหมด
 - [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
 
 ## Risks
@@ -107,7 +113,10 @@ Q1 หม่อนตอบผ่าน coordinator ส่วน Q2–Q4 หม�
 
 ไม่มีคำถาม design ใหม่ ขออนุมัติ plan ที่แก้ตามคำตอบ Q2–Q4
 
+Analyze: สะอาด 2026-12-09 (รอบ 2 หลังแก้ Q4=C: MEDIUM/LOW 8 ข้อแก้แล้ว: A1 แยกแถว constitution, A2 jq ของ S1 ครอบ allow และ sha, A3 grep README ของ S5, A4 ล็อกอย่างเดียว sha หรือ ref, A5 doctor เทียบทั้ง object, A6 ✅ แถว coverage, A7 บันทึก Gate 1 รอบ 1, A8 BLOCKED ใน S1)
+
 
 ### คำตอบ Gate 1
 
-(รอ PO)
+- รอบ 1: ตีกลับ ให้ตอบ Q2–Q4 แล้วแก้ plan (Q4=C) และ analyze ใหม่ (หม่อน 2026-12-09 ผ่าน coordinator)
+- รอบ 2: (รอ PO)
