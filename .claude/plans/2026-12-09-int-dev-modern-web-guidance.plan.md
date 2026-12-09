@@ -1,6 +1,6 @@
 # int-dev: ให้โปรเจกต์ที่ใช้มาตรฐาน INT ได้ skill modern-web-guidance ของ Google Chrome
 
-สถานะ: draft · ขนาด: M · อนุมัติโดย: <PO> <วันที่> · ผู้ขอยืนยัน: หม่อน · Task: task_93a32d8ef847
+สถานะ: approved · ขนาด: M · อนุมัติโดย: หม่อน 2026-12-09 · ผู้ขอยืนยัน: หม่อน · Task: task_93a32d8ef847
 
 เพิ่ม dependency ภายนอกให้ทุกโปรเจกต์ และต้องตัดสินเรื่อง process (ติดตั้งแบบไหน, อัปเดตยังไง, ยอมให้ agent รัน `npx @latest` ไหม) ตรงกับแถว M "อัปเกรดมาตรฐานที่ต้องตัดสิน dependency หรือ process" ไม่ข้ามโดเมนและไม่มี migration effort ของ session: high (บังคับตาม `agents.md` เพราะเป็น integration ภายนอกและมีประเด็น security ของ supply chain)
 
@@ -119,4 +119,4 @@ Analyze: สะอาด 2026-12-09 (รอบ 2 หลังแก้ Q4=C: MED
 ### คำตอบ Gate 1
 
 - รอบ 1: ตีกลับ ให้ตอบ Q2–Q4 แล้วแก้ plan (Q4=C) และ analyze ใหม่ (หม่อน 2026-12-09 ผ่าน coordinator)
-- รอบ 2: (รอ PO)
+- รอบ 2: อนุมัติ ตามที่แก้ใน eca5168 (หม่อน 2026-12-09 ผ่าน coordinator)
