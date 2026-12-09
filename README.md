@@ -148,6 +148,10 @@ init ตรวจ `package.json` ที่ root, `apps/*` และ `packages/*`
 - ความเสี่ยง: skill สั่งให้ agent รัน `npx -y modern-web-guidance@latest` (หรือ `pnpx`) ซึ่งไม่ล็อกเวอร์ชัน แพ็กเกจ npm รุ่นใหม่ถึงทุกเครื่องทันทีที่ Google publish โดยไม่ผ่าน int-dev (supply chain) มาตรฐานยอมรับข้อนี้และ allow เฉพาะชื่อแพ็กเกจนี้ ไม่ allow `npx *` ต้องต่อเน็ตและใช้ Node 22 ขึ้นไป ไม่มีก็ทำงานต่อได้โดยไม่ใช้ guide
 - repo ที่ไม่มีหน้าเว็บปิดได้ด้วย `"modern-web-guidance@googlechrome": false` ใน `enabledPlugins` `/int:init` ไม่เปลี่ยนกลับ
 
+### owasp-top-10
+
+plugin `int` มี skill `int:owasp-top-10` (OWASP Top 10:2025 แบบ reference ให้ agent อ่าน `user-invocable: false`) คัดตรงตัวจาก [microsoft/hve-core](https://github.com/microsoft/hve-core) ที่ commit ใน `plugins/int/skills/owasp-top-10/ATTRIBUTION.md` เนื้อหาเป็นของ OWASP Foundation สัญญาอนุญาต CC BY-SA 4.0 ทุก repo ที่เปิด plugin `int` ได้ทันทีโดยไม่ต้องรัน `/int:init` `/security-review` ใน `/int:verify` ใช้ skill นี้เป็นเกณฑ์ และเรียกเมื่อ diff แตะ auth หรือ permission
+
 ## /int:doctor
 
 ```text
@@ -201,7 +205,8 @@ init ตรวจ `package.json` ที่ root, `apps/*` และ `packages/*`
    diff -r source/26-rules-event-landing plugins/int/templates/stacks/event-landing/.claude/rules/stack
    ```
 
-4. ถ้าจะอัปเดต modern-web-guidance: หา commit ของ tag ใหม่ด้วย `gh api repos/GoogleChrome/modern-web-guidance/git/ref/tags/<tag> --jq .object.sha` (ถ้า `.object.type` เป็น `tag` ให้ตามต่อไปที่ commit) แล้วแก้ `ref` ของ `googlechrome` ใน `plugins/int/templates/base/.claude/settings.json` และใน JSON ของ `source/10-claude-project-standard.md` และเลขเวอร์ชันในตาราง plugin ของ source/10 ใน release เดียวกัน
+4. ถ้าจะอัปเดต owasp-top-10: หา commit ใหม่ด้วย `gh api "repos/microsoft/hve-core/commits?path=.github/skills/security/owasp-top-10&per_page=1" --jq '.[0].sha'` คัด `SKILL.md` และ `references/*` ของ commit นั้นทับใน `plugins/int/skills/owasp-top-10/` (ห้ามแก้เนื้อหา) แล้วแก้ commit ใน `ATTRIBUTION.md` ใน release เดียวกัน ตรวจว่าสัญญาอนุญาตยังเป็น CC BY-SA 4.0
+5. ถ้าจะอัปเดต modern-web-guidance: หา commit ของ tag ใหม่ด้วย `gh api repos/GoogleChrome/modern-web-guidance/git/ref/tags/<tag> --jq .object.sha` (ถ้า `.object.type` เป็น `tag` ให้ตามต่อไปที่ commit) แล้วแก้ `ref` ของ `googlechrome` ใน `plugins/int/templates/base/.claude/settings.json` และใน JSON ของ `source/10-claude-project-standard.md` และเลขเวอร์ชันในตาราง plugin ของ source/10 ใน release เดียวกัน
 5. รวมเข้า `main` แล้วติด tag ด้วย `claude plugin tag plugins/int`
 
 ### ผู้ใช้อัปเดตอย่างไร

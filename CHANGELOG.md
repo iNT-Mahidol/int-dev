@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.0
+
+- กฎ RBAC เหลือมาตรฐานเดียว: `stack/authz.md` (nextjs) ใช้กับทุกโปรเจกต์ Next.js ทั้งแบบ `src/domains/` และ feature folder ส่วน `stack/supabase/rbac.md` เหลือเฉพาะฝั่ง SQL และ RLS ที่อ้าง `authz.md` (ปิด OPEN-QUESTIONS เรื่อง role→permission ในโค้ดขัดกับ grant ใน DB)
+- หลักของ `authz.md`: permission ประกาศในโค้ด (`PERMISSIONS`), role และ grant เป็นแถวใน DB (super admin สร้าง role ได้โดยไม่ deploy), ตรวจ `can()` ฝั่ง server ใน use-case/DAL, server action และ route handler เป็น public API, proxy และ UI ไม่นับเป็นการป้องกัน, deny by default, ตรวจ permission ไม่ใช่ชื่อ role, อ่าน grant และ status จาก DB ทุก request, scope แบบ `NOT NULL` เมื่อมีหลายหน่วยงาน, กันยกสิทธิ์ (ให้ได้เฉพาะสิทธิ์และ scope ที่ผู้ให้มี, แก้ของตัวเองไม่ได้), policy ระดับ record หลัง `can()`, ปิด user = status + revoke session, audit การเปลี่ยนสิทธิ์และ log FORBIDDEN/NOT_FOUND, maker ≠ checker เมื่อมี flow อนุมัติ, test matrix และเอกสาร permission matrix
+- `supabase/rbac.md`: `authorize()` อ่านตาราง ไม่ใช่ JWT claim, กันยกสิทธิ์ใน RLS/trigger ด้วย, trigger ล็อก `status`, `REVOKE EXECUTE … FROM PUBLIC, anon, authenticated`, checklist กับดัก RLS, ปิด user ด้วย status + ban (`admin.signOut` รับ JWT ไม่ใช่ user id)
+- skill ใหม่ `int:owasp-top-10` (OWASP Top 10:2025 จาก microsoft/hve-core, CC BY-SA 4.0) `/security-review` ใช้เป็นเกณฑ์และเรียกเมื่อแก้ authz
+- repo ที่ init ไว้แล้ว: รัน `/int:init` เพื่อรับกฎใหม่ แล้วตรวจจุดที่มักไม่ตรงกฎใหม่: role อยู่ในโค้ดหรือ enum (ต้องเป็นแถว DB), มีการตรวจด้วยชื่อ role, ไม่มี cache ต่อ request หรือ cache ข้าม request, ระบบหลายหน่วยงานที่ grant ไม่มี scope, ไม่มีการ revoke session ตอนปิด user, ไม่ log FORBIDDEN, ไม่มีกฎ "ให้ได้เฉพาะที่มี", และกฎ RBAC ของ repo เองใน `.claude/rules/` ที่ซ้ำกับกฎใหม่
+
 ## 0.15.0
 
 - เปิด plugin `modern-web-guidance@googlechrome` ของ Google Chrome (v1.0.4) ให้ทุก repo ผ่าน `.claude/settings.json` ของ base: marketplace `googlechrome` ล็อกที่ commit `583b65a` (`ref` เป็น commit id), allow `npx -y modern-web-guidance@latest *` และ `pnpx modern-web-guidance@latest *` ได้ skill `chrome-extensions` มาด้วย
