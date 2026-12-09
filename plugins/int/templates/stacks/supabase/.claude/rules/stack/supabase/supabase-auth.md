@@ -34,10 +34,8 @@ paths:
 ## Identity and permissions
 
 - On the server, never use `auth.getSession()` to decide access, because it trusts the cookie unverified. Use `supabase.auth.getUser()`, which checks the token with the Auth server on every call. Supabase now recommends `getClaims()`, but only after asymmetric JWT signing keys are turned on. Without them it still calls the Auth server. Switching is a separate change: keep `getUser()` until then.
-- Read the account once per request (React `cache()`), including `status` from the database, so revoking access takes effect at once. Never cache identity or roles across requests (`"use cache"`, module-level variables).
 - `src/proxy.ts` refreshes the token and redirects to `/login` and nothing else. It is not a security boundary. Every protected page calls a guard from `src/lib/auth/guard.ts` first. Every `'use server'` export calls a gate from `src/lib/auth/gates.ts` first. Changing the list of public routes needs the user's approval.
-- Decide access from the role's permissions: the account's role key + `status` and the rows of the grant table, read once per request (see `rbac.md`). Never use `user_metadata` for authorization, because the user can edit it.
-- Deleting or suspending a user does not revoke tokens that were already issued. Code must check `status` from the account table, not just "has a session".
+- Decide access by the RBAC standard in `../authz.md` (permissions, grants and `status` read from the database once per request, scope, disabling a user) and its Supabase side in `rbac.md`.
 
 ## SQL, RLS and functions (migrations)
 
@@ -46,9 +44,7 @@ paths:
 - Do **not** use the Supabase CLI migration workflow (`supabase migration new`, `db pull`, `db diff`, declarative `supabase/schemas/`), even if a skill suggests it. The one allowed CLI use is the read-only `supabase db dump --linked --data-only`, run outside the repo.
 - Never change schema in Studio, only through `supabase/migrations/`. Enabling any Postgres extension is a migration and needs the user's approval.
 - Every new table in `public` gets `ENABLE ROW LEVEL SECURITY` and explicit policies in the same migration.
-- Policies use `TO authenticated` (not `auth.role()`), and wrap calls as `(select auth.uid())` so they run once per query. Index the columns that policies filter on.
-- An UPDATE policy has both `USING` and `WITH CHECK`, and the table needs a SELECT policy too.
-- Views over `public` tables use `WITH (security_invoker = true)`, otherwise they bypass RLS.
+- Policies follow the RLS checklist in `rbac.md` (`TO authenticated`, `(select auth.uid())`, indexes, `USING` + `WITH CHECK`, `security_invoker` views).
 - `reporting` views (see `data-design.md`) read the app data schema only, never `public` tables, so they stay owner views and the reporting role needs `SELECT` on `reporting` only. Keep `anon` and `authenticated` without `USAGE` on `reporting`.
 - `SECURITY DEFINER` functions set `search_path = ''` (schema-qualify everything inside) and `REVOKE EXECUTE … FROM PUBLIC` unless anon/authenticated must call them. Never use one just to get around a permission error. The pattern for what such a function may do: read only the caller's own row.
 - A trigger on `auth.users` that raises an error blocks sign-up. Keep it small, and test domain and invitation rules when you change it.

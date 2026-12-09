@@ -15,5 +15,5 @@ Details of the Supabase side (clients, keys, cookies, RLS, migrations) are in `s
 - Reach the database only through `all` / `one` / `run` / `scalar` / `tx` from `@/lib/db` (postgres.js, Transaction pooler). SQL uses `?` placeholders; never interpolate a value into the string.
 - Client files (`'use client'` and everything they import) never import `@/lib/db`.
 - The app data schema is read and written with `@/lib/db` only. **Never** use supabase-js (`.from()` / `.rpc()`) on it. supabase-js is for Auth and the account and role tables in `public` only, with the user's session so RLS and triggers apply; those calls live in `queries.ts` / `mutations.ts` of the accounts feature (and `src/lib/supabase/`).
-- The app connects as the DB owner: RLS does not protect app data. The guard (pages) and gate (actions, routes) are the only barrier. Never write the account table through `@/lib/db`.
+- The app connects as the DB owner: RLS does not protect app data. The guard (pages), gate (actions, routes) and the use-case check with its scope filter (`../authz.md`) are the only barrier. Never write the account table through `@/lib/db`.
 - Dates are stored in UTC; "today" is Thai time, computed in one shared helper.
