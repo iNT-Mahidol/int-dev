@@ -32,16 +32,25 @@ Q1 หม่อนตอบผ่าน coordinator ข้อที่เหล�
 
 | กฎ (`int.md`) | ผล |
 | --- | --- |
-| Gate: ไม่เขียนโค้ดก่อน Gate 1, PO ผ่าน Gate 2 และ merge เอง | ✅ หยุดที่ Gate 1, PR ให้หม่อน merge |
+| Gate: ไม่เขียนโค้ดก่อน Gate 1 | ✅ หยุดที่ Gate 1 |
+| Gate: Requirements เปลี่ยนหลัง Gate 1 ต้องขอใหม่ | ✅ ถ้าหม่อนตอบ Q2–Q4 ต่างจากที่แนะนำ แก้ R# แล้ว analyze ใหม่ก่อนอนุมัติ |
+| Gate: PO ผ่าน Gate 2, คนเป็นผู้ merge, ไม่ deploy production | ✅ PR ให้หม่อน merge, repo นี้ไม่มี deploy |
 | ขนาดงาน: ไม่แน่ใจเลือกใหญ่กว่า | ✅ M (dependency + process) ไม่ใช่ S เพราะต้องตัดสินหลายเรื่อง |
+| Plan: Clarify ถามก่อนเขียน plan | ✅ Q1 หม่อนตอบ, Q2–Q4 ถามแล้ว coordinator ไม่ตอบ ใช้ที่แนะนำและขอยืนยันที่ Gate 1 |
+| Plan: มีผลกระทบต่อ data model | ✅ "ไม่มี" |
+| Plan: ไม่มีป้าย NEEDS CLARIFICATION ค้าง | ✅ |
 | Plan: ทุก R# มี story, story มีทดสอบแยก, ท้าย milestone มี G2 | ✅ |
+| Plan: รูปแบบบรรทัด story, ติ๊กหลัง commit, Converge ต่อท้ายเท่านั้น | ✅ |
 | Plan: marker ภาษาไทยคัดตรงตัว | ✅ |
 | Plan: ขอ Gate 1 ได้เมื่อ analyze สะอาด | ✅ ขอหลัง `Analyze: สะอาด` |
 | คนเขียนทีละคน | ✅ worker เดียว branch เดียว |
 | ข้อตรวจตอน review | ✅ review ครั้งเดียวตอนจบ (M) |
+| ข้อตรวจ: coverage | ไม่ได้วัด: repo เป็น Markdown/JSON + shell script ไม่มีเครื่องมือวัด coverage ทดสอบด้วย integration test ของ script ทุกกรณีใน R2, R4 แทน |
 | Corporate Identity | ✅ ไม่เกี่ยว (ไม่มี UI) |
 | ห้าม: push main, force push, `--no-verify`, แตะ secret, deploy | ✅ |
 | ห้าม: ลดหรือปิด lint/check | ✅ เพิ่ม case ใน test ไม่ลบ |
+| ห้าม: อ้าง commit หรือผลรันโดยไม่ได้ดูจริง | ✅ อ้าง tag/SHA จาก `gh api` ที่รันแล้ว |
+| ห้าม: ทำต่อเมื่อ BLOCKED | ✅ S1 หยุดถามถ้า Claude Code ไม่รับการล็อกเวอร์ชัน |
 
 | ก่อนออกแบบ | ผล |
 | --- | --- |
@@ -63,18 +72,18 @@ Q1 หม่อนตอบผ่าน coordinator ข้อที่เหล�
 
 | # | ที่ | เปลี่ยน |
 | --- | --- | --- |
-| R1 | `plugins/int/templates/base/.claude/settings.json` | เพิ่ม `extraKnownMarketplaces.googlechrome` = `{"source":{"source":"github","repo":"GoogleChrome/modern-web-guidance","ref":"v1.0.4"}}`, `enabledPlugins["modern-web-guidance@googlechrome"]: true` และ `permissions.allow` `Bash(npx -y modern-web-guidance@1.0.4 *)` |
+| R1 | `plugins/int/templates/base/.claude/settings.json` | เพิ่ม `extraKnownMarketplaces.googlechrome` = `{"source":{"source":"github","repo":"GoogleChrome/modern-web-guidance","ref":"v1.0.4"}}` (ถ้า S1 พบว่า Claude Code รับ `sha` ให้ล็อก `583b65a74d801452949eee62242c1e432b804b1e` ซึ่งเป็น commit ของ tag v1.0.4 ด้วย), `enabledPlugins["modern-web-guidance@googlechrome"]: true` และ `permissions.allow` `Bash(npx -y modern-web-guidance@1.0.4 *)` |
 | R2 | `plugins/int/skills/init/merge-settings.sh`, `merge-settings.test.sh`, `init/SKILL.md` | รวม settings แล้ว `extraKnownMarketplaces.googlechrome` เป็นค่าของ template เสมอ (ref ใหม่ถึงโปรเจกต์ตอนรัน init ซ้ำ) ถ้าค่าเดิมต่างให้พิมพ์ `WARN modern-web ...` ส่วน `enabledPlugins["modern-web-guidance@googlechrome"]` ใช้ค่าของโปรเจกต์ถ้ามี (`false` คงไว้) ไม่มีจึงเป็น `true` SKILL.md บอกกติกานี้และ kind `modern-web` ในรายการ WARN |
 | R3 | `plugins/int/templates/base/.claude/rules/int.md`, `source/10-claude-project-standard.md` | แถว Build ของ "เครื่องมือตามเฟส" เพิ่ม `modern-web-guidance` (HTML/CSS/JS ฝั่ง client) และ bullet: รัน `npx -y modern-web-guidance@1.0.4` แทน `@latest` ที่ skill เขียน, ไม่มีเน็ตหรือ Node < 22 ให้ทำต่อโดยไม่ใช้ guide และบอกในสรุป, repo ที่ไม่มีหน้าเว็บตั้ง `false` ได้ source/10 เพิ่มแถวในตาราง plugin (บรรทัด ~336) และแถว Build ให้ตรงกัน |
-| R4 | `plugins/int/skills/doctor/doctor.sh`, `doctor.test.sh`, `doctor/SKILL.md` | doctor พิมพ์ค่า `enabledPlugins["modern-web-guidance@googlechrome"]` และ `extraKnownMarketplaces.googlechrome.source.ref` SKILL.md: ไม่มี key → ⚠️ รัน `/int:init`, `false` → ✅ ปิดเอง, ref ไม่ตรงกับ template → ⚠️ รัน `/int:init` |
+| R4 | `plugins/int/skills/doctor/doctor.sh`, `doctor.test.sh`, `doctor/SKILL.md` | doctor พิมพ์ค่า `enabledPlugins["modern-web-guidance@googlechrome"]` และ `extraKnownMarketplaces.googlechrome.source.ref` SKILL.md: ไม่มี key → ⚠️ รัน `/int:init`, `false` → ✅ ปิดเอง, ref ไม่ตรงกับ `${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/settings.json` (doctor.sh อ่านไฟล์นั้นด้วย `jq` แล้วพิมพ์ทั้งสองค่า) → ⚠️ รัน `/int:init` |
 | R5 | `README.md`, `plugins/int/.claude-plugin/plugin.json`, `CHANGELOG.md` | README บอกว่าได้ modern-web-guidance, วิธีปิด และขั้นอัปเดตเวอร์ชันในหัวข้อ "ออกเวอร์ชันใหม่" (เปลี่ยน ref, เลข npx ใน `int.md` + source/10 และ allow ใน release เดียว) bump 0.15.0 พร้อม entry |
 
 ## Milestone M1: modern-web-guidance ใน base
 
-- [ ] **S1 settings ของ template** (S) (R1) ทดสอบแยก: `jq -e '.extraKnownMarketplaces.googlechrome.source.ref == "v1.0.4" and .enabledPlugins["modern-web-guidance@googlechrome"] == true' plugins/int/templates/base/.claude/settings.json` และใน repo ชั่วคราวรัน `claude plugin marketplace add GoogleChrome/modern-web-guidance --scope local` ไม่ได้ แต่เปิด `claude` ด้วย settings นี้แล้ว `claude plugin list` เห็น `modern-web-guidance@googlechrome` ที่ 1.0.4 Done: jq ผ่านและ ref ใช้ได้จริง (ถ้า Claude Code ไม่รับ `ref` ให้หยุดถาม)
+- [ ] **S1 settings ของ template** (S) (R1) ทดสอบแยก: (1) `jq -e '.extraKnownMarketplaces.googlechrome.source.ref == "v1.0.4" and .enabledPlugins["modern-web-guidance@googlechrome"] == true' plugins/int/templates/base/.claude/settings.json` (2) ตรวจด้วยมือ ต้องต่อเน็ต: สร้าง git repo ชั่วคราวใน scratchpad คัด settings.json นี้ไปเป็น `.claude/settings.json` แล้วรัน `claude plugin install modern-web-guidance@googlechrome --scope local` ในนั้น และ `claude plugin list --json` เห็น `modern-web-guidance@googlechrome` version 1.0.4 แล้ว uninstall และ `claude plugin marketplace remove googlechrome` เพื่อคืนเครื่อง Done: jq ผ่านและ (2) ได้ 1.0.4 (ถ้า Claude Code ไม่รับ `ref` ให้หยุดถาม)
 - [ ] **S2 init รวม settings** (S) (R2) ทดสอบแยก: `bash plugins/int/skills/init/merge-settings.test.sh` มี case ใหม่: ไม่มี key → ได้ marketplace + `true`; มี `false` → คง `false`; ref เก่า → ได้ ref ใหม่และมี `WARN modern-web` Done: ไม่มี FAIL
-- [ ] **S3 กฎใน int.md และ source/10** (S) (R3) ทดสอบแยก: `grep -n 'modern-web-guidance@1.0.4' plugins/int/templates/base/.claude/rules/int.md source/10-claude-project-standard.md` เจอทั้งสองไฟล์ และ `grep -n '@latest'` ใน `int.md` เจอเฉพาะบรรทัดที่บอกให้ใช้แทน Done: ตามที่คาด
-- [ ] **S4 doctor** (S) (R4) ทดสอบแยก: `bash plugins/int/skills/doctor/doctor.test.sh` มี case พิมพ์ `modern-web=true` และ ref Done: ไม่มี FAIL
+- [ ] **S3 กฎใน int.md และ source/10** (S) (R3) ทดสอบแยก: `grep -n 'modern-web-guidance@1.0.4' plugins/int/templates/base/.claude/rules/int.md source/10-claude-project-standard.md` เจอทั้งสองไฟล์, `grep -c 'modern-web-guidance' source/10-claude-project-standard.md` ≥ 3 (แถว Build, bullet, ตาราง plugin) และ `grep -n '@latest'` ใน `int.md` เจอเฉพาะบรรทัดที่บอกให้ใช้แทน Done: ตามที่คาด
+- [ ] **S4 doctor** (S) (R4) ทดสอบแยก: `bash plugins/int/skills/doctor/doctor.test.sh` มี case: ไม่มี key → `modern-web=null`, `false` → `modern-web=false`, ref เก่า → พิมพ์ ref ของโปรเจกต์และของ template ที่ต่างกัน Done: ไม่มี FAIL
 - [ ] **S5 README, bump 0.15.0** (S) (R5) ทดสอบแยก: `claude plugin validate --strict plugins/int` และ `.` ผ่าน, diff ทุกคู่ใน CLAUDE.md ว่าง, `grep -c '1.0.4'` เจอใน README หัวข้ออัปเดต, CHANGELOG มี 0.15.0 Done: ผ่านทั้งหมด
 - [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
 
@@ -83,6 +92,7 @@ Q1 หม่อนตอบผ่าน coordinator ข้อที่เหล�
 - npm package `modern-web-guidance` ถูกเปลี่ยนหรือถูกยึด (supply chain) → ล็อกเวอร์ชัน 1.0.4 ใน allow และกฎ `@latest` ต้องขออนุญาต; ข้อจำกัด: Orca worker ที่รันแบบ bypass permissions จะรันได้โดยไม่ถาม จึงพึ่งกฎใน `int.md` และ npm ไม่ให้เขียนทับเวอร์ชันที่ publish แล้ว
 - agent ทำตาม SKILL.md (`@latest`) แทนกฎ → กฎอยู่ใน `int.md` ซึ่งโหลดทุก session และ `@latest` ไม่อยู่ใน allow คนเห็นตอนถูกถาม
 - Claude Code ไม่รับ `ref` ใน marketplace source → S1 ตรวจจริงก่อน ถ้าไม่ได้ให้หยุดถาม (ทางเลือก: ไม่ล็อก ref และล็อกเฉพาะ npx)
+- tag `v1.0.4` ที่ต้นทางย้ายได้ (git tag ไม่ตายตัวเหมือนเวอร์ชันบน npm) SKILL.md ที่ agent โหลดจึงเปลี่ยนเงียบๆ ได้ → S1 ลองล็อกด้วย `sha` ถ้า Claude Code ไม่รับให้ใช้ `ref` และเขียนข้อจำกัดใน README (ความเสี่ยงต่ำ: ไฟล์ใน repo เป็น markdown ล้วน สิ่งที่รันจริงคือแพ็กเกจ npm ที่ล็อกเวอร์ชันแล้ว)
 - ต้นทางเปลี่ยนชื่อ marketplace หรือ plugin → doctor เตือน ref/key หาย และ CHANGELOG ของ int-dev เป็นจุดอัปเดต
 - เครื่องที่ไม่มีเน็ตหรือ Node < 22 → กฎบอกให้ทำต่อโดยไม่ใช้ guide
 
@@ -96,7 +106,9 @@ Q1 หม่อนตอบผ่าน coordinator ข้อที่เหล�
 
 ## Gate 1 questions
 
-ไม่มีคำถาม design ใหม่ ขอให้หม่อนยืนยันคำตอบ Q1–Q4 ใน `## Clarify` ที่ worker ตัดสินแทนตามที่แนะนำ
+ไม่มีคำถาม design ใหม่ ขอให้หม่อนยืนยัน Q2–Q4 ใน `## Clarify` (worker ตัดสินแทนตามที่แนะนำเพราะ coordinator ไม่ตอบ) ตอบต่างจากที่แนะนำ: แก้ R# แล้ว analyze ใหม่
+
+Analyze: สะอาด 2026-12-09 (MEDIUM/LOW 7 ข้อแก้แล้ว: A1 แยกแถว constitution, A2 ถาม Q2–Q4 ที่ Gate 1, A3 ขั้นทดสอบ S1, A4 ล็อก sha + risk ของ tag, A5 case doctor, A6 แหล่ง ref ของ doctor, A7 grep source/10)
 
 ### คำตอบ Gate 1
 
