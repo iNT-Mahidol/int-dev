@@ -3,9 +3,10 @@ import { ALL_SCOPE, SUPER_ADMIN_ONLY, SUPER_ADMIN_ROLE, isPermission, type Permi
 import type { Actor } from "../types";
 import { can } from "./can";
 
-// แก้ grant ของ role: ให้ได้เฉพาะ permission ที่ตัวเองมีทั้งองค์กร (role ไม่มี scope จึงมีผลทุกหน่วย)
+// แก้ grant ของ role: ห้ามแก้ role ที่ตัวเองถือ, ให้ได้เฉพาะ permission ที่ตัวเองมีทั้งองค์กร (role ไม่มี scope จึงมีผลทุกหน่วย)
 export function checkSetRoleGrants(actor: Actor, roleCode: string, permissions: readonly string[]): Result<Permission[]> {
   if (roleCode === SUPER_ADMIN_ROLE) return err("INVARIANT", "สิทธิ์ของ super admin มาจากโค้ด แก้ไม่ได้");
+  if (actor.roleCodes.includes(roleCode)) return err("FORBIDDEN");
   const unknown = permissions.filter((p) => !isPermission(p));
   if (unknown.length) return err("VALIDATION", `ไม่รู้จัก permission: ${unknown.join(", ")}`);
   const perms = permissions as Permission[];

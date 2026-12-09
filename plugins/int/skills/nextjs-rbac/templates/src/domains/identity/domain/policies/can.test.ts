@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Actor } from "../types";
 import { can, scopesFor } from "./can";
 
-const actor = (grants: Actor["grants"], isSuperAdmin = false): Actor => ({ userId: "u1", isSuperAdmin, grants });
+const actor = (grants: Actor["grants"], isSuperAdmin = false): Actor => ({ userId: "u1", isSuperAdmin, roleCodes: [], grants });
 
 describe("can", () => {
   it("ไม่มี grant = ไม่มีสิทธิ์", () => expect(can(actor([]), "project:read")).toBe(false));

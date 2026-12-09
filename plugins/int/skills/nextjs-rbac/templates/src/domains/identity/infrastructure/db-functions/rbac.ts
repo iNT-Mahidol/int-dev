@@ -91,7 +91,7 @@ export async function revokeRole(actorId: string, userRoleId: string) {
     await tx.userRole.delete({ where: { id: userRoleId } });
     await audit(tx, actorId, "user_role.delete", "user_role", userRoleId, ur, null);
     return ok({ id: userRoleId });
-  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }); // กันถอด super admin สองคนสุดท้ายพร้อมกัน
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }).catch(mapKnown); // กันถอด super admin สองคนสุดท้ายพร้อมกัน
 }
 
 // ปิด user: status (ด่านหลัก) + ลบ session + audit ใน transaction เดียว (authz.md)
@@ -107,5 +107,5 @@ export async function disableUser(actorId: string, userId: string) {
     const { count } = await tx.session.deleteMany({ where: { userId } });
     await audit(tx, actorId, "user.disable", "user", userId, { status: user.status }, { status: "disabled" });
     return ok({ revokedSessions: count });
-  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }).catch(mapKnown);
 }

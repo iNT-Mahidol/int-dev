@@ -5,19 +5,22 @@ import { checkAssignRole, checkNotLastSuperAdmin, checkRevokeRole, checkSetRoleG
 const manager: Actor = {
   userId: "m",
   isSuperAdmin: false,
+  roleCodes: ["manager"],
   grants: [
     { permission: "role:manage", scope: "all" },
     { permission: "project:read", scope: "all" },
     { permission: "role:assign", scope: "unit-a" },
   ],
 };
-const superAdmin: Actor = { userId: "s", isSuperAdmin: true, grants: [] };
+const superAdmin: Actor = { userId: "s", isSuperAdmin: true, roleCodes: ["super_admin"], grants: [] };
 
 describe("checkSetRoleGrants", () => {
   it("ให้ได้เฉพาะ permission ที่ตัวเองมี", () => {
     expect(checkSetRoleGrants(manager, "viewer", ["project:read"])).toMatchObject({ ok: true });
     expect(checkSetRoleGrants(manager, "viewer", ["project:write"])).toMatchObject({ ok: false, code: "FORBIDDEN" });
   });
+  it("แก้ grant ของ role ที่ตัวเองถือไม่ได้", () =>
+    expect(checkSetRoleGrants(manager, "manager", ["project:read"])).toMatchObject({ ok: false, code: "FORBIDDEN" }));
   it("role super_admin แก้ไม่ได้แม้เป็น super admin", () =>
     expect(checkSetRoleGrants(superAdmin, "super_admin", [])).toMatchObject({ ok: false, code: "INVARIANT" }));
   it("super-admin-only ให้ผ่าน role ไม่ได้", () =>

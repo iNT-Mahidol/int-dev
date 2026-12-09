@@ -40,7 +40,7 @@ template ทดสอบแล้ว (2026-12) กับ better-auth 1.7.30, Pri
 | `src/domains/identity/domain/types.ts` | `Actor`, `Grant` |
 | `src/domains/identity/domain/policies/can.ts` | `can()`, `isSuperAdmin()`, `scopesFor()` |
 | `src/domains/identity/domain/policies/grant-guard.ts` | กันยกสิทธิ์, กันแก้ของตัวเอง, super admin คนสุดท้าย |
-| `src/domains/identity/infrastructure/db-functions/actor.ts` | `loadActor()` อ่าน status + grant จาก DB ต่อ request |
+| `src/domains/identity/infrastructure/db-functions/actor.ts` | `loadActor()` อ่าน status, role ที่ถือ และ grant จาก DB ต่อ request |
 | `src/domains/identity/infrastructure/db-functions/rbac.ts` | `setRoleGrants`, `assignRole`, `revokeRole`, `disableUser` พร้อม audit ใน transaction |
 | `src/domains/identity/infrastructure/db-functions/user-status.ts` | `isUserActive()` ให้ hook ของ Better Auth |
 | `src/domains/identity/infrastructure/auth/require-actor.ts` | `requireActor()` บรรทัดแรกของ action |
@@ -137,14 +137,15 @@ template มี test ชุดนี้ ห้ามลบ ถ้าเปลี
 
 - `permissions.test.ts`: inline snapshot ของ role → permission ตั้งต้น และตรวจว่า seed ไม่มี super-admin-only หรือรหัสที่ไม่รู้จัก
 - `can.test.ts`: deny by default, super admin ผ่าน, super-admin-only ให้ผ่าน grant ไม่ได้, scope ตรงหรือ `all`, `scopesFor`
-- `grant-guard.test.ts`: ให้ได้เฉพาะที่มี, role `super_admin` แก้ไม่ได้, รหัสที่ไม่รู้จัก, มอบนอก scope, มอบ `all` เกิน scope, role ที่มี permission เกิน, มอบให้ตัวเอง, `super_admin` มอบได้เฉพาะ super admin
+- `grant-guard.test.ts`: ให้ได้เฉพาะที่มี, แก้ grant ของ role ที่ตัวเองถือไม่ได้, role `super_admin` แก้ไม่ได้, รหัสที่ไม่รู้จัก, มอบนอก scope, มอบ `all` เกิน scope, role ที่มี permission เกิน, มอบให้ตัวเอง, `super_admin` มอบได้เฉพาะ super admin
 - `rbac.db.test.ts` (Postgres จริงผ่าน `pnpm test:db`):
   - `loadActor`: อ่านจาก DB, ข้ามรหัสที่ไม่รู้จัก, role ที่ปิดแล้วไม่ให้สิทธิ์, user ที่ปิดแล้วไม่มี actor, เปลี่ยน grant แล้วมีผลทันที
-  - `updateRoleGrants`: ผ่านพร้อม audit, ไม่มีสิทธิ์ได้ FORBIDDEN, ให้ permission ที่ตัวเองไม่มีไม่ได้, grant ของ `super_admin` และ super-admin-only ถูกปฏิเสธ
+  - `updateRoleGrants`: ผ่านพร้อม audit, ไม่มีสิทธิ์ได้ FORBIDDEN, ให้ permission ที่ตัวเองไม่มีไม่ได้, แก้ role ที่ตัวเองถือไม่ได้ (รวม role ที่ปิดอยู่), grant ของ `super_admin` และ super-admin-only ถูกปฏิเสธ
   - `assignRole` และ `revokeRole`: ในหรือนอก scope, permission เกินที่มี, มอบให้ตัวเอง, role ที่ปิดแล้ว, scope ว่าง, มอบซ้ำได้ CONFLICT โดยไม่มี audit เกิน, ถอนแถวนอก scope ได้ NOT_FOUND, ถอนของตัวเอง
   - `deactivateUser`: session หายและลง audit, ไม่ใช่ super admin ได้ FORBIDDEN แม้มีแถว grant `user:manage`, ปิดตัวเองไม่ได้
   - super admin คนสุดท้าย: ถอน role หรือปิดคนสุดท้ายที่ยังใช้งานได้ไม่ได้ ทดสอบที่ db-function เพราะ use-case กันการแก้ของตัวเองไว้ก่อนแล้ว
   - seed: รันซ้ำได้ผลเท่าเดิม และมอบ super admin แบบไม่ซ้ำ
+  - audit อยู่ใน transaction เดียวกับการเปลี่ยน: ส่ง actor ที่ไม่มีอยู่ (audit ชน FK) แล้ว grant, user_role, status และ session ต้องเหมือนเดิม
 - use-case ใหม่ทุกตัวที่ใช้ permission มี test ทั้งกรณีมีสิทธิ์และกรณีไม่มีสิทธิ์ (ได้ FORBIDDEN หรือ NOT_FOUND) ระบบหลายหน่วยมี test ว่านอก scope แล้วไม่เห็น
 - coverage วัดรวม `pnpm test` กับ `pnpm test:db` ตาม skill `int:nextjs-prisma`
 

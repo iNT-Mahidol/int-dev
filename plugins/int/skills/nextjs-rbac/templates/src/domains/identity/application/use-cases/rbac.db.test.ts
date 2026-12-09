@@ -54,6 +54,20 @@ describe("loadActor", () => {
 });
 
 describe("updateRoleGrants", () => {
+  it("แก้ grant ของ role ที่ตัวเองถือไม่ได้ แม้ role นั้นปิดอยู่", async () => {
+    await prisma.role.create({ data: { code: "manager", nameTh: "ผู้จัดการ", isActive: false } });
+    await prisma.role.create({ data: { code: "editor", nameTh: "ผู้แก้" } });
+    await prisma.rolePermission.createMany({ data: ["role:manage", "project:read"].map((permission) => ({ roleCode: "editor", permission })) });
+    const m = await user();
+    await give(m.id, "editor");
+    await give(m.id, "manager");
+    const a = await actorOf(m.id);
+    expect(await updateRoleGrants(a, { roleCode: "editor", permissions: ["project:read"] })).toMatchObject({ ok: false, code: "FORBIDDEN" });
+    expect(await updateRoleGrants(a, { roleCode: "manager", permissions: ["project:read"] })).toMatchObject({ ok: false, code: "FORBIDDEN" });
+    expect(await prisma.rolePermission.count({ where: { roleCode: "editor" } })).toBe(2);
+    expect(await prisma.auditLog.count()).toBe(0);
+  });
+
   it("super admin แก้ได้และลง audit", async () => {
     const s = await user();
     await give(s.id, "super_admin");
@@ -73,7 +87,7 @@ describe("updateRoleGrants", () => {
     await give(u.id, "role_admin");
     const a = await actorOf(u.id);
     expect(await updateRoleGrants(a, { roleCode: "viewer", permissions: ["project:write"] })).toMatchObject({ ok: false, code: "FORBIDDEN" });
-    expect(await updateRoleGrants(a, { roleCode: "role_admin", permissions: ["role:manage", "project:read"] })).toMatchObject({ ok: true });
+    expect(await updateRoleGrants(a, { roleCode: "viewer", permissions: ["project:read"] })).toMatchObject({ ok: true });
   });
   it("grant ของ super_admin และ super-admin-only ถูกปฏิเสธ", async () => {
     const s = await user();
@@ -210,5 +224,33 @@ describe("super admin คนสุดท้าย (db-function)", () => {
     await give(s1.id, "super_admin");
     await give(s2.id, "super_admin");
     expect(await db.disableUser(s2.id, s1.id)).toMatchObject({ ok: true });
+  });
+});
+
+describe("audit อยู่ใน transaction เดียวกับการเปลี่ยน", () => {
+  // actor ที่ไม่มีอยู่ทำให้ insert audit ชน FK created_by_id การเปลี่ยนก่อนหน้าต้องถอยกลับ
+  const ghost = crypto.randomUUID();
+  it("setRoleGrants", async () => {
+    const before = await prisma.rolePermission.findMany({ where: { roleCode: "viewer" }, select: { permission: true } });
+    expect((await db.setRoleGrants(ghost, "viewer", ["project:read", "project:write"])).ok).toBe(false);
+    expect(await prisma.rolePermission.findMany({ where: { roleCode: "viewer" }, select: { permission: true } })).toEqual(before);
+  });
+  it("assignRole", async () => {
+    const u = await user();
+    expect((await db.assignRole(ghost, { userId: u.id, roleCode: "viewer", scope: "unit-a" })).ok).toBe(false);
+    expect(await prisma.userRole.count({ where: { userId: u.id } })).toBe(0);
+  });
+  it("revokeRole", async () => {
+    const u = await user();
+    const ur = await give(u.id, "viewer");
+    expect((await db.revokeRole(ghost, ur.id)).ok).toBe(false);
+    expect(await prisma.userRole.count({ where: { id: ur.id } })).toBe(1);
+  });
+  it("disableUser", async () => {
+    const u = await user();
+    await prisma.session.create({ data: { id: crypto.randomUUID(), token: crypto.randomUUID(), userId: u.id, expiresAt: new Date(Date.now() + 60_000) } });
+    expect((await db.disableUser(ghost, u.id)).ok).toBe(false);
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: u.id } })).status).toBe("active");
+    expect(await prisma.session.count({ where: { userId: u.id } })).toBe(1);
   });
 });

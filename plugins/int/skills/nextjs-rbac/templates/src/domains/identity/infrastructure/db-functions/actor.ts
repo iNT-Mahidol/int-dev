@@ -11,8 +11,7 @@ export const loadActor = cache(async (userId: string): Promise<Actor | null> => 
     select: {
       status: true,
       userRoles: {
-        where: { role: { isActive: true } },
-        select: { scope: true, roleCode: true, role: { select: { permissions: { select: { permission: true } } } } },
+        select: { scope: true, roleCode: true, role: { select: { isActive: true, permissions: { select: { permission: true } } } } },
       },
     },
   });
@@ -20,9 +19,11 @@ export const loadActor = cache(async (userId: string): Promise<Actor | null> => 
 
   const grants: Grant[] = [];
   for (const ur of user.userRoles) {
+    if (!ur.role.isActive) continue; // role ที่ปิดแล้วไม่ให้สิทธิ์
     for (const { permission } of ur.role.permissions) {
       if (isPermission(permission)) grants.push({ permission, scope: ur.scope }); // รหัสที่ไม่รู้จักข้าม (authz.md)
     }
   }
-  return { userId, isSuperAdmin: user.userRoles.some((ur) => ur.roleCode === SUPER_ADMIN_ROLE), grants };
+  const roleCodes = [...new Set(user.userRoles.map((ur) => ur.roleCode))];
+  return { userId, isSuperAdmin: roleCodes.includes(SUPER_ADMIN_ROLE), roleCodes, grants };
 });
