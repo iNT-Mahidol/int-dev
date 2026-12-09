@@ -91,7 +91,7 @@ Q1 หม่อนตอบผ่าน coordinator ส่วน Q2–Q4 หม�
 - [x] **S3 กฎใน int.md และ source/10** (S) (R3) ทดสอบแยก: `grep -n 'modern-web-guidance' plugins/int/templates/base/.claude/rules/int.md` เจอแถว Build และ bullet, `grep -c 'modern-web-guidance' source/10-claude-project-standard.md` ≥ 3 (แถว Build, bullet, ตาราง plugin) และ `grep -n '1\.0\.4' plugins/int/templates/base/.claude/rules/int.md` ไม่เจอ (ไม่มีกฎล็อกเลข npx) Done: ตามที่คาด
 - [x] **S4 doctor** (S) (R4) ทดสอบแยก: `bash plugins/int/skills/doctor/doctor.test.sh` มี case: ไม่มี key → `modern-web=null`, `false` → `modern-web=false`, ล็อกเก่า (`sha` หรือ `ref` ต่าง) → พิมพ์ค่าของโปรเจกต์และของ template ที่ต่างกัน Done: ไม่มี FAIL
 - [x] **S5 README, bump 0.15.0** (S) (R5) ทดสอบแยก: `claude plugin validate --strict plugins/int` และ `.` ผ่าน, diff ทุกคู่ใน CLAUDE.md ว่าง, README หัวข้อ "ออกเวอร์ชันใหม่" มีขั้นเปลี่ยนล็อกของ `googlechrome`, `grep -n 'modern-web-guidance@googlechrome": false' README.md` เจอ (วิธีปิด), `grep -n '@latest' README.md` เจอในบรรทัดความเสี่ยง supply chain, `jq -r .version plugins/int/.claude-plugin/plugin.json` = 0.15.0, CHANGELOG มี 0.15.0 Done: ผ่านทั้งหมด
-- [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
+- [x] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง (ผ่าน หม่อน 2026-12-09 ที่ 3ab592f)
 
 ## Risks
 
