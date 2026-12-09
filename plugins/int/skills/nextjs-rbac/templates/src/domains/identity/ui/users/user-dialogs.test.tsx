@@ -84,7 +84,9 @@ const detail = (lastSuperAdmin: boolean) => ({
   lastSuperAdmin,
 });
 
-describe("ปิดใช้บัญชี", () => {
+const superRow = { id: "ur1", roleCode: "super_admin", unitCode: "all", createdAt: new Date("2026-01-01"), role: { nameTh: "ผู้ดูแลระบบสูงสุด" }, unit: { nameTh: "ทั้งองค์กร" }, createdBy: null, reason: null };
+
+describe("ปิดใช้บัญชีและเพิกถอน", () => {
   it("ผู้ดูแลระบบสูงสุดคนสุดท้าย: มีแค่ปุ่มรับทราบ ไม่มีปุ่มยืนยัน", async () => {
     const user = userEvent.setup();
     render(<UserDetail data={detail(true) as never} assignOptions={null} />);
@@ -105,5 +107,26 @@ describe("ปิดใช้บัญชี", () => {
     await user.click(confirm);
     await waitFor(() => expect(screen.getByText("ปิดใช้บัญชี สมชาย ไม่ได้")).toBeTruthy());
     expect(actions.deactivateUserAction).toHaveBeenCalledWith({ userId: "u2", reason: "ลาออก" });
+  });
+
+  it("เพิกถอนบทบาทของผู้ดูแลระบบสูงสุดคนสุดท้าย: กล่องรับทราบ ไม่เรียก action", async () => {
+    const user = userEvent.setup();
+    render(<UserDetail data={{ ...detail(true), revocable: ["ur1"], user: { ...detail(true).user, assignments: [superRow] } } as never} assignOptions={null} />);
+    await user.click(screen.getByRole("button", { name: "เพิกถอน ผู้ดูแลระบบสูงสุด · ทั้งองค์กร" }));
+    const dialog = await screen.findByRole("alertdialog");
+    expect(dialog.textContent).toContain("เพิกถอนบทบาทของ สมชาย ไม่ได้");
+    expect(screen.getAllByRole("button").filter((b) => dialog.contains(b)).map((b) => b.textContent)).toEqual(["รับทราบ"]);
+    expect(actions.revokeRoleAction).not.toHaveBeenCalled();
+  });
+
+  it("server ตอบว่าเป็นคนสุดท้ายตอนเพิกถอน: เปิดกล่องเดียวกัน", async () => {
+    actions.revokeRoleAction.mockResolvedValue({ ok: false, code: "INVARIANT", message: LAST_SUPER_ADMIN });
+    const user = userEvent.setup();
+    render(<UserDetail data={{ ...detail(false), revocable: ["ur1"], user: { ...detail(false).user, assignments: [superRow] } } as never} assignOptions={null} />);
+    await user.click(screen.getByRole("button", { name: "เพิกถอน ผู้ดูแลระบบสูงสุด · ทั้งองค์กร" }));
+    await user.type(await screen.findByLabelText("เหตุผล"), "เปลี่ยนคน");
+    await user.click(screen.getByRole("button", { name: "เพิกถอน" }));
+    await waitFor(() => expect(screen.getByText("เพิกถอนบทบาทของ สมชาย ไม่ได้")).toBeTruthy());
+    expect(actions.revokeRoleAction).toHaveBeenCalledWith({ userRoleId: "ur1", reason: "เปลี่ยนคน" });
   });
 });
