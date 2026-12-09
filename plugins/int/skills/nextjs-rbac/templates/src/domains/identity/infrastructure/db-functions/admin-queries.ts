@@ -56,7 +56,7 @@ export async function listUsers(
     }),
     prisma.user.count({ where }),
   ]);
-  return { rows: rows.map(({ sessions, ...u }) => ({ ...u, lastLoginAt: sessions[0]?.createdAt ?? null })), total };
+  return { rows: rows.map(({ sessions, ...u }) => ({ ...u, lastLoginAt: sessions.at(0)?.createdAt ?? null })), total };
 }
 
 export async function getUserDetail(scopes: Scopes, userId: string) {
@@ -88,7 +88,7 @@ export async function getUserDetail(scopes: Scopes, userId: string) {
     status: u.status,
     createdAt: u.createdAt,
     providers: [...new Set(u.accounts.map((a) => a.providerId))],
-    lastLoginAt: u.sessions[0]?.createdAt ?? null,
+    lastLoginAt: u.sessions.at(0)?.createdAt ?? null,
     openSessions: u.sessions.filter((s) => s.expiresAt > now).length,
     assignments: u.userRoles.map((r) => ({ ...r, reason: reasonOf.get(r.id) ?? null })),
   };

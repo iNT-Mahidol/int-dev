@@ -29,7 +29,13 @@ export async function listUsers(actor: Actor, input: unknown) {
   const scopes = scopesFor(actor, "user:read");
   if (!hasScope(scopes)) return denied(actor, "user:read", "user:*", err("FORBIDDEN"));
   const f = listUsersSchema.parse(input ?? {});
-  return ok(await q.listUsers(scopes, f));
+  const [page, roles, units] = await Promise.all([q.listUsers(scopes, f), q.listRoles(), q.listUnits()]);
+  // ตัวเลือกของตัวกรอง: หน่วยงานเฉพาะที่ผู้ดูเห็น
+  return ok({
+    ...page,
+    roles: roles.map((r) => ({ code: r.code, nameTh: r.nameTh })),
+    units: scopes === ALL_SCOPE ? units : units.filter((u) => scopes.includes(u.code)),
+  });
 }
 
 export async function getUserDetail(actor: Actor, userId: string) {
@@ -37,7 +43,7 @@ export async function getUserDetail(actor: Actor, userId: string) {
   const user = hasScope(scopes) ? await q.getUserDetail(scopes, userId) : null;
   if (!user) return denied(actor, "user:read", `user:${userId}`, err("NOT_FOUND"));
   const self = userId === actor.userId;
-  const history = can(actor, "audit:read", ALL_SCOPE) ? (await q.listAudit({ target: userId, page: 1 })).rows.slice(0, 5) : null;
+  const history = can(actor, "audit:read", ALL_SCOPE) ? await auditWithNames({ target: userId, page: 1 }, 5) : null;
   return ok({
     user,
     self,
@@ -71,12 +77,31 @@ export async function getAssignOptions(actor: Actor) {
 export async function getRolesMatrix(actor: Actor) {
   if (!can(actor, "role:manage", ALL_SCOPE)) return denied(actor, "role:manage", "role:*", err("FORBIDDEN"));
   const roles = await q.listRoles();
-  return ok({ roles, heldRoles: actor.roleCodes, grants: actor.isSuperAdmin ? "all" : actor.grants.filter((g) => g.scope === ALL_SCOPE).map((g) => g.permission) });
+  return ok({ roles, heldRoles: actor.roleCodes, grants: actor.isSuperAdmin ? ("all" as const) : actor.grants.filter((g) => g.scope === ALL_SCOPE).map((g) => g.permission) });
 }
 
 export async function listAudit(actor: Actor, input: unknown) {
   if (!can(actor, "audit:read", ALL_SCOPE)) return denied(actor, "audit:read", "audit:*", err("FORBIDDEN"));
   const f = listAuditSchema.parse(input ?? {});
-  const [page, actors, roles, units] = await Promise.all([q.listAudit(f), q.listAuditActors(), q.listRoles(), q.listUnits()]);
-  return ok({ ...page, actors, roleNames: Object.fromEntries(roles.map((r) => [r.code, r.nameTh])), unitNames: Object.fromEntries(units.map((u) => [u.code, u.nameTh])) });
+  const [page, actors] = await Promise.all([auditWithNames(f), q.listAuditActors()]);
+  return ok({ ...page, actors });
 }
+
+// audit เก็บแค่ code จึงเติมชื่อบทบาทและหน่วยงานให้หน้าจอ
+async function auditWithNames(f: Parameters<typeof q.listAudit>[0], limit?: number) {
+  const [page, roles, units] = await Promise.all([q.listAudit(f), q.listRoles(), q.listUnits()]);
+  return {
+    ...page,
+    rows: limit ? page.rows.slice(0, limit) : page.rows,
+    roleNames: Object.fromEntries(roles.map((r) => [r.code, r.nameTh])),
+    unitNames: Object.fromEntries(units.map((u) => [u.code, u.nameTh])),
+  };
+}
+
+// type ของข้อมูลที่หน้าจอได้รับ (import type ฝั่ง client ได้ ไม่ดึงโค้ด server)
+type Value<F extends (...a: never[]) => unknown> = Extract<Awaited<ReturnType<F>>, { ok: true; value: unknown }>["value"];
+export type UserList = Value<typeof listUsers>;
+export type UserDetailData = Value<typeof getUserDetail>;
+export type AssignOptions = Value<typeof getAssignOptions>;
+export type RolesMatrixData = Value<typeof getRolesMatrix>;
+export type AuditPage = Value<typeof listAudit>;

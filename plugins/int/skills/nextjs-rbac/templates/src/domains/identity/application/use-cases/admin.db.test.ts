@@ -172,7 +172,7 @@ describe("listUsers / getUserDetail", () => {
     await prisma.session.create({ data: { id: crypto.randomUUID(), token: crypto.randomUUID(), userId: t.id, expiresAt: new Date(Date.now() + 60_000) } });
     const r = await getUserDetail(a, t.id);
     expect(r).toMatchObject({ ok: true, value: { self: false, canAssign: true, canSetStatus: true, lastSuperAdmin: false, user: { openSessions: 1, assignments: [{ roleCode: "viewer", reason: "เริ่มงาน" }] } } });
-    if (r.ok) expect(r.value.history?.[0]).toMatchObject({ action: "user_role.create" });
+    if (r.ok) expect(r.value.history?.rows[0]).toMatchObject({ action: "user_role.create" });
     expect(await getUserDetail(a, s.id)).toMatchObject({ ok: true, value: { self: true, canAssign: false, canSetStatus: false, revocable: [], lastSuperAdmin: true } });
   });
 });
