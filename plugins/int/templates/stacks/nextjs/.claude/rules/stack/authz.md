@@ -46,7 +46,7 @@ paths:
 - ระบบหน่วยเดียวเขียน "ไม่มี scope" ใน plan การเพิ่มหน่วยงานทีหลังต้องเพิ่ม scope ก่อน
 
 ## กันการยกสิทธิ์
-- ใครแก้ grant หรือมอบ role ได้กำหนดด้วย permission (ปกติ super admin เท่านั้น) ผู้ให้ให้ได้เฉพาะ permission ที่ตัวเองมีและเฉพาะ scope ภายใน scope ของตัวเอง (หลักเดียวกับ Better Auth dynamic access control)
+- ใครแก้ grant หรือมอบ role ได้กำหนดด้วย permission (ปกติ super admin เท่านั้น) ผู้ให้ให้ได้เฉพาะ permission ที่ตัวเองมี (หลักเดียวกับ Better Auth dynamic access control) และเฉพาะ scope ภายใน scope ของตัวเอง
 - ห้ามแก้ role, grant, assignment หรือ status ของตัวเอง super admin คนสุดท้ายถูกถอด ปิด หรือลบไม่ได้
 
 ## ข้อมูลระดับ record

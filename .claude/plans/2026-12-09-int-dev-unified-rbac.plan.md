@@ -30,6 +30,7 @@
 - CVE-2025-29927 (NVD, GHSA-f82v-jwr5-mffw): ข้ามการตรวจสิทธิ์ใน middleware ด้วย header `x-middleware-subrequest` แก้ใน 12.3.5/13.5.9/14.2.25/15.2.3
 - Supabase RBAC custom claims: `authorize()` อ่าน role จาก JWT ผ่าน Custom Access Token Hook (หน้าไม่เตือนเรื่อง claim ค้าง เราจึงอ่าน grant จาก DB ตาม ASVS 8.3.2 แทน) · RLS docs: `to authenticated`, `(select auth.uid())`, index คอลัมน์ที่ policy กรอง, view ข้าม RLS เว้นแต่ `security_invoker = true`, service role ข้าม RLS, `raw_user_meta_data` ผู้ใช้แก้ได้ ห้ามใช้ตัดสินสิทธิ์ · Sign-out: `global` revoke refresh token ทุก session แต่ access token ใช้ได้จนหมดอายุ (5 นาที–1 ชม.)
 - Better Auth organization "Dynamic Access Control": role อยู่ใน DB, statement ประกาศในโค้ดด้วย `createAccessControl`, "cannot add permissions that your current role … can't already access"
+- ตรวจเพิ่มตอน verify M1: supabase-js `auth.admin.signOut(jwt, scope)` รับ JWT ของ user ไม่ใช่ id (source `GoTrueAdminApi.ts`), `ban_duration` กันทั้ง sign-in และ refresh (source ของ supabase/auth), Supabase database functions docs "Revoke it from `public` and from each role holding a direct grant, such as `anon`", Better Auth admin plugin `revokeUserSessions`/`banUser` และ session docs "revoked sessions may remain active … until the cookie cache expires"
 - NIST RBAC FAQ (csrc.nist.gov): static SoD ผูกกับการมอบ role, dynamic SoD ผูกกับ role ที่ใช้ใน session
 
 ## ผลกระทบต่อ repo ที่ใช้อยู่
