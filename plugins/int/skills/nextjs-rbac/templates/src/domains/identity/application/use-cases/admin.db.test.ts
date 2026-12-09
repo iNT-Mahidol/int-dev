@@ -268,3 +268,79 @@ describe("log ของ FORBIDDEN และ NOT_FOUND ในหน้าตั�
     expect(lines.join("")).not.toMatch(/@example\.com/);
   });
 });
+
+describe("log ของ mutation ที่ถูกปฏิเสธ", () => {
+  it("createRole, updateRole, updateRoleGrants, reactivateUser ลง access_denied ไม่มีอีเมล", async () => {
+    const v = await user();
+    await give(v.id, "viewer");
+    const m = await user();
+    await give(m.id, "role_admin");
+    const t = await user();
+    const [va, ma] = [await actorOf(v.id), await actorOf(m.id)];
+    const lines: string[] = [];
+    const spy = vi.spyOn(process.stderr, "write").mockImplementation((chunk) => (lines.push(String(chunk)), true));
+    try {
+      expect(await createRole(va, { code: "approver", nameTh: "ผู้อนุมัติ", reason: "r" })).toMatchObject({ code: "FORBIDDEN" });
+      expect(await updateRole(va, { roleCode: "viewer", nameTh: "x", reason: "r" })).toMatchObject({ code: "FORBIDDEN" });
+      expect(await updateRole(ma, { roleCode: "role_admin", nameTh: "x", reason: "r" })).toMatchObject({ code: "FORBIDDEN" });
+      expect(await updateRoleGrants(va, { changes: [{ roleCode: "viewer", permissions: [] }], reason: "r" })).toMatchObject({ code: "FORBIDDEN" });
+      expect(await reactivateUser(va, { userId: t.id, reason: "r" })).toMatchObject({ code: "FORBIDDEN" });
+    } finally {
+      spy.mockRestore();
+    }
+    const logs = lines.filter((l) => l.includes("access_denied")).map((l) => JSON.parse(l));
+    expect(logs.map((l) => [l.permission, l.resource])).toEqual([
+      ["role:manage", "role:approver"],
+      ["role:manage", "role:viewer"],
+      ["role:manage", "role:role_admin"],
+      ["role:manage", "role:viewer"],
+      ["user:manage", `user:${t.id}`],
+    ]);
+    expect(lines.join("")).not.toMatch(/@example\.com/);
+  });
+});
+
+describe("วงจรของ role", () => {
+  it("เปิดบทบาทกลับแล้วผู้ถือได้สิทธิ์คืนพร้อม audit และลบบทบาทที่มีคนถือไม่ได้", async () => {
+    const m = await user();
+    await give(m.id, "role_admin");
+    const t = await user();
+    await give(t.id, "viewer");
+    const a = await actorOf(m.id);
+    expect(await updateRole(a, { roleCode: "viewer", isActive: false, reason: "พัก" })).toMatchObject({ ok: true });
+    expect((await actorOf(t.id)).grants).toEqual([]);
+    expect(await updateRole(a, { roleCode: "viewer", isActive: true, reason: "ใช้ต่อ" })).toMatchObject({ ok: true });
+    expect((await actorOf(t.id)).grants.map((g) => g.permission)).toContain("project:read");
+    expect(await prisma.auditLog.findMany({ where: { action: "role.update", targetRef: "viewer" }, select: { reason: true }, orderBy: { createdAt: "asc" } })).toEqual([{ reason: "พัก" }, { reason: "ใช้ต่อ" }]);
+    await prisma.rolePermission.deleteMany({ where: { roleCode: "viewer" } });
+    await expect(prisma.role.delete({ where: { code: "viewer" } })).rejects.toThrow();
+    expect(await prisma.role.count({ where: { code: "viewer" } })).toBe(1);
+  });
+});
+
+describe("listAudit กรองตามวันและผู้ทำ", () => {
+  it("วันนับตามเวลาไทย และผู้ทำได้เฉพาะแถวของคนนั้น", async () => {
+    const x = await user();
+    const y = await user();
+    const row = (createdById: string, createdAt: string, ref: string) => ({
+      action: "role.update",
+      targetType: "role",
+      targetRef: ref,
+      before: { isActive: true },
+      after: { isActive: false },
+      reason: "r",
+      createdById,
+      createdAt: new Date(createdAt),
+    });
+    await prisma.auditLog.createMany({
+      data: [row(x.id, "2026-03-01T23:30:00+07:00", "late"), row(x.id, "2026-03-02T00:30:00+07:00", "early"), row(y.id, "2026-03-02T12:00:00+07:00", "noon")],
+    });
+    const { a } = await superAdmin();
+    const day = await listAudit(a, { from: "2026-03-02", to: "2026-03-02" });
+    expect(day.ok && day.value.rows.map((r) => r.targetRef).sort()).toEqual(["early", "noon"]);
+    const byX = await listAudit(a, { actorId: x.id });
+    expect(byX.ok && byX.value.rows.map((r) => r.targetRef).sort()).toEqual(["early", "late"]);
+    const both = await listAudit(a, { from: "2026-03-01", to: "2026-03-01", actorId: x.id });
+    expect(both.ok && both.value.rows.map((r) => r.targetRef)).toEqual(["late"]);
+  });
+});
