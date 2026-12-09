@@ -231,6 +231,7 @@ Analyze: สะอาด 2026-12-09 (เหลือ MEDIUM: story S3/S5/S6 ท�
 ## M3 หน้าจอ RBAC (R10)
 
 S8, S9, S10 ข้างบนเป็นของ M3
+- ตัดสินเองระหว่างรอ G2-M3 (coordinator ไม่ตอบ 2026-12-09): Q1 ฟอร์มมอบบทบาทยังไม่เพิ่ม `react-hook-form` เพราะ `react-hook-form.md` ให้ใช้ฟอร์มธรรมดาระหว่างรออนุมัติ dependency แต่ `FormDialog` ของมาตรฐานเป็นเจ้าของ `<form onSubmit(FormData)>` จึงใช้ `useActionState` ไม่ได้ ใช้ `FormData` + `useTransition` แทน (ค่าที่กรอกไม่หายเมื่อ server ตอบ error, `fieldErrors` ใต้ช่อง, focus ช่องแรกที่ผิด) ถ้า PO อนุมัติ RHF ให้เปลี่ยนเป็น `zodResolver(assignRoleSchema)` + `Controller` · Q2 ใช้ข้อความที่เขียนเองตามที่แนะนำ
 - [ ] **G2-M3** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
 
 ## Converge 5 (M2)
