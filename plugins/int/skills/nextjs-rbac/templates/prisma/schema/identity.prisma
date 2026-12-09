@@ -150,6 +150,7 @@ model AuditLog {
   createdById String   @map("created_by_id")
   createdBy   User     @relation(fields: [createdById], references: [id], onDelete: Restrict)
 
-  @@index([targetType, targetRef])
+  @@index([targetType, targetRef, createdAt])
+  @@index([createdById])
   @@map("audit_log")
 }

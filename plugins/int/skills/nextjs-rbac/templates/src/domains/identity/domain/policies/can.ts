@@ -6,6 +6,7 @@ export function isSuperAdmin(actor: Actor): boolean {
 }
 
 // deny by default: ไม่มี grant = ไม่มีสิทธิ์ scope ไม่ระบุ = มีสิทธิ์ที่ scope ใดก็ได้
+// scope ไม่ส่ง = ถือ permission นี้ใน scope ใดก็ได้ ใช้ได้แค่ตอนเลือกว่าจะแสดงเมนู ข้อมูลของหน่วยงานต้องส่ง scope หรือกรองด้วย scopesFor()
 export function can(actor: Actor, permission: Permission, scope?: string): boolean {
   if (actor.isSuperAdmin) return true;
   if (SUPER_ADMIN_ONLY.includes(permission)) return false;

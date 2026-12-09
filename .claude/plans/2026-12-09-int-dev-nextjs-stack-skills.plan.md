@@ -106,6 +106,7 @@
 | --- | --- | --- |
 | `user.status`, `role.*`, `role_permission.*`, `user_role.*` | ทั่วไป | ไม่มีเพิ่ม |
 | `audit_log.before`, `audit_log.after` | ทั่วไป | template เก็บแค่ id, code และ permission ไม่เก็บอีเมลหรือชื่อ |
+| `session.token`, `account.access_token`, `refresh_token`, `id_token` (ตารางของ Better Auth) | ความลับ | ทำตามวิธีของ library ตาม `data-protection.md` ข้อตารางที่ auth library จัดการเอง ไม่เพิ่มคอลัมน์ secret ของเราในตารางนี้ (ผล db-review M2) |
 
 ## Requirements
 

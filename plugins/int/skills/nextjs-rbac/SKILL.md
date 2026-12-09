@@ -55,6 +55,7 @@ template ทดสอบแล้ว (2026-12) กับ better-auth 1.7.30, Pri
 - ไฟล์ที่มีอยู่แล้วในโปรเจกต์ ห้ามทับ ให้เทียบแล้วรวมเฉพาะส่วนที่ขาด
 - `disableUser` ของ `rbac.ts` ใช้แทนตัวอย่างใน skill `int:nextjs-better-auth` ซึ่งไม่มี audit ทั้งระบบต้องมีฟังก์ชันปิด user ทางเดียว (single write gateway ตาม `data.md`)
 - โปรเจกต์แบบ feature folder ย้าย `permissions.ts`, `can.ts`, `grant-guard.ts` และ `require-actor.ts` ไป `src/lib/auth/` ย้าย use-case และ db-function ไป `src/features/accounts/` แล้วแก้ import ตาม gate อยู่ใน `src/lib/auth/gates.ts` (เรียก `can()`) และ guard ใน `src/lib/auth/guard.ts` (ทำหน้าที่ `requireActor()`) ตาม `authz.md`
+- `revokeRole` และ `disableUser` ใช้ transaction แบบ Serializable เพื่อกันถอด super admin สองคนสุดท้ายพร้อมกัน ถ้าชนกัน Prisma โยน P2034 ซึ่ง `data.md` ให้ throw ต่อ (ไป `error.tsx`) ให้ผู้ใช้กดใหม่ ถ้าโปรเจกต์อยากลองซ้ำเอง ให้ลองครั้งเดียวใน db-function
 - `loadActor` ใช้ `cache()` ของ React (ต่อ request) ห้ามเปลี่ยนเป็น `'use cache'`, `unstable_cache` หรือตัวแปรระดับ module
 
 ## 2. schema และ migration
@@ -68,7 +69,7 @@ template ทดสอบแล้ว (2026-12) กับ better-auth 1.7.30, Pri
 - ไม่มี CHECK ที่ไล่ชื่อ role หรือรายการ super-admin-only เพราะ `authz.md` ห้ามเก็บรายชื่อ role ใน check constraint การกันอยู่ใน `grant-guard.ts` และ test
 - `user_role.scope` เป็น `NOT NULL` และไม่มี default ทั้งองค์กรใช้ `all` (`ALL_SCOPE`) ระบบที่ plan เขียนว่า "ไม่มี scope" ยังเก็บคอลัมน์นี้ไว้และใช้ `all` ทุกแถว ทำให้เพิ่มหน่วยงานทีหลังได้โดยไม่ต้องย้ายข้อมูล
 - `audit_log` เพิ่มแถวอย่างเดียว เก็บแค่ id, code และ permission ไม่เก็บอีเมลหรือชื่อ (`data-protection.md`)
-- ลบ user จริงได้เฉพาะ user ที่ไม่เคยเขียน audit เพราะ `audit_log.created_by_id` เป็น RESTRICT ระบบปกติปิด user แทนการลบ template ไม่มีฟังก์ชันลบ user ถ้าโปรเจกต์ต้องเพิ่ม ให้เป็น db-function ทางเดียวที่ตรวจ super admin คนสุดท้ายใน transaction แบบ Serializable แบบเดียวกับ `disableUser` (`user_role` ลบตาม user แบบ CASCADE จึงไม่มี FK กันให้) และมี test
+- ลบ user จริงได้เฉพาะ user ที่ไม่เคยเขียน audit เพราะ `audit_log.created_by_id` เป็น RESTRICT ระบบปกติปิด user แทนการลบ template ไม่มีฟังก์ชันลบ user ถ้าโปรเจกต์ต้องเพิ่ม ให้เป็น db-function ทางเดียวที่ตรวจ super admin คนสุดท้ายใน transaction แบบ Serializable แบบเดียวกับ `disableUser` (`user_role` ลบตาม user แบบ CASCADE จึงไม่มี FK กันให้) และมี test ห้ามเปิด `user.deleteUser` ของ Better Auth เพราะลบโดยไม่ผ่านด่านนี้
 - scope เป็น text ถ้าโปรเจกต์มีตารางหน่วยงานอยู่แล้ว ให้ plan ตัดสินว่าจะเปลี่ยน `scope` เป็น FK ไปตารางนั้นหรือไม่ แล้วแก้ `ALL_SCOPE` ให้ตรง
 
 ## 3. permission ของโปรเจกต์

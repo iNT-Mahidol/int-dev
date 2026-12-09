@@ -271,6 +271,16 @@ describe("audit อยู่ใน transaction เดียวกับการ
   });
 });
 
+describe("validation", () => {
+  it("ค่าที่ยาวเกินได้ VALIDATION ก่อนตรวจสิทธิ์", async () => {
+    const s = await user();
+    await give(s.id, "super_admin");
+    const a = await actorOf(s.id);
+    expect(await assignRole(a, { userId: s.id, roleCode: "x".repeat(101), scope: "all" })).toMatchObject({ code: "VALIDATION" });
+    expect(await updateRoleGrants(a, { roleCode: "viewer", permissions: ["p".repeat(101)] })).toMatchObject({ code: "VALIDATION" });
+  });
+});
+
 describe("assignRole db-function", () => {
   it("user ที่ไม่มีอยู่ได้ NOT_FOUND", async () => {
     const s = await user();
