@@ -39,7 +39,7 @@ env ที่ต้องมี (เพิ่มชื่อใน `.env.example
 
 ## 2. config
 
-แบบ `src/domains/` วาง config ที่ `src/domains/identity/infrastructure/auth/better-auth.ts` (`authz.md`) แบบ feature folder วางที่ `src/lib/auth/better-auth.ts`
+แบบ `src/domains/` วาง config ที่ `src/domains/identity/infrastructure/auth/better-auth.ts` (`authz.md`) แบบ feature folder วางที่ `src/lib/auth/better-auth.ts` คู่กับ gate และ guard ของ `authz.md` ทุก snippet ข้างล่างใช้ path แบบ `src/domains/` ถ้าเป็น feature folder ให้เปลี่ยน import ตาม
 
 ```ts
 import "server-only";
@@ -48,63 +48,87 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { genericOAuth, magicLink } from "better-auth/plugins";
 import { prisma } from "@/shared/db/prisma";
-import { isDevLoginAllowed } from "./dev-auth";
+import { isUserActive } from "../db-functions/user-status";
+import { isDevLoginAllowed, isDevLoginEnabled } from "./dev-auth";
 
-export const authOptions = {
-  baseURL: process.env.BETTER_AUTH_URL,
-  secret: process.env.BETTER_AUTH_SECRET,
-  database: prismaAdapter(prisma, { provider: "postgresql" }),
-  emailAndPassword: { enabled: false },
-  user: {
-    additionalFields: {
-      status: { type: "string", input: false, defaultValue: "active" },
-    },
-  },
-  session: { expiresIn: 60 * 60 * 8, updateAge: 60 * 60 },
-  advanced: { useSecureCookies: process.env.NODE_ENV === "production" },
-  plugins: [
-    genericOAuth({
-      config: [
-        {
-          providerId: "adfs",
-          clientId: process.env.ADFS_CLIENT_ID!,
-          clientSecret: process.env.ADFS_CLIENT_SECRET!,
-          discoveryUrl: process.env.ADFS_DISCOVERY_URL!,
-          scopes: ["openid", "profile", "email"],
-          pkce: true,
-        },
-      ],
-    }),
-    magicLink({
-      async sendMagicLink({ email, url }) {
-        if (!isDevLoginAllowed(email)) throw new Error("dev login ปิดอยู่");
-        console.info(`[dev-auth] magic link for ${email}: ${url}`);
+export function buildAuthOptions(env: NodeJS.ProcessEnv = process.env) {
+  // ไม่มี BETTER_AUTH_URL แล้ว library เดา URL จาก Host header ของ request
+  if (env.NODE_ENV === "production" && !env.BETTER_AUTH_URL) throw new Error("BETTER_AUTH_URL is required");
+
+  return {
+    baseURL: env.BETTER_AUTH_URL,
+    secret: env.BETTER_AUTH_SECRET,
+    database: prismaAdapter(prisma, { provider: "postgresql" }),
+    emailAndPassword: { enabled: false },
+    user: {
+      additionalFields: {
+        status: { type: "string", input: false, defaultValue: "active" },
       },
-    }),
-    nextCookies(), // ต้องเป็น plugin ตัวสุดท้าย
-  ],
-} satisfies BetterAuthOptions;
+    },
+    session: { expiresIn: 60 * 60 * 8, updateAge: 60 * 60 },
+    databaseHooks: {
+      // user ที่ปิดแล้ว login ใหม่ไม่ได้ (false = ไม่สร้าง session)
+      session: { create: { before: async (session) => ((await isUserActive(session.userId)) ? undefined : false) } },
+    },
+    advanced: { useSecureCookies: env.NODE_ENV === "production" },
+    plugins: [
+      genericOAuth({
+        config: [
+          {
+            providerId: "adfs",
+            clientId: env.ADFS_CLIENT_ID!,
+            clientSecret: env.ADFS_CLIENT_SECRET!,
+            discoveryUrl: env.ADFS_DISCOVERY_URL!,
+            scopes: ["openid", "profile", "email"],
+            pkce: true,
+          },
+        ],
+      }),
+      // dev login: production ไม่มี endpoint magic link เลย
+      ...(isDevLoginEnabled(env)
+        ? [
+            magicLink({
+              async sendMagicLink({ email, url }) {
+                if (!isDevLoginAllowed(email, env)) throw new Error("dev login ปิดอยู่");
+                console.info(`[dev-auth] magic link for ${email}: ${url}`); // dev เท่านั้น ห้ามส่ง log นี้ไป log กลาง
+              },
+            }),
+          ]
+        : []),
+      nextCookies(), // ต้องเป็นตัวสุดท้าย
+    ],
+  } satisfies BetterAuthOptions;
+}
 
-export const auth = betterAuth(authOptions);
+export const auth = betterAuth(buildAuthOptions());
 ```
 
+- `buildAuthOptions(env)` เป็นฟังก์ชันเพื่อให้ test สร้าง config ของ production หรือ dev ได้โดยไม่ต้องแก้ `process.env`
+- production ที่ไม่ตั้ง `BETTER_AUTH_URL` ต้อง throw ตอนเริ่มแอป เพราะถ้าไม่ตั้ง library จะเดา URL จาก Host header ของ request (ถ้าขาด secret library throw ให้เองอยู่แล้ว)
+- `databaseHooks.session.create.before` คืน `false` เมื่อ user ถูกปิด Better Auth จะไม่สร้าง session ให้ ทำให้ user ที่ปิดแล้ว login ใหม่ผ่าน ADFS ไม่ได้ `isUserActive` อยู่ใน `infrastructure/db-functions/` ตาม `data.md`
 - `emailAndPassword` ปิดไว้ เพราะ login มีแค่ ADFS และ dev login ถ้า plan ของโปรเจกต์ให้ใช้รหัสผ่าน ต้องใช้ค่า hash เริ่มของ Better Auth (`data-protection.md`)
 - `user.additionalFields.status` ตั้ง `input: false` เพื่อให้ผู้ใช้ส่งค่านี้ตอนสมัครเองไม่ได้ ใน Prisma คอลัมน์นี้เป็น enum `user_status` (ขั้น 3)
 - ห้ามเปิด plugin `admin` เพื่อ ban หรือ revoke: endpoint ของ plugin นี้ตรวจ `user.role` หรือ `adminUserIds` ของผู้เรียก ซึ่ง `authz.md` ห้ามใช้ (การ revoke ดูขั้น 7)
-- ห้ามเปิด `session.cookieCache` ถ้ายังไม่มีเหตุผลใน plan เพราะ session ที่ revoke แล้วจะยังใช้ได้จน `maxAge` หมด (หน้า session-management ของ docs) ถ้าเปิด ให้ตั้ง `maxAge` สั้นๆ และพึ่ง status ทุก request ตาม `authz.md`
+- ห้ามเปิด `session.cookieCache` ถ้ายังไม่มีเหตุผลใน plan เพราะ session ที่ revoke แล้วจะยังใช้ได้จน `maxAge` หมด (หน้า session-management ของ docs) และ `session.user` (รวม `status`) จะมาจาก cookie ไม่ใช่ DB ถ้าเปิด ให้ตั้ง `maxAge` สั้นๆ ส่วน DAL ใช้ `disableCookieCache: true` เสมอ (ขั้น 4)
 - ระบบที่มี IdP เดียว (ADFS) ใช้ `genericOAuth` ส่วน plugin `sso` ใช้เมื่อแต่ละ org มี IdP ของตัวเองหรือต้องใช้ SAML (หน้า generic-oauth ของ docs)
 - callback URL ที่ต้องลงทะเบียนกับ ADFS คือ `<BETTER_AUTH_URL>/api/auth/callback/adfs`
 
 `dev-auth.ts` เป็นฟังก์ชัน pure และต้องมี unit test:
 
 ```ts
+export function isDevLoginEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.NODE_ENV !== "production" && env.DEV_AUTH_ENABLED === "true";
+}
+
 export function isDevLoginAllowed(email: string, env: NodeJS.ProcessEnv = process.env): boolean {
-  if (env.NODE_ENV === "production" || env.DEV_AUTH_ENABLED !== "true") return false;
+  if (!isDevLoginEnabled(env)) return false;
   const allow = (env.DEV_AUTH_ALLOW_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
   return allow.includes(email.trim().toLowerCase());
 }
 ```
 
+- plugin `magicLink` ลงทะเบียนเฉพาะเมื่อ `isDevLoginEnabled()` เป็นจริง ทำให้ production ไม่มี endpoint magic link เลย การตรวจ allowlist อยู่ใน `sendMagicLink` เพราะ library เขียนแถว `verification` ก่อนเรียกฟังก์ชันนี้
+- `console.info` ของ link (มี token) เป็น log เดียวที่ยกเว้นข้อห้าม `console.log` ใน `nextjs.md` และมีได้เฉพาะ dev ห้ามส่ง log ของ dev ไป log กลาง
 - magic link ที่ส่งอีเมลจริงให้ผู้ใช้ภายนอกทำได้เมื่อ plan ของโปรเจกต์ระบุเท่านั้น ตอนนั้นให้แยก `sendMagicLink` ออกเป็น dev log กับอีเมลจริง และคง `isDevLoginAllowed` ไว้กับฝั่ง dev log
 - link มีอายุตามค่าเริ่ม 300 วินาที
 
@@ -158,8 +182,10 @@ import { headers } from "next/headers";
 import { cache } from "react";
 import { auth } from "./better-auth";
 
+// อ่าน session ครั้งเดียวต่อ request (React cache) ห้าม cache ข้าม request (authz.md)
+// disableCookieCache: อ่าน user.status จาก DB เสมอ แม้มีคนเปิด session.cookieCache ทีหลัง
 export const getSessionUser = cache(async () => {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await auth.api.getSession({ headers: await headers(), query: { disableCookieCache: true } });
   if (!session || session.user.status !== "active") return null;
   return { id: session.user.id, email: session.user.email, name: session.user.name };
 });
@@ -214,6 +240,12 @@ import "server-only";
 import { prisma } from "@/shared/db/prisma";
 import { err, ok } from "@/shared/result";
 
+export async function isUserActive(userId: string): Promise<boolean> {
+  const u = await prisma.user.findUnique({ where: { id: userId }, select: { status: true } });
+  return u?.status === "active";
+}
+
+// ปิด user: status ก่อน (ด่านหลักที่ทุก request ตรวจ) แล้วลบ session ทั้งหมดใน transaction เดียวกัน
 export async function disableUser(userId: string) {
   return prisma.$transaction(async (tx) => {
     const r = await tx.user.updateMany({ where: { id: userId }, data: { status: "disabled" } });
@@ -224,6 +256,7 @@ export async function disableUser(userId: string) {
 }
 ```
 
+- วางไฟล์ที่ `src/domains/identity/infrastructure/db-functions/user-status.ts` (feature folder: `src/features/accounts/`)
 - use-case ที่เรียกฟังก์ชันนี้ตรวจสิทธิ์ ป้องกันการปิดตัวเอง ป้องกันการปิด super admin คนสุดท้าย และลง audit ตาม `templates/` ของ skill `int:nextjs-rbac`
 - ถ้าโปรเจกต์ตั้ง `secondaryStorage` (เช่น Redis) session อยู่ที่นั่นด้วย ต้องลบ key ของ user นั้นใน use-case เดียวกัน
 - เปลี่ยน role ไม่ต้อง revoke เพราะสิทธิ์อ่านจาก DB ทุก request
@@ -254,12 +287,15 @@ services:
 ```ts
 import { betterAuth } from "better-auth";
 import { testUtils } from "better-auth/plugins";
-import { authOptions } from "@/domains/identity/infrastructure/auth/better-auth";
+import { buildAuthOptions } from "@/domains/identity/infrastructure/auth/better-auth";
 
-export const testAuth = betterAuth({
-  ...authOptions,
-  plugins: [...authOptions.plugins.filter((p) => p.id !== "next-cookies"), testUtils()],
-});
+// instance เฉพาะ test (docs: ห้ามเปิด testUtils ใน production) ตัด nextCookies เพราะไม่มี request ของ Next
+export function makeTestAuth(env: NodeJS.ProcessEnv = process.env) {
+  const options = buildAuthOptions(env);
+  return betterAuth({ ...options, plugins: [...options.plugins.filter((p) => p.id !== "next-cookies"), testUtils()] });
+}
+
+export const testAuth = makeTestAuth({ ...process.env, DEV_AUTH_ENABLED: "true", DEV_AUTH_ALLOW_EMAILS: "dev@example.com" });
 ```
 
 test ที่ต้องมี (`*.db.test.ts` รันด้วย `pnpm test:db` ตาม skill `int:nextjs-prisma`):
@@ -277,10 +313,13 @@ it("ปิด user แล้ว session เดิมใช้ไม่ได้"
 ```
 
 - ปิด user: session หาย, `status` เป็น `disabled` และ user ที่ไม่มีอยู่คืน `NOT_FOUND`
+- ตั้ง `status = disabled` ตรงๆ โดยไม่ลบ session แล้ว `getSession({ headers, query: { disableCookieCache: true } })` ต้องได้ `status` เป็น `disabled` (DAL จะปฏิเสธ)
+- user ที่ปิดแล้ว `t.getAuthHeaders({ userId })` ต้อง reject และไม่มีแถว session ใหม่ (ทดสอบ hook)
+- `buildAuthOptions({ ...process.env, NODE_ENV: "production", DEV_AUTH_ENABLED: "true" }).plugins` ต้องไม่มี id `magic-link`
 - dev login (unit test ของ `isDevLoginAllowed`): ใช้ได้เมื่ออีเมลอยู่ใน allowlist และใช้ไม่ได้เมื่อ `NODE_ENV=production`, เมื่อไม่ตั้ง `DEV_AUTH_ENABLED`, เมื่ออีเมลอยู่นอก allowlist หรือเมื่อ allowlist ว่าง
-- magic link: `testAuth.api.signInMagicLink({ body: { email }, headers: new Headers() })` ใช้อีเมลนอก allowlist แล้ว reject ใช้อีเมลใน allowlist แล้วได้ `{ status: true }`
+- magic link (instance ที่สร้างด้วย `makeTestAuth` แบบเปิด dev login): `testAuth.api.signInMagicLink({ body: { email }, headers: new Headers() })` ใช้อีเมลนอก allowlist แล้ว reject ใช้อีเมลใน allowlist แล้วได้ `{ status: true }`
 - ADFS ผ่าน mock OIDC: เรียก `testAuth.handler` ที่ `POST /api/auth/sign-in/social` ด้วย `{ provider: "adfs" }` และ header `origin` เท่ากับ `BETTER_AUTH_URL` แล้ว `fetch(url, { redirect: "manual" })` ไปที่ mock จากนั้นส่ง `location` กลับเข้า `testAuth.handler` พร้อม cookie state จะได้ 302 ที่มี cookie `session_token` และ `getSession` ด้วย cookie นั้นได้อีเมลจาก mock
-- cookie: `(await betterAuth({ ...authOptions, advanced: { useSecureCookies: true } }).$context).authCookies.sessionToken.name` เท่ากับ `__Secure-better-auth.session_token`
+- cookie: `(await betterAuth({ ...buildAuthOptions(), advanced: { useSecureCookies: true } }).$context).authCookies.sessionToken.name` เท่ากับ `__Secure-better-auth.session_token`
 - ล้างตาราง `"user", session, account, verification` ด้วย `TRUNCATE … CASCADE` ใน `beforeEach`
 
 ## Checklist ตรวจโปรเจกต์เดิม
@@ -293,10 +332,12 @@ it("ปิด user แล้ว session เดิมใช้ไม่ได้"
 - [ ] production ใช้ `useSecureCookies` (cookie ขึ้นต้นด้วย `__Secure-`)
 - [ ] `cookieCache` ปิดอยู่ หรือมีเหตุผลใน plan และ `maxAge` สั้น
 - [ ] ไม่เปิด plugin `admin` หรือ `organization` เพื่อตรวจสิทธิ์ และไม่มีโค้ดอ่าน `user.role`
-- [ ] dev login ปิดเมื่อ `NODE_ENV=production` และจำกัดด้วย `DEV_AUTH_ALLOW_EMAILS` มี unit test ครบทุกกรณี
+- [ ] production ไม่ลงทะเบียน plugin magic link และ dev login จำกัดด้วย `DEV_AUTH_ALLOW_EMAILS` มี test ครบทุกกรณี
+- [ ] production ไม่มี `BETTER_AUTH_URL` แล้วแอปไม่ start
+- [ ] มี `databaseHooks.session.create.before` ที่กัน user ที่ปิดแล้ว
 - [ ] ADFS ใช้ `genericOAuth` แบบ `discoveryUrl` และเปิด PKCE ลงทะเบียน callback เป็น `/api/auth/callback/adfs`
 - [ ] proxy ทำแค่ redirect ทุก page, action และ route ตรวจ session และสิทธิ์ฝั่ง server
-- [ ] อ่าน session ผ่าน DAL ตัวเดียวที่ตรวจ `status` และ cache ได้แค่ต่อ request
+- [ ] อ่าน session ผ่าน DAL ตัวเดียวที่ใช้ `disableCookieCache: true` ตรวจ `status` และ cache ได้แค่ต่อ request
 - [ ] ปิด user ตั้ง `status = disabled` และลบ session ใน transaction เดียวกัน และมี test
 - [ ] ตาราง `user`, `session`, `account`, `verification` map เป็น snake_case และไม่มีคอลัมน์ secret ของเราเองเพิ่มเข้าไป
 - [ ] test ใช้ `testUtils` กับ instance เฉพาะ test และ e2e ใช้ mock OIDC ไม่ใช่ ADFS จริง
