@@ -183,3 +183,11 @@ Analyze: สะอาด 2026-12-09 (เหลือ MEDIUM: story S3/S5/S6 ท�
 ## Converge 1 (M1)
 
 ครบ 2026-12-09
+
+## Converge 2 (M2)
+
+- [ ] **C1 กันแก้ grant ของ role ที่ตัวเองถือ** (R3) ทดสอบแยก: unit ของ `checkSetRoleGrants` และ db test ว่า user ที่ถือ role X ซึ่งมี `role:manage` แก้ grant ของ X ได้ FORBIDDEN, grant ไม่เปลี่ยน, ไม่มี audit (`authz.md` ห้ามแก้ grant ของตัวเอง)
+- [ ] **C2 test ว่า audit อยู่ใน transaction เดียวกับการเปลี่ยน** (R3) ทดสอบแยก: db test เรียก `setRoleGrants`, `assignRole`, `disableUser` ด้วย actorId ที่ไม่มีอยู่ (audit ชน FK) แล้ว grant, user_role, status และ session ต้องเหมือนเดิม
+- [ ] **C4 ตรวจ nextjs-better-auth หลังย้าย disableUser** (R2, R4) ทดสอบแยก: test ใน §9 ของ skill รันใน scratch กับ `disableUser(actorId, userId)` ของ template RBAC ผ่าน `pnpm test:db`, grep ไม่เหลือ `disableUser(user.id)`
+
+ไม่เพิ่ม C3 (db test นอก scope ไม่เห็น): template มีแล้วที่ `revokeRole` แถวนอก scope ได้ `NOT_FOUND` ใน `rbac.db.test.ts` ส่วน query ที่กรองด้วย `scopesFor` ของโดเมนอื่นเป็นของแต่ละโปรเจกต์ (skill บอกให้มี test นอก scope ใน §7)
