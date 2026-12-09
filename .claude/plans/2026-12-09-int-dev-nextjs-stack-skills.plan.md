@@ -256,4 +256,4 @@ S8, S9, S10 ข้างบนเป็นของ M3
 - [x] **C19 route ค้นผู้ใช้ได้ 400 เมื่อ body ไม่ใช่ object** (R10) ทดสอบแยก: `route.test.ts` ใช้ `listUsers` ที่ตอบ VALIDATION แล้ว POST `[]` และ `"x"` ได้ 400
 
 ## Converge 9 (M3)
-- [ ] **C20 เหตุผลของการถอนบทบาทลง audit** (R10) ทดสอบแยก: `revokeRole` สำเร็จด้วย reason ที่ไม่ซ้ำ แล้วแถว `user_role.delete` มี `reason` ตรง
+- [x] **C20 เหตุผลของการถอนบทบาทลง audit** (R10) ทดสอบแยก: `revokeRole` สำเร็จด้วย reason ที่ไม่ซ้ำ แล้วแถว `user_role.delete` มี `reason` ตรง

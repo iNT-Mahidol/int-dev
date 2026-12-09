@@ -317,9 +317,9 @@ describe("revokeRole สำเร็จ", () => {
     await give(m.id, "unit_manager", "unit-a");
     const t = await user();
     const ur = await give(t.id, "viewer", "unit-a");
-    expect(await revokeRole(await actorOf(m.id), { userRoleId: ur.id, reason: "r" })).toMatchObject({ ok: true });
+    expect(await revokeRole(await actorOf(m.id), { userRoleId: ur.id, reason: "ย้ายหน่วยงาน" })).toMatchObject({ ok: true });
     expect(await prisma.userRole.count({ where: { id: ur.id } })).toBe(0);
-    expect(await prisma.auditLog.count({ where: { action: "user_role.delete", targetRef: ur.id } })).toBe(1);
+    expect(await prisma.auditLog.findMany({ where: { action: "user_role.delete", targetRef: ur.id }, select: { reason: true } })).toEqual([{ reason: "ย้ายหน่วยงาน" }]);
   });
   it("super admin ถอน super_admin ของอีกคนได้เมื่อยังเหลือ super admin", async () => {
     const s = await user();
