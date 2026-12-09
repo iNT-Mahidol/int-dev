@@ -5,6 +5,7 @@ import { firstMissingPermission } from "@/domains/identity/domain/policies/grant
 import type { Actor } from "@/domains/identity/domain/types";
 import * as q from "@/domains/identity/infrastructure/db-functions/admin-queries";
 import { logAccessDenied } from "@/shared/log/access-denied";
+import { maskEmail } from "@/shared/mask";
 import { err, ok, type Result } from "@/shared/result";
 import { validationError } from "@/shared/validation";
 import { listAuditSchema, listUsersSchema } from "../validation/rbac";
@@ -36,7 +37,8 @@ export async function listUsers(actor: Actor, input: unknown) {
   const [page, roles, units] = await Promise.all([q.listUsers(scopes, f), q.listRoles(), q.listUnits()]);
   // ตัวเลือกของตัวกรอง: หน่วยงานเฉพาะที่ผู้ดูเห็น
   return ok({
-    ...page,
+    total: page.total,
+    rows: page.rows.map((u) => ({ ...u, email: maskEmail(u.email) })),
     roles: roles.map((r) => ({ code: r.code, nameTh: r.nameTh })),
     units: scopes === ALL_SCOPE ? units : units.filter((u) => scopes.includes(u.code)),
   });
@@ -47,16 +49,20 @@ export async function getUserDetail(actor: Actor, userId: string) {
   const user = hasScope(scopes) ? await q.getUserDetail(scopes, userId) : null;
   if (!user) return denied(actor, "user:read", `user:${userId}`, err("NOT_FOUND"));
   const self = userId === actor.userId;
-  const history = can(actor, "audit:read", ALL_SCOPE) ? await auditWithNames({ target: userId, page: 1 }, 5) : null;
+  const auditRead = can(actor, "audit:read", ALL_SCOPE);
+  const history = auditRead ? await auditWithNames({ target: userId, page: 1 }, 5) : null;
+  const canSetStatus = !self && can(actor, "user:manage");
+  const revocable = self ? [] : user.assignments.filter((a) => (a.roleCode === SUPER_ADMIN_ROLE ? actor.isSuperAdmin : can(actor, "role:assign", a.unitCode))).map((a) => a.id);
+  // เหตุผลมาจาก audit จึงต้องมี audit:read ส่วนสถานะ super admin คนสุดท้ายบอกเฉพาะผู้ที่ปิดใช้หรือเพิกถอน super_admin ได้
+  const lastSuperAdmin = canSetStatus || (actor.isSuperAdmin && revocable.length > 0) ? await q.isLastActiveSuperAdmin(userId) : false;
   return ok({
-    user,
+    user: { ...user, email: maskEmail(user.email), assignments: user.assignments.map((a) => ({ ...a, reason: auditRead ? a.reason : null })) },
     self,
     history,
     canAssign: !self && hasScope(scopesFor(actor, "role:assign")),
-    // เพิกถอนได้เฉพาะแถวที่อยู่ใน scope ของตัวเอง และ super_admin โดย super admin
-    revocable: self ? [] : user.assignments.filter((a) => (a.roleCode === SUPER_ADMIN_ROLE ? actor.isSuperAdmin : can(actor, "role:assign", a.unitCode))).map((a) => a.id),
-    canSetStatus: !self && can(actor, "user:manage"),
-    lastSuperAdmin: await q.isLastActiveSuperAdmin(userId),
+    revocable,
+    canSetStatus,
+    lastSuperAdmin,
   });
 }
 

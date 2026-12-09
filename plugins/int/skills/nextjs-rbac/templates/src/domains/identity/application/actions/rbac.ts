@@ -8,7 +8,7 @@ async function run<T>(useCase: (actor: Parameters<typeof uc.assignRole>[0], inpu
   const actor = await requireActor();
   if (!actor.ok) return actor;
   const result = await useCase(actor.value, input);
-  revalidatePath("/admin", "layout");
+  if ((result as { ok?: boolean }).ok) revalidatePath("/admin", "layout");
   return result;
 }
 

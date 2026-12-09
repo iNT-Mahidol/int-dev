@@ -190,7 +190,7 @@ export function RolesMatrix({ data }: { data: RolesMatrixData }) {
           <div className="flex flex-col gap-1 text-sm">
             <span className="font-medium">มีการเปลี่ยนแปลงที่ยังไม่บันทึก {count} รายการ</span>
             <span className="text-muted-foreground">
-              {changes.flatMap((c) => [...c.added.map((p) => `${c.role.nameTh}: เพิ่ม ${p}`), ...c.removed.map((p) => `${c.role.nameTh}: เอาออก ${p}`)]).join(" · ")}
+              {changes.flatMap((c) => [...c.added.map((p) => `${c.role.nameTh}: เพิ่ม ${PERMISSIONS[p as Permission]?.label ?? p}`), ...c.removed.map((p) => `${c.role.nameTh}: เอาออก ${PERMISSIONS[p as Permission]?.label ?? p}`)]).join(" · ")}
             </span>
             <span className="text-muted-foreground">มีผลกับผู้ใช้ {affected} คนทันทีที่บันทึก</span>
           </div>

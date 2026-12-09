@@ -137,7 +137,7 @@ export async function listAudit(f: { from?: string; to?: string; actorId?: strin
     ...(f.from || f.to ? { createdAt } : {}),
     ...(f.actorId ? { createdById: f.actorId } : {}),
     ...(f.target
-      ? { OR: [{ targetRef: f.target }, { after: { path: ["userId"], equals: f.target } }, { before: { path: ["userId"], equals: f.target } }] }
+      ? { OR: [{ targetRef: f.target }, { subjectUserId: f.target }] }
       : {}),
   };
   const [rows, total] = await Promise.all([
@@ -164,6 +164,6 @@ export async function listAudit(f: { from?: string; to?: string; actorId?: strin
 }
 
 export async function listAuditActors() {
-  const actors = await prisma.auditLog.findMany({ distinct: ["createdById"], select: { createdBy: { select: { id: true, name: true } } } });
-  return actors.map((a) => a.createdBy).sort((a, b) => a.name.localeCompare(b.name, "th"));
+  const actors = await prisma.user.findMany({ where: { auditLogs: { some: {} } }, select: { id: true, name: true } });
+  return actors.sort((a, b) => a.name.localeCompare(b.name, "th"));
 }

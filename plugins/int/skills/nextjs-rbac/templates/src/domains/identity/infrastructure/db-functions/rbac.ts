@@ -17,10 +17,20 @@ function audit(tx: Tx, actorId: string, action: string, target: { type: string; 
       before: before ?? Prisma.DbNull,
       after: after ?? Prisma.DbNull,
       reason,
+      subjectUserId: subjectOf(target, before, after),
       createdById: actorId,
     } as Prisma.AuditLogUncheckedCreateInput,
   });
 }
+
+function subjectOf(target: { type: string; ref: string }, before: unknown, after: unknown) {
+  if (target.type === "user") return target.ref;
+  const id = ((after ?? before) as { userId?: unknown } | null)?.userId;
+  return typeof id === "string" ? id : null;
+}
+
+// role ใน changes ไม่มีอยู่: throw ใน transaction ให้ rollback ทั้งชุด แล้วแปลงเป็น NOT_FOUND ข้างนอก
+class RoleNotFound extends Error {}
 
 // data.md: แปลงเฉพาะ P2002/P2025 ที่เหลือ throw ต่อ
 function mapKnown(e: unknown): Result<never> {
@@ -68,7 +78,7 @@ export async function setRoleGrants(actorId: string, changes: readonly { roleCod
   try {
     return await prisma.$transaction(async (tx) => {
       for (const { roleCode, permissions } of changes) {
-        if (!(await tx.role.findUnique({ where: { code: roleCode }, select: { code: true } }))) return err("NOT_FOUND");
+        if (!(await tx.role.findUnique({ where: { code: roleCode }, select: { code: true } }))) throw new RoleNotFound();
         const before = (await tx.rolePermission.findMany({ where: { roleCode }, select: { permission: true } })).map((p) => p.permission).sort();
         const after = [...permissions].sort();
         // shortcut: เขียนใหม่ทั้งชุด grant ที่ไม่เปลี่ยนจึงได้ created_at ใหม่ เปลี่ยนเป็น diff ถ้าโปรเจกต์ต้องรู้วันที่ให้แต่ละสิทธิ์
@@ -80,6 +90,7 @@ export async function setRoleGrants(actorId: string, changes: readonly { roleCod
       return ok({ roleCodes: changes.map((c) => c.roleCode) });
     });
   } catch (e) {
+    if (e instanceof RoleNotFound) return err("NOT_FOUND");
     return mapKnown(e);
   }
 }
@@ -169,5 +180,5 @@ export async function enableUser(actorId: string, userId: string, reason: string
     await tx.user.update({ where: { id: userId }, data: { status: "active" } });
     await audit(tx, actorId, "user.enable", { type: "user", ref: userId }, { status: user.status }, { status: "active" }, reason);
     return ok({ id: userId });
-  }).catch(mapKnown);
+  }, SERIALIZABLE).catch(mapKnown);
 }

@@ -28,7 +28,7 @@ export async function seedRbac(superAdminEmail = process.env.SEED_SUPER_ADMIN_EM
     const ur = await tx.userRole.create({ data: { userId: user.id, roleCode: SUPER_ADMIN_ROLE, unitCode: ALL_SCOPE }, select: { id: true } });
     // ไม่มีผู้มอบ จึงลง audit ในชื่อผู้รับ (bootstrap) ตาม authz.md ที่ทุกการมอบต้องมี audit
     await tx.auditLog.create({
-      data: { action: "user_role.create", targetType: "user_role", targetRef: ur.id, before: Prisma.DbNull, after: data, reason: "ตั้งผู้ดูแลระบบสูงสุดคนแรกจาก seed", createdById: user.id },
+      data: { action: "user_role.create", targetType: "user_role", targetRef: ur.id, before: Prisma.DbNull, after: data, reason: "ตั้งผู้ดูแลระบบสูงสุดคนแรกจาก seed", subjectUserId: user.id, createdById: user.id },
     });
   }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 }

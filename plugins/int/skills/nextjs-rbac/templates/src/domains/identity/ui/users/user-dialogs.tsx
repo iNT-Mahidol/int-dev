@@ -36,6 +36,13 @@ export function useUserDialogs(assignOptions: AssignOptions | null) {
   async function run(p: Promise<unknown>, msg: { loading: string; success: string }, user: Target, kind: "disable" | "revoke") {
     try {
       await runAction(p, msg);
+      // ปุ่มที่เปิด dialog อาจหายไปหลังเปลี่ยน (เพิกถอนแล้ว ปิดใช้แล้ว) ให้ focus หัวข้อของหน้าแทน
+      requestAnimationFrame(() => {
+        if (returnTo.current?.isConnected) return;
+        const h = document.querySelector<HTMLElement>("h1");
+        h?.setAttribute("tabindex", "-1");
+        h?.focus();
+      });
     } catch (e) {
       const r = failure(e);
       if (r.code === "INVARIANT" && r.message === LAST_SUPER_ADMIN) setOpen({ kind: "last-admin", user, for: kind });

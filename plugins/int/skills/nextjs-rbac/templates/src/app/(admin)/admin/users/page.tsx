@@ -12,7 +12,6 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
   const sp = await searchParams;
   // ค่าที่ผิดกลับเป็นค่าเริ่มต้น คำค้นไม่มาจาก URL (ห้ามข้อมูลส่วนบุคคลใน query string)
   const filters = listUsersSchema.parse({ roleCode: sp.role, unitCode: sp.unit, status: sp.status, page: sp.page });
-  delete filters.q;
   const [r, options] = await Promise.all([listUsers(actor.value, filters), getAssignOptions(actor.value)]);
   if (!r.ok) notFound();
   const { roles, units, ...initial } = r.value;

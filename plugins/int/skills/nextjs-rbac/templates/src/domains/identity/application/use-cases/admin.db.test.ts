@@ -173,7 +173,11 @@ describe("listUsers / getUserDetail", () => {
     const r = await getUserDetail(a, t.id);
     expect(r).toMatchObject({ ok: true, value: { self: false, canAssign: true, canSetStatus: true, lastSuperAdmin: false, user: { openSessions: 1, assignments: [{ roleCode: "viewer", reason: "เริ่มงาน" }] } } });
     if (r.ok) expect(r.value.history?.rows[0]).toMatchObject({ action: "user_role.create" });
-    expect(await getUserDetail(a, s.id)).toMatchObject({ ok: true, value: { self: true, canAssign: false, canSetStatus: false, revocable: [], lastSuperAdmin: true } });
+    // หน้าของตัวเองทำอะไรไม่ได้ จึงไม่ต้องบอกว่าเป็นคนสุดท้าย คนอื่นที่ปิดใช้ได้จึงเห็น
+    expect(await getUserDetail(a, s.id)).toMatchObject({ ok: true, value: { self: true, canAssign: false, canSetStatus: false, revocable: [], lastSuperAdmin: false } });
+    const s2 = await user();
+    await give(s2.id, "super_admin");
+    expect(await getUserDetail(await actorOf(s2.id), s.id)).toMatchObject({ ok: true, value: { lastSuperAdmin: false } });
   });
 });
 
@@ -342,5 +346,38 @@ describe("listAudit กรองตามวันและผู้ทำ", () 
     expect(byX.ok && byX.value.rows.map((r) => r.targetRef).sort()).toEqual(["early", "late"]);
     const both = await listAudit(a, { from: "2026-03-01", to: "2026-03-01", actorId: x.id });
     expect(both.ok && both.value.rows.map((r) => r.targetRef)).toEqual(["late"]);
+  });
+});
+
+describe("ข้อมูลที่ส่งให้หน้าจอ", () => {
+  it("อีเมลปิดบังจาก server, เหตุผลของการมอบต้องมี audit:read, คนสุดท้ายไม่บอกผู้ที่ทำอะไรไม่ได้", async () => {
+    const { s, a } = await superAdmin();
+    const m = await user("ผู้จัดการ");
+    await give(m.id, "unit_manager", "unit-a");
+    const t = await user();
+    await assignRole(a, { userId: t.id, roleCode: "viewer", scope: "unit-a", reason: "เริ่มงาน" });
+    const list = await listUsers(a, {});
+    expect(list.ok && list.value.rows.every((u) => /^.\*\*\*@/.test(u.email))).toBe(true);
+    const asManager = await getUserDetail(await actorOf(m.id), t.id);
+    expect(asManager).toMatchObject({ ok: true, value: { history: null, user: { assignments: [{ reason: null }] } } });
+    expect(asManager.ok && asManager.value.user.email).toMatch(/^.\*\*\*@example\.com$/);
+    const aboutAdmin = await getUserDetail(await actorOf(m.id), s.id);
+    expect(aboutAdmin.ok ? aboutAdmin.value.lastSuperAdmin : "not found").not.toBe(true);
+  });
+});
+
+describe("เปิดบทบาทกลับต้องถือทุกสิทธิ์ของบทบาท", () => {
+  it("role_admin ที่ไม่มี audit:read เปิดบทบาทที่มี audit:read ไม่ได้ แต่เปิดบทบาทที่ตัวเองถือสิทธิ์ครบได้", async () => {
+    const { a } = await superAdmin();
+    await createRole(a, { code: "auditor", nameTh: "ผู้ตรวจ", reason: "r" });
+    await updateRoleGrants(a, { changes: [{ roleCode: "auditor", permissions: ["audit:read"] }], reason: "r", acknowledgeSensitive: true });
+    await updateRole(a, { roleCode: "auditor", isActive: false, reason: "พัก" });
+    await updateRole(a, { roleCode: "viewer", isActive: false, reason: "พัก" });
+    const m = await user();
+    await give(m.id, "role_admin");
+    const ma = await actorOf(m.id);
+    expect(await updateRole(ma, { roleCode: "auditor", isActive: true, reason: "ใช้ต่อ" })).toMatchObject({ ok: false, code: "FORBIDDEN" });
+    expect((await prisma.role.findUniqueOrThrow({ where: { code: "auditor" } })).isActive).toBe(false);
+    expect(await updateRole(ma, { roleCode: "viewer", isActive: true, reason: "ใช้ต่อ" })).toMatchObject({ ok: true });
   });
 });

@@ -169,11 +169,15 @@ model AuditLog {
   after       Json?
   /// เหตุผลที่ผู้ทำกรอก (ข้อความอิสระ อาจมีชื่อคน ห้ามลง log)
   reason      String
+  /// user ที่ได้รับผล (เป้าหมายเป็น user หรือ user_role) ใช้กรองประวัติของคนนั้น ไม่เป็น FK เพราะ audit ต้องอยู่แม้ user ถูกลบ
+  subjectUserId String? @map("subject_user_id")
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
   createdById String   @map("created_by_id")
   createdBy   User     @relation(fields: [createdById], references: [id], onDelete: Restrict)
 
   @@index([targetType, targetRef, createdAt])
-  @@index([createdById])
+  @@index([subjectUserId, createdAt])
+  @@index([createdById, createdAt])
+  @@index([createdAt])
   @@map("audit_log")
 }

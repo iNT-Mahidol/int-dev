@@ -7,7 +7,7 @@ import { useState, useTransition } from "react";
 import { EmptyState } from "@/components/int/empty-state";
 import { ListPagination } from "@/components/int/pagination";
 import { StatusBadge } from "@/components/int/status-badge";
-import { formatThaiDateTime, maskEmail } from "@/components/lib/thai";
+import { formatThaiDateTime } from "@/components/lib/thai";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -81,7 +81,7 @@ export function UsersTable(props: {
             {u.name}
             {u.id === props.actorId && <span className="font-normal text-muted-foreground"> (คุณ)</span>}
           </Link>
-          <span className="text-sm text-muted-foreground">{maskEmail(u.email)}</span>
+          <span className="text-sm text-muted-foreground">{u.email}</span>
         </div>
       ),
     }),

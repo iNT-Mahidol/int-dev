@@ -3,7 +3,7 @@ import { BanIcon, InfoIcon, PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { PageHeader } from "@/components/int/page-header";
 import { StatusBadge } from "@/components/int/status-badge";
-import { formatThaiDateTime, maskEmail } from "@/components/lib/thai";
+import { formatThaiDateTime } from "@/components/lib/thai";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -38,7 +38,7 @@ export function UserDetail({ data, assignOptions }: { data: UserDetailData; assi
       <PageHeader
         title={user.name}
         badges={<StatusBadge status={user.status === "active" ? "active" : "inactive"} />}
-        meta={`${maskEmail(user.email)} · ${units} · เข้าใช้ล่าสุด ${lastLogin}`}
+        meta={`${user.email} · ${units} · เข้าใช้ล่าสุด ${lastLogin}`}
         actions={data.canAssign && assignOptions && <Button onClick={() => open({ kind: "assign", user: target })}><PlusIcon aria-hidden />มอบบทบาท</Button>}
       />
       {self && (
@@ -113,7 +113,7 @@ export function UserDetail({ data, assignOptions }: { data: UserDetailData; assi
                 <Avatar><AvatarFallback>{user.name.slice(0, 2)}</AvatarFallback></Avatar>
                 <div className="flex flex-col text-sm">
                   <span className="font-medium">{user.name}</span>
-                  <span className="text-muted-foreground">{maskEmail(user.email)}</span>
+                  <span className="text-muted-foreground">{user.email}</span>
                 </div>
               </div>
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">

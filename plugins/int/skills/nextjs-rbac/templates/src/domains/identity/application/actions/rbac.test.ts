@@ -29,6 +29,13 @@ describe("server action ของ RBAC", () => {
     expect(m.revalidatePath).toHaveBeenCalledWith("/admin", "layout");
   });
 
+  it("use-case ไม่ผ่าน: คืนผลเดิมและไม่ revalidate", async () => {
+    m.requireActor.mockResolvedValue({ ok: true, value: actor });
+    m.useCase.mockResolvedValue({ ok: false, code: "FORBIDDEN" });
+    expect(await actions.revokeRoleAction({})).toEqual({ ok: false, code: "FORBIDDEN" });
+    expect(m.revalidatePath).not.toHaveBeenCalled();
+  });
+
   it("ไม่ได้ login: ไม่เรียก use-case และไม่ revalidate", async () => {
     m.requireActor.mockResolvedValue({ ok: false, code: "UNAUTHENTICATED" });
     expect(await actions.assignRoleAction({})).toEqual({ ok: false, code: "UNAUTHENTICATED" });

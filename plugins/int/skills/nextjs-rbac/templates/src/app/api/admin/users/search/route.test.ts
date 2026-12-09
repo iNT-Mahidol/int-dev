@@ -19,7 +19,9 @@ describe("POST /api/admin/users/search", () => {
   it("ส่ง actor และ body ให้ use-case แล้วแปลง Result เป็น HTTP", async () => {
     m.requireActor.mockResolvedValue({ ok: true, value: { userId: "a1" } });
     m.listUsers.mockResolvedValue({ ok: false, code: "FORBIDDEN" });
-    expect((await post('{"q":"มานี"}')).status).toBe(403);
+    const res = await post('{"q":"มานี"}');
+    expect(res.status).toBe(403);
+    expect(res.headers.get("cache-control")).toBe("no-store");
     expect(m.listUsers).toHaveBeenCalledWith({ userId: "a1" }, { q: "มานี" });
   });
 

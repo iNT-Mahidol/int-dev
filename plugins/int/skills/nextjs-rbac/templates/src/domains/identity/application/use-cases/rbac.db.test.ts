@@ -270,6 +270,13 @@ describe("audit อยู่ใน transaction เดียวกับการ
     ).rejects.toThrow();
     expect(await prisma.rolePermission.findMany({ where: { roleCode: { in: ["viewer", "admin"] } }, select: { roleCode: true, permission: true }, orderBy: [{ roleCode: "asc" }, { permission: "asc" }] })).toEqual(before);
   });
+  it("setRoleGrants: role ที่ไม่มีอยู่ในชุด ได้ NOT_FOUND และไม่บันทึก role ก่อนหน้า", async () => {
+    const s = await user();
+    const before = await prisma.rolePermission.findMany({ where: { roleCode: "viewer" }, select: { permission: true } });
+    expect(await db.setRoleGrants(s.id, [{ roleCode: "viewer", permissions: ["project:write"] }, { roleCode: "no_such_role", permissions: [] }], "r")).toMatchObject({ ok: false, code: "NOT_FOUND" });
+    expect(await prisma.rolePermission.findMany({ where: { roleCode: "viewer" }, select: { permission: true } })).toEqual(before);
+    expect(await prisma.auditLog.count({ where: { action: "role.grants.set" } })).toBe(0);
+  });
   it("createRole", async () => {
     await expect(db.createRole(ghost, { code: "ghost_role", nameTh: "ผี" }, "r")).rejects.toThrow();
     expect(await prisma.role.count({ where: { code: "ghost_role" } })).toBe(0);

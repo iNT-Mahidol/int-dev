@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/misc";
 
 export default function Loading() {
   return (
-    <div className="flex flex-col gap-6" role="status" aria-busy="true">
+    <div className="flex flex-col gap-6" role="status">
       <span className="sr-only">กำลังโหลดรายชื่อผู้ใช้…</span>
       <Skeleton className="h-9 w-48" />
       <Skeleton className="h-9 w-full max-w-2xl" />

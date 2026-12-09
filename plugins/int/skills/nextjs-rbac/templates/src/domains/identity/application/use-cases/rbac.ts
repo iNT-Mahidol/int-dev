@@ -62,6 +62,12 @@ export async function updateRole(actor: Actor, input: unknown) {
   if (!can(actor, "role:manage", ALL_SCOPE)) return denied(actor, "role:manage", `role:${roleCode}`, err("FORBIDDEN"));
   const checked = checkEditRole(actor, roleCode);
   if (!checked.ok) return denied(actor, "role:manage", `role:${roleCode}`, checked);
+  // เปิดบทบาทกลับ = ให้สิทธิ์ของบทบาทกับผู้ถือทุกคนอีกครั้ง ผู้ทำต้องถือทุกสิทธิ์นั้นทั้งองค์กร (authz.md)
+  if (isActive === true) {
+    const role = await db.getRole(roleCode);
+    if (!role) return err("NOT_FOUND");
+    if (role.permissions.some((p) => !can(actor, p, ALL_SCOPE))) return denied(actor, "role:manage", `role:${roleCode}`, err("FORBIDDEN"));
+  }
   return db.updateRole(actor.userId, roleCode, { nameTh, isActive }, reason);
 }
 
