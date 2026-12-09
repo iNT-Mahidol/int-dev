@@ -15,3 +15,90 @@
 ## Clarify
 
 - ไม่มีคำถามเรื่อง scope หรือ data model: หม่อนเห็นชอบเนื้อหาในหลักการแล้ว (ข้อเสนอใน task) คำถาม design ที่เกิดตอนเขียน plan รวมไว้ใน Gate 1 questions เงื่อนไข PR #15 (int 0.17.0) ถามก่อน build
+
+## Constitution check
+
+| กฎ (`int.md`) | ผล |
+| --- | --- |
+| Gate: ไม่เขียนโค้ดหรือแก้กฎก่อน Gate 1 | ✅ หยุดที่ Gate 1 |
+| Gate: Requirements เปลี่ยนหลัง Gate 1 ต้องขอใหม่ | ✅ |
+| Gate: PO ผ่าน Gate 2, คนเป็นผู้ merge, ไม่ deploy | ✅ G2-M1, PR ให้หม่อน merge, repo ไม่มี deploy |
+| ขนาดงาน: ไม่แน่ใจเลือกใหญ่กว่า | ✅ M: stack เดียว ไม่มี migration หรือ auth ของระบบจริง effort high เพราะเป็นกฎ security |
+| Plan: หัวข้อครบตาม TEMPLATE, บรรทัดหัวและ marker ตรงตัว | ✅ |
+| Plan: Clarify ก่อน plan, ไม่มีป้าย NEEDS CLARIFICATION | ✅ |
+| Plan: ทุก R# มี story, story มีทดสอบแยก, ท้าย milestone มี G2 | ✅ |
+| Plan: ไม่เกิน 40 KB | ✅ |
+| Plan: ติ๊ก story หลัง commit, Converge ต่อท้ายเท่านั้น | ✅ |
+| คนเขียนทีละคน, ไม่สร้าง worktree เอง | ✅ worker เดียวใน worktree ที่ Orca สร้าง |
+| ข้อตรวจตอน review: M review ครั้งเดียวตอนจบ | ✅ `/int:verify` ท้าย M1 รวม `/security-review` (กฎ upload/download) |
+| ข้อตรวจ: ตรงกับ Requirements, ไม่มีงานนอกขอบเขต | ✅ ไม่เพิ่ม script ตรวจ route |
+| ข้อตรวจ: ทำตาม rule ใน `stack/` | ✅ ทำตาม `CLAUDE.md`: แก้ source ก่อน แล้วคัด template |
+| ข้อตรวจ: coverage | ✅ ไม่เกี่ยว repo เป็น Markdown/JSON ตรวจด้วย grep/diff/validate |
+| Corporate Identity | ✅ ไม่เกี่ยว ไม่มี UI |
+| ห้าม: push main, force push, `--no-verify`, แตะ secret | ✅ |
+| repo public: ไม่มี file:line, branch, commit ของ repo อื่น | ✅ กฎเขียนเป็นหลักการทั่วไป |
+
+| ก่อนออกแบบ | ผล |
+| --- | --- |
+| ไม่เพิ่ม abstraction, layer หรือ dependency ที่ไม่จำเป็น | ✅ storage service เดียวตาม `STORAGE_DRIVER` ที่มีอยู่แล้ว dependency ใหม่ในโปรเจกต์ปลายทาง (ตรวจ magic bytes) ถามใน Gate 1 Q1 |
+| ไม่เพิ่มตารางเกินจำเป็นตาม `.claude/rules/data-design.md` | ✅ ตาราง metadata ไฟล์ตารางเดียว ผูก entity ด้วยคอลัมน์ ไม่ใช่ตารางต่อ entity |
+| ทดสอบแบบ integration ก่อน | ✅ กฎให้ test สัญญา driver บน localfs (ของจริง ไม่ mock) |
+
+### Complexity Tracking
+
+ไม่มี
+
+## ผลกระทบต่อ data model
+
+ไม่มี (repo นี้เป็น Markdown/JSON) กฎใหม่กำหนดตาราง metadata ไฟล์ในโปรเจกต์ปลายทาง: `files` (id, key, original_name, mime, size, sha256, entity_type, entity_id, data_level, created_by, created_at, deleted_at) ตาม `data-design.md`
+
+## ระดับข้อมูล
+
+ไม่มี (repo นี้ไม่มีคอลัมน์ใหม่) `files.original_name` ในโปรเจกต์ปลายทางเป็นระดับส่วนบุคคลได้ (ชื่อไฟล์มักมีชื่อคน) กฎเขียนไว้
+
+## Requirements
+
+| # | ที่ | เปลี่ยน |
+| --- | --- | --- |
+| R1 | `source/21-rules-nextjs/app-router.md` → template | หัวข้อ `## Route path`: อังกฤษ lowercase kebab-case · collection พหูพจน์ (`/projects`, `/projects/[projectId]`, `/projects/new`, `/projects/[projectId]/edit`) · ซ้อนไม่เกิน 3 ชั้นและเฉพาะลูกที่เป็นของแม่ · ไม่มี route คำกริยาอื่นนอกจาก `new`/`edit` (ลบ, อนุมัติเป็น Server Action) · dynamic segment `[<entity>Id]` ใช้ id สุ่ม (uuid/cuid) ไม่ใช่เลขรัน · route group ไม่อยู่ใน URL จึงให้ `(admin)` มีโฟลเดอร์ `admin/` · filter/page/tab อยู่ใน searchParams ตรวจด้วย Zod · ห้ามข้อมูลส่วนบุคคลใน URL (อ้าง `data-protection.md`) · เปิด `typedRoutes` ใน `next.config` แทน href string · เปลี่ยน URL ต้องมี redirect · `api/v1/` เฉพาะผู้เรียกภายนอกและ webhook |
+| R2 | `source/21-rules-nextjs/storage.md` (ใหม่) → template | frontmatter `paths` ครอบไฟล์ storage, upload และ `route.ts` · เรียกผ่าน storage service ตัวเดียว (driver ตาม `STORAGE_DRIVER`) ห้ามเรียก `fs`/S3 SDK ตรง · ตาราง `files` (หัวข้อผลกระทบต่อ data model) · key `<entity>/<entityId>/<fileId>` สร้างเอง ไม่ใช้ชื่อไฟล์ผู้ใช้ · ตรวจขนาดและชนิดจาก magic bytes ตาม allowlist (วิธีตาม Gate 1 Q1) · ไฟล์ใหญ่อัปผ่าน presigned URL แล้วตรวจหลังอัปก่อนผูก entity · ดาวน์โหลดผ่าน route ที่ตรวจสิทธิ์ (`authz.md`) แล้ว stream หรือ signed URL ≤ 5 นาที · `Content-Disposition: attachment` + `X-Content-Type-Options: nosniff` ไม่ serve HTML/SVG inline · localfs อยู่นอก `public/` และนอก repo มี backup · ลบ = soft delete + job ล้าง + ล้างไฟล์กำพร้า · ไฟล์ระดับอ่อนไหว/ความลับอ้าง `data-protection.md` (วิธีตาม Gate 1 Q2) ไม่เขียนซ้ำ · test สัญญา driver บน localfs |
+| R3 | `source/21-rules-nextjs/nextjs.md` → template | บรรทัด `STORAGE_DRIVER` ชี้ไป `storage.md` |
+| R4 | `.claude/plans/2026-12-09-int-dev-data-protection.plan.md` | บรรทัดหัวเป็น `สถานะ: done` (ทำเมื่อ PR #15 merge แล้วเท่านั้น) |
+| R5 | `plugins/int/.claude-plugin/plugin.json`, `CHANGELOG.md` | bump 0.18.0 (ถ้า #15 merge แล้ว) · CHANGELOG บอกกฎใหม่และจุดที่โปรเจกต์เดิมควรตรวจ (route ภาษาไทย/เลขรันใน URL, ไฟล์ใน `public/`, ไฟล์ serve inline) |
+
+## Milestone M1: Route path และ storage
+
+- [ ] **S1 Route path ใน app-router.md** (S) (R1) ทดสอบแยก: `diff source/21-rules-nextjs/app-router.md plugins/int/templates/stacks/nextjs/.claude/rules/stack/app-router.md` ว่าง และ `for k in kebab-case '\[projectId\]' searchParams typedRoutes redirect 'api/v1' '(admin)'; do grep -c -- "$k" source/21-rules-nextjs/app-router.md; done` ทุกตัว ≥ 1 Done: diff ว่าง, ทุกคำ ≥ 1
+- [ ] **S2 rule storage.md** (M) (R2) ทดสอบแยก: `diff source/21-rules-nextjs/storage.md plugins/int/templates/stacks/nextjs/.claude/rules/stack/storage.md` ว่าง, `head -1 source/21-rules-nextjs/storage.md` = `---`, `for k in STORAGE_DRIVER sha256 deleted_at 'magic bytes' presigned nosniff attachment 'public/' 'data-protection.md' 'authz.md' localfs; do grep -c -- "$k" source/21-rules-nextjs/storage.md; done` ทุกตัว ≥ 1 และ `grep -c 'AES\|DATA_KEYS\|300 วินาที' source/21-rules-nextjs/storage.md` = 0 (ไม่คัดกฎ data-protection มาซ้ำ) Done: ตามนั้น
+- [ ] **S3 nextjs.md ชี้ storage.md** (S) (R3) ทดสอบแยก: `grep -n 'STORAGE_DRIVER.*storage.md' source/21-rules-nextjs/nextjs.md` เจอ 1 บรรทัด และ `diff -r source/21-rules-nextjs plugins/int/templates/stacks/nextjs/.claude/rules/stack` ว่าง Done: ตามนั้น
+- [ ] **S4 ปิด plan data-protection** (S) (R4) ทดสอบแยก: `sed -n 3p .claude/plans/2026-12-09-int-dev-data-protection.plan.md | grep -c '^สถานะ: done'` = 1 Done: 1
+- [ ] **S5 bump 0.18.0 และ CHANGELOG** (S) (R5) ทดสอบแยก: `claude plugin validate --strict plugins/int` และ `claude plugin validate --strict .` ผ่าน, diff ทุกคู่ใน `CLAUDE.md` ว่าง, `jq -r .version plugins/int/.claude-plugin/plugin.json` = 0.18.0, `grep -c '^## 0.18.0' CHANGELOG.md` = 1 Done: ตามนั้น
+- [ ] **G2-M1** Gate 2: `/int:verify` (รวม `/security-review`) แล้ว PO อ่าน findings และผลรันจริง
+
+## Risks
+
+- `typedRoutes` ต้องใช้ Next.js 15.5 ขึ้นไป (stable) โปรเจกต์เก่ากว่าเปิดไม่ได้ → กฎเขียนว่าเปิดเมื่อ Next.js ≥ 15.5 (stack กำหนด 16+ อยู่แล้วสำหรับ proxy.ts)
+- โปรเจกต์ที่ route เดิมไม่ตรงกฎ (ภาษาไทย, เลขรัน) → กฎใช้กับ route ใหม่ ของเดิมเปลี่ยนเมื่อแตะพร้อม redirect, CHANGELOG บอก
+- กฎ storage ซ้ำหรือขัดกับ data-protection (signed URL 300 วินาที) → storage.md อ้างหัวข้อ "ไฟล์, export และ backup" ของ `data-protection.md` ไม่คัดค่ามา S2 ตรวจด้วย grep
+- presigned upload ข้ามการตรวจของ server → กฎให้ตรวจ magic bytes และขนาดหลังอัปก่อนผูก entity ไฟล์ที่ไม่ผ่านลบทิ้ง
+- PR #15 ยังไม่ merge ตอน build → ถาม coordinator ก่อนลงมือ (เงื่อนไขของ task) S2 อ้าง `data-protection.md` ซึ่งมีหลัง #15 เท่านั้น
+
+## ตัดสินใจเอง (technical, decided)
+
+- ตำแหน่ง storage service: `src/shared/storage/` (แบบ `src/domains/`) หรือ `src/lib/storage/` (feature folder) ขึ้นต้นด้วย `import "server-only"` แบบเดียวกับ helper crypto
+- ชื่อตาราง `files` คอลัมน์ snake_case ตาม `data-design.md`, `data_level` ใช้ 4 ระดับของ `data-protection.md`
+- ไม่มี script ตรวจ route อัตโนมัติในรอบนี้ (ไม่ได้ขอ) กฎอยู่ในหัวข้อเดิมของ `app-router.md` ที่บังคับด้วย `pnpm check:app-purity` เฉพาะส่วนไฟล์ route
+- route คำกริยาที่ยอมรับ: `new`, `edit` เท่านั้น
+- ภาษาของกฎ: ไทย ตามไฟล์ nextjs อื่น
+- version: 0.18.0 ถ้า #15 merge แล้ว (#15 คือ 0.17.0)
+
+## Gate 1 questions
+
+1. ตรวจชนิดไฟล์จาก magic bytes ในโปรเจกต์ปลายทางใช้อะไร
+   - A (แนะนำ): package `file-type` (เพิ่มในรายการ Stack ของ `nextjs.md`) รู้จักชนิดไฟล์มาก ดูแลต่อเนื่อง ไม่ต้องเขียน signature เอง
+   - B: เขียนตาราง signature เองใน storage service เฉพาะชนิดใน allowlist (ไม่มี dependency แต่ต้องดูแลเองและพลาดง่ายกับ Office/zip)
+   - C: ไม่กำหนดวิธี กฎบอกแค่ว่าต้องตรวจ magic bytes
+2. ไฟล์ระดับอ่อนไหว/ความลับเข้ารหัสอย่างไร (`data-protection.md` ของ #15 มีเข้ารหัสรายคอลัมน์ แต่ไม่มีวิธีสำหรับเนื้อไฟล์)
+   - A (แนะนำ): storage.md เขียนบรรทัดเดียวว่าเนื้อไฟล์ระดับอ่อนไหวขึ้นไปเข้ารหัสใน storage service ด้วย keyring เดียวกับ helper กลาง (AES-256-GCM, AAD = file id) ตามหัวข้อ At rest ของ `data-protection.md` ไฟล์ระดับนี้อัปผ่าน server เท่านั้น (ไม่ใช้ presigned) ไม่คัดตัวอย่างโค้ด
+   - B: พึ่ง server-side encryption ของ bucket/disk + bucket ส่วนตัว (ง่ายแต่คนที่เข้า storage ได้อ่านไฟล์ได้ ไม่ตรงระดับ "อ่อนไหว" ของ data-protection)
+   - C: ห้ามเก็บไฟล์ระดับอ่อนไหวจนกว่าจะมี ADR ของโปรเจกต์
