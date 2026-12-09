@@ -254,3 +254,6 @@ S8, S9, S10 ข้างบนเป็นของ M3
 - [x] **C17 เปิด role กลับและลบ role ที่มีคนถือไม่ได้** (R10) ทดสอบแยก: `updateRole(isActive: true)` ผู้ถือได้สิทธิ์คืนพร้อม audit, `prisma.role.delete` ของ role ที่มี `user_role` ถูก DB ปฏิเสธ
 - [x] **C18 กรองประวัติตามวันและผู้ทำ** (R10) ทดสอบแยก: `listAudit` ด้วย `from`/`to` คร่อมเที่ยงคืนเวลาไทย และ `actorId` ได้เฉพาะแถวที่ตรง
 - [x] **C19 route ค้นผู้ใช้ได้ 400 เมื่อ body ไม่ใช่ object** (R10) ทดสอบแยก: `route.test.ts` ใช้ `listUsers` ที่ตอบ VALIDATION แล้ว POST `[]` และ `"x"` ได้ 400
+
+## Converge 9 (M3)
+- [ ] **C20 เหตุผลของการถอนบทบาทลง audit** (R10) ทดสอบแยก: `revokeRole` สำเร็จด้วย reason ที่ไม่ซ้ำ แล้วแถว `user_role.delete` มี `reason` ตรง
