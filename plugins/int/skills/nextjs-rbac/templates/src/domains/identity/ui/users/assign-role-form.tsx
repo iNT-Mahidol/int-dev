@@ -1,7 +1,7 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { InfoIcon } from "lucide-react";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 import { Field } from "@/components/int/field";
@@ -14,12 +14,13 @@ import { assignRoleAction } from "@/domains/identity/application/actions/rbac";
 import { assignRoleSchema } from "@/domains/identity/application/validation/rbac";
 import { ALL_SCOPE } from "@/domains/identity/domain/permissions";
 import type { AssignOptions } from "@/domains/identity/application/use-cases/admin-queries";
-import { focusById, useFocusError } from "../form-error";
-import { errorText, failure, unwrap, type ActionResult } from "../result";
+import { focusById } from "../form-error";
+import { errorText, failure, unwrap } from "../result";
 
 type Input = z.input<typeof assignRoleSchema>;
 const FIELD_IDS = { roleCode: "assign-role", scope: "assign-scope", reason: "assign-reason" } as const;
 const FIELDS = Object.keys(FIELD_IDS) as (keyof typeof FIELD_IDS)[];
+const UNIT_ID = "assign-scope-unit";
 
 function summary(perms: string[]) {
   if (perms.length === 0) return "ยังไม่มีสิทธิ์";
@@ -30,15 +31,18 @@ function summary(perms: string[]) {
 export function AssignRoleForm({ open, onOpenChange, user, options }: { open: boolean; onOpenChange: (open: boolean) => void; user: { id: string; name: string }; options: AssignOptions }) {
   const [pending, startTransition] = useTransition();
   const blank: Input = { userId: user.id, roleCode: "", scope: "", reason: "" };
-  const form = useForm<Input, unknown, z.output<typeof assignRoleSchema>>({ resolver: zodResolver(assignRoleSchema), defaultValues: blank, shouldFocusError: false });
+  const form = useForm<Input, unknown, z.output<typeof assignRoleSchema>>({ resolver: zodResolver(assignRoleSchema), defaultValues: blank });
   const errors = form.formState.errors;
   // "ทั้งองค์กร"/"เฉพาะหน่วยงาน" เป็นสถานะของหน้าจอ ค่าที่ส่งคือ scope (ALL_SCOPE หรือรหัสหน่วยงาน)
   const [scopeKind, setScopeKind] = useState<"" | "all" | "unit">("");
-  const [result, setResult] = useState<Extract<ActionResult, { ok: false }> | null>(null);
   const units = options.units.filter((u) => u.code !== ALL_SCOPE);
   const canAll = options.units.some((u) => u.code === ALL_SCOPE);
   const scope = useWatch({ control: form.control, name: "scope" });
-  useFocusError(result, FIELD_IDS, "assign-error");
+  // error ที่ไม่ผูกกับช่องและไม่มีช่องที่ผิด: โฟกัสกล่อง alert (ช่องที่ผิด RHF โฟกัสเองผ่าน field.ref)
+  const rootError = errors.root?.server;
+  useEffect(() => {
+    if (rootError && !FIELDS.some((k) => form.getFieldState(k).error)) focusById("assign-error");
+  }, [rootError, form]);
   // permission แรกที่ผู้มอบไม่ได้ถือในขอบเขตที่เลือก ยังไม่เลือกขอบเขต: ปิดเฉพาะบทบาทที่เกินทุกขอบเขต
   const missingFor = (r: AssignOptions["roles"][number]) => {
     if (scope) return r.missing[scope] ?? null;
@@ -50,14 +54,12 @@ export function AssignRoleForm({ open, onOpenChange, user, options }: { open: bo
     if (!next) {
       form.reset(blank);
       setScopeKind("");
-      setResult(null);
     }
     onOpenChange(next);
   }
 
   const submit = form.handleSubmit(
-    (input) => {
-      setResult(null);
+    (input) =>
       startTransition(async () => {
         try {
           await runAction(unwrap(assignRoleAction(input)), { loading: "กำลังมอบบทบาท…", success: "มอบบทบาทแล้ว" });
@@ -65,17 +67,11 @@ export function AssignRoleForm({ open, onOpenChange, user, options }: { open: bo
         } catch (e) {
           const r = failure(e);
           // VALIDATION เข้าช่องด้วย setError ที่ไม่มีช่อง (และ code อื่น) ไป root.server
-          for (const k of FIELDS) if (r.fieldErrors?.[k]) form.setError(k, { type: "server", message: r.fieldErrors[k][0] });
+          FIELDS.filter((k) => r.fieldErrors?.[k]).forEach((k, i) => form.setError(k, { type: "server", message: r.fieldErrors![k][0] }, { shouldFocus: i === 0 }));
           const other = r.fieldErrors ? Object.entries(r.fieldErrors).filter(([k]) => !(k in FIELD_IDS)).flatMap(([, v]) => v) : [errorText(r)];
           if (other.length > 0) form.setError("root.server", { type: r.code, message: other.join(" ") });
-          setResult(r); // ให้ useFocusError โฟกัสช่องแรกที่ผิดหรือกล่อง alert
         }
-      });
-    },
-    (errs) => {
-      const first = FIELDS.find((k) => errs[k]);
-      if (first) focusById(FIELD_IDS[first]);
-    },
+      }),
   );
 
   return (
@@ -97,7 +93,7 @@ export function AssignRoleForm({ open, onOpenChange, user, options }: { open: bo
       <fieldset className="flex flex-col gap-2">
         <legend id="assign-role-label" className="mb-2 text-sm font-medium">บทบาท</legend>
         <Controller control={form.control} name="roleCode" render={({ field }) => (
-        <RadioGroup id="assign-role" aria-labelledby="assign-role-label" value={field.value} onValueChange={field.onChange} aria-invalid={errors.roleCode ? true : undefined} aria-describedby={errors.roleCode ? "assign-role-error" : undefined}>
+        <RadioGroup ref={(el) => field.ref(el && { focus: () => focusById(FIELD_IDS.roleCode) })} id="assign-role" aria-labelledby="assign-role-label" value={field.value} onValueChange={field.onChange} onBlur={field.onBlur} aria-invalid={errors.roleCode ? true : undefined} aria-describedby={errors.roleCode ? "assign-role-error" : undefined}>
           {options.roles.map((r) => {
             const missing = missingFor(r);
             const id = `assign-role-${r.code}`;
@@ -129,7 +125,7 @@ export function AssignRoleForm({ open, onOpenChange, user, options }: { open: bo
         </legend>
         <Controller control={form.control} name="scope" render={({ field }) => (
         <>
-        <RadioGroup id="assign-scope" aria-labelledby="assign-scope-label" value={scopeKind} onValueChange={(v) => { setScopeKind(v as "all" | "unit"); field.onChange(v === "all" ? ALL_SCOPE : ""); }} aria-invalid={errors.scope ? true : undefined} aria-describedby={errors.scope ? "assign-scope-error" : undefined} className="flex flex-wrap gap-4">
+        <RadioGroup ref={(el) => field.ref(el && { focus: () => focusById(document.getElementById(UNIT_ID) ? UNIT_ID : FIELD_IDS.scope) })} onBlur={field.onBlur} id="assign-scope" aria-labelledby="assign-scope-label" value={scopeKind} onValueChange={(v) => { setScopeKind(v as "all" | "unit"); field.onChange(v === "all" ? ALL_SCOPE : ""); }} aria-invalid={errors.scope ? true : undefined} aria-describedby={errors.scope ? "assign-scope-error" : undefined} className="flex flex-wrap gap-4">
           {canAll && (
             <label className="inline-flex items-center gap-2 text-sm"><RadioGroupItem value="all" />ทั้งองค์กร</label>
           )}
@@ -139,7 +135,7 @@ export function AssignRoleForm({ open, onOpenChange, user, options }: { open: bo
         </RadioGroup>
         {scopeKind === "unit" && (
           <Select value={field.value} onValueChange={field.onChange}>
-            <SelectTrigger aria-label="หน่วยงาน" aria-invalid={errors.scope ? true : undefined} aria-describedby={errors.scope ? "assign-scope-error" : undefined}><SelectValue placeholder="เลือกหน่วยงาน" /></SelectTrigger>
+            <SelectTrigger id={UNIT_ID} onBlur={field.onBlur} aria-label="หน่วยงาน" aria-invalid={errors.scope ? true : undefined} aria-describedby={errors.scope ? "assign-scope-error" : undefined}><SelectValue placeholder="เลือกหน่วยงาน" /></SelectTrigger>
             <SelectContent>
               {units.map((u) => <SelectItem key={u.code} value={u.code}>{u.nameTh}</SelectItem>)}
             </SelectContent>

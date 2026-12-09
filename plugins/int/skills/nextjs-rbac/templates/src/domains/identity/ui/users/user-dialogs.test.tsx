@@ -65,6 +65,35 @@ describe("AssignRoleForm", () => {
     expect(actions.assignRoleAction).not.toHaveBeenCalled();
   });
 
+  it("ระหว่างส่งปุ่มถูกปิด ปิด dialog แล้วฟอร์มกลับเป็นค่าว่าง", async () => {
+    // React รวม async transition ที่ค้างไว้ด้วยกัน จึงต้อง resolve ก่อนจบ test
+    let finish!: (v: unknown) => void;
+    actions.assignRoleAction.mockReturnValueOnce(new Promise((r) => (finish = r)));
+    const onOpenChange = vi.fn();
+    const user = userEvent.setup();
+    const ui = (n: string) => <AssignRoleForm open onOpenChange={onOpenChange} user={{ id: "u1", name: n }} options={options as never} />;
+    render(ui("มานี"));
+    await user.click(screen.getByRole("radio", { name: /ผู้ดู/ }));
+    await user.click(screen.getByRole("radio", { name: "ทั้งองค์กร" }));
+    await user.type(screen.getByLabelText("เหตุผล"), "เริ่มงาน");
+    await user.click(screen.getByRole("button", { name: "มอบบทบาท" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "กำลังมอบบทบาท…" })).toHaveProperty("disabled", true));
+    finish({ ok: false, code: "CONFLICT" });
+    await waitFor(() => expect(screen.getByRole("button", { name: "มอบบทบาท" })).toHaveProperty("disabled", false));
+    cleanup();
+    // ปิดด้วยปุ่มยกเลิก: ค่าที่กรอกและขอบเขตถูกล้าง
+    const second = render(ui("มานี"));
+    await user.click(screen.getByRole("radio", { name: /ผู้ดู/ }));
+    await user.click(screen.getByRole("radio", { name: "ทั้งองค์กร" }));
+    await user.type(screen.getByLabelText("เหตุผล"), "เริ่มงาน");
+    await user.click(screen.getByRole("button", { name: "ยกเลิก" }));
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+    second.rerender(ui("มานี"));
+    expect(screen.getByLabelText("เหตุผล")).toHaveProperty("value", "");
+    expect(screen.getByRole("radio", { name: "ทั้งองค์กร" }).getAttribute("aria-checked")).toBe("false");
+    expect(screen.getByRole("radio", { name: /ผู้ดู/ }).getAttribute("aria-checked")).toBe("false");
+  });
+
   it("error จาก server: fieldErrors ลงใต้ช่อง code อื่นขึ้นกล่อง alert", async () => {
     actions.assignRoleAction.mockResolvedValueOnce({ ok: false, code: "VALIDATION", fieldErrors: { reason: ["เหตุผลยาวเกิน"] } });
     actions.assignRoleAction.mockResolvedValueOnce({ ok: false, code: "CONFLICT" });
