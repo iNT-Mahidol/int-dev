@@ -233,3 +233,7 @@ S8, S9, S10 ข้างบนเป็นของ M3
 - [x] **C10 ระบุ permission ใหม่ใน plan** (R3) ทดสอบแยก: grep §3 และ checklist ของ SKILL มีข้อระบุใน plan
 - [x] **C11 โปรเจกต์ที่มี addon supabase** (R3, R4) ทดสอบแยก: grep §0 และ checklist อ้าง `supabase/rbac.md`
 - C9 แก้ schema และ test ส่วนบรรทัดใน SKILL (§2 และ checklist) อยู่ commit เดียวกับ C10 C11
+
+## Converge 6 (M2)
+
+ครบ 2026-12-09

@@ -111,7 +111,7 @@ return listProjects(scopes === "all" ? {} : { unitCode: { in: scopes } });
 ```
 
 - ห้าม `role === "…"`, `roles.includes(…)` และ `role in (…)` ใช้ `can()` หรือ `isSuperAdmin()` เท่านั้น (`authz.md`)
-- กฎระดับ record (เช่น แก้ได้เฉพาะร่างของตัวเอง) เขียนเป็น policy ใน `domain/policies/` ตรวจหลัง `can()`
+- กฎระดับ record (เช่น แก้ได้เฉพาะร่างของตัวเอง) เขียนเป็น policy ใน `domain/policies/` ตรวจหลัง `can()` super admin ผ่าน `can()` แต่ไม่ข้าม policy นี้ (`authz.md`)
 - ข้อมูลที่ผู้ใช้ไม่มีสิทธิ์เห็น (นอก scope หรือไม่ใช่ของตัวเอง) คืน `NOT_FOUND` แบบที่ `revokeRole` ทำ
 - ทุก FORBIDDEN และ NOT_FOUND ที่เกิดจากสิทธิ์เรียก `logAccessDenied` (ตัวอย่างอยู่ใน `denied()` ของ use-case) ส่ง actor id, permission และ resource เป็น id อย่างเดียว ให้เปลี่ยนตัวเขียน log เป็น logger ของโปรเจกต์เมื่อ plan ตัดสินเรื่อง logging แล้ว
 - UI ใช้ `can()` ซ่อนปุ่มได้ และ layout ของ `(admin)/` กันการเข้าหน้าได้ แต่ทั้งสองไม่แทนการตรวจใน use-case
