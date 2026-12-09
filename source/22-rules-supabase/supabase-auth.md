@@ -40,7 +40,7 @@ paths:
 ## SQL, RLS and functions (migrations)
 
 - A new migration takes the next number in `supabase/migrations/`, is idempotent (`IF NOT EXISTS`, `CREATE OR REPLACE`, `DROP POLICY IF EXISTS` then `CREATE POLICY`) and is run by hand in the Supabase SQL Editor. Tell the user whenever you add one. Adding or changing one needs the user's approval first.
-- Never put a secret (e.g. `CRON_SECRET`) in a migration; store it in Supabase Vault by hand.
+- Never put a secret (e.g. `CRON_SECRET`) in a migration; store it in Supabase Vault by hand. Vault is only for secrets SQL needs; app encryption keys never go there (`data-access.md`, Data protection).
 - Do **not** use the Supabase CLI migration workflow (`supabase migration new`, `db pull`, `db diff`, declarative `supabase/schemas/`), even if a skill suggests it. The one allowed CLI use is the read-only `supabase db dump --linked --data-only`, run outside the repo.
 - Never change schema in Studio, only through `supabase/migrations/`. Enabling any Postgres extension is a migration and needs the user's approval.
 - Every new table in `public` gets `ENABLE ROW LEVEL SECURITY` and explicit policies in the same migration.
