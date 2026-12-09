@@ -154,6 +154,7 @@
 - ไฟล์ test DB ชื่อ `*.db.test.ts` (ตรงกับ supabase) รันด้วย `pnpm test:db` แยกจาก `pnpm test`
 - `audit_log` ตารางเดียวแบบ generic (before/after Json) แทนตาราง audit ต่อเรื่อง
 - `cookieCache` ในตัวอย่างปิดไว้ (ค่าเริ่ม) เพื่อให้ revoke มีผลทันที ถ้าเปิดต้องพึ่ง status ตาม `authz.md`
+- (ต่างจาก plan, review M1) `data.md` เพิ่มข้อยกเว้นไฟล์ที่ import client ได้แต่ไม่ query (client, config ของ Better Auth, seed) เพราะ skill ต้องมีไฟล์เหล่านี้และกฎเดิมไม่ยอม และ `authz.md` เพิ่ม `disableCookieCache` + hook `session.create.before` จาก security review ทั้งสองอยู่ใต้ R5/R6
 - ไม่ใช้ plugin `sso` (ADFS เป็น IdP เดียว docs แนะนำ sso เฉพาะหลาย IdP/SAML)
 
 ## Gate 1 questions
