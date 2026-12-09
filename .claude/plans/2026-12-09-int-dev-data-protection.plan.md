@@ -43,7 +43,7 @@
 | Gate 1: PO อนุมัติ plan ก่อนลงมือ | ✅ หยุดรอ ไม่แก้กฎก่อน Gate 1 (R9 เป็นหัว plan ที่หม่อนสั่งตรง ไม่ใช่กฎ) |
 | Gate 2: PO อ่าน findings และผลรันจริงก่อน PR | ✅ G2-M1, G2-M2 |
 | Merge: PO merge เอง agent ไม่ merge | ✅ worker เปิด PR และเฝ้า checks เท่านั้น |
-| Production: ห้าม deploy | ✅ repo ไม่มี deploy |
+| Production: agent เตรียม release ได้ คนอนุมัติและกดเอง | ✅ repo ไม่มี release/deploy |
 | Requirements เปลี่ยนหลัง Gate 1 ต้องขอ Gate 1 ใหม่ | ✅ จะทำตาม |
 | ขนาดงาน: ไม่แน่ใจเลือกใหญ่กว่า, เหตุผลหนึ่งบรรทัด | ✅ L (security ข้ามหลาย stack) |
 | Plan: ที่เดียว `.claude/plans/`, โครง TEMPLATE ทุกหัวข้อ | ✅ |
@@ -59,6 +59,9 @@
 | ข้อตรวจตอน review: ตรง Requirements, ไม่มีงานนอกขอบเขต, ไม่มี secret/PII ใน log | ✅ เอกสารล้วน ตัวอย่างไม่มี key จริง |
 | ข้อตรวจตอน review: ทำตาม rule ของ stack ที่ `paths:` ตรง | ✅ ไฟล์ที่แก้เป็นกฎเอง ตรวจด้วย diff source/templates |
 | ข้อตรวจตอน review: test ครอบ 80% | ✅ ไม่ได้วัด: เอกสารล้วน (มี `doctor.test.sh` ครอบการแก้ `doctor.sh`) |
+| ข้อตรวจตอน review: Important = ระบบพัง ข้อมูลรั่ว ผิดนโยบาย | ✅ verify แก้ Important ก่อน Gate 2 |
+| ห้ามลดความเข้มของ lint/check | ✅ ไม่แตะ check |
+| อ้าง commit จาก `git log` ที่รันจริง | ✅ R9 อ้าง 99565b3, 8d3130f จาก `git log` |
 | Corporate Identity | ✅ ไม่มีหน้าจอ |
 | ห้าม push main/force push/--no-verify, ห้ามแตะ .env/secrets | ✅ |
 
@@ -84,22 +87,22 @@
 
 | # | ที่ | เปลี่ยน |
 | --- | --- | --- |
-| R1 | `source/20-rules-base/data-protection.md` (ใหม่) → `plugins/int/templates/base/.claude/rules/data-protection.md` | ตาราง 4 ระดับ (ทั่วไป / ส่วนบุคคล / อ่อนไหว กว้างกว่า ม.26 / ความลับ) + ข้อบังคับต่อระดับ, transit (TLS 1.2+, HSTS, DB `verify-full` ใน staging/prod), at rest (disk/backup ของแพลตฟอร์ม, อ่อนไหว = AES-256-GCM ในแอป ไม่ใช้ pgcrypto, key id คู่ ciphertext, blind index HMAC, helper กลางตัวเดียว), รหัสผ่าน (Argon2id เมื่อ hash เอง, ค่าเริ่มของ library/แพลตฟอร์ม), token ที่ระบบออก hash ก่อนเก็บ, key (secret store/Vault, ไม่อยู่ใน repo หรือ DB เดียวกัน, แยก env, rotate, ผู้เข้าถึง), storage private + signed URL สั้น, export/backup อ่อนไหวเข้ารหัสหรือ mask, ข้อมูลอ่อนไหวไม่อยู่ใน URL/log/cache · อ้าง `int:owasp-top-10` A04 และเฉพาะรหัส ASVS/OWASP/PDPA ที่อยู่ในหัวข้อ "แหล่งอ้างอิงที่ตรวจแล้ว" ของ plan นี้ (AC6) ข้อที่ไม่มีต้นทางตรงเขียนว่าเป็นมาตรฐาน INT · `paths:` ครอบ schema, migration, SQL, ADR, plan, ไฟล์ crypto |
-| R2 | `source/12-plan-template.md` → `plugins/int/templates/base/.claude/plans/TEMPLATE.md` | หัวข้อ `## ระดับข้อมูล` ใต้ "ผลกระทบต่อ data model": ตาราง ตาราง.คอลัมน์ / ระดับ / วิธีป้องกัน, คอลัมน์ทั่วไปของตารางเดียวกันรวมบรรทัดเดียว, ไม่มีคอลัมน์ใหม่เขียน "ไม่มี" |
-| R3 | `int.md` (ข้อตรวจตอน review) + source/10 บรรทัดเดียวกัน, `agents.md` แถว `/security-review`, `db-reviewer.md` | review: plan มี "ระดับข้อมูล" ครบทุกคอลัมน์ใหม่ (db-reviewer) · คอลัมน์ระดับอ่อนไหว/ความลับ, crypto หรือ key → `/security-review` ใช้ `int:owasp-top-10` A04 |
-| R4 | `/int:init` และ `/int:doctor` | init คัดไฟล์ใหม่ได้ (คัดทั้ง `templates/base` อยู่แล้ว ตรวจด้วย ls) · doctor ข้อ 1 นับ `.claude/rules/data-protection.md` (`doctor.sh`, `SKILL.md`) · source/10 tree, README และ `CLAUDE.md` Verify มี diff ของไฟล์ใหม่ |
-| R5 | `source/21-rules-nextjs/data-protection.md` (ใหม่) → templates nextjs | ที่อยู่ helper กลาง, `encrypt`/`decrypt`/`blindIndex` ด้วย `node:crypto` AES-256-GCM IV 12 byte สุ่มต่อครั้ง รูปแบบ `v1:<keyId>:<iv>:<tag>:<ciphertext>` base64url, keyring จาก env ต่อ key id, blind index HMAC-SHA-256 ด้วย key แยก, ถอดเฉพาะใน infrastructure/DAL ไม่ส่ง ciphertext ไป client, test ที่ต้องมี (round-trip, ciphertext ต่างกันทุกครั้ง, แก้ ciphertext/tag แล้ว throw, ถอด key id เก่าได้หลัง rotate, blind index คงที่) · รหัสผ่านผ่าน Better Auth ค่าเริ่ม · token ที่ระบบออก (API key, invite, reset ที่เขียนเอง) เก็บ SHA-256 ของ token สุ่ม ≥128 bit |
-| R6 | `source/22-rules-supabase/data-access.md` (+`supabase-auth.md` ถ้าเกี่ยว) → templates supabase | connection string ฝั่ง server `sslmode=verify-full` + CA ของโปรเจกต์ใน staging/prod, secret/key ใน Vault หรือ secret store ไม่ใช่ตารางธรรมดา, ห้าม pgcrypto กับข้อมูลอ่อนไหว (เข้ารหัสในแอปตาม nextjs), bucket ที่มีข้อมูลส่วนบุคคลขึ้นไปเป็น private + `createSignedUrl` อายุสั้น (กำหนดค่าเริ่มใน "ตัดสินใจเอง") + RLS ของ `storage.objects` |
-| R7 | `source/25-rules-wp-plugin/security-pii.md` → templates wp-plugin | รหัสผ่านผ่าน `wp_hash_password` เท่านั้น, ข้อมูลอ่อนไหวเข้ารหัสด้วย `openssl_encrypt('aes-256-gcm')` key จาก constant เฉพาะของ plugin ใน `wp-config.php` (ไม่ใช่ `wp_salt` เพราะอาจอยู่ใน DB), blind index `hash_hmac('sha256', …)` key แยก, export ของ plugin mask/เข้ารหัสข้อมูลอ่อนไหว, คงกฎ hash IP เดิม |
-| R8 | `plugin.json`, `CHANGELOG.md`, source/10 ประวัติ, README (ถ้ามีรายชื่อกฎ) | 0.17.0 + CHANGELOG (สิ่งที่ repo ที่ init แล้วต้องตรวจ เป็นข้อสรุปทั่วไป ไม่มี file:line/branch/commit ของ repo อื่น) |
-| R9 | `.claude/plans/2026-12-09-int-dev-unified-rbac.plan.md` | PR #14 merge แล้ว: merge `origin/main` (ไม่ force push) และแก้หัวเป็น `สถานะ: done` (ทำแล้วก่อน Gate 1 ใน 99565b3 และ 8d3130f ตามคำสั่งหม่อนผ่าน coordinator, S8 ตรวจซ้ำ) |
+| R1 | `source/20-rules-base/data-protection.md` (ใหม่) → `plugins/int/templates/base/.claude/rules/data-protection.md` | (AC1, AC6) ตาราง 4 ระดับ (ทั่วไป / ส่วนบุคคล / อ่อนไหว กว้างกว่า ม.26 / ความลับ) + ข้อบังคับต่อระดับ, transit (TLS 1.2+, HSTS, DB `verify-full` ใน staging/prod), at rest (disk/backup ของแพลตฟอร์ม, อ่อนไหว = AES-256-GCM ในแอป ไม่ใช้ pgcrypto, key id คู่ ciphertext, blind index HMAC, helper กลางตัวเดียว), รหัสผ่าน (Argon2id เมื่อ hash เอง, ค่าเริ่มของ library/แพลตฟอร์ม), token ที่ระบบออก hash ก่อนเก็บ, key (secret store/Vault, ไม่อยู่ใน repo หรือ DB เดียวกัน, แยก env, rotate, ผู้เข้าถึง), storage private + signed URL สั้น, export/backup อ่อนไหวเข้ารหัสหรือ mask, ข้อมูลอ่อนไหวไม่อยู่ใน URL/log/cache · อ้าง `int:owasp-top-10` A04 และเฉพาะรหัส ASVS/OWASP/PDPA ที่อยู่ในหัวข้อ "แหล่งอ้างอิงที่ตรวจแล้ว" ของ plan นี้ (AC6) ข้อที่ไม่มีต้นทางตรงเขียนว่าเป็นมาตรฐาน INT · `paths:` ครอบ schema, migration, SQL, ADR, plan, ไฟล์ crypto |
+| R2 | `source/12-plan-template.md` → `plugins/int/templates/base/.claude/plans/TEMPLATE.md` | (AC4) หัวข้อ `## ระดับข้อมูล` ใต้ "ผลกระทบต่อ data model": ตาราง ตาราง.คอลัมน์ / ระดับ / วิธีป้องกัน, คอลัมน์ทั่วไปของตารางเดียวกันรวมบรรทัดเดียว, ไม่มีคอลัมน์ใหม่เขียน "ไม่มี" |
+| R3 | `int.md` (ข้อตรวจตอน review) + source/10 บรรทัดเดียวกัน, `agents.md` แถว `/security-review`, `db-reviewer.md` | (AC5) review: plan มี "ระดับข้อมูล" ครบทุกคอลัมน์ใหม่ (db-reviewer) · คอลัมน์ระดับอ่อนไหว/ความลับ, crypto หรือ key → `/security-review` ใช้ `int:owasp-top-10` A04 |
+| R4 | `/int:init` และ `/int:doctor` | (AC7) init คัดไฟล์ใหม่ได้ (คัดทั้ง `templates/base` อยู่แล้ว ตรวจด้วย ls) · doctor ข้อ 1 นับ `.claude/rules/data-protection.md` (`doctor.sh`, `SKILL.md`) · source/10 tree, README และ `CLAUDE.md` Verify มี diff ของไฟล์ใหม่ |
+| R5 | `source/21-rules-nextjs/data-protection.md` (ใหม่) → templates nextjs | (AC2) snippet ประกอบกฎ ไม่ใช่ helper หรือ package ที่ส่งให้ติดตั้ง: ที่อยู่ helper กลาง, `encrypt`/`decrypt`/`blindIndex` ด้วย `node:crypto` AES-256-GCM IV 12 byte สุ่มต่อครั้ง รูปแบบ `v1:<keyId>:<iv>:<tag>:<ciphertext>` base64url, keyring จาก env ต่อ key id, blind index HMAC-SHA-256 ด้วย key แยก, ถอดเฉพาะใน infrastructure/DAL ไม่ส่ง ciphertext ไป client, test ที่ต้องมี (round-trip, ciphertext ต่างกันทุกครั้ง, แก้ ciphertext/tag แล้ว throw, ถอด key id เก่าได้หลัง rotate, blind index คงที่) · รหัสผ่านผ่าน Better Auth ค่าเริ่ม · token ที่ระบบออก (API key, invite, reset ที่เขียนเอง) เก็บ SHA-256 ของ token สุ่ม ≥128 bit |
+| R6 | `source/22-rules-supabase/data-access.md` (+`supabase-auth.md` ถ้าเกี่ยว) → templates supabase | (AC3) connection string ฝั่ง server `sslmode=verify-full` + CA ของโปรเจกต์ใน staging/prod, secret/key ใน Vault หรือ secret store ไม่ใช่ตารางธรรมดา, ห้าม pgcrypto กับข้อมูลอ่อนไหว (เข้ารหัสในแอปตาม nextjs), bucket ที่มีข้อมูลส่วนบุคคลขึ้นไปเป็น private + `createSignedUrl` อายุสั้น (กำหนดค่าเริ่มใน "ตัดสินใจเอง") + RLS ของ `storage.objects` |
+| R7 | `source/25-rules-wp-plugin/security-pii.md` → templates wp-plugin | (AC3) รหัสผ่านผ่าน `wp_hash_password` เท่านั้น, ข้อมูลอ่อนไหวเข้ารหัสด้วย `openssl_encrypt('aes-256-gcm')` key จาก constant เฉพาะของ plugin ใน `wp-config.php` (ไม่ใช่ `wp_salt` เพราะอาจอยู่ใน DB), blind index `hash_hmac('sha256', …)` key แยก, export ของ plugin mask/เข้ารหัสข้อมูลอ่อนไหว, คงกฎ hash IP เดิม |
+| R8 | `plugin.json`, `CHANGELOG.md`, source/10 ประวัติ, README (ถ้ามีรายชื่อกฎ) | (AC7) 0.17.0 + CHANGELOG (สิ่งที่ repo ที่ init แล้วต้องตรวจ เป็นข้อสรุปทั่วไป ไม่มี file:line/branch/commit ของ repo อื่น) |
+| R9 | `.claude/plans/2026-12-09-int-dev-unified-rbac.plan.md` | PR #14 merge แล้ว: merge `origin/main` (ไม่ force push) และแก้หัวเป็น `สถานะ: done` (งานดูแลจาก Intent ไม่มี AC ใน prd ทำแล้วก่อน Gate 1 ใน 99565b3 และ 8d3130f ตามคำสั่งหม่อนผ่าน coordinator, S8 ตรวจซ้ำ) |
 
 ## Milestone M1: กฎ base, TEMPLATE และ review
 
 - [ ] **S1 กฎ base data-protection.md** (M) (R1) ทดสอบแยก: `diff source/20-rules-base/data-protection.md plugins/int/templates/base/.claude/rules/data-protection.md` ว่าง, `grep -c "A04\|owasp-top-10" source/20-rules-base/data-protection.md plugins/int/templates/base/.claude/rules/data-protection.md` ≥1 ทั้งสองไฟล์, ทุกรหัส ASVS/มาตราในไฟล์อยู่ในหัวข้อ "แหล่งอ้างอิงที่ตรวจแล้ว" (AC6, เทียบด้วย `grep -o '1[1-4]\.[0-9]\.[0-9]\|6\.5\.2\|ม\.[0-9]*'`) Done: ไฟล์ครอบข้อ 1–6 ตาม Clarify Q1–Q5
 - [ ] **S2 TEMPLATE หัวข้อระดับข้อมูล** (S) (R2) ทดสอบแยก: `diff source/12-plan-template.md plugins/int/templates/base/.claude/plans/TEMPLATE.md` ว่าง, `grep -n "## ระดับข้อมูล"` เจอทั้งสองไฟล์ Done: หัวข้ออยู่ใต้ "ผลกระทบต่อ data model" และ plan นี้เองมีหัวข้อนั้น
 - [ ] **S3 review เรียก A04** (S) (R3) ทดสอบแยก: `grep -n "A04" plugins/int/templates/base/.claude/rules/{int,agents}.md plugins/int/templates/base/.claude/agents/db-reviewer.md` และ source/10 บรรทัดข้อตรวจตอน review ตรงกับ `int.md` Done: ทุกจุดอ้าง `int:owasp-top-10` A04 และ "ระดับข้อมูล"
-- [ ] **S4 init/doctor/Verify รู้จักไฟล์ใหม่** (S) (R4) ทดสอบแยก: `bash plugins/int/skills/doctor/doctor.test.sh` ผ่าน, `grep -n data-protection plugins/int/skills/doctor/doctor.sh plugins/int/skills/doctor/SKILL.md CLAUDE.md README.md source/10-claude-project-standard.md` เจอทุกไฟล์, `claude plugin validate --strict plugins/int` และ `.` ผ่าน Done: repo ที่ไม่มีไฟล์ใหม่ doctor รายงาน MISSING
+- [ ] **S4 init/doctor/Verify รู้จักไฟล์ใหม่** (S) (R4) ทดสอบแยก: `bash plugins/int/skills/doctor/doctor.test.sh` ผ่าน, `ls plugins/int/templates/base/.claude/rules/data-protection.md` และ `grep -n 'templates/base/\.' plugins/int/skills/init/SKILL.md` (init คัดทั้ง base, AC7), `grep -n data-protection plugins/int/skills/doctor/doctor.sh plugins/int/skills/doctor/SKILL.md CLAUDE.md README.md source/10-claude-project-standard.md` เจอทุกไฟล์, `claude plugin validate --strict plugins/int` และ `.` ผ่าน Done: repo ที่ไม่มีไฟล์ใหม่ doctor รายงาน MISSING
 - [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
 
 ## Milestone M2: ส่วน stack และ release
@@ -132,6 +135,8 @@
 ## Gate 1 questions
 
 - G1-Q1: ส่วน nextjs เป็นไฟล์ใหม่ `stack/data-protection.md` หรือรวมใน `data.md` · A (แนะนำ) ไฟล์ใหม่ เพราะ `paths:` ต่างกัน (ไฟล์ helper + test) และ `data.md` ใช้เฉพาะ `src/domains` ผลคือโปรเจกต์ feature folder ได้กฎด้วย · B รวมใน `data.md` ผลคือโปรเจกต์ feature folder ไม่ได้กฎ
+
+Analyze: สะอาด 2026-12-09 (รอบ 2, MEDIUM/LOW แก้แล้ว)
 
 ### คำตอบ Gate 1
 

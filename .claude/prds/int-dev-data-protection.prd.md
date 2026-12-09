@@ -16,7 +16,7 @@
 
 - US1: ในฐานะ agent ฉันต้องการตารางระดับข้อมูล 4 ระดับพร้อมสิ่งที่ต้องทำต่อระดับ เพื่อจัดระดับคอลัมน์ใหม่ได้โดยไม่ต้องเดา
 - US2: ในฐานะ agent ในโปรเจกต์ nextjs ฉันต้องการ helper เข้ารหัสกลางตัวเดียวพร้อม test และวิธีค้นข้อมูลที่เข้ารหัส เพื่อไม่เขียน crypto เองหลายที่
-- US3: ในฐานะ agent ในโปรเจกต์ supabase หรือ WordPress ฉันต้องการรู้ว่าใช้เครื่องมือของแพลตฟอร์มตัวไหน (Vault, TLS, storage, `wp_salt`, openssl) เพื่อทำตามกฎด้วยของที่มีอยู่
+- US3: ในฐานะ agent ในโปรเจกต์ supabase หรือ WordPress ฉันต้องการรู้ว่าใช้เครื่องมือของแพลตฟอร์มตัวไหน (Vault, TLS, storage, openssl, `hash_hmac`) เพื่อทำตามกฎด้วยของที่มีอยู่
 - US4: ในฐานะผู้เขียน plan ฉันต้องการหัวข้อ "ระดับข้อมูล" ใน TEMPLATE เพื่อให้ analyze และ review ตรวจได้ว่าทุกคอลัมน์ใหม่ถูกจัดระดับ
 - US5: ในฐานะ reviewer ฉันต้องการกฎว่าคอลัมน์ระดับอ่อนไหวหรือความลับต้อง `/security-review` ตาม skill `int:owasp-top-10` หมวด A04 เพื่อไม่พลาดการตรวจ
 
@@ -44,7 +44,7 @@
 1. ระดับข้อมูล: ทั่วไป / ส่วนบุคคล (mask, ไม่ log) / อ่อนไหว: หมวด PDPA ม.26 + เลขบัตรประชาชน, passport, บัญชีธนาคาร, บัตรเครดิต (Clarify Q1) (เข้ารหัสรายคอลัมน์) / ความลับ: รหัสผ่าน, token, key (hash หรือ Vault) · plan ต้องระบุระดับทุกคอลัมน์ใหม่ (Clarify Q4: ทุกคอลัมน์ใหม่ คอลัมน์ทั่วไปของตารางเดียวกันรวมบรรทัดเดียวได้)
 2. transit: TLS 1.2+, HSTS, DB `sslmode=verify-full` (Clarify Q5: staging/production, local ยกเว้นได้)
 3. at rest: พึ่ง disk/backup encryption ของแพลตฟอร์ม · ระดับอ่อนไหว = AES-256-GCM ในแอป (`node:crypto`, ไม่ใช้ pgcrypto), เก็บ key id คู่ ciphertext, ค้นด้วย blind index HMAC, helper กลางตัวเดียว
-4. รหัสผ่าน argon2id/bcrypt, token ที่ระบบออกให้ hash ก่อนเก็บ (Clarify Q2: แอป hash เองใช้ Argon2id, ใช้ library/แพลตฟอร์มให้ใช้ค่าเริ่มของมัน)
+4. รหัสผ่าน: Argon2id เมื่อแอป hash เอง, token ที่ระบบออกให้ hash ก่อนเก็บ (Clarify Q2: แอป hash เองใช้ Argon2id, ใช้ library/แพลตฟอร์มให้ใช้ค่าเริ่มของมัน)
 5. กุญแจ (Clarify Q3): Vault/env ที่ host inject ไม่อยู่ใน repo หรือ DB เดียวกับข้อมูล, แยกต่อ env, มีขั้นตอน rotate, ระบุผู้เข้าถึง
 6. bucket private + signed URL อายุสั้น, export/backup ข้อมูลอ่อนไหวเข้ารหัสหรือ mask
 
