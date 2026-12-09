@@ -1,6 +1,6 @@
 # int-dev: กฎ route path และการเก็บไฟล์ ใน stack nextjs
 
-สถานะ: draft · ขนาด: M · อนุมัติโดย: - · ผู้ขอยืนยัน: หม่อน · Task: task_a6cf12f6cd5a
+สถานะ: approved · ขนาด: M · อนุมัติโดย: หม่อน 2026-12-09 · ผู้ขอยืนยัน: หม่อน · Task: task_a6cf12f6cd5a
 
 แตะ stack เดียว (nextjs) เพิ่มหัวข้อใน `app-router.md` และ rule ใหม่ `storage.md` (source + template) พร้อม version และ CHANGELOG ไม่มี migration หรือโค้ดของระบบจริง จึงเป็น M (milestone เดียว, 1 PR) effort ของ session: high เพราะกฎเก็บไฟล์เป็นเรื่อง security (สิทธิ์ดาวน์โหลด, ตรวจไฟล์ที่อัป) ตาม `agents.md`
 
@@ -111,4 +111,4 @@ Analyze: สะอาด 2026-12-09 (รอบ 2: HIGH รอบ 1 แก้แ�
 
 ### คำตอบ Gate 1
 
-(รอ PO)
+- อนุมัติ, Q1 = A (`file-type` ในรายการ Stack), Q2 = A (เข้ารหัสเนื้อไฟล์ใน storage service, ไฟล์ระดับนี้อัปผ่าน server เท่านั้น) (หม่อน 2026-12-09 ผ่าน coordinator)
