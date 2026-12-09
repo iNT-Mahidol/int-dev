@@ -1,6 +1,6 @@
 # int-dev: มาตรฐาน RBAC เดียวสำหรับ stack nextjs และ supabase
 
-สถานะ: approved · ขนาด: L · อนุมัติโดย: หม่อน 2026-12-09 · ผู้ขอยืนยัน: หม่อน · Task: task_78422ac6f7e0
+สถานะ: done · ขนาด: L · อนุมัติโดย: หม่อน 2026-12-09 · ผู้ขอยืนยัน: หม่อน · Task: task_78422ac6f7e0
 
 เป็นกฎ auth/security ที่ข้ามสอง stack (nextjs, supabase) และต้องอ่าน RBAC ของ INT-Flow กับ INT-Gateway เพื่อวางแผนย้าย ตรงกับแถว L "auth" และ "ข้ามโดเมน" effort ของ session: high (บังคับตาม `agents.md` เพราะเป็น auth/security)
 

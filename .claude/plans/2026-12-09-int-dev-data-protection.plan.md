@@ -8,17 +8,17 @@
 
 ดู `.claude/prds/int-dev-data-protection.prd.md`
 
-ฐาน branch: แตกจาก `pcbimon/unify-rbac-standard-nextjs` (PR #14, 0.16.0 ยังไม่ merge) เพราะงานนี้อ้าง skill `int:owasp-top-10` ที่ #14 เพิ่ม และแก้ไฟล์ชุดเดียวกัน (`plugin.json`, `CHANGELOG.md`, `int.md`, skill verify) แตกจาก main จะ conflict ทุกไฟล์นั้น รุ่นถัดไป 0.17.0 · ถ้า #14 merge ระหว่างทาง: merge `origin/main` เข้า branch นี้ (ไม่ force push) และแก้หัว plan `2026-12-09-int-dev-unified-rbac.plan.md` เป็น `สถานะ: done`
+ฐาน branch: แตกจาก `pcbimon/unify-rbac-standard-nextjs` (PR #14, 0.16.0 ตอนนั้นยังไม่ merge; merge แล้ว 2026-12-09 จึง merge `origin/main` เข้ามาและแก้หัว plan unified-rbac เป็น done) เพราะงานนี้อ้าง skill `int:owasp-top-10` ที่ #14 เพิ่ม และแก้ไฟล์ชุดเดียวกัน (`plugin.json`, `CHANGELOG.md`, `int.md`, skill verify) แตกจาก main จะ conflict ทุกไฟล์นั้น รุ่นถัดไป 0.17.0 · ถ้า #14 merge ระหว่างทาง: merge `origin/main` เข้า branch นี้ (ไม่ force push) และแก้หัว plan `2026-12-09-int-dev-unified-rbac.plan.md` เป็น `สถานะ: done`
 
 ## Clarify
 
-ถามผ่าน coordinator (msg_1ed7c3a26b19) coordinator หยุดโดยไม่ตอบ worker เลือกข้อที่แนะนำทุกข้อ หม่อนแก้ได้ที่ Gate 1 ข้อเท็จจริงที่ใช้ตั้งคำถามอยู่ใน "แหล่งอ้างอิงที่ตรวจแล้ว"
+ถามผ่าน coordinator (msg_1ed7c3a26b19) หม่อนตอบ A ทุกข้อ และไม่ค้านเรื่องที่ตัดสินเอง (ไม่ใช้ pgcrypto, blind index HMAC + hash token, ไม่เพิ่มส่วน event-landing) ข้อเท็จจริงที่ใช้ตั้งคำถามอยู่ใน "แหล่งอ้างอิงที่ตรวจแล้ว"
 
-- Q1: ระดับ "อ่อนไหว" กับ PDPA ม.26 (ม.26 ไม่มีเลขบัตร/passport/บัญชี) → A: ระดับ 3 รวมหมวด ม.26 ทั้งหมด + เลขบัตรประชาชน, passport, บัญชีธนาคาร, บัตรเครดิต กฎเขียนว่า "กว้างกว่า ม.26" (worker ตัดสินตามที่แนะนำ 2026-12-09, รอหม่อนยืนยันที่ Gate 1)
-- Q2: อัลกอริทึมรหัสผ่าน → A: แอปที่ hash เองใช้ Argon2id (ขั้นต่ำ m=19 MiB, t=2, p=1 ตาม OWASP Password Storage) · ใช้ auth library/แพลตฟอร์ม (Better Auth scrypt, Supabase Auth bcrypt, WordPress 6.8+ bcrypt) ให้ใช้ค่าเริ่มของมัน ห้ามเขียน hash เอง (worker ตัดสินตามที่แนะนำ 2026-12-09, รอหม่อนยืนยันที่ Gate 1)
-- Q3: ที่เก็บ key → A: ยอม env ที่ host inject จาก secret store ตอน runtime ห้ามอยู่ใน repo, ไฟล์ `.env` ที่ commit หรือ DB เดียวกับข้อมูล แยก key ต่อ env กฎบอกว่า OWASP แนะนำ KMS/Vault ให้ย้ายเมื่อแพลตฟอร์มมีให้ (worker ตัดสินตามที่แนะนำ 2026-12-09, รอหม่อนยืนยันที่ Gate 1)
-- Q4: plan ระบุระดับข้อมูล → A: ทุกคอลัมน์ใหม่หรือที่เปลี่ยนความหมายอยู่ในตาราง "ระดับข้อมูล" คอลัมน์ "ทั่วไป" ของตารางเดียวกันรวมบรรทัดเดียวได้ ไม่มีคอลัมน์ใหม่เขียน "ไม่มี" (worker ตัดสินตามที่แนะนำ 2026-12-09, รอหม่อนยืนยันที่ Gate 1)
-- Q5: DB `sslmode=verify-full` → A: บังคับใน staging/production, DB local (docker, `supabase start`) ยกเว้นได้ (worker ตัดสินตามที่แนะนำ 2026-12-09, รอหม่อนยืนยันที่ Gate 1)
+- Q1: ระดับ "อ่อนไหว" กับ PDPA ม.26 (ม.26 ไม่มีเลขบัตร/passport/บัญชี) → A: ระดับ 3 รวมหมวด ม.26 ทั้งหมด + เลขบัตรประชาชน, passport, บัญชีธนาคาร, บัตรเครดิต กฎเขียนว่า "กว้างกว่า ม.26" (หม่อน 2026-12-09 ผ่าน coordinator)
+- Q2: อัลกอริทึมรหัสผ่าน → A: แอปที่ hash เองใช้ Argon2id (ขั้นต่ำ m=19 MiB, t=2, p=1 ตาม OWASP Password Storage) · ใช้ auth library/แพลตฟอร์ม (Better Auth scrypt, Supabase Auth bcrypt, WordPress 6.8+ bcrypt) ให้ใช้ค่าเริ่มของมัน ห้ามเขียน hash เอง (หม่อน 2026-12-09 ผ่าน coordinator)
+- Q3: ที่เก็บ key → A: ยอม env ที่ host inject จาก secret store ตอน runtime ห้ามอยู่ใน repo, ไฟล์ `.env` ที่ commit หรือ DB เดียวกับข้อมูล แยก key ต่อ env กฎบอกว่า OWASP แนะนำ KMS/Vault ให้ย้ายเมื่อแพลตฟอร์มมีให้ (หม่อน 2026-12-09 ผ่าน coordinator)
+- Q4: plan ระบุระดับข้อมูล → A: ทุกคอลัมน์ใหม่หรือที่เปลี่ยนความหมายอยู่ในตาราง "ระดับข้อมูล" คอลัมน์ "ทั่วไป" ของตารางเดียวกันรวมบรรทัดเดียวได้ ไม่มีคอลัมน์ใหม่เขียน "ไม่มี" (หม่อน 2026-12-09 ผ่าน coordinator)
+- Q5: DB `sslmode=verify-full` → A: บังคับใน staging/production, DB local (docker, `supabase start`) ยกเว้นได้ (หม่อน 2026-12-09 ผ่าน coordinator)
 
 ## แหล่งอ้างอิงที่ตรวจแล้ว
 
@@ -75,7 +75,7 @@
 | R6 | `source/22-rules-supabase/data-access.md` (+`supabase-auth.md` ถ้าเกี่ยว) → templates supabase | connection string ฝั่ง server `sslmode=verify-full` + CA ของโปรเจกต์ใน staging/prod, secret/key ใน Vault หรือ secret store ไม่ใช่ตารางธรรมดา, ห้าม pgcrypto กับข้อมูลอ่อนไหว (เข้ารหัสในแอปตาม nextjs), bucket ที่มีข้อมูลส่วนบุคคลขึ้นไปเป็น private + `createSignedUrl` อายุสั้น (กำหนดค่าเริ่มใน "ตัดสินใจเอง") + RLS ของ `storage.objects` |
 | R7 | `source/25-rules-wp-plugin/security-pii.md` → templates wp-plugin | รหัสผ่านผ่าน `wp_hash_password` เท่านั้น, ข้อมูลอ่อนไหวเข้ารหัสด้วย `openssl_encrypt('aes-256-gcm')` key จาก constant เฉพาะของ plugin ใน `wp-config.php` (ไม่ใช่ `wp_salt` เพราะอาจอยู่ใน DB), blind index `hash_hmac('sha256', …)` key แยก, export ของ plugin mask/เข้ารหัสข้อมูลอ่อนไหว, คงกฎ hash IP เดิม |
 | R8 | `plugin.json`, `CHANGELOG.md`, source/10 ประวัติ, README (ถ้ามีรายชื่อกฎ) | 0.17.0 + CHANGELOG (สิ่งที่ repo ที่ init แล้วต้องตรวจ เป็นข้อสรุปทั่วไป ไม่มี file:line/branch/commit ของ repo อื่น) |
-| R9 | `.claude/plans/2026-12-09-int-dev-unified-rbac.plan.md` | ถ้า PR #14 merge ระหว่างทาง: merge `origin/main` (ไม่ force push) และแก้หัวเป็น `สถานะ: done` |
+| R9 | `.claude/plans/2026-12-09-int-dev-unified-rbac.plan.md` | PR #14 merge แล้ว: merge `origin/main` (ไม่ force push) และแก้หัวเป็น `สถานะ: done` |
 
 ## Milestone M1: กฎ base, TEMPLATE และ review
 
@@ -90,7 +90,7 @@
 - [ ] **S5 nextjs helper + test** (M) (R5) ทดสอบแยก: `diff -r source/21-rules-nextjs plugins/int/templates/stacks/nextjs/.claude/rules/stack` ว่าง, ตัวอย่างโค้ด encrypt/decrypt ในกฎรันได้จริงกับ `node -e` (round-trip, tamper throw) Done: กฎมีที่อยู่ helper, รูปแบบ ciphertext และรายการ test
 - [ ] **S6 supabase Vault/TLS/storage** (S) (R6) ทดสอบแยก: `diff -r source/22-rules-supabase plugins/int/templates/stacks/supabase/.claude/rules/stack/supabase` ว่าง, `grep -n "verify-full\|createSignedUrl\|Vault\|pgcrypto"` เจอ Done: ไม่ขัดกับบรรทัด Vault เดิมใน `supabase-auth.md`
 - [ ] **S7 wp-plugin openssl/wp_salt** (S) (R7) ทดสอบแยก: `diff -r source/25-rules-wp-plugin plugins/int/templates/stacks/wp-plugin/.claude/rules/stack` ว่าง, `php -r` ตัวอย่าง `openssl_encrypt` aes-256-gcm round-trip (ถ้ามี php ในเครื่อง ไม่มีให้เขียนว่าไม่ได้รัน) Done: กฎ hash IP เดิมยังอยู่
-- [ ] **S8 0.17.0 + CHANGELOG** (S) (R8, R9) ทดสอบแยก: `jq -r .version plugins/int/.claude-plugin/plugin.json` = 0.17.0, `grep -n "## 0.17.0" CHANGELOG.md`, `grep -c '"version"' .claude-plugin/marketplace.json` = 0, validate ทั้งสองผ่าน, ทุก diff ใน `CLAUDE.md` Verify ว่าง Done: CHANGELOG ไม่มี file:line/branch/commit ของ repo อื่น · ถ้า #14 merge แล้ว plan unified-rbac เป็น `done`
+- [ ] **S8 0.17.0 + CHANGELOG** (S) (R8, R9) ทดสอบแยก: `jq -r .version plugins/int/.claude-plugin/plugin.json` = 0.17.0, `grep -n "## 0.17.0" CHANGELOG.md`, `grep -c '"version"' .claude-plugin/marketplace.json` = 0, validate ทั้งสองผ่าน, ทุก diff ใน `CLAUDE.md` Verify ว่าง Done: CHANGELOG ไม่มี file:line/branch/commit ของ repo อื่น · `grep -m1 '^สถานะ:' .claude/plans/2026-12-09-int-dev-unified-rbac.plan.md` ขึ้นต้น `สถานะ: done`
 - [ ] **G2-M2** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
 
 ## Risks
@@ -98,7 +98,6 @@
 - กฎ base โหลดทุก session ถ้าไม่มี `paths:` → เปลือง context → ใส่ `paths:` แบบ data-design + ไฟล์ crypto/plan และให้ TEMPLATE ชี้ไปที่กฎ
 - ระดับ "อ่อนไหว" ของ INT กว้างกว่า ม.26 คนอ่านสับสนกับคำในกฎหมาย → เขียนชัดในตารางว่ากว้างกว่า ม.26 และระบุรายการ ม.26
 - โปรเจกต์เดิมมีข้อมูลอ่อนไหวเป็น plaintext อยู่แล้ว → กฎบอกว่าใช้กับคอลัมน์ใหม่และที่แก้ ของเดิมจดเป็นหนี้ทำ plan แยก (แบบ "โปรเจกต์ที่มี schema เดิม" ใน data-design)
-- PR #14 ยังไม่ merge แล้วถูกแก้ต่อ → branch นี้ต้อง merge ตาม · ถ้า #14 ถูกปิดไม่ merge งานนี้ต้อง rebase ไป main และนำ skill owasp-top-10 มาเอง (แจ้งหม่อน)
 - ตัวอย่างโค้ด crypto ในกฎผิด (IV ซ้ำ, ไม่ตรวจ tag) → S5 รันตัวอย่างจริงด้วย node และ security-review ตอน verify
 
 ## ระดับข้อมูล
@@ -115,12 +114,11 @@
 - ชื่อไฟล์ `data-protection.md` ทั้ง base และ nextjs (คนละ path: `rules/` กับ `rules/stack/`)
 - stack event-landing และ wp-theme ไม่มีส่วนเพิ่ม: static/ไม่เก็บข้อมูลผู้ใช้ กฎ base ครอบอยู่แล้ว · stack wordpress ไม่แยกไฟล์ เพราะข้อมูลอ่อนไหวเก็บผ่าน plugin
 - ผลกระทบต่อ INT-Flow/INT-Gateway: ไม่อ่านโค้ด repo อื่นในงานนี้ CHANGELOG เขียนเป็นรายการตรวจทั่วไปสำหรับ repo ที่ init แล้ว (ไม่มี file:line/branch/commit)
-- ฐาน branch PR #14 (ดู Intent)
+- ฐาน branch PR #14 (ดู Intent) #14 merge แล้ว ตอนนี้ฐานคือ main
 
 ## Gate 1 questions
 
-- G1-Q1: Clarify ทั้ง 5 ข้อ worker ตัดสินตามที่แนะนำเพราะ coordinator ไม่ตอบ (Q1 ระดับอ่อนไหวกว้างกว่า ม.26, Q2 Argon2id เมื่อ hash เอง/ค่าเริ่มของ library, Q3 env จาก secret store ของ host, Q4 ทุกคอลัมน์ใหม่ รวมคอลัมน์ทั่วไปได้, Q5 verify-full เฉพาะ staging/prod) A (แนะนำ) ยืนยันทั้งชุด · B แก้ข้อที่ระบุ
-- G1-Q2: ส่วน nextjs เป็นไฟล์ใหม่ `stack/data-protection.md` หรือรวมใน `data.md` · A (แนะนำ) ไฟล์ใหม่ เพราะ `paths:` ต่างกัน (ไฟล์ helper + test) และ `data.md` ใช้เฉพาะ `src/domains` ผลคือโปรเจกต์ feature folder ได้กฎด้วย · B รวมใน `data.md` ผลคือโปรเจกต์ feature folder ไม่ได้กฎ
+- G1-Q1: ส่วน nextjs เป็นไฟล์ใหม่ `stack/data-protection.md` หรือรวมใน `data.md` · A (แนะนำ) ไฟล์ใหม่ เพราะ `paths:` ต่างกัน (ไฟล์ helper + test) และ `data.md` ใช้เฉพาะ `src/domains` ผลคือโปรเจกต์ feature folder ได้กฎด้วย · B รวมใน `data.md` ผลคือโปรเจกต์ feature folder ไม่ได้กฎ
 
 ### คำตอบ Gate 1
 
