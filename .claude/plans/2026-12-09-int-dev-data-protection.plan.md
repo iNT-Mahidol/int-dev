@@ -97,6 +97,7 @@
 | R7 | `source/25-rules-wp-plugin/security-pii.md` → templates wp-plugin | (AC3) รหัสผ่านผ่าน `wp_hash_password` เท่านั้น, ข้อมูลอ่อนไหวเข้ารหัสด้วย `openssl_encrypt('aes-256-gcm')` key จาก constant เฉพาะของ plugin ใน `wp-config.php` (ไม่ใช่ `wp_salt` เพราะอาจอยู่ใน DB), blind index `hash_hmac('sha256', …)` key แยก, export ของ plugin mask/เข้ารหัสข้อมูลอ่อนไหว, คงกฎ hash IP เดิม |
 | R8 | `plugin.json`, `CHANGELOG.md`, source/10 ประวัติ, README (ถ้ามีรายชื่อกฎ) | (AC7) 0.17.0 + CHANGELOG (สิ่งที่ repo ที่ init แล้วต้องตรวจ เป็นข้อสรุปทั่วไป ไม่มี file:line/branch/commit ของ repo อื่น) |
 | R9 | `.claude/plans/2026-12-09-int-dev-unified-rbac.plan.md` | PR #14 merge แล้ว: merge `origin/main` (ไม่ force push) และแก้หัวเป็น `สถานะ: done` (งานดูแลจาก Intent ไม่มี AC ใน prd ทำแล้วก่อน Gate 1 ใน 99565b3 และ 8d3130f ตามคำสั่งหม่อนผ่าน coordinator, S8 ตรวจซ้ำ) |
+| R10 | `source/21-rules-nextjs/data-protection.md` → templates nextjs (+ หนึ่งบรรทัดใน `source/20-rules-base/data-protection.md`) | (หม่อนขอเพิ่มหลัง G2-M1 ผ่าน coordinator msg_ac6ed881e0cd) ตาราง "ค้นหาข้อมูลที่เข้ารหัส" ตามแบบการค้น: 1 ตรงตัว → blind index HMAC, 2 บางส่วน (เช่น 4 ตัวท้าย) → คอลัมน์ masked ระดับส่วนบุคคล หรือ blind index ของส่วนนั้น, 3 ช่วง/เรียง (วันเกิด) → เก็บค่าหยาบแยก (ปีเกิด/ช่วงอายุ), 4 ค่าที่มีไม่กี่แบบ (ศาสนา, กรุ๊ปเลือด) → ห้าม blind index กรองด้วยเงื่อนไขอื่นก่อนแล้วถอดกรองในแอป, 5 ข้อความอิสระ/full-text → ทำไม่ได้ ต้องทบทวนระดับข้อมูลหรือ ADR · ห้าม deterministic/order-preserving encryption |
 
 ## Milestone M1: กฎ base, TEMPLATE และ review
 
@@ -112,6 +113,7 @@
 - [x] **S6 supabase Vault/TLS/storage** (S) (R6) ทดสอบแยก: `diff -r source/22-rules-supabase plugins/int/templates/stacks/supabase/.claude/rules/stack/supabase` ว่าง, `grep -n "verify-full\|createSignedUrl\|Vault\|pgcrypto"` เจอ Done: ไม่ขัดกับบรรทัด Vault เดิมใน `supabase-auth.md`
 - [x] **S7 wp-plugin openssl/wp_salt** (S) (R7) ทดสอบแยก: `diff -r source/25-rules-wp-plugin plugins/int/templates/stacks/wp-plugin/.claude/rules/stack` ว่าง, `php -r` ตัวอย่าง `openssl_encrypt` aes-256-gcm round-trip (ถ้ามี php ในเครื่อง ไม่มีให้เขียนว่าไม่ได้รัน) Done: กฎ hash IP เดิมยังอยู่
 - [x] **S8 0.17.0 + CHANGELOG** (S) (R8, R9) ทดสอบแยก: `jq -r .version plugins/int/.claude-plugin/plugin.json` = 0.17.0, `grep -n "## 0.17.0" CHANGELOG.md`, `grep -c '"version"' .claude-plugin/marketplace.json` = 0, validate ทั้งสองผ่าน, ทุก diff ใน `CLAUDE.md` Verify ว่าง Done: CHANGELOG ไม่มี file:line/branch/commit ของ repo อื่น · `grep -m1 '^สถานะ:' .claude/plans/2026-12-09-int-dev-unified-rbac.plan.md` ขึ้นต้น `สถานะ: done`
+- [ ] **S9 ตารางค้นหาข้อมูลที่เข้ารหัส** (S) (R10) ทดสอบแยก: `diff -r source/21-rules-nextjs plugins/int/templates/stacks/nextjs/.claude/rules/stack` ว่าง, `grep -n "ค้นหาข้อมูลที่เข้ารหัส\|order-preserving" source/21-rules-nextjs/data-protection.md` เจอ, ตารางมี 5 แถว, `diff` base ว่าง Done: ทั้ง 5 แบบมีวิธีและข้อห้าม
 - [ ] **G2-M2** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
 
 ## Risks
