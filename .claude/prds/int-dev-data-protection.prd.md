@@ -35,17 +35,17 @@
 - แก้โค้ดใน INT-Flow, INT-Gateway หรือ repo อื่น (ผลกระทบเขียนเป็นข้อสรุปเท่านั้น ไม่มี file:line, branch หรือ commit ของ repo อื่น)
 - เขียนโค้ด helper จริงหรือ package ให้ติดตั้ง (กฎบอกรูปแบบและ test ที่ต้องมี โปรเจกต์เขียนเอง)
 - check อัตโนมัติว่าทุกคอลัมน์ถูกจัดระดับ
-- stack event-landing (ไม่มีฟอร์มและไม่เก็บข้อมูลผู้ใช้ตาม `no-forms.md`) [NEEDS CLARIFICATION: event-landing ไม่ต้องมีส่วน stack ใช่ไหม หรือต้องมีแค่ข้อ transit (HSTS)]
+- stack event-landing (ไม่มีฟอร์มและไม่เก็บข้อมูลผู้ใช้ตาม `no-forms.md`) (ตัดสินเอง: กฎ base ครอบอยู่แล้ว HSTS เป็นหน้าที่ของ host)
 
 ## Design
 
 ข้อเสนอที่หม่อนเห็นด้วย (ต้องยืนยันต้นทางก่อนเขียนลงกฎ):
 
-1. ระดับข้อมูล: ทั่วไป / ส่วนบุคคล (mask, ไม่ log) / อ่อนไหว: เลขบัตรประชาชน, passport, บัญชีธนาคาร, สุขภาพ (เข้ารหัสรายคอลัมน์) / ความลับ: รหัสผ่าน, token, key (hash หรือ Vault) · plan ต้องระบุระดับทุกคอลัมน์ใหม่ [NEEDS CLARIFICATION: ทุกคอลัมน์ใหม่ หรือเฉพาะคอลัมน์ที่ไม่ใช่ "ทั่วไป" (ตารางที่มีแต่ id/timestamp/สถานะจะได้ไม่ต้องเขียน)]
-2. transit: TLS 1.2+, HSTS, DB `sslmode=verify-full` [NEEDS CLARIFICATION: บังคับ `verify-full` ทุกที่ หรือยอม `require` ใน dev/local และกับ pooler ที่ไม่มี CA ให้ตรวจ]
+1. ระดับข้อมูล: ทั่วไป / ส่วนบุคคล (mask, ไม่ log) / อ่อนไหว: หมวด PDPA ม.26 + เลขบัตรประชาชน, passport, บัญชีธนาคาร, บัตรเครดิต (Clarify Q1) (เข้ารหัสรายคอลัมน์) / ความลับ: รหัสผ่าน, token, key (hash หรือ Vault) · plan ต้องระบุระดับทุกคอลัมน์ใหม่ (Clarify Q4: ทุกคอลัมน์ใหม่ คอลัมน์ทั่วไปของตารางเดียวกันรวมบรรทัดเดียวได้)
+2. transit: TLS 1.2+, HSTS, DB `sslmode=verify-full` (Clarify Q5: staging/production, local ยกเว้นได้)
 3. at rest: พึ่ง disk/backup encryption ของแพลตฟอร์ม · ระดับอ่อนไหว = AES-256-GCM ในแอป (`node:crypto`, ไม่ใช้ pgcrypto), เก็บ key id คู่ ciphertext, ค้นด้วย blind index HMAC, helper กลางตัวเดียว
-4. รหัสผ่าน argon2id/bcrypt, token ที่ระบบออกให้ hash ก่อนเก็บ [NEEDS CLARIFICATION: Better Auth ใช้ scrypt เป็นค่าเริ่ม, Supabase Auth และ WordPress 6.8+ ใช้ bcrypt — กฎบังคับ argon2id/bcrypt เฉพาะเมื่อแอปเก็บรหัสผ่านเอง และยอมค่าเริ่มของ auth library/แพลตฟอร์มที่ OWASP ยอมรับ (รวม scrypt) ใช่ไหม]
-5. กุญแจ: Vault/env ไม่อยู่ใน repo หรือ DB เดียวกับข้อมูล, แยกต่อ env, มีขั้นตอน rotate, ระบุผู้เข้าถึง
+4. รหัสผ่าน argon2id/bcrypt, token ที่ระบบออกให้ hash ก่อนเก็บ (Clarify Q2: แอป hash เองใช้ Argon2id, ใช้ library/แพลตฟอร์มให้ใช้ค่าเริ่มของมัน)
+5. กุญแจ (Clarify Q3): Vault/env ที่ host inject ไม่อยู่ใน repo หรือ DB เดียวกับข้อมูล, แยกต่อ env, มีขั้นตอน rotate, ระบุผู้เข้าถึง
 6. bucket private + signed URL อายุสั้น, export/backup ข้อมูลอ่อนไหวเข้ารหัสหรือ mask
 
 วิธีใส่: `base/.claude/rules/data-protection.md` + ส่วน stack (nextjs helper + test, supabase Vault/TLS/storage, wordpress/wp-plugin `wp_salt`/openssl), TEMPLATE plan หัวข้อ "ระดับข้อมูล", review: คอลัมน์อ่อนไหว/ความลับ → `/security-review` + `int:owasp-top-10` A04 · ฐาน branch: PR #14 (0.16.0 ยังไม่ merge) รุ่นถัดไป 0.17.0
