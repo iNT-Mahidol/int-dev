@@ -24,7 +24,7 @@
 
 - AC1 (US1): `source/20-rules-base/data-protection.md` มีตาราง 4 ระดับ (ทั่วไป / ส่วนบุคคล / อ่อนไหว / ความลับ) พร้อมตัวอย่างและข้อบังคับต่อระดับ และครอบ transit, at rest, รหัสผ่าน/token, กุญแจ, storage/export/backup ตามข้อ 1–6 ใน Design (ข้อที่ clarify ตัดหรือปรับ บันทึกเหตุผลใน plan)
 - AC2 (US2): stack nextjs บอกตำแหน่ง helper กลาง, รูปแบบ ciphertext (key id + IV + tag), blind index แบบ HMAC และ test ที่ต้องมี (round-trip, ciphertext ต่างกันทุกครั้ง, แก้ ciphertext แล้วถอดไม่ได้, ถอดด้วย key id เก่าได้หลัง rotate)
-- AC3 (US3): stack supabase บอก Vault, TLS ของ connection และ storage private + signed URL · stack wordpress/wp-plugin บอกการใช้ `wp_salt`/`hash_hmac` และ openssl โดยไม่ขัดกับ `security-pii.md` เดิม
+- AC3 (US3): stack supabase บอก Vault, TLS ของ connection และ storage private + signed URL · stack wp-plugin บอกการใช้ openssl (AES-256-GCM) ด้วย key จาก constant เฉพาะของ plugin และ `hash_hmac` สำหรับ blind index โดยไม่ขัดกับ `security-pii.md` เดิม (`wp_salt` ใช้กับ hash IP ตามเดิมเท่านั้น ไม่ใช้เป็น key เข้ารหัส เพราะถ้าไม่มี constant ใน `wp-config.php` WordPress สุ่มแล้วเก็บใน DB เดียวกับข้อมูล) · stack wordpress ไม่มีส่วนเพิ่ม เพราะข้อมูลที่ผู้ใช้กรอกเก็บผ่าน plugin
 - AC4 (US4): `source/12-plan-template.md` มีหัวข้อ "ระดับข้อมูล" และ template ใน plugin ตรงกับ source (`diff` ใน CLAUDE.md ว่าง)
 - AC5 (US5): กฎ review (`int.md` หัวข้อข้อตรวจตอน review และ/หรือ skill verify) บอกว่าคอลัมน์ระดับอ่อนไหวหรือความลับ → `/security-review` + `int:owasp-top-10` A04
 - AC6: ทุกข้อที่อ้าง OWASP A04:2025, ASVS 5.0 (V11 Cryptography, V14 Data Protection, V12 Secure Communication ถ้าเกี่ยว), OWASP Cryptographic Storage / Password Storage Cheat Sheet และ PDPA ม.37 ตรวจกับต้นทางแล้ว บันทึกใน plan หัวข้อ "แหล่งอ้างอิงที่ตรวจแล้ว"
@@ -48,4 +48,4 @@
 5. กุญแจ (Clarify Q3): Vault/env ที่ host inject ไม่อยู่ใน repo หรือ DB เดียวกับข้อมูล, แยกต่อ env, มีขั้นตอน rotate, ระบุผู้เข้าถึง
 6. bucket private + signed URL อายุสั้น, export/backup ข้อมูลอ่อนไหวเข้ารหัสหรือ mask
 
-วิธีใส่: `base/.claude/rules/data-protection.md` + ส่วน stack (nextjs helper + test, supabase Vault/TLS/storage, wordpress/wp-plugin `wp_salt`/openssl), TEMPLATE plan หัวข้อ "ระดับข้อมูล", review: คอลัมน์อ่อนไหว/ความลับ → `/security-review` + `int:owasp-top-10` A04 · ฐาน branch: PR #14 (0.16.0 ยังไม่ merge) รุ่นถัดไป 0.17.0
+วิธีใส่: `base/.claude/rules/data-protection.md` + ส่วน stack (nextjs helper + test, supabase Vault/TLS/storage, wp-plugin openssl/`hash_hmac`), TEMPLATE plan หัวข้อ "ระดับข้อมูล", review: คอลัมน์อ่อนไหว/ความลับ → `/security-review` + `int:owasp-top-10` A04 · ฐาน branch: แตกจาก PR #14 ซึ่ง merge เข้า main แล้ว 2026-12-09 (merge `origin/main` เข้ามาแล้ว) รุ่นถัดไป 0.17.0

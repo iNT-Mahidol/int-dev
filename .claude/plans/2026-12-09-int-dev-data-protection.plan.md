@@ -40,12 +40,25 @@
 
 | กฎ (`int.md`) | ผล |
 | --- | --- |
-| Gate 1 ก่อนลงมือ, Gate 2 ก่อน PR | ✅ หยุดรอทั้งสอง ไม่แก้กฎก่อน Gate 1 |
-| ขนาดงาน: ไม่แน่ใจเลือกใหญ่กว่า | ✅ L (security ข้ามหลาย stack) |
-| Plan: ที่เดียว, โครง TEMPLATE, R#, story มีทดสอบแยก, G2 ท้าย milestone | ✅ |
-| Plan: PRD เฉพาะงาน L | ✅ `.claude/prds/int-dev-data-protection.prd.md` |
+| Gate 1: PO อนุมัติ plan ก่อนลงมือ | ✅ หยุดรอ ไม่แก้กฎก่อน Gate 1 (R9 เป็นหัว plan ที่หม่อนสั่งตรง ไม่ใช่กฎ) |
+| Gate 2: PO อ่าน findings และผลรันจริงก่อน PR | ✅ G2-M1, G2-M2 |
+| Merge: PO merge เอง agent ไม่ merge | ✅ worker เปิด PR และเฝ้า checks เท่านั้น |
+| Production: ห้าม deploy | ✅ repo ไม่มี deploy |
+| Requirements เปลี่ยนหลัง Gate 1 ต้องขอ Gate 1 ใหม่ | ✅ จะทำตาม |
+| ขนาดงาน: ไม่แน่ใจเลือกใหญ่กว่า, เหตุผลหนึ่งบรรทัด | ✅ L (security ข้ามหลาย stack) |
+| Plan: ที่เดียว `.claude/plans/`, โครง TEMPLATE ทุกหัวข้อ | ✅ |
+| Plan: Clarify ไม่เกิน 5 ข้อก่อนเขียน plan | ✅ 5 ข้อ หม่อนตอบ |
+| Plan: ป้าย NEEDS CLARIFICATION ไม่ค้าง | ✅ |
+| Plan: R#, story โยง R# และมีทดสอบแยก, PRD เฉพาะ L | ✅ `.claude/prds/int-dev-data-protection.prd.md` |
+| Plan: บรรทัดหัว `สถานะ:` ตรงตัว | ✅ |
+| Plan: ผลกระทบต่อ data model มีทุก plan | ✅ |
+| Plan: ติ๊ก story หลัง commit, G2 ท้าย milestone | ✅ |
+| Plan: Converge ต่อท้ายอย่างเดียว | ✅ จะทำตามตอน `/int:converge` |
+| Plan: plan เกิน 40 KB ย้ายไป history | ✅ ตอนนี้ต่ำกว่า 40 KB |
 | คนเขียนทีละคน | ✅ worker คนเดียวบน branch นี้ |
-| ข้อตรวจตอน review: ไม่มี secret/PII ใน log, ตรง Requirements | ✅ เอกสารล้วน ตัวอย่างไม่มี key จริง |
+| ข้อตรวจตอน review: ตรง Requirements, ไม่มีงานนอกขอบเขต, ไม่มี secret/PII ใน log | ✅ เอกสารล้วน ตัวอย่างไม่มี key จริง |
+| ข้อตรวจตอน review: ทำตาม rule ของ stack ที่ `paths:` ตรง | ✅ ไฟล์ที่แก้เป็นกฎเอง ตรวจด้วย diff source/templates |
+| ข้อตรวจตอน review: test ครอบ 80% | ✅ ไม่ได้วัด: เอกสารล้วน (มี `doctor.test.sh` ครอบการแก้ `doctor.sh`) |
 | Corporate Identity | ✅ ไม่มีหน้าจอ |
 | ห้าม push main/force push/--no-verify, ห้ามแตะ .env/secrets | ✅ |
 
@@ -63,11 +76,15 @@
 
 ไม่มีใน int-dev (เอกสารล้วน) · กฎใหม่มีผลกับโปรเจกต์: คอลัมน์ระดับอ่อนไหวเก็บเป็น ciphertext (text/bytea ที่มี key id) + คอลัมน์ blind index (`<col>_bidx`) เมื่อต้องค้นแบบตรงตัว ระบุใน `data-protection.md` และอ้างจาก `data-design.md` ไม่ได้ เพราะ data-design ไม่แก้ในงานนี้ ใช้ TEMPLATE หัวข้อ "ระดับข้อมูล" แทน
 
+## ระดับข้อมูล
+
+ไม่มี (int-dev ไม่มีตารางหรือคอลัมน์)
+
 ## Requirements
 
 | # | ที่ | เปลี่ยน |
 | --- | --- | --- |
-| R1 | `source/20-rules-base/data-protection.md` (ใหม่) → `plugins/int/templates/base/.claude/rules/data-protection.md` | ตาราง 4 ระดับ (ทั่วไป / ส่วนบุคคล / อ่อนไหว กว้างกว่า ม.26 / ความลับ) + ข้อบังคับต่อระดับ, transit (TLS 1.2+, HSTS, DB `verify-full` ใน staging/prod), at rest (disk/backup ของแพลตฟอร์ม, อ่อนไหว = AES-256-GCM ในแอป ไม่ใช้ pgcrypto, key id คู่ ciphertext, blind index HMAC, helper กลางตัวเดียว), รหัสผ่าน (Argon2id เมื่อ hash เอง, ค่าเริ่มของ library/แพลตฟอร์ม), token ที่ระบบออก hash ก่อนเก็บ, key (secret store/Vault, ไม่อยู่ใน repo หรือ DB เดียวกัน, แยก env, rotate, ผู้เข้าถึง), storage private + signed URL สั้น, export/backup อ่อนไหวเข้ารหัสหรือ mask, ข้อมูลอ่อนไหวไม่อยู่ใน URL/log/cache · อ้าง `int:owasp-top-10` A04 และรหัส ASVS ที่ตรวจแล้ว · `paths:` ครอบ schema, migration, SQL, ADR, plan, ไฟล์ crypto |
+| R1 | `source/20-rules-base/data-protection.md` (ใหม่) → `plugins/int/templates/base/.claude/rules/data-protection.md` | ตาราง 4 ระดับ (ทั่วไป / ส่วนบุคคล / อ่อนไหว กว้างกว่า ม.26 / ความลับ) + ข้อบังคับต่อระดับ, transit (TLS 1.2+, HSTS, DB `verify-full` ใน staging/prod), at rest (disk/backup ของแพลตฟอร์ม, อ่อนไหว = AES-256-GCM ในแอป ไม่ใช้ pgcrypto, key id คู่ ciphertext, blind index HMAC, helper กลางตัวเดียว), รหัสผ่าน (Argon2id เมื่อ hash เอง, ค่าเริ่มของ library/แพลตฟอร์ม), token ที่ระบบออก hash ก่อนเก็บ, key (secret store/Vault, ไม่อยู่ใน repo หรือ DB เดียวกัน, แยก env, rotate, ผู้เข้าถึง), storage private + signed URL สั้น, export/backup อ่อนไหวเข้ารหัสหรือ mask, ข้อมูลอ่อนไหวไม่อยู่ใน URL/log/cache · อ้าง `int:owasp-top-10` A04 และเฉพาะรหัส ASVS/OWASP/PDPA ที่อยู่ในหัวข้อ "แหล่งอ้างอิงที่ตรวจแล้ว" ของ plan นี้ (AC6) ข้อที่ไม่มีต้นทางตรงเขียนว่าเป็นมาตรฐาน INT · `paths:` ครอบ schema, migration, SQL, ADR, plan, ไฟล์ crypto |
 | R2 | `source/12-plan-template.md` → `plugins/int/templates/base/.claude/plans/TEMPLATE.md` | หัวข้อ `## ระดับข้อมูล` ใต้ "ผลกระทบต่อ data model": ตาราง ตาราง.คอลัมน์ / ระดับ / วิธีป้องกัน, คอลัมน์ทั่วไปของตารางเดียวกันรวมบรรทัดเดียว, ไม่มีคอลัมน์ใหม่เขียน "ไม่มี" |
 | R3 | `int.md` (ข้อตรวจตอน review) + source/10 บรรทัดเดียวกัน, `agents.md` แถว `/security-review`, `db-reviewer.md` | review: plan มี "ระดับข้อมูล" ครบทุกคอลัมน์ใหม่ (db-reviewer) · คอลัมน์ระดับอ่อนไหว/ความลับ, crypto หรือ key → `/security-review` ใช้ `int:owasp-top-10` A04 |
 | R4 | `/int:init` และ `/int:doctor` | init คัดไฟล์ใหม่ได้ (คัดทั้ง `templates/base` อยู่แล้ว ตรวจด้วย ls) · doctor ข้อ 1 นับ `.claude/rules/data-protection.md` (`doctor.sh`, `SKILL.md`) · source/10 tree, README และ `CLAUDE.md` Verify มี diff ของไฟล์ใหม่ |
@@ -75,11 +92,11 @@
 | R6 | `source/22-rules-supabase/data-access.md` (+`supabase-auth.md` ถ้าเกี่ยว) → templates supabase | connection string ฝั่ง server `sslmode=verify-full` + CA ของโปรเจกต์ใน staging/prod, secret/key ใน Vault หรือ secret store ไม่ใช่ตารางธรรมดา, ห้าม pgcrypto กับข้อมูลอ่อนไหว (เข้ารหัสในแอปตาม nextjs), bucket ที่มีข้อมูลส่วนบุคคลขึ้นไปเป็น private + `createSignedUrl` อายุสั้น (กำหนดค่าเริ่มใน "ตัดสินใจเอง") + RLS ของ `storage.objects` |
 | R7 | `source/25-rules-wp-plugin/security-pii.md` → templates wp-plugin | รหัสผ่านผ่าน `wp_hash_password` เท่านั้น, ข้อมูลอ่อนไหวเข้ารหัสด้วย `openssl_encrypt('aes-256-gcm')` key จาก constant เฉพาะของ plugin ใน `wp-config.php` (ไม่ใช่ `wp_salt` เพราะอาจอยู่ใน DB), blind index `hash_hmac('sha256', …)` key แยก, export ของ plugin mask/เข้ารหัสข้อมูลอ่อนไหว, คงกฎ hash IP เดิม |
 | R8 | `plugin.json`, `CHANGELOG.md`, source/10 ประวัติ, README (ถ้ามีรายชื่อกฎ) | 0.17.0 + CHANGELOG (สิ่งที่ repo ที่ init แล้วต้องตรวจ เป็นข้อสรุปทั่วไป ไม่มี file:line/branch/commit ของ repo อื่น) |
-| R9 | `.claude/plans/2026-12-09-int-dev-unified-rbac.plan.md` | PR #14 merge แล้ว: merge `origin/main` (ไม่ force push) และแก้หัวเป็น `สถานะ: done` |
+| R9 | `.claude/plans/2026-12-09-int-dev-unified-rbac.plan.md` | PR #14 merge แล้ว: merge `origin/main` (ไม่ force push) และแก้หัวเป็น `สถานะ: done` (ทำแล้วก่อน Gate 1 ใน 99565b3 และ 8d3130f ตามคำสั่งหม่อนผ่าน coordinator, S8 ตรวจซ้ำ) |
 
 ## Milestone M1: กฎ base, TEMPLATE และ review
 
-- [ ] **S1 กฎ base data-protection.md** (M) (R1) ทดสอบแยก: `diff source/20-rules-base/data-protection.md plugins/int/templates/base/.claude/rules/data-protection.md` ว่าง, `grep -c "A04\|owasp-top-10" ` ≥1, ทุกรหัส ASVS ในไฟล์อยู่ในหัวข้อ "แหล่งอ้างอิงที่ตรวจแล้ว" Done: ไฟล์ครอบข้อ 1–6 ตาม Clarify Q1–Q5
+- [ ] **S1 กฎ base data-protection.md** (M) (R1) ทดสอบแยก: `diff source/20-rules-base/data-protection.md plugins/int/templates/base/.claude/rules/data-protection.md` ว่าง, `grep -c "A04\|owasp-top-10" source/20-rules-base/data-protection.md plugins/int/templates/base/.claude/rules/data-protection.md` ≥1 ทั้งสองไฟล์, ทุกรหัส ASVS/มาตราในไฟล์อยู่ในหัวข้อ "แหล่งอ้างอิงที่ตรวจแล้ว" (AC6, เทียบด้วย `grep -o '1[1-4]\.[0-9]\.[0-9]\|6\.5\.2\|ม\.[0-9]*'`) Done: ไฟล์ครอบข้อ 1–6 ตาม Clarify Q1–Q5
 - [ ] **S2 TEMPLATE หัวข้อระดับข้อมูล** (S) (R2) ทดสอบแยก: `diff source/12-plan-template.md plugins/int/templates/base/.claude/plans/TEMPLATE.md` ว่าง, `grep -n "## ระดับข้อมูล"` เจอทั้งสองไฟล์ Done: หัวข้ออยู่ใต้ "ผลกระทบต่อ data model" และ plan นี้เองมีหัวข้อนั้น
 - [ ] **S3 review เรียก A04** (S) (R3) ทดสอบแยก: `grep -n "A04" plugins/int/templates/base/.claude/rules/{int,agents}.md plugins/int/templates/base/.claude/agents/db-reviewer.md` และ source/10 บรรทัดข้อตรวจตอน review ตรงกับ `int.md` Done: ทุกจุดอ้าง `int:owasp-top-10` A04 และ "ระดับข้อมูล"
 - [ ] **S4 init/doctor/Verify รู้จักไฟล์ใหม่** (S) (R4) ทดสอบแยก: `bash plugins/int/skills/doctor/doctor.test.sh` ผ่าน, `grep -n data-protection plugins/int/skills/doctor/doctor.sh plugins/int/skills/doctor/SKILL.md CLAUDE.md README.md source/10-claude-project-standard.md` เจอทุกไฟล์, `claude plugin validate --strict plugins/int` และ `.` ผ่าน Done: repo ที่ไม่มีไฟล์ใหม่ doctor รายงาน MISSING
@@ -99,10 +116,6 @@
 - ระดับ "อ่อนไหว" ของ INT กว้างกว่า ม.26 คนอ่านสับสนกับคำในกฎหมาย → เขียนชัดในตารางว่ากว้างกว่า ม.26 และระบุรายการ ม.26
 - โปรเจกต์เดิมมีข้อมูลอ่อนไหวเป็น plaintext อยู่แล้ว → กฎบอกว่าใช้กับคอลัมน์ใหม่และที่แก้ ของเดิมจดเป็นหนี้ทำ plan แยก (แบบ "โปรเจกต์ที่มี schema เดิม" ใน data-design)
 - ตัวอย่างโค้ด crypto ในกฎผิด (IV ซ้ำ, ไม่ตรวจ tag) → S5 รันตัวอย่างจริงด้วย node และ security-review ตอน verify
-
-## ระดับข้อมูล
-
-ไม่มี (int-dev ไม่มีตารางหรือคอลัมน์)
 
 ## ตัดสินใจเอง (technical, decided)
 
