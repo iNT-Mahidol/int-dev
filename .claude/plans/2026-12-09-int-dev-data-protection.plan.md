@@ -113,7 +113,7 @@
 - [x] **S6 supabase Vault/TLS/storage** (S) (R6) ทดสอบแยก: `diff -r source/22-rules-supabase plugins/int/templates/stacks/supabase/.claude/rules/stack/supabase` ว่าง, `grep -n "verify-full\|createSignedUrl\|Vault\|pgcrypto"` เจอ Done: ไม่ขัดกับบรรทัด Vault เดิมใน `supabase-auth.md`
 - [x] **S7 wp-plugin openssl/wp_salt** (S) (R7) ทดสอบแยก: `diff -r source/25-rules-wp-plugin plugins/int/templates/stacks/wp-plugin/.claude/rules/stack` ว่าง, `php -r` ตัวอย่าง `openssl_encrypt` aes-256-gcm round-trip (ถ้ามี php ในเครื่อง ไม่มีให้เขียนว่าไม่ได้รัน) Done: กฎ hash IP เดิมยังอยู่
 - [x] **S8 0.17.0 + CHANGELOG** (S) (R8, R9) ทดสอบแยก: `jq -r .version plugins/int/.claude-plugin/plugin.json` = 0.17.0, `grep -n "## 0.17.0" CHANGELOG.md`, `grep -c '"version"' .claude-plugin/marketplace.json` = 0, validate ทั้งสองผ่าน, ทุก diff ใน `CLAUDE.md` Verify ว่าง Done: CHANGELOG ไม่มี file:line/branch/commit ของ repo อื่น · `grep -m1 '^สถานะ:' .claude/plans/2026-12-09-int-dev-unified-rbac.plan.md` ขึ้นต้น `สถานะ: done`
-- [ ] **S9 ตารางค้นหาข้อมูลที่เข้ารหัส** (S) (R10) ทดสอบแยก: `diff -r source/21-rules-nextjs plugins/int/templates/stacks/nextjs/.claude/rules/stack` ว่าง, `grep -n "ค้นหาข้อมูลที่เข้ารหัส\|order-preserving" source/21-rules-nextjs/data-protection.md` เจอ, ตารางมี 5 แถว, `diff` base ว่าง Done: ทั้ง 5 แบบมีวิธีและข้อห้าม
+- [x] **S9 ตารางค้นหาข้อมูลที่เข้ารหัส** (S) (R10) ทดสอบแยก: `diff -r source/21-rules-nextjs plugins/int/templates/stacks/nextjs/.claude/rules/stack` ว่าง, `grep -n "ค้นหาข้อมูลที่เข้ารหัส\|order-preserving" source/21-rules-nextjs/data-protection.md` เจอ, ตารางมี 5 แถว, `diff` base ว่าง Done: ทั้ง 5 แบบมีวิธีและข้อห้าม
 - [ ] **G2-M2** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
 
 ## Risks
