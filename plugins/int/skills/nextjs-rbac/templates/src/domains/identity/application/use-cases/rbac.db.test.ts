@@ -40,6 +40,11 @@ describe("loadActor", () => {
     await prisma.role.update({ where: { code: "viewer" }, data: { isActive: false } });
     expect((await actorOf(u.id)).grants).toEqual([]);
   });
+  it("แถว super_admin ที่ scope ไม่ใช่ all ไม่ให้สิทธิ์ super admin", async () => {
+    const u = await user();
+    await give(u.id, "super_admin", "unit-a");
+    expect((await actorOf(u.id)).isSuperAdmin).toBe(false);
+  });
   it("user ที่ปิดแล้วไม่มี actor", async () => {
     const u = await user();
     await prisma.user.update({ where: { id: u.id }, data: { status: "disabled" } });

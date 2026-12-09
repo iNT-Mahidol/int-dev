@@ -1,5 +1,6 @@
 import "server-only";
-import { SUPER_ADMIN_ROLE, isPermission, type Permission } from "@/domains/identity/domain/permissions";
+import { ALL_SCOPE, SUPER_ADMIN_ROLE, isPermission, type Permission } from "@/domains/identity/domain/permissions";
+import { checkNotLastSuperAdmin } from "@/domains/identity/domain/policies/grant-guard";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/shared/db/prisma";
 import { err, ok, type Result } from "@/shared/result";
@@ -33,6 +34,7 @@ function countOtherActiveSuperAdmins(tx: Tx, excludeUserId: string, excludeUserR
   return tx.userRole.count({
     where: {
       roleCode: SUPER_ADMIN_ROLE,
+      scope: ALL_SCOPE,
       user: { status: "active" },
       ...(excludeUserRoleId ? { id: { not: excludeUserRoleId } } : { userId: { not: excludeUserId } }),
     },
@@ -85,8 +87,9 @@ export async function revokeRole(actorId: string, userRoleId: string) {
   return prisma.$transaction(async (tx) => {
     const ur = await tx.userRole.findUnique({ where: { id: userRoleId }, select: { userId: true, roleCode: true, scope: true } });
     if (!ur) return err("NOT_FOUND");
-    if (ur.roleCode === SUPER_ADMIN_ROLE && (await countOtherActiveSuperAdmins(tx, ur.userId, userRoleId)) === 0) {
-      return err("INVARIANT", "ต้องมี super admin ที่ใช้งานได้อย่างน้อยหนึ่งคน");
+    if (ur.roleCode === SUPER_ADMIN_ROLE) {
+      const guard = checkNotLastSuperAdmin(await countOtherActiveSuperAdmins(tx, ur.userId, userRoleId));
+      if (!guard.ok) return guard;
     }
     await tx.userRole.delete({ where: { id: userRoleId } });
     await audit(tx, actorId, "user_role.delete", "user_role", userRoleId, ur, null);
@@ -99,9 +102,10 @@ export async function disableUser(actorId: string, userId: string) {
   return prisma.$transaction(async (tx) => {
     const user = await tx.user.findUnique({ where: { id: userId }, select: { status: true } });
     if (!user) return err("NOT_FOUND");
-    const isSuper = (await tx.userRole.count({ where: { userId, roleCode: SUPER_ADMIN_ROLE } })) > 0;
-    if (isSuper && (await countOtherActiveSuperAdmins(tx, userId)) === 0) {
-      return err("INVARIANT", "ต้องมี super admin ที่ใช้งานได้อย่างน้อยหนึ่งคน");
+    const isSuper = (await tx.userRole.count({ where: { userId, roleCode: SUPER_ADMIN_ROLE, scope: ALL_SCOPE } })) > 0;
+    if (isSuper) {
+      const guard = checkNotLastSuperAdmin(await countOtherActiveSuperAdmins(tx, userId));
+      if (!guard.ok) return guard;
     }
     await tx.user.update({ where: { id: userId }, data: { status: "disabled" } });
     const { count } = await tx.session.deleteMany({ where: { userId } });

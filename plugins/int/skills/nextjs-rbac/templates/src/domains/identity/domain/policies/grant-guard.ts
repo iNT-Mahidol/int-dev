@@ -6,7 +6,7 @@ import { can } from "./can";
 // แก้ grant ของ role: ห้ามแก้ role ที่ตัวเองถือ, ให้ได้เฉพาะ permission ที่ตัวเองมีทั้งองค์กร (role ไม่มี scope จึงมีผลทุกหน่วย)
 export function checkSetRoleGrants(actor: Actor, roleCode: string, permissions: readonly string[]): Result<Permission[]> {
   if (roleCode === SUPER_ADMIN_ROLE) return err("INVARIANT", "สิทธิ์ของ super admin มาจากโค้ด แก้ไม่ได้");
-  if (actor.roleCodes.includes(roleCode)) return err("FORBIDDEN");
+  if (actor.roleCodes.includes(roleCode)) return err("FORBIDDEN"); // กันแก้ของตัวเอง ไม่ใช่การตัดสินสิทธิ์จากชื่อ role
   const unknown = permissions.filter((p) => !isPermission(p));
   if (unknown.length) return err("VALIDATION", `ไม่รู้จัก permission: ${unknown.join(", ")}`);
   const perms = permissions as Permission[];
@@ -21,7 +21,10 @@ export function checkAssignRole(
   input: { userId: string; roleCode: string; scope: string; rolePermissions: readonly Permission[] },
 ): Result<true> {
   if (input.userId === actor.userId) return err("FORBIDDEN");
-  if (input.roleCode === SUPER_ADMIN_ROLE) return actor.isSuperAdmin ? ok(true) : err("FORBIDDEN");
+  if (input.roleCode === SUPER_ADMIN_ROLE) {
+    if (!actor.isSuperAdmin) return err("FORBIDDEN");
+    return input.scope === ALL_SCOPE ? ok(true) : err("VALIDATION", "super admin ต้องมี scope ทั้งองค์กร");
+  }
   if (!can(actor, "role:assign", input.scope)) return err("FORBIDDEN");
   if (input.rolePermissions.some((p) => !can(actor, p, input.scope))) return err("FORBIDDEN");
   return ok(true);

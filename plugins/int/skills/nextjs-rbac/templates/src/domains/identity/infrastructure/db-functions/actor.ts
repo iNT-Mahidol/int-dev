@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { isPermission, SUPER_ADMIN_ROLE } from "@/domains/identity/domain/permissions";
+import { ALL_SCOPE, isPermission, SUPER_ADMIN_ROLE } from "@/domains/identity/domain/permissions";
 import type { Actor, Grant } from "@/domains/identity/domain/types";
 import { prisma } from "@/shared/db/prisma";
 
@@ -25,5 +25,7 @@ export const loadActor = cache(async (userId: string): Promise<Actor | null> => 
     }
   }
   const roleCodes = [...new Set(user.userRoles.map((ur) => ur.roleCode))];
-  return { userId, isSuperAdmin: roleCodes.includes(SUPER_ADMIN_ROLE), roleCodes, grants };
+  // super admin นับเฉพาะแถว scope all (checkAssignRole ไม่ให้มอบแบบอื่น)
+  const isSuperAdmin = user.userRoles.some((ur) => ur.roleCode === SUPER_ADMIN_ROLE && ur.scope === ALL_SCOPE);
+  return { userId, isSuperAdmin, roleCodes, grants };
 });

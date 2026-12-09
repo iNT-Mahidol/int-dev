@@ -37,6 +37,8 @@ describe("checkAssignRole", () => {
   it("role ที่มี permission เกินที่ตัวเองมีไม่ได้", () =>
     expect(checkAssignRole(manager, { ...base, rolePermissions: ["project:write"] })).toMatchObject({ ok: false, code: "FORBIDDEN" }));
   it("มอบให้ตัวเองไม่ได้", () => expect(checkAssignRole(manager, { ...base, userId: "m" })).toMatchObject({ ok: false, code: "FORBIDDEN" }));
+  it("super_admin มอบได้เฉพาะ scope ทั้งองค์กร", () =>
+    expect(checkAssignRole(superAdmin, { userId: "x", roleCode: "super_admin", scope: "unit-a", rolePermissions: [] })).toMatchObject({ ok: false, code: "VALIDATION" }));
   it("super_admin มอบได้เฉพาะ super admin", () => {
     expect(checkAssignRole(manager, { ...base, roleCode: "super_admin", scope: "all", rolePermissions: [] })).toMatchObject({ ok: false });
     expect(checkAssignRole(superAdmin, { ...base, roleCode: "super_admin", scope: "all", rolePermissions: [] })).toMatchObject({ ok: true });
