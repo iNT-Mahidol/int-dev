@@ -118,11 +118,13 @@ return listProjects(scopes === "all" ? {} : { unitCode: { in: scopes } });
 
 ## 5. seed และ super admin คนแรก
 
-- `prisma/seed.ts` สร้าง role ตั้งต้นเฉพาะ role ที่ยังไม่มี และไม่ทับ grant ที่ผู้ดูแลแก้แล้ว
+- `prisma/seed.ts` สร้าง role ตั้งต้นเฉพาะ role ที่ยังไม่มี (role กับ grant ใน transaction เดียว) และไม่ทับ grant ที่ผู้ดูแลแก้แล้ว
 - super admin คนแรก:
   1. ให้คนนั้น login ครั้งแรก (Better Auth สร้างแถว `user`)
   2. ตั้ง `SEED_SUPER_ADMIN_EMAIL` ใน env ของเครื่องที่รัน seed
-  3. รัน `pnpm exec prisma db seed` อีกครั้ง seed จะมอบ `super_admin` ด้วย scope `all` แบบไม่ซ้ำ
+  3. รัน `pnpm exec prisma db seed` อีกครั้ง seed จะมอบ `super_admin` ด้วย scope `all` และลง audit ในชื่อผู้รับ
+  4. ลบ `SEED_SUPER_ADMIN_EMAIL` ออกจาก env
+- seed มอบ super admin ครั้งเดียว คือเมื่อยังไม่มีแถว `super_admin` เลย ถอนแล้วรัน seed ซ้ำจึงไม่คืนสิทธิ์
 - super admin คนต่อไปมอบผ่าน `assignRole` โดย super admin เท่านั้น
 - role `super_admin` ไม่มีแถวใน `role_permission` สิทธิ์ทั้งหมดมาจาก `isSuperAdmin` และ `can()`
 
@@ -146,7 +148,7 @@ template มี test ชุดนี้ ห้ามลบ ถ้าเปลี
   - `assignRole` และ `revokeRole`: ในหรือนอก scope, permission เกินที่มี, มอบให้ตัวเอง, role ที่ปิดแล้ว, scope ว่าง, มอบซ้ำได้ CONFLICT โดยไม่มี audit เกิน, ถอนแถวนอก scope ได้ NOT_FOUND, ถอนของตัวเอง
   - `deactivateUser`: session หายและลง audit, ไม่ใช่ super admin ได้ FORBIDDEN แม้มีแถว grant `user:manage`, ปิดตัวเองไม่ได้
   - super admin คนสุดท้าย: ถอน role หรือปิดคนสุดท้ายที่ยังใช้งานได้ไม่ได้ ทดสอบที่ db-function เพราะ use-case กันการแก้ของตัวเองไว้ก่อนแล้ว
-  - seed: รันซ้ำได้ผลเท่าเดิม และมอบ super admin แบบไม่ซ้ำ
+  - seed: รันซ้ำได้ผลเท่าเดิม, มอบ super admin พร้อม audit และครั้งเดียว (ถอนแล้วรันซ้ำไม่คืน)
   - `revokeRole` สำเร็จ (ใน scope และถอน super admin ที่ยังเหลือคนอื่น) พร้อม audit
   - log ของ FORBIDDEN และ NOT_FOUND: JSON หนึ่งบรรทัด มีแค่ id ไม่มีอีเมล (spy `process.stderr.write` เปลี่ยนเมื่อใช้ logger ของโปรเจกต์)
   - audit อยู่ใน transaction เดียวกับการเปลี่ยน: ส่ง actor ที่ไม่มีอยู่ (audit ชน FK) แล้ว grant, user_role, status และ session ต้องเหมือนเดิม

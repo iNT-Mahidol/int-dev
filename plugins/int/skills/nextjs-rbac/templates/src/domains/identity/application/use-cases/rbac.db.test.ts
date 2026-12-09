@@ -201,6 +201,17 @@ describe("seed", () => {
     await seedRbac("first@example.com");
     await seedRbac("first@example.com");
     expect(await prisma.userRole.count({ where: { userId: u.id, roleCode: "super_admin" } })).toBe(1);
+    expect(await prisma.auditLog.count({ where: { action: "user_role.create", createdById: u.id } })).toBe(1);
+  });
+  it("มอบครั้งเดียวตอนยังไม่มี super admin: ถอนแล้วรัน seed ซ้ำไม่คืนสิทธิ์", async () => {
+    const first = await user("first@example.com");
+    await seedRbac("first@example.com");
+    const s2 = await user();
+    await give(s2.id, "super_admin");
+    const row = await prisma.userRole.findFirstOrThrow({ where: { userId: first.id, roleCode: "super_admin" } });
+    expect(await db.revokeRole(s2.id, row.id)).toMatchObject({ ok: true });
+    await seedRbac("first@example.com");
+    expect(await prisma.userRole.count({ where: { userId: first.id, roleCode: "super_admin" } })).toBe(0);
   });
 });
 
