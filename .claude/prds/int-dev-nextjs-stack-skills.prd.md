@@ -72,7 +72,7 @@ feature folder: `permissions.ts`/`can.ts`/`grant-guard.ts` → `src/lib/auth/`, 
 - `audit_log`: `authz.md` บังคับ audit การเปลี่ยนสิทธิ์ใน transaction เดียวกัน ตารางที่มีอยู่ (ของ Better Auth) ไม่มีที่เก็บ
 - `user.status`: คอลัมน์ของ `user` (ขึ้นกับ user id ตรง) ไม่ใช่ตารางใหม่
 
-ความสัมพันธ์และ `ON DELETE`:
+ความสัมพันธ์และ `ON DELETE` (FK `role_code` ทั้งสองเป็น `ON UPDATE RESTRICT` เพราะ role key ไม่เปลี่ยน ตาม `authz.md`):
 - `role` 1:N `role_permission` (`role_code` ON DELETE RESTRICT: role ปิดได้ ไม่ลบ ตาม `authz.md`)
 - `role` 1:N `user_role` (`role_code` ON DELETE RESTRICT)
 - `user` 1:N `user_role` (`user_id` ON DELETE CASCADE: user ที่ไม่เคยเขียน audit ลบได้ assignment ไปด้วย)

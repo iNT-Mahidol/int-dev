@@ -301,3 +301,13 @@ describe("log ของ FORBIDDEN และ NOT_FOUND", () => {
     expect(logs.map((l) => JSON.parse(l).result)).toEqual(["FORBIDDEN", "NOT_FOUND"]);
   });
 });
+
+describe("role key ไม่เปลี่ยน", () => {
+  it("DB ปฏิเสธการแก้ role.code ที่มี grant หรือคนถืออยู่", async () => {
+    const u = await user();
+    await give(u.id, "viewer");
+    await expect(prisma.role.update({ where: { code: "viewer" }, data: { code: "viewer2" } })).rejects.toThrow();
+    await expect(prisma.role.update({ where: { code: "admin" }, data: { code: "admin2" } })).rejects.toThrow();
+    expect(await prisma.role.count({ where: { code: { in: ["viewer2", "admin2"] } } })).toBe(0);
+  });
+});

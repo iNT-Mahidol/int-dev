@@ -109,7 +109,7 @@ model RolePermission {
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
   createdById String?  @map("created_by_id")
   updatedById String?  @map("updated_by_id")
-  role        Role     @relation(fields: [roleCode], references: [code], onDelete: Restrict)
+  role        Role     @relation(fields: [roleCode], references: [code], onDelete: Restrict, onUpdate: Restrict)
   createdBy   User?    @relation("RolePermissionCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   updatedBy   User?    @relation("RolePermissionUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
 
@@ -129,7 +129,7 @@ model UserRole {
   createdById String?  @map("created_by_id")
   updatedById String?  @map("updated_by_id")
   user        User     @relation("UserRoleUser", fields: [userId], references: [id], onDelete: Cascade)
-  role        Role     @relation(fields: [roleCode], references: [code], onDelete: Restrict)
+  role        Role     @relation(fields: [roleCode], references: [code], onDelete: Restrict, onUpdate: Restrict)
   createdBy   User?    @relation("UserRoleCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   updatedBy   User?    @relation("UserRoleUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
 
