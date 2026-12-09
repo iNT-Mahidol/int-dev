@@ -14,13 +14,13 @@ paths:
 | Data | Client | Why |
 | --- | --- | --- |
 | App data schema (`<schema>`) | `all` / `one` / `run` / `scalar` / `tx` from `@/lib/db` (postgres.js, Transaction pooler 6543) | Connects as the DB owner, so RLS does **not** apply. The guard (pages) and gate (actions / routes) in code are the only protection. |
-| Account and role tables in `public` (`public.<account_table>`, `public.<role_def>`, `public.<role_grant>`) | supabase-js from `@/lib/supabase/server` with the **user's session** | RLS policies and triggers enforce account and role rules. Writes to the role tables and to the role column go only through supabase-js under the super admin's session. |
+| Account and role tables in `public` (`public.<account_table>`, `public.<role_def>`, `public.<role_grant>`) | supabase-js from `@/lib/supabase/server` with the **user's session** | RLS policies and triggers enforce account and role rules. Writes to the role tables and to the role and `status` columns go only through supabase-js under the session of a user allowed to manage roles (see `rbac.md`). |
 | Supabase Auth (sign-in, sign-up, sign-out) | supabase-js `auth.*` | — |
 
 - Never call `.from()` / `.rpc()` of supabase-js on anything except the account and role tables. Never read or write the app data schema through supabase-js or PostgREST.
 - Never write the role tables or the role column of the account / invite tables through `@/lib/db`: the owner connection skips RLS and the role guard triggers. Reading them with the owner connection is allowed where there is no user session or the user's RLS cannot see the rows (e.g. cron recipients: `public.role_has_permission(role_key, '<permission>')`).
 - postgres.js over the Transaction pooler (6543) keeps `prepare: false`, `max: 1` on Vercel, `ssl: 'require'` (except localhost) and a one-query-at-a-time queue in `@/lib/db`, because pipelining over transaction mode can hang or return rows to the wrong query. Never set `max_pipeline`. Never run a plain `SET`; use `SET LOCAL` inside `tx`, because the pooler hands the connection to someone else.
-- Never write the account table through `@/lib/db`. That bypasses RLS and the triggers that lock role fields. When `search_path` puts the app schema first, an unqualified table name can resolve to a table of the same name there: write `public.<account_table>` in full whenever you mean the real account table.
+- Never write the account table through `@/lib/db`. That bypasses RLS and the triggers that lock role and `status` fields. When `search_path` puts the app schema first, an unqualified table name can resolve to a table of the same name there: write `public.<account_table>` in full whenever you mean the real account table.
 
 ## Clients and keys
 
@@ -46,7 +46,7 @@ paths:
 - Every new table in `public` gets `ENABLE ROW LEVEL SECURITY` and explicit policies in the same migration.
 - Policies follow the RLS checklist in `rbac.md` (`TO authenticated`, `(select auth.uid())`, indexes, `USING` + `WITH CHECK`, `security_invoker` views).
 - `reporting` views (see `data-design.md`) read the app data schema only, never `public` tables, so they stay owner views and the reporting role needs `SELECT` on `reporting` only. Keep `anon` and `authenticated` without `USAGE` on `reporting`.
-- `SECURITY DEFINER` functions set `search_path = ''` (schema-qualify everything inside) and `REVOKE EXECUTE … FROM PUBLIC` unless anon/authenticated must call them. Never use one just to get around a permission error. The pattern for what such a function may do: read only the caller's own row.
+- `SECURITY DEFINER` functions set `search_path = ''` (schema-qualify everything inside) and `REVOKE EXECUTE … FROM PUBLIC, anon, authenticated` (Supabase grants the last two directly), granting back only the role that must call them. Never use one just to get around a permission error. The pattern for what such a function may do: read only the caller's own row.
 - A trigger on `auth.users` that raises an error blocks sign-up. Keep it small, and test domain and invitation rules when you change it.
 - The app data schema is not meant for the Data API. When a migration touches grants, keep `anon` and `authenticated` without `USAGE` on it. This is a second layer, because the app never reads it through PostgREST. On self-hosted Supabase, keep it out of `PGRST_DB_SCHEMAS`.
 - Never use Realtime Postgres Changes on the app data schema: it has no RLS, so every subscriber would get the rows.
