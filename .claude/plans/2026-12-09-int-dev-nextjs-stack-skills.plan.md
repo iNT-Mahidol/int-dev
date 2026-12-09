@@ -230,5 +230,6 @@ S8, S9, S10 ข้างบนเป็นของ M3
 ## Converge 5 (M2)
 
 - [x] **C9 role key ไม่เปลี่ยน** (R3) ทดสอบแยก: FK `role_code` ตั้ง `onUpdate: Restrict` db test แก้ `role.code` ที่มี `user_role`/`role_permission` ใช้อยู่แล้ว DB ปฏิเสธ, checklist มีข้อ role key ไม่เปลี่ยน
-- [ ] **C10 ระบุ permission ใหม่ใน plan** (R3) ทดสอบแยก: grep §3 และ checklist ของ SKILL มีข้อระบุใน plan
-- [ ] **C11 โปรเจกต์ที่มี addon supabase** (R3, R4) ทดสอบแยก: grep §0 และ checklist อ้าง `supabase/rbac.md`
+- [x] **C10 ระบุ permission ใหม่ใน plan** (R3) ทดสอบแยก: grep §3 และ checklist ของ SKILL มีข้อระบุใน plan
+- [x] **C11 โปรเจกต์ที่มี addon supabase** (R3, R4) ทดสอบแยก: grep §0 และ checklist อ้าง `supabase/rbac.md`
+- C9 แก้ schema และ test ส่วนบรรทัดใน SKILL (§2 และ checklist) อยู่ commit เดียวกับ C10 C11

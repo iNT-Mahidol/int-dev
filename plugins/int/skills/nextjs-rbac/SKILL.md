@@ -25,6 +25,7 @@ template ทดสอบแล้ว (2026-12) กับ better-auth 1.7.30, Pri
   - scope: ระบบมีมากกว่าหนึ่งหน่วยงานหรือไม่ ถ้าระบบหน่วยเดียวเขียน "ไม่มี scope" ตาม `authz.md`
   - flow อนุมัติ: มีหรือไม่ (เพื่อทำ maker ≠ checker)
 - งานนี้แก้ permission และ identity: review ต้องเรียก `/security-review` (`authz.md`) และให้ `db-reviewer` ตรวจ schema
+- โปรเจกต์ที่มี addon supabase ทำตาม `.claude/rules/stack/supabase/rbac.md` เพิ่ม (RLS, `authorize()` ฝั่ง SQL) template นี้เป็นฝั่ง Next.js อย่างเดียว
 
 ## 1. คัด template
 
@@ -63,7 +64,7 @@ template ทดสอบแล้ว (2026-12) กับ better-auth 1.7.30, Pri
 3. วางเนื้อ `templates/prisma/rbac.sql` ท้าย `migration.sql` ที่ได้
 4. ให้คน apply กับ DB dev แล้วรัน `pnpm test:db` กับ DB ทดสอบ
 
-- `role` เป็น lookup (`code` PK, `name_th`, `sort_order`, `is_active`) ตาม `data-design.md` FK ที่ชี้ `role` จึงชื่อ `role_code`
+- `role` เป็น lookup (`code` PK, `name_th`, `sort_order`, `is_active`) ตาม `data-design.md` FK ที่ชี้ `role` จึงชื่อ `role_code` และเป็น `ON UPDATE RESTRICT` เพราะ role key ไม่เปลี่ยน (`authz.md`) แก้ได้แค่ `name_th`
 - ไม่มี CHECK ที่ไล่ชื่อ role หรือรายการ super-admin-only เพราะ `authz.md` ห้ามเก็บรายชื่อ role ใน check constraint การกันอยู่ใน `grant-guard.ts` และ test
 - `user_role.scope` เป็น `NOT NULL` และไม่มี default ทั้งองค์กรใช้ `all` (`ALL_SCOPE`) ระบบที่ plan เขียนว่า "ไม่มี scope" ยังเก็บคอลัมน์นี้ไว้และใช้ `all` ทุกแถว ทำให้เพิ่มหน่วยงานทีหลังได้โดยไม่ต้องย้ายข้อมูล
 - `audit_log` เพิ่มแถวอย่างเดียว เก็บแค่ id, code และ permission ไม่เก็บอีเมลหรือชื่อ (`data-protection.md`)
@@ -80,6 +81,7 @@ template ทดสอบแล้ว (2026-12) กับ better-auth 1.7.30, Pri
 4. อัปเดต inline snapshot ใน `permissions.test.ts`
 5. เพิ่ม test ทั้งกรณีมีสิทธิ์และไม่มีสิทธิ์ของ use-case นั้น
 6. อัปเดต `docs/permission-matrix.md`
+7. ระบุ permission ใหม่ใน plan ของงานนั้น
 
 - permission ที่ต้องเป็นของ super admin เท่านั้น (จัดการ user, มอบ super admin) ใส่ใน `SUPER_ADMIN_ONLY` ด้วย `can()` จะไม่ให้ผ่าน grant
 - role ใหม่ไม่ต้องแก้โค้ด สร้างแถวใน `role` ผ่านหน้าจัดการ role ถ้างานสั่งให้เพิ่ม role ในโค้ด ให้หยุดและอ้าง `authz.md`
@@ -168,10 +170,12 @@ export function checkNotMaker(actor: Actor, item: { createdById: string; updated
 ตอบทีละข้อพร้อม `file:line` ข้อที่ไม่ผ่านให้จดเป็นหนี้แล้วทำ plan แยก หัวข้อตรงกับ `authz.md`
 
 ที่อยู่ของสิทธิ์
-- [ ] permission ประกาศที่เดียวใน `PERMISSIONS` รหัสแบบ `<domain>:<action>`
+- [ ] permission ประกาศที่เดียวใน `PERMISSIONS` รหัสแบบ `<domain>:<action>` และ permission ที่เพิ่มแต่ละครั้งมีใน plan ของงานนั้น
 - [ ] role และ grant เป็นแถวใน DB ไม่มี role ใน enum, check constraint หรือ map ในโค้ดนอก seed/test
 - [ ] super-admin-only มาจากโค้ด และไม่มีแถว grant ของ permission เหล่านี้ (`select * from role_permission where permission in (…)`)
 - [ ] role ที่มีคนใช้ปิดได้แต่ไม่ลบ role ที่ปิดแล้วไม่ให้สิทธิ์ และ role `super_admin` แก้ grant ไม่ได้
+- [ ] role key ไม่เปลี่ยน (FK `role_code` เป็น `ON UPDATE RESTRICT` แก้ได้แค่ label)
+- [ ] โปรเจกต์ที่มี addon supabase ตรง `supabase/rbac.md` ด้วย
 - [ ] ไม่ใช้ `user.role` หรือ plugin `admin`/`organization` ของ Better Auth ตรวจสิทธิ์
 
 ตรวจที่ไหน
