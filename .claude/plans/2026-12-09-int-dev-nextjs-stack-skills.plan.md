@@ -203,7 +203,7 @@ Analyze: สะอาด 2026-12-09 (เหลือ MEDIUM: story S3/S5/S6 ท�
 
 ผล converge 4 เสนอ C7 (use-case สร้าง/ปิด role พร้อม guard ของ `super_admin`) และ C8 (ลบ super admin คนสุดท้ายไม่ได้) C7 รวมเข้า S8 ข้างล่างเพราะหน้าจอ `/admin/roles` ต้องใช้
 
-- [ ] **C8 ลบ user ผ่านทางเดียวที่กัน super admin คนสุดท้าย** (R3) ทดสอบแยก: template ไม่มีฟังก์ชันลบ user SKILL บอกว่าถ้าโปรเจกต์เพิ่ม ต้องเป็น db-function ที่ตรวจ super admin คนสุดท้ายใน transaction แบบ Serializable เดียวกับ `disableUser` และมี test, grep SKILL ว่ามีข้อนี้ทั้งใน §2 และ checklist
+- [x] **C8 ลบ user ผ่านทางเดียวที่กัน super admin คนสุดท้าย** (R3) ทดสอบแยก: template ไม่มีฟังก์ชันลบ user SKILL บอกว่าถ้าโปรเจกต์เพิ่ม ต้องเป็น db-function ที่ตรวจ super admin คนสุดท้ายใน transaction แบบ Serializable เดียวกับ `disableUser` และมี test, grep SKILL ว่ามีข้อนี้ทั้งใน §2 และ checklist
 
 ## เพิ่มหลัง Gate 1: หน้าจอ RBAC (หม่อนสั่งตรงผ่าน coordinator 2026-12-09)
 

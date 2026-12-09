@@ -67,7 +67,7 @@ template ทดสอบแล้ว (2026-12) กับ better-auth 1.7.30, Pri
 - ไม่มี CHECK ที่ไล่ชื่อ role หรือรายการ super-admin-only เพราะ `authz.md` ห้ามเก็บรายชื่อ role ใน check constraint การกันอยู่ใน `grant-guard.ts` และ test
 - `user_role.scope` เป็น `NOT NULL` และไม่มี default ทั้งองค์กรใช้ `all` (`ALL_SCOPE`) ระบบที่ plan เขียนว่า "ไม่มี scope" ยังเก็บคอลัมน์นี้ไว้และใช้ `all` ทุกแถว ทำให้เพิ่มหน่วยงานทีหลังได้โดยไม่ต้องย้ายข้อมูล
 - `audit_log` เพิ่มแถวอย่างเดียว เก็บแค่ id, code และ permission ไม่เก็บอีเมลหรือชื่อ (`data-protection.md`)
-- ลบ user จริงได้เฉพาะ user ที่ไม่เคยเขียน audit เพราะ `audit_log.created_by_id` เป็น RESTRICT ระบบปกติปิด user แทนการลบ
+- ลบ user จริงได้เฉพาะ user ที่ไม่เคยเขียน audit เพราะ `audit_log.created_by_id` เป็น RESTRICT ระบบปกติปิด user แทนการลบ template ไม่มีฟังก์ชันลบ user ถ้าโปรเจกต์ต้องเพิ่ม ให้เป็น db-function ทางเดียวที่ตรวจ super admin คนสุดท้ายใน transaction แบบ Serializable แบบเดียวกับ `disableUser` (`user_role` ลบตาม user แบบ CASCADE จึงไม่มี FK กันให้) และมี test
 - scope เป็น text ถ้าโปรเจกต์มีตารางหน่วยงานอยู่แล้ว ให้ plan ตัดสินว่าจะเปลี่ยน `scope` เป็น FK ไปตารางนั้นหรือไม่ แล้วแก้ `ALL_SCOPE` ให้ตรง
 
 ## 3. permission ของโปรเจกต์
@@ -192,7 +192,7 @@ Scope
 กันการยกสิทธิ์
 - [ ] ผู้ให้ให้ได้เฉพาะ permission และ scope ที่ตัวเองมี
 - [ ] แก้ role, grant, assignment หรือ status ของตัวเองไม่ได้
-- [ ] super admin คนสุดท้ายถอนหรือปิดไม่ได้
+- [ ] super admin คนสุดท้ายถอน ปิด หรือลบไม่ได้ (ถ้ามีการลบ user ต้องผ่าน db-function ที่ตรวจข้อนี้)
 
 ข้อมูลระดับ record
 - [ ] policy ระดับ record อยู่ใน `domain/policies/` และตรวจหลัง `can()`
