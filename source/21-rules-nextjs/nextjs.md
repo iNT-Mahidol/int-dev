@@ -9,7 +9,7 @@
 - Better Auth ใช้ยืนยันตัวตนเท่านั้น ไม่ใช้เก็บหรือตรวจสิทธิ์ (ตรวจสิทธิ์ตาม `authz.md` ทุกโปรเจกต์)
 - shadcn/ui + Tailwind v4, @tanstack/react-table v8, Recharts ผ่าน shadcn charts, Zustand, Lexical
 - Zod สำหรับ validation, React Hook Form + @hookform/resolvers สำหรับฟอร์มที่เข้าเงื่อนไขใน react-hook-form.md
-- STORAGE_DRIVER = localfs | s3 | seaweedfs
+- STORAGE_DRIVER = localfs | s3 | seaweedfs ผ่าน storage service ตัวเดียว ตรวจชนิดไฟล์ด้วย `file-type` ตาม `storage.md`
 - pnpm เท่านั้น (ห้าม npm/yarn), Node 20+
 
 ## โค้ด
