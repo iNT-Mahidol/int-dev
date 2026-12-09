@@ -74,7 +74,7 @@ Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน �
 
 ## ข้อตรวจตอน review (`/code-review` ใช้หัวข้อนี้)
 - ตรงกับ Requirements ของ plan, ไม่มีงานนอกขอบเขต, ไม่มี secret หรือข้อมูลส่วนบุคคลใน log
-- คอลัมน์ใหม่มีระดับใน `## ระดับข้อมูล` ของ plan และป้องกันตาม `.claude/rules/data-protection.md` คอลัมน์ระดับอ่อนไหวหรือความลับ, crypto หรือ key ต้องผ่าน `/security-review` ด้วย `int:owasp-top-10` หมวด A04
+- คอลัมน์ใหม่หรือที่เปลี่ยนความหมายมีระดับใน `## ระดับข้อมูล` ของ plan และป้องกันตาม `.claude/rules/data-protection.md` คอลัมน์ระดับอ่อนไหวหรือความลับ, crypto หรือ key ต้องผ่าน `/security-review` ด้วย `int:owasp-top-10` หมวด A04
 - โค้ดทำตาม rule ใน `.claude/rules/stack/` ที่ `paths:` ตรงกับไฟล์ที่แก้ (เช่นฟอร์มตาม `react-hook-form.md`)
 - Important คือสิ่งที่ทำให้ระบบพัง ข้อมูลรั่ว หรือผิดนโยบาย เรื่องชื่อและสไตล์เป็น Nit
 - โค้ดที่แก้มี test ครอบ 80% ขึ้นไป วัดไม่ได้ (เช่น SCSS, ข้อความ) ให้เขียน "ไม่ได้วัด" พร้อมเหตุผล ห้ามเขียน test หลอก
