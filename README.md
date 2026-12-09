@@ -1,19 +1,91 @@
 # int-dev
 
-Claude Code plugin marketplace ของ INT มี plugin เดียวชื่อ `int` ซึ่งวางไฟล์มาตรฐาน INT ลงในโปรเจกต์ ตรวจว่าโปรเจกต์ยังตรงมาตรฐาน และพาเดินตามขั้น SDLC ของ INT ทีละ command
+มาตรฐานการพัฒนาระบบของ INT ในรูป Claude Code plugin
 
-แหล่งข้อมูลของมาตรฐานอยู่ใน `source/` จุดที่ข้อมูลยังขัดกันอยู่ใน [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md)
+marketplace นี้มี plugin เดียวชื่อ `int` ใช้ทำ 3 อย่าง
 
-## ติดตั้ง
+1. **วางมาตรฐาน**: `/int:init` คัดกฎ, template และการตั้งค่าของ INT ลงในโปรเจกต์
+2. **ตรวจมาตรฐาน**: `/int:doctor` บอกว่าโปรเจกต์ยังตรงมาตรฐานไหม และต้องแก้อะไร
+3. **พาเดินตามขั้น SDLC**: หนึ่งขั้นเป็นหนึ่ง command ตั้งแต่ `/int:intent` จนถึง `/int:pr`
+
+แหล่งข้อมูลจริงของมาตรฐานอยู่ใน [`source/`](source/) ส่วนจุดที่ยังรอตัดสินอยู่ใน [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md)
+
+## สารบัญ
+
+- [เริ่มใช้งาน](#เริ่มใช้งาน)
+- [ขั้นตอนการทำงาน (SDLC)](#ขั้นตอนการทำงาน-sdlc)
+- [/int:init](#intinit)
+- [/int:doctor](#intdoctor)
+- [รับ int ในโปรเจกต์ที่มีกระบวนการเดิม](#รับ-int-ในโปรเจกต์ที่มีกระบวนการเดิม)
+- [สำหรับผู้ดูแล plugin: ออกเวอร์ชันใหม่](#สำหรับผู้ดูแล-plugin-ออกเวอร์ชันใหม่)
+
+## เริ่มใช้งาน
+
+### 1. ติดตั้ง plugin
+
+รันใน directory ของโปรเจกต์
 
 ```bash
 claude plugin marketplace add iNT-Mahidol/int-dev
 claude plugin install int@int-dev --scope project
 ```
 
-ติดตั้งระดับ project (รันใน directory ของโปรเจกต์) ไม่ใช่ระดับ user เพราะ skill ของ int เช่น `intent`, `clarify`, `analyze`, `converge` ถูก model เรียกได้ และชื่อซ้ำกับ skill ของ repo อื่นที่มี spec workflow ของตัวเอง ติดตั้งระดับ user จะทำให้ repo ที่ไม่ได้ใช้ int เห็น skill ชุดนี้ด้วย
+> [!IMPORTANT]
+> ติดตั้งระดับ **project** ไม่ใช่ระดับ user เพราะ skill ของ int เช่น `intent`, `clarify`, `analyze`, `converge` ถูก model เรียกได้ และชื่อซ้ำกับ skill ของ repo อื่นที่มี spec workflow ของตัวเอง ถ้าติดตั้งระดับ user repo ที่ไม่ได้ใช้ int จะเห็น skill ชุดนี้ด้วย
 
-หลังรัน `/int:init` และ commit `.claude/settings.json` แล้ว คนที่ clone repo จะได้รับการเสนอ marketplace `int-dev` โดยไม่ต้องเพิ่มเอง
+### 2. วางมาตรฐานลงโปรเจกต์
+
+```text
+/int:init stack=nextjs design=int
+```
+
+รายละเอียดอาร์กิวเมนต์อยู่ที่หัวข้อ [/int:init](#intinit)
+
+### 3. ทำตามขั้นหลัง init
+
+1. ติดตั้ง [gitleaks](https://github.com/gitleaks/gitleaks)
+2. `pnpm add -D lefthook --allow-build=lefthook` ต้องทำก่อน `pnpm install` เพราะ `prepare` เรียก `lefthook` และ pnpm บล็อก build script ถ้าไม่ระบุ flag นี้
+3. `pnpm install`
+4. ปรับ `pnpm deploy:prod` ใน `.claude/settings.json` ให้ตรงกับคำสั่งจริงของระบบ
+5. `/int:doctor`
+
+เมื่อ commit `.claude/settings.json` แล้ว คนที่ clone repo จะได้รับการเสนอ marketplace `int-dev` โดยไม่ต้องเพิ่มเอง
+
+## ขั้นตอนการทำงาน (SDLC)
+
+หนึ่งขั้นเป็นหนึ่ง command ทุก command ตรวจเงื่อนไขจากไฟล์ใน repo ก่อนเริ่ม ถ้าไม่ตรงจะบอก command ที่ถูกแล้วหยุด
+
+```mermaid
+flowchart LR
+    intent["/int:intent"] --> clarify["/int:clarify"] --> plan["/int:plan"] --> analyze["/int:analyze<br/>Gate 1"]
+    analyze --> build["/int:build"] --> converge["/int:converge"] --> verify["/int:verify<br/>Gate 2"] --> pr["/int:pr"]
+    intent -. "งาน S" .-> build
+    build -. "งาน S" .-> verify
+```
+
+- **งาน M และ L** เดินครบทุกขั้น
+- **งาน S** เดินแค่ `/int:intent` → `/int:build` → `/int:verify` → `/int:pr` ไม่มี plan, clarify, analyze และ converge
+- **คนเป็นคนเรียกทีละขั้น** worker ใน Orca เรียกผ่าน Skill tool ได้ แต่ Claude ไม่เรียก command เองถ้าไม่ได้ถูกสั่ง และไม่เรียก command ถัดไปต่อเอง
+- **agent ไม่ merge และไม่ deploy production**
+- ไม่แน่ใจว่าอยู่ขั้นไหน ใช้ `/int:flow` เพื่อดูขั้นปัจจุบันและ command ถัดไป (อ่านอย่างเดียว)
+
+| command | ทำอะไร | skill หรือ agent ที่ใช้ | หยุดรอ |
+| --- | --- | --- | --- |
+| `/int:intent <งาน>` | ประเมินขนาด S/M/L, เช็ก repo, แตก branch, ร่าง PRD หรือหัว plan | `superpowers:brainstorming` (เมื่อเป็นงาน L หรือกำกวม) | |
+| `/int:clarify` | ถามไม่เกิน 5 ข้อแบบ A/B/C จากจุดกำกวมและป้าย `[NEEDS CLARIFICATION: …]` | | รอคำตอบ |
+| `/int:plan` | เขียน plan ตาม `TEMPLATE.md`: constitution check (`rules/int.md`), Complexity Tracking, data model, R# ที่โยงกับ story | `superpowers:writing-plans`, Explore (งาน L), agent Plan, `a11y-reviewer` | |
+| `/int:analyze` | ตรวจว่า PRD, plan และ story สอดคล้องกัน ข้อ CRITICAL และ HIGH ต้องแก้ก่อน | agent Plan (อ่านอย่างเดียว) | **Gate 1** |
+| `/int:build` | ทำทีละ story: เขียน test ก่อน, รัน Check/Test/Build, commit, ติ๊ก | `superpowers:test-driven-development`, `superpowers:systematic-debugging` | |
+| `/int:converge` | เทียบ diff กับ story แล้วต่อท้าย story ที่ขาดใน plan | agent Plan (อ่านอย่างเดียว) | |
+| `/int:verify` | review ตาม diff, แก้ข้อ Important, ให้ verifier ตรวจใน context ใหม่ | `/code-review`, `/security-review`, `db-reviewer`, `a11y-reviewer`, `superpowers:verification-before-completion` | **Gate 2** |
+| `/int:pr` | ติ๊ก `G2-M<n>`, push branch งาน, เปิด PR | `git`, `gh` | คน merge เอง |
+| `/int:flow` | บอกขั้นปัจจุบันและ command ถัดไป | | |
+
+### repo ที่ผ่าน init แล้วได้อะไร
+
+- ใช้ superpowers ตามเฟส: brainstorming เขียนลง `.claude/prds/`, writing-plans เขียนลง `.claude/plans/` ตาม `.claude/plans/TEMPLATE.md`, TDD และ verification
+- review ด้วย `/code-review` และ `/security-review` ของ Claude Code
+- มี agent `db-reviewer` และ `a11y-reviewer` ใน `.claude/agents/` ส่วนเมื่อไรใช้ subagent ตัวไหน ดูได้ใน `.claude/rules/agents.md`
 
 ## /int:init
 
@@ -21,15 +93,17 @@ claude plugin install int@int-dev --scope project
 /int:init stack=nextjs design=int
 ```
 
+### อาร์กิวเมนต์
+
 | อาร์กิวเมนต์ | ค่า | ความหมาย |
 | --- | --- | --- |
-| `stack` | ดูตาราง stack ข้างล่าง หรือ `none` | ไม่ระบุ skill จะตรวจชนิดโปรเจกต์แล้วถามยืนยัน |
-| `addon` | `supabase` | ใช้คู่กับ `stack=nextjs` เพิ่ม rules ของ Supabase |
-| `design` | `int` หรือ `client` | `int` คัด DESIGN ของ INT, `client` สร้าง `DESIGN.md` เปล่าให้กรอกแบรนด์ลูกค้า |
+| `stack` | ค่าในตาราง stack ข้างล่าง หรือ `none` | ถ้าไม่ระบุ skill จะตรวจชนิดโปรเจกต์แล้วถามยืนยัน |
+| `addon` | `supabase` | ใช้คู่กับ `stack=nextjs` เพื่อเพิ่ม rules ของ Supabase |
+| `design` | `int` หรือ `client` | `int` คัด DESIGN ของ INT ส่วน `client` สร้าง `DESIGN.md` เปล่าให้กรอกแบรนด์ลูกค้า |
 
-ถ้าไม่ระบุ skill จะถาม และจะถามคำสั่ง Check, Test, Build เสมอ พร้อมคำสั่งตรวจก่อน Gate 2 (ไม่บังคับ ใส่ในบรรทัด `- Gate 2:` ของ `AGENTS.md`)
+ถ้าไม่ระบุ skill จะถามเอง และจะถามคำสั่ง Check, Test, Build ทุกครั้ง พร้อมคำสั่งตรวจก่อน Gate 2 (ไม่บังคับ ใส่ในบรรทัด `- Gate 2:` ของ `AGENTS.md`)
 
-`stack: nextjs+supabase` ในหัว `AGENTS.md` คือ `stack=nextjs addon=supabase` (stack หลัก + addon ต่อด้วย `+`) monorepo ตรวจ `package.json` ที่ root, `apps/*` และ `packages/*` ส่วน `paths:` ของกฎขึ้นต้นด้วย `**/` จึงโหลดใน `apps/<แอป>/src/` ด้วย ถ้าใน monorepo มีแอปอื่นที่ไม่ใช่ stack นี้ กฎจะโหลดในแอปนั้นด้วย ให้เขียนบรรทัด override
+### Stack ที่รองรับ
 
 | stack | ตรวจจาก | rules ที่ได้ | Check เริ่มต้น |
 | --- | --- | --- | --- |
@@ -39,52 +113,32 @@ claude plugin install int@int-dev --scope project
 | `wp-plugin` | `*.php` ที่ root มี `Plugin Name:` | `23-rules-wordpress` + `25-rules-wp-plugin` | `composer checkpoint` |
 | `event-landing` | `astro.config.*` | `26-rules-event-landing` | `pnpm check` |
 
-`/int:init overwrite=unchanged` อัปเกรดโดยไม่ถาม (สำหรับ Orca worker): ใช้ค่าใน `AGENTS.md` เดิม ทับเฉพาะไฟล์ที่ init ครั้งก่อนวางเอง ไม่ถูกแก้หลังจากนั้น และไม่มีบรรทัด override (ไม่ทับ `AGENTS.md` และ `DESIGN.md`) ไฟล์ที่เหลือข้ามและรายงาน diff ในข้อความเดียว ต้องมี working tree สะอาด
+`stack: nextjs+supabase` ในหัว `AGENTS.md` มีความหมายเท่ากับ `stack=nextjs addon=supabase` คือ stack หลักต่อด้วย `+` และชื่อ addon
 
-`/int:init migrate` ย้าย repo เก่าที่ยังมี ECC หรือ ck: ทำตามข้อเสนอของ `/int:doctor` ทีละรายการพร้อมถาม ใช้ `git rm` เท่านั้น ไม่ทำบน `main` และไม่ commit
+<details>
+<summary><b>Monorepo</b></summary>
 
-ไฟล์ที่มีอยู่แล้วและต่างจากเดิมจะแสดง diff แล้วถามทีละไฟล์ ไฟล์ที่เหมือนเดิมทุกไบต์จะไม่แตะ skill นี้ไม่ commit, push หรือรัน install และไม่อ่าน `.env`
+init ตรวจ `package.json` ที่ root, `apps/*` และ `packages/*` ส่วน `paths:` ของกฎขึ้นต้นด้วย `**/` จึงโหลดใน `apps/<แอป>/src/` ด้วย ถ้า monorepo มีแอปอื่นที่ไม่ใช่ stack นี้ กฎจะโหลดในแอปนั้นด้วย ให้เขียนบรรทัด override
 
-หลังรันเสร็จ ให้ทำตามลำดับ:
+</details>
 
-1. ติดตั้ง [gitleaks](https://github.com/gitleaks/gitleaks)
-2. `pnpm add -D lefthook --allow-build=lefthook` (ต้องทำก่อน `pnpm install` เพราะ `prepare` เรียก `lefthook` และ pnpm บล็อก build script ถ้าไม่ระบุ flag นี้)
-3. `pnpm install`
-4. ปรับ `pnpm deploy:prod` ใน `.claude/settings.json` ให้ตรงคำสั่งจริงของระบบ
-5. `/int:doctor`
+### ไฟล์ที่มีอยู่แล้ว
 
-repo ที่ได้จะใช้ superpowers ตามเฟส (brainstorming → `.claude/prds/`, writing-plans → `.claude/plans/` ตาม `.claude/plans/TEMPLATE.md`, TDD, verification) ผ่าน command ตามขั้นข้างล่าง review ด้วย `/code-review` และ `/security-review` ของ Claude Code และมี agent `db-reviewer`, `a11y-reviewer` ใน `.claude/agents/` เมื่อไรใช้ subagent ตัวไหนอยู่ใน `.claude/rules/agents.md`
+- ไฟล์ที่เหมือนเดิมทุกไบต์ init ไม่แตะ
+- ไฟล์ที่ต่างจากเดิม init แสดง diff แล้วถามทีละไฟล์
+- skill นี้ไม่ commit, ไม่ push, ไม่รัน install และไม่อ่าน `.env`
 
-### รับ int ครั้งแรกในโปรเจกต์ที่มีกระบวนการเดิม
+### โหมดพิเศษ
 
-เป็นงาน L (ตาราง "ขนาดงาน" ใน `int.md`) แบ่ง milestone ละหนึ่ง session แนะนำแบบนี้
+**`/int:init overwrite=unchanged`** อัปเกรดโดยไม่ถาม ใช้กับ Orca worker
+- ใช้ค่าใน `AGENTS.md` เดิม
+- ทับเฉพาะไฟล์ที่ init ครั้งก่อนวางเอง ไม่ถูกแก้หลังจากนั้น และไม่มีบรรทัด override (ไม่ทับ `AGENTS.md` และ `DESIGN.md` เสมอ)
+- ไฟล์ที่เหลือข้ามไป และรายงาน diff รวมในข้อความเดียว
+- ต้องมี working tree สะอาด
 
-1. M1 ไฟล์ base: `/int:init`, `.claude/settings.json` (deny ครบ, ต่อ hook เดิมของโปรเจกต์กลับ), git hook หรือบรรทัด `> override: lefthook <เหตุผล>` ใน `AGENTS.md` จบเมื่อ `/int:doctor` ข้อ 1–5 ผ่าน
-2. M2 กฎ stack: คัดกฎรุ่นใหม่ ส่วนที่โปรเจกต์ต่างเขียนเป็นบรรทัด `> override:` ตัด `AGENTS.md` ให้ต่ำกว่า 8 KB จบเมื่อ `/int:doctor` ข้อ 6, 8, 10 ผ่าน
-3. หนี้ที่เจอระหว่างทาง (ตารางที่ไม่ตรง `data-design.md`, ฟอร์มที่ไม่ตรงกฎ) เขียนเป็นรายการแล้วทำเป็น plan แยก ไม่รวมในงานรับ int
-
-ข้อควรระวัง:
-
-- hook หรือ guard เดิมที่ต่อกลับใน M1 อาจกันคำสั่งที่กระบวนการใหม่ใช้ (เช่น คำสั่งที่เขียน `.env.e2e` ก่อนรันเทสต์) ก่อนปิด M1 ให้รันคำสั่ง Check, Test, Build และ `- Gate 2:` ของ `AGENTS.md` ผ่าน guard จริง ถ้าติดให้แก้ guard ของโปรเจกต์พร้อมเทสต์ของ guard
-- ระหว่างรับ int `.claude/rules/int.md` ของ repo ยังเป็นรุ่นเก่า `/int:analyze` จึงใช้ `int.md` ของ plugin เมื่อ `int-dev:` ใน `AGENTS.md` ไม่ตรงกับ version ของ plugin
-
-## เดินตามขั้น SDLC
-
-หนึ่งขั้นเป็นหนึ่ง command คนเรียกทีละขั้น (worker ใน Orca เรียกผ่าน Skill tool ได้ แต่ Claude ไม่เรียกเองถ้าไม่ได้ถูกสั่ง และไม่เรียก command ถัดไปต่อเอง) ทุกตัวตรวจเงื่อนไขก่อนเริ่มจากไฟล์ใน repo ไม่ตรงจะบอก command ที่ถูกแล้วหยุด
-
-| command | ทำอะไร | skill / agent ที่ใช้ | หยุด |
-| --- | --- | --- | --- |
-| `/int:intent <งาน>` | ประเมินขนาด S/M/L, เช็ก repo, แตก branch, PRD หรือหัว plan | `superpowers:brainstorming` (L หรือกำกวม) | |
-| `/int:clarify` | ถามไม่เกิน 5 ข้อแบบ A/B/C จากจุดกำกวมและป้าย `[NEEDS CLARIFICATION: …]` | | รอคำตอบ |
-| `/int:plan` | plan ตาม `TEMPLATE.md`: constitution check (`rules/int.md`), Complexity Tracking, data model, R# โยง story | `superpowers:writing-plans`, Explore (L), agent Plan, `a11y-reviewer` | |
-| `/int:analyze` | ตรวจ prd, plan, story สอดคล้องกัน CRITICAL/HIGH ต้องแก้ก่อน | agent Plan (อ่านอย่างเดียว) | Gate 1 |
-| `/int:build` | ทีละ story: test ก่อน, Check/Test/Build, commit, ติ๊ก | `superpowers:test-driven-development`, `superpowers:systematic-debugging` | |
-| `/int:converge` | เทียบ diff กับ story ต่อท้าย story ที่ขาดใน plan | agent Plan (อ่านอย่างเดียว) | |
-| `/int:verify` | review ตาม diff, แก้ Important, verifier ใน context ใหม่ | `/code-review`, `/security-review`, `db-reviewer`, `a11y-reviewer`, `superpowers:verification-before-completion` | Gate 2 |
-| `/int:pr` | ติ๊ก `G2-M<n>`, push branch งาน, เปิด PR | `git`, `gh` | คน merge เอง |
-| `/int:flow` | บอกขั้นปัจจุบันและ command ถัดไป (อ่านอย่างเดียว) | | |
-
-งาน S: `/int:intent` → `/int:build` → `/int:verify` → `/int:pr` ไม่มี plan, clarify, analyze, converge agent ไม่ merge และไม่ deploy production
+**`/int:init migrate`** ย้าย repo เก่าที่ยังมี ECC หรือ ck
+- ทำตามข้อเสนอของ `/int:doctor` ทีละรายการพร้อมถาม
+- ใช้ `git rm` เท่านั้น ไม่ทำบน `main` และไม่ commit
 
 ## /int:doctor
 
@@ -92,17 +146,37 @@ repo ที่ได้จะใช้ superpowers ตามเฟส (brainstor
 /int:doctor
 ```
 
-แสดงตาราง ✅ / ⚠️ / ❌ พร้อมวิธีแก้ ตรวจไฟล์บังคับ, เวอร์ชัน, ของเหลือจาก ECC และเวอร์ชันก่อน, การเปิด superpowers, `permissions.deny`, lefthook, stack rules, ช่องอนุมัติของ plan, ขนาดไฟล์ และรูปแบบบรรทัด story ข้อมูลทั้งหมดได้จาก `doctor.sh` ที่รันครั้งเดียว (อ่านอย่างเดียว) บรรทัด `> override: …` ใน stack rules ไม่นับเป็นการแก้ไฟล์ ส่วนรูปแบบเก่าของ 0.10.0 (`> <ชื่อโปรเจกต์>: …`) รายงานเป็น ⚠️ `OLD-OVERRIDE` ให้เปลี่ยนเป็น `> override: …`
+แสดงผลเป็นตาราง ✅ ⚠️ ❌ พร้อมวิธีแก้ ข้อมูลทั้งหมดได้จาก `doctor.sh` ที่รันครั้งเดียวแบบอ่านอย่างเดียว
 
-`permissions.deny` กัน force push แบบ flag รวมได้ไม่ครบ (มีแค่ `-fu`/`-uf`) ด่านจริงคือ guard hook ของโปรเจกต์ (และ branch protection เมื่อเพิ่มบน GitHub) ดู `source/10-claude-project-standard.md` หัวข้อ "Quality gate บนเครื่อง"
+**สิ่งที่ตรวจ:** ไฟล์บังคับ, เวอร์ชัน, ของเหลือจาก ECC และเวอร์ชันก่อน, การเปิด superpowers, `permissions.deny`, lefthook, stack rules, ช่องอนุมัติของ plan, ขนาดไฟล์ และรูปแบบบรรทัด story
 
-`allowed-tools` ของ skill นี้แค่ข้ามการขอสิทธิ์ของคำสั่งอ่าน ไม่ได้จำกัดเครื่องมืออื่น การไม่แก้ไฟล์จึงบังคับด้วยคำสั่งใน skill เท่านั้น
+**บรรทัด override:** บรรทัด `> override: …` ใน stack rules ไม่นับเป็นการแก้ไฟล์ ส่วนรูปแบบเก่าของ 0.10.0 (`> <ชื่อโปรเจกต์>: …`) จะขึ้น ⚠️ `OLD-OVERRIDE` ให้เปลี่ยนเป็น `> override: …`
 
-## ออกเวอร์ชันใหม่
+> [!NOTE]
+> - `permissions.deny` กัน force push แบบ flag รวมได้ไม่ครบ (มีแค่ `-fu` และ `-uf`) ด่านจริงคือ guard hook ของโปรเจกต์ และ branch protection เมื่อเพิ่มบน GitHub ดู `source/10-claude-project-standard.md` หัวข้อ "Quality gate บนเครื่อง"
+> - `allowed-tools` ของ skill นี้แค่ข้ามการขอสิทธิ์ของคำสั่งอ่าน ไม่ได้จำกัดเครื่องมืออื่น การไม่แก้ไฟล์จึงบังคับด้วยคำสั่งใน skill เท่านั้น
 
-1. แก้ `version` ใน `plugins/int/.claude-plugin/plugin.json` (ไม่ระบุใน `marketplace.json` เพื่อให้มีที่เดียว)
+## รับ int ในโปรเจกต์ที่มีกระบวนการเดิม
+
+นับเป็นงาน L (ดูตาราง "ขนาดงาน" ใน `int.md`) แบ่งเป็น milestone ละหนึ่ง session
+
+| milestone | ทำอะไร | จบเมื่อ |
+| --- | --- | --- |
+| **M1 ไฟล์ base** | `/int:init`, `.claude/settings.json` (deny ครบ, ต่อ hook เดิมของโปรเจกต์กลับ), git hook หรือบรรทัด `> override: lefthook <เหตุผล>` ใน `AGENTS.md` | `/int:doctor` ข้อ 1–5 ผ่าน |
+| **M2 กฎ stack** | คัดกฎรุ่นใหม่ ส่วนที่โปรเจกต์ต่างให้เขียนเป็นบรรทัด `> override:` และตัด `AGENTS.md` ให้ต่ำกว่า 8 KB | `/int:doctor` ข้อ 6, 8, 10 ผ่าน |
+| **หนี้ที่เจอระหว่างทาง** | เช่น ตารางที่ไม่ตรง `data-design.md` หรือฟอร์มที่ไม่ตรงกฎ ให้จดเป็นรายการแล้วทำเป็น plan แยก | ไม่รวมในงานรับ int |
+
+> [!WARNING]
+> - hook หรือ guard เดิมที่ต่อกลับใน M1 อาจกันคำสั่งที่กระบวนการใหม่ใช้ เช่น คำสั่งที่เขียน `.env.e2e` ก่อนรันเทสต์ ก่อนปิด M1 ให้รันคำสั่ง Check, Test, Build และ `- Gate 2:` ของ `AGENTS.md` ผ่าน guard จริง ถ้าติดให้แก้ guard ของโปรเจกต์พร้อมเทสต์ของ guard
+> - ระหว่างรับ int ไฟล์ `.claude/rules/int.md` ของ repo ยังเป็นรุ่นเก่า `/int:analyze` จึงใช้ `int.md` ของ plugin แทนเมื่อ `int-dev:` ใน `AGENTS.md` ไม่ตรงกับ version ของ plugin
+
+## สำหรับผู้ดูแล plugin: ออกเวอร์ชันใหม่
+
+เมื่อ `source/` เปลี่ยน ต้องคัดไฟล์ไปยัง `plugins/int/templates/` และ `plugins/int/design-profiles/` ใหม่ด้วยทุกครั้ง
+
+1. แก้ `version` ใน `plugins/int/.claude-plugin/plugin.json` ที่เดียว (ไม่ใส่ใน `marketplace.json`)
 2. เพิ่มรายการใน [CHANGELOG.md](CHANGELOG.md)
-3. ตรวจ:
+3. ตรวจ
 
    ```bash
    claude plugin validate --strict plugins/int
@@ -120,10 +194,33 @@ repo ที่ได้จะใช้ superpowers ตามเฟส (brainstor
    ```
 
 4. รวมเข้า `main` แล้วติด tag ด้วย `claude plugin tag plugins/int`
-5. ผู้ใช้อัปเดตด้วย `claude plugin update int@int-dev` แล้วรัน `/int:init` ซ้ำในแต่ละโปรเจกต์ `/int:doctor` จะเตือนโปรเจกต์ที่ยังเก่า session ที่เปิดอยู่ก่อน update ยังใช้ skill รุ่นเดิม ให้ปิดแล้วเปิด session ใหม่ก่อนรัน `/int:init` (`/int:doctor` เตือนด้วย `NEWER-INSTALLED`)
 
-   `claude plugin update` อัปเดตทีละ scope ถ้าเคยติดตั้งระดับ project ไว้หลายโปรเจกต์ ดูด้วย `claude plugin list` แล้วเข้าไปในแต่ละโปรเจกต์ รัน `claude plugin update int@int-dev --scope project` (หรือ `--scope local`) entry เก่าของโปรเจกต์ที่ไม่ใช้แล้วลบด้วย `claude plugin uninstall int@int-dev --scope project` ในโปรเจกต์นั้น
+### ผู้ใช้อัปเดตอย่างไร
 
-   ใน git worktree `claude plugin update --scope project` อาจไปอัปเดต entry ของ worktree อื่น (เจอใน INT-Flow และ songnoi) หลัง update ให้ตรวจ `jq '.plugins["int@int-dev"][] | {scope, projectPath, version}' ~/.claude/plugins/installed_plugins.json` ว่า `projectPath` ของ worktree ที่ใช้อยู่ได้รุ่นใหม่ ถ้าไม่ได้ ให้รัน update จาก path หลักของ repo (ไม่ใช่ worktree) หรือติดตั้งใน worktree นั้นด้วย `claude plugin install int@int-dev --scope local` แล้วปิดและเปิด session ใหม่ เป็นพฤติกรรมของ Claude Code ไม่ใช่ของ int
+1. `claude plugin update int@int-dev`
+2. ปิด session ที่เปิดอยู่แล้วเปิดใหม่ เพราะ session ที่เปิดก่อน update ยังใช้ skill รุ่นเดิม (`/int:doctor` เตือนด้วย `NEWER-INSTALLED`)
+3. รัน `/int:init` ซ้ำในแต่ละโปรเจกต์ ส่วนโปรเจกต์ที่ยังเก่า `/int:doctor` จะเตือนเอง
 
-เมื่อ `source/` เปลี่ยน ต้องคัดไฟล์ไปยัง `plugins/int/templates/` และ `plugins/int/design-profiles/` ใหม่ด้วย
+<details>
+<summary><b>ติดตั้งระดับ project ไว้หลายโปรเจกต์</b></summary>
+
+`claude plugin update` อัปเดตทีละ scope ให้ดูรายการด้วย `claude plugin list` แล้วเข้าไปในแต่ละโปรเจกต์ รัน `claude plugin update int@int-dev --scope project` (หรือ `--scope local`)
+
+entry เก่าของโปรเจกต์ที่ไม่ใช้แล้ว ลบด้วย `claude plugin uninstall int@int-dev --scope project` ในโปรเจกต์นั้น
+
+</details>
+
+<details>
+<summary><b>ใช้ git worktree</b></summary>
+
+ใน git worktree คำสั่ง `claude plugin update --scope project` อาจไปอัปเดต entry ของ worktree อื่น (เจอใน INT-Flow และ songnoi) เป็นพฤติกรรมของ Claude Code ไม่ใช่ของ int
+
+หลัง update ให้ตรวจว่า `projectPath` ของ worktree ที่ใช้อยู่ได้รุ่นใหม่
+
+```bash
+jq '.plugins["int@int-dev"][] | {scope, projectPath, version}' ~/.claude/plugins/installed_plugins.json
+```
+
+ถ้าไม่ได้ ให้รัน update จาก path หลักของ repo (ไม่ใช่ worktree) หรือติดตั้งใน worktree นั้นด้วย `claude plugin install int@int-dev --scope local` แล้วปิดและเปิด session ใหม่
+
+</details>
