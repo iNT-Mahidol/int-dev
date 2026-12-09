@@ -1,13 +1,15 @@
 {
   "extraKnownMarketplaces": {
-    "int-dev": { "source": { "source": "github", "repo": "iNT-Mahidol/int-dev" } }
+    "int-dev": { "source": { "source": "github", "repo": "iNT-Mahidol/int-dev" } },
+    "googlechrome": { "source": { "source": "github", "repo": "GoogleChrome/modern-web-guidance", "ref": "583b65a74d801452949eee62242c1e432b804b1e" } }
   },
   "enabledPlugins": {
     "superpowers@claude-plugins-official": true,
-    "int@int-dev": true
+    "int@int-dev": true,
+    "modern-web-guidance@googlechrome": true
   },
   "permissions": {
-    "allow": ["Read(./.env.example)", "Bash(git status)", "Bash(git diff *)", "Bash(git log *)"],
+    "allow": ["Read(./.env.example)", "Bash(git status)", "Bash(git diff *)", "Bash(git log *)", "Bash(npx -y modern-web-guidance@latest *)", "Bash(pnpx modern-web-guidance@latest *)"],
     "deny": [
       "Read(**/.env)", "Read(**/*.env)", "Read(**/.env.local*)", "Read(**/.env.*.local)", "Read(**/.env.dev*)", "Read(**/.env.test*)",
       "Read(**/.env.stag*)", "Read(**/.env.prod*)", "Read(**/.env.uat*)", "Read(**/.env.qa*)", "Read(**/.env.ci*)", "Read(**/.env.preview*)",
