@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.15.0
+
+- เปิด plugin `modern-web-guidance@googlechrome` ของ Google Chrome (v1.0.4) ให้ทุก repo ผ่าน `.claude/settings.json` ของ base: marketplace `googlechrome` ล็อกที่ commit `583b65a` (`ref` เป็น commit id), allow `npx -y modern-web-guidance@latest *` และ `pnpx modern-web-guidance@latest *` ได้ skill `chrome-extensions` มาด้วย
+- `int.md` และ source/10: เพิ่ม modern-web-guidance ในแถว Build พร้อมกติกา ไม่มีเน็ตหรือ Node < 22 ทำงานต่อโดยไม่ใช้ guide, repo ที่ไม่มีหน้าเว็บตั้ง `false` ได้
+- `/int:init` (merge-settings.sh): `extraKnownMarketplaces.googlechrome` เป็นค่าของมาตรฐานเสมอ (WARN `modern-web` เมื่อค่าเดิมต่าง) ส่วน `enabledPlugins["modern-web-guidance@googlechrome"]` ใช้ค่าของโปรเจกต์ถ้ามี
+- `/int:doctor`: แสดง `modern-web=` และ `modern-web-pin=` เตือนเมื่อไม่มี key หรือล็อกต่างจากมาตรฐาน
+- ความเสี่ยงที่ยอมรับ: skill รัน `modern-web-guidance@latest` จาก npm ไม่ล็อกเวอร์ชัน (README หัวข้อ modern-web-guidance)
+- repo ที่ init ไว้แล้ว: รัน `/int:init` เพื่อรับ settings และ `int.md` ใหม่ ครั้งแรกที่เปิด session Claude Code อาจถามให้ติดตั้งหรือเชื่อถือ marketplace `googlechrome`
+
 ## 0.14.0
 
 - `data-design.md` หัวข้อใหม่ "ระบบที่ส่งข้อมูลเข้า INT Database Hub": ข้อมูลหลัก (บุคคล, บริษัท, หน่วยงาน) อ้าง id ของ Hub, view ใน `reporting` มี id ของข้อมูลหลัก, `occurred_at`/`occurred_on` แยกจาก `created_at`, ตาราง `<เรื่อง>_event` แบบเพิ่มอย่างเดียวสำหรับ KPI ที่นับตามขั้นตอนหรือวัด SLA, `updated_at` สำหรับดึงเฉพาะแถวที่เปลี่ยน และ Data model ระบุ view, grain และ KPI ที่ Hub ใช้

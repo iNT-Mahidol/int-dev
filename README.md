@@ -68,6 +68,14 @@ repo ที่ได้จะใช้ superpowers ตามเฟส (brainstor
 - hook หรือ guard เดิมที่ต่อกลับใน M1 อาจกันคำสั่งที่กระบวนการใหม่ใช้ (เช่น คำสั่งที่เขียน `.env.e2e` ก่อนรันเทสต์) ก่อนปิด M1 ให้รันคำสั่ง Check, Test, Build และ `- Gate 2:` ของ `AGENTS.md` ผ่าน guard จริง ถ้าติดให้แก้ guard ของโปรเจกต์พร้อมเทสต์ของ guard
 - ระหว่างรับ int `.claude/rules/int.md` ของ repo ยังเป็นรุ่นเก่า `/int:analyze` จึงใช้ `int.md` ของ plugin เมื่อ `int-dev:` ใน `AGENTS.md` ไม่ตรงกับ version ของ plugin
 
+### modern-web-guidance
+
+`.claude/settings.json` ของมาตรฐานเปิด plugin `modern-web-guidance@googlechrome` ของ Google Chrome ([GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance), Apache-2.0) ให้ทุก repo agent ใช้ guide ของ web platform สมัยใหม่ตอนเขียน HTML/CSS/JS ฝั่ง client และได้ skill `chrome-extensions` มาด้วยเพราะอยู่ใน plugin เดียวกัน
+
+- ล็อก marketplace `googlechrome` ที่ commit ของ release (`ref` เป็น commit id เต็ม refresh และ auto-update ไม่ขยับ) `/int:init` ตั้งค่านี้ตามมาตรฐานทุกครั้ง
+- ความเสี่ยง: skill สั่งให้ agent รัน `npx -y modern-web-guidance@latest` (หรือ `pnpx`) ซึ่งไม่ล็อกเวอร์ชัน แพ็กเกจ npm รุ่นใหม่ถึงทุกเครื่องทันทีที่ Google publish โดยไม่ผ่าน int-dev (supply chain) มาตรฐานยอมรับข้อนี้และ allow เฉพาะชื่อแพ็กเกจนี้ ไม่ allow `npx *` ต้องต่อเน็ตและใช้ Node 22 ขึ้นไป ไม่มีก็ทำงานต่อได้โดยไม่ใช้ guide
+- repo ที่ไม่มีหน้าเว็บปิดได้ด้วย `"modern-web-guidance@googlechrome": false` ใน `enabledPlugins` `/int:init` ไม่เปลี่ยนกลับ
+
 ## เดินตามขั้น SDLC
 
 หนึ่งขั้นเป็นหนึ่ง command คนเรียกทีละขั้น (worker ใน Orca เรียกผ่าน Skill tool ได้ แต่ Claude ไม่เรียกเองถ้าไม่ได้ถูกสั่ง และไม่เรียก command ถัดไปต่อเอง) ทุกตัวตรวจเงื่อนไขก่อนเริ่มจากไฟล์ใน repo ไม่ตรงจะบอก command ที่ถูกแล้วหยุด
@@ -92,7 +100,7 @@ repo ที่ได้จะใช้ superpowers ตามเฟส (brainstor
 /int:doctor
 ```
 
-แสดงตาราง ✅ / ⚠️ / ❌ พร้อมวิธีแก้ ตรวจไฟล์บังคับ, เวอร์ชัน, ของเหลือจาก ECC และเวอร์ชันก่อน, การเปิด superpowers, `permissions.deny`, lefthook, stack rules, ช่องอนุมัติของ plan, ขนาดไฟล์ และรูปแบบบรรทัด story ข้อมูลทั้งหมดได้จาก `doctor.sh` ที่รันครั้งเดียว (อ่านอย่างเดียว) บรรทัด `> override: …` ใน stack rules ไม่นับเป็นการแก้ไฟล์ ส่วนรูปแบบเก่าของ 0.10.0 (`> <ชื่อโปรเจกต์>: …`) รายงานเป็น ⚠️ `OLD-OVERRIDE` ให้เปลี่ยนเป็น `> override: …`
+แสดงตาราง ✅ / ⚠️ / ❌ พร้อมวิธีแก้ ตรวจไฟล์บังคับ, เวอร์ชัน, ของเหลือจาก ECC และเวอร์ชันก่อน, การเปิด superpowers และ modern-web-guidance, `permissions.deny`, lefthook, stack rules, ช่องอนุมัติของ plan, ขนาดไฟล์ และรูปแบบบรรทัด story ข้อมูลทั้งหมดได้จาก `doctor.sh` ที่รันครั้งเดียว (อ่านอย่างเดียว) บรรทัด `> override: …` ใน stack rules ไม่นับเป็นการแก้ไฟล์ ส่วนรูปแบบเก่าของ 0.10.0 (`> <ชื่อโปรเจกต์>: …`) รายงานเป็น ⚠️ `OLD-OVERRIDE` ให้เปลี่ยนเป็น `> override: …`
 
 `permissions.deny` กัน force push แบบ flag รวมได้ไม่ครบ (มีแค่ `-fu`/`-uf`) ด่านจริงคือ guard hook ของโปรเจกต์ (และ branch protection เมื่อเพิ่มบน GitHub) ดู `source/10-claude-project-standard.md` หัวข้อ "Quality gate บนเครื่อง"
 
@@ -119,8 +127,9 @@ repo ที่ได้จะใช้ superpowers ตามเฟส (brainstor
    diff -r source/26-rules-event-landing plugins/int/templates/stacks/event-landing/.claude/rules/stack
    ```
 
-4. รวมเข้า `main` แล้วติด tag ด้วย `claude plugin tag plugins/int`
-5. ผู้ใช้อัปเดตด้วย `claude plugin update int@int-dev` แล้วรัน `/int:init` ซ้ำในแต่ละโปรเจกต์ `/int:doctor` จะเตือนโปรเจกต์ที่ยังเก่า session ที่เปิดอยู่ก่อน update ยังใช้ skill รุ่นเดิม ให้ปิดแล้วเปิด session ใหม่ก่อนรัน `/int:init` (`/int:doctor` เตือนด้วย `NEWER-INSTALLED`)
+4. ถ้าจะอัปเดต modern-web-guidance: หา commit ของ tag ใหม่ด้วย `gh api repos/GoogleChrome/modern-web-guidance/git/ref/tags/<tag> --jq .object.sha` (ถ้า `.object.type` เป็น `tag` ให้ตามต่อไปที่ commit) แล้วแก้ `ref` ของ `googlechrome` ใน `plugins/int/templates/base/.claude/settings.json` และใน JSON ของ `source/10-claude-project-standard.md` และเลขเวอร์ชันในตาราง plugin ของ source/10 ใน release เดียวกัน
+5. รวมเข้า `main` แล้วติด tag ด้วย `claude plugin tag plugins/int`
+6. ผู้ใช้อัปเดตด้วย `claude plugin update int@int-dev` แล้วรัน `/int:init` ซ้ำในแต่ละโปรเจกต์ `/int:doctor` จะเตือนโปรเจกต์ที่ยังเก่า session ที่เปิดอยู่ก่อน update ยังใช้ skill รุ่นเดิม ให้ปิดแล้วเปิด session ใหม่ก่อนรัน `/int:init` (`/int:doctor` เตือนด้วย `NEWER-INSTALLED`)
 
    `claude plugin update` อัปเดตทีละ scope ถ้าเคยติดตั้งระดับ project ไว้หลายโปรเจกต์ ดูด้วย `claude plugin list` แล้วเข้าไปในแต่ละโปรเจกต์ รัน `claude plugin update int@int-dev --scope project` (หรือ `--scope local`) entry เก่าของโปรเจกต์ที่ไม่ใช้แล้วลบด้วย `claude plugin uninstall int@int-dev --scope project` ในโปรเจกต์นั้น
 

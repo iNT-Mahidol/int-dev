@@ -338,7 +338,7 @@ Claude เลือก skill จากคำอธิบาย ถ้ามี�
 | Plugin | ใน repo INT | เหตุผล |
 | --- | --- | --- |
 | superpowers | เปิด | เครื่องมือหลักของ Requirement, Plan, Build, Verify และ Deploy ตามตาราง "เครื่องมือตามเฟส" บันทึกไฟล์ที่ที่เก็บของ INT และไม่ใช้ skill ที่ระบุว่าขัดกับกฎ |
-| modern-web-guidance (`@googlechrome`) | เปิด (repo ที่ไม่มีหน้าเว็บปิดได้) | guide ของ web platform สมัยใหม่จาก Google Chrome ใช้ตอน Build งาน HTML/CSS/JS ฝั่ง client ล็อก marketplace ที่ commit ของ release (ตอนนี้ v1.0.4 `583b65a`) ส่วนคำสั่ง `npx -y modern-web-guidance@latest` ตามต้นทาง ยอมรับว่าแพ็กเกจ npm รุ่นใหม่ถึงทุกเครื่องทันทีที่ Google publish allow เฉพาะชื่อแพ็กเกจนี้ ไม่ allow `npx *` |
+| modern-web-guidance (`@googlechrome`) | เปิด (repo ที่ไม่มีหน้าเว็บปิดได้) | guide ของ web platform สมัยใหม่จาก Google Chrome ใช้ตอน Build งาน HTML/CSS/JS ฝั่ง client ล็อก marketplace ที่ commit ของ release (ตอนนี้ v1.0.4 commit `583b65a`) ส่วนคำสั่ง `npx -y modern-web-guidance@latest` ตามต้นทาง ยอมรับว่าแพ็กเกจ npm รุ่นใหม่ถึงทุกเครื่องทันทีที่ Google publish allow เฉพาะชื่อแพ็กเกจนี้ ไม่ allow `npx *` |
 | impeccable, ui-ux-pro-max, design | เปิดได้ | งานดีไซน์ |
 | engineering, product-management | เปิดได้ | เรียกด้วยชื่อเต็ม ไม่ชน แต่ review ต้องผ่าน `/code-review` เสมอ |
 
