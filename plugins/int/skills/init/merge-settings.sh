@@ -50,11 +50,10 @@ out=$(jq -n --slurpfile p "$project" --slurpfile t "$template" --argjson other "
      | .permissions.allow = union($p.permissions.allow // []; $t.permissions.allow // [])
      | .permissions.deny = union($p.permissions.deny // []; $t.permissions.deny // [])
      | .enabledPlugins["int@int-dev"] = true
-     | .enabledPlugins["superpowers@claude-plugins-official"] = true
-     # the pin must follow the template, or a project keeps the old modern-web-guidance commit forever
-     | .extraKnownMarketplaces.googlechrome = $t.extraKnownMarketplaces.googlechrome) as $m
+     | .enabledPlugins["superpowers@claude-plugins-official"] = true) as $m
   # $p * $m: same values as $m, but the project key order comes first (smaller diff)
-  | ($p * $m) as $m
+  # the pin is set after the deep merge, so no project key survives inside it and old commits do not stay forever
+  | ($p * $m | .extraKnownMarketplaces.googlechrome = $t.extraKnownMarketplaces.googlechrome) as $m
   | {
       settings: $m,
       warn: (

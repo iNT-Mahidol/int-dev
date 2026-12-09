@@ -64,7 +64,7 @@ grep -niE '\becc\b|/ck\b' CLAUDE.md AGENTS.md
 jq '.enabledPlugins["superpowers@claude-plugins-official"]' .claude/settings.json
 jq '.enabledPlugins["int@int-dev"]' .claude/settings.json
 jq '.enabledPlugins["modern-web-guidance@googlechrome"]' .claude/settings.json
-jq -c '.extraKnownMarketplaces.googlechrome' .claude/settings.json "${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/settings.json"
+jq -c '.extraKnownMarketplaces.googlechrome' .claude/settings.json "${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/settings.json"   # สองบรรทัดไม่เท่ากัน = differs
 grep -rnE 'int:(reviewer|security-reviewer)' .claude/rules .claude/agents CLAUDE.md AGENTS.md
 ```
 
