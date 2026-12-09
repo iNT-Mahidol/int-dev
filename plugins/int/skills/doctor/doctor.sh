@@ -46,6 +46,9 @@ if have_settings; then
   echo "ecc-hooks=$(q -c '[.hooks // {} | .. | .command? // empty | select(test("\\bck-|\\becc\\b|/ck\\b"; "i"))]' "$S")"
   echo "superpowers=$(q '.enabledPlugins["superpowers@claude-plugins-official"]' "$S")"
   echo "int=$(q '.enabledPlugins["int@int-dev"]' "$S")"
+  echo "modern-web=$(q '.enabledPlugins["modern-web-guidance@googlechrome"]' "$S")"
+  mw_p=$(q -c '.extraKnownMarketplaces.googlechrome' "$S"); mw_t=$(q -c '.extraKnownMarketplaces.googlechrome' "$PLUGIN/templates/base/.claude/settings.json")
+  if [ "$mw_p" = "$mw_t" ]; then echo "modern-web-pin=same"; else echo "modern-web-pin=differs project=$mw_p template=$mw_t"; fi
 else
   echo "settings=missing (see check 1)"
 fi

@@ -140,6 +140,14 @@ init ตรวจ `package.json` ที่ root, `apps/*` และ `packages/*`
 - ทำตามข้อเสนอของ `/int:doctor` ทีละรายการพร้อมถาม
 - ใช้ `git rm` เท่านั้น ไม่ทำบน `main` และไม่ commit
 
+### modern-web-guidance
+
+`.claude/settings.json` ของมาตรฐานเปิด plugin `modern-web-guidance@googlechrome` ของ Google Chrome ([GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance), Apache-2.0) ให้ทุก repo agent ใช้ guide ของ web platform สมัยใหม่ตอนเขียน HTML/CSS/JS ฝั่ง client และได้ skill `chrome-extensions` มาด้วยเพราะอยู่ใน plugin เดียวกัน
+
+- ล็อก marketplace `googlechrome` ที่ commit ของ release (`ref` เป็น commit id เต็ม refresh และ auto-update ไม่ขยับ) `/int:init` ตั้งค่านี้ตามมาตรฐานทุกครั้ง
+- ความเสี่ยง: skill สั่งให้ agent รัน `npx -y modern-web-guidance@latest` (หรือ `pnpx`) ซึ่งไม่ล็อกเวอร์ชัน แพ็กเกจ npm รุ่นใหม่ถึงทุกเครื่องทันทีที่ Google publish โดยไม่ผ่าน int-dev (supply chain) มาตรฐานยอมรับข้อนี้และ allow เฉพาะชื่อแพ็กเกจนี้ ไม่ allow `npx *` ต้องต่อเน็ตและใช้ Node 22 ขึ้นไป ไม่มีก็ทำงานต่อได้โดยไม่ใช้ guide
+- repo ที่ไม่มีหน้าเว็บปิดได้ด้วย `"modern-web-guidance@googlechrome": false` ใน `enabledPlugins` `/int:init` ไม่เปลี่ยนกลับ
+
 ## /int:doctor
 
 ```text
@@ -148,7 +156,7 @@ init ตรวจ `package.json` ที่ root, `apps/*` และ `packages/*`
 
 แสดงผลเป็นตาราง ✅ ⚠️ ❌ พร้อมวิธีแก้ ข้อมูลทั้งหมดได้จาก `doctor.sh` ที่รันครั้งเดียวแบบอ่านอย่างเดียว
 
-**สิ่งที่ตรวจ:** ไฟล์บังคับ, เวอร์ชัน, ของเหลือจาก ECC และเวอร์ชันก่อน, การเปิด superpowers, `permissions.deny`, lefthook, stack rules, ช่องอนุมัติของ plan, ขนาดไฟล์ และรูปแบบบรรทัด story
+**สิ่งที่ตรวจ:** ไฟล์บังคับ, เวอร์ชัน, ของเหลือจาก ECC และเวอร์ชันก่อน, การเปิด superpowers และ modern-web-guidance, `permissions.deny`, lefthook, stack rules, ช่องอนุมัติของ plan, ขนาดไฟล์ และรูปแบบบรรทัด story
 
 **บรรทัด override:** บรรทัด `> override: …` ใน stack rules ไม่นับเป็นการแก้ไฟล์ ส่วนรูปแบบเก่าของ 0.10.0 (`> <ชื่อโปรเจกต์>: …`) จะขึ้น ⚠️ `OLD-OVERRIDE` ให้เปลี่ยนเป็น `> override: …`
 
@@ -193,7 +201,8 @@ init ตรวจ `package.json` ที่ root, `apps/*` และ `packages/*`
    diff -r source/26-rules-event-landing plugins/int/templates/stacks/event-landing/.claude/rules/stack
    ```
 
-4. รวมเข้า `main` แล้วติด tag ด้วย `claude plugin tag plugins/int`
+4. ถ้าจะอัปเดต modern-web-guidance: หา commit ของ tag ใหม่ด้วย `gh api repos/GoogleChrome/modern-web-guidance/git/ref/tags/<tag> --jq .object.sha` (ถ้า `.object.type` เป็น `tag` ให้ตามต่อไปที่ commit) แล้วแก้ `ref` ของ `googlechrome` ใน `plugins/int/templates/base/.claude/settings.json` และใน JSON ของ `source/10-claude-project-standard.md` และเลขเวอร์ชันในตาราง plugin ของ source/10 ใน release เดียวกัน
+5. รวมเข้า `main` แล้วติด tag ด้วย `claude plugin tag plugins/int`
 
 ### ผู้ใช้อัปเดตอย่างไร
 

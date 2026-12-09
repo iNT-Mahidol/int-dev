@@ -52,7 +52,8 @@ out=$(jq -n --slurpfile p "$project" --slurpfile t "$template" --argjson other "
      | .enabledPlugins["int@int-dev"] = true
      | .enabledPlugins["superpowers@claude-plugins-official"] = true) as $m
   # $p * $m: same values as $m, but the project key order comes first (smaller diff)
-  | ($p * $m) as $m
+  # the pin is set after the deep merge, so no project key survives inside it and old commits do not stay forever
+  | ($p * $m | .extraKnownMarketplaces.googlechrome = $t.extraKnownMarketplaces.googlechrome) as $m
   | {
       settings: $m,
       warn: (
@@ -66,6 +67,8 @@ out=$(jq -n --slurpfile p "$project" --slurpfile t "$template" --argjson other "
             | "WARN ecc env.\(.): ยังอยู่ ไม่ลบ ให้รัน /int:init migrate" ]
         + [ $p.permissions.deny // [] | .[] | select(type == "string" and test("^(Read|Edit|Write)\\((\\./|/)?(\\*\\*/)?\\.env\\.?\\*+\\)$"))
             | "WARN env-example \(.): กัน .env.example ด้วย (deny ชนะ allow) รายการแยกชื่อของ template ใช้แทนได้ ให้ผู้ใช้ตัดสินใจลบเอง ไม่ลบให้" ]
+        + (if ($p.extraKnownMarketplaces.googlechrome // null) != null and $p.extraKnownMarketplaces.googlechrome != $t.extraKnownMarketplaces.googlechrome
+           then ["WARN modern-web extraKnownMarketplaces.googlechrome: ค่าเดิม \($p.extraKnownMarketplaces.googlechrome | tojson) เปลี่ยนเป็นค่าของมาตรฐาน (ล็อก commit ของ modern-web-guidance)"] else [] end)
         + (if $p.enabledPlugins["int@int-dev"] == false then ["WARN int enabledPlugins.int@int-dev: เดิมเป็น false รวมแล้วเป็น true"] else [] end)
         + (if $p.enabledPlugins["superpowers@claude-plugins-official"] == false then ["WARN superpowers enabledPlugins.superpowers@claude-plugins-official: เดิมเป็น false รวมแล้วเป็น true (มาตรฐาน 0.6.0 ใช้ superpowers ตามเฟส)"] else [] end)
         + [ ([$p.permissions.deny // [] | .[] | [., $pf]] + $other)[]

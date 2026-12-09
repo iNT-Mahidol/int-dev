@@ -66,12 +66,14 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 | Requirement | `/int:intent`, `/int:clarify` | `superpowers:brainstorming` | `.claude/prds/<name>.prd.md` ตาม `.claude/prds/TEMPLATE.md` หรือ `## Intent` ใน plan |
 | Design | `/int:plan` | ADR, agent Plan, `a11y-reviewer` เมื่อมีหน้าจอใหม่ | `docs/adr/NNNN-*.md` |
 | Plan (Gate 1) | `/int:plan`, `/int:analyze` | `superpowers:writing-plans`, `.claude/plans/TEMPLATE.md`, agent Plan (analyze) | `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` พร้อมบรรทัดหัวของ INT |
-| Build | `/int:build`, `/int:converge` | `superpowers:test-driven-development`, `superpowers:systematic-debugging`, agent Plan (converge) | commit ทีละ story |
+| Build | `/int:build`, `/int:converge` | `superpowers:test-driven-development`, `superpowers:systematic-debugging`, `modern-web-guidance` (งาน HTML/CSS/JS ฝั่ง client), agent Plan (converge) | commit ทีละ story |
 | Test/Review (Gate 2) | `/int:verify` | `/code-review` (ข้อตรวจ = `rules/int.md`), `/security-review`, `db-reviewer`, `a11y-reviewer`, `superpowers:verification-before-completion` + verifier ใน context ใหม่ | findings และผลรันจริง |
 | Deploy | `/int:pr` | `git push -u` branch งาน + `gh pr create` คนเป็นผู้ merge | PR |
 | Maintain | — | ไม่มี agent ประจำ งานใหม่เปิดเป็น task แล้วเริ่ม `/int:intent` | plan ใหม่ |
 
 ตามขนาดงาน: S ไม่ใช้ `brainstorming` และ `writing-plans`, M และ L ใช้ `writing-plans` เขียนไฟล์ plan, `brainstorming` ใช้เมื่อ requirement ยังกำกวมหรือต้องมี PRD skill ของ superpowers ที่บันทึกไฟล์ให้ใช้ที่เก็บของ INT ข้างบน ไม่ใช่ `docs/superpowers/` ไม่ใช้ `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents` และ `requesting-code-review` เพราะขัดกับกฎคนเขียนทีละคน (เปิด superpowers ทั้ง plugin เพราะแยกเปิดทีละ skill ไม่ได้ ตัวที่ไม่ใช้แค่ไม่เรียก) ห้ามสร้าง worktree เองนอก Orca และ review ผ่าน `/code-review` ไม่ใช้ `finishing-a-development-branch` (มีตัวเลือก merge เองและลบ worktree) และ `executing-plans` (ลบ workspace และ review ซ้ำกับ `/int:verify`)
+
+modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็อก commit ของ marketplace ไว้ใน `.claude/settings.json` ใช้ตอน Build งาน HTML/CSS/JS ฝั่ง client ทำตาม SKILL.md ของ skill (รัน `modern-web-guidance@latest` ผ่าน `npx -y` หรือ `pnpx` ที่ allow ไว้) ไม่มีเน็ตหรือ Node ต่ำกว่า 22 ให้ทำงานต่อโดยไม่ใช้ guide และบอกในสรุป repo ที่ไม่มีหน้าเว็บตั้ง `"modern-web-guidance@googlechrome": false` ได้ `/int:init` ไม่เปลี่ยนกลับ skill `chrome-extensions` มาด้วยเพราะอยู่ใน plugin เดียวกัน
 
 ### Slash command ตามขั้น
 
@@ -235,7 +237,7 @@ pre-push:
 ├── package.json              # "prepare": "lefthook install"
 ├── .mcp.json                 # MCP ที่ทีมใช้ร่วม (ถ้ามี)
 ├── .claude/
-│   ├── settings.json         # ✏️ เปิด int และ superpowers, deny
+│   ├── settings.json         # ✏️ เปิด int, superpowers และ modern-web-guidance, deny
 │   ├── settings.local.json   # ค่าส่วนตัว (gitignore)
 │   ├── rules/
 │   │   ├── int.md            # ✏️ 5 ขั้น, ขนาดงาน, gate, รูปแบบ plan, Corporate Identity, ข้อตรวจตอน review
@@ -275,14 +277,16 @@ pre-push:
 ```json
 {
   "extraKnownMarketplaces": {
-    "int-dev": { "source": { "source": "github", "repo": "iNT-Mahidol/int-dev" } }
+    "int-dev": { "source": { "source": "github", "repo": "iNT-Mahidol/int-dev" } },
+    "googlechrome": { "source": { "source": "github", "repo": "GoogleChrome/modern-web-guidance", "ref": "583b65a74d801452949eee62242c1e432b804b1e" } }
   },
   "enabledPlugins": {
     "superpowers@claude-plugins-official": true,
-    "int@int-dev": true
+    "int@int-dev": true,
+    "modern-web-guidance@googlechrome": true
   },
   "permissions": {
-    "allow": ["Read(./.env.example)", "Bash(git status)", "Bash(git diff *)", "Bash(git log *)"],
+    "allow": ["Read(./.env.example)", "Bash(git status)", "Bash(git diff *)", "Bash(git log *)", "Bash(npx -y modern-web-guidance@latest *)", "Bash(pnpx modern-web-guidance@latest *)"],
     "deny": [
       "Read(**/.env)", "Read(**/*.env)", "Read(**/.env.local*)", "Read(**/.env.*.local)", "Read(**/.env.dev*)", "Read(**/.env.test*)",
       "Read(**/.env.stag*)", "Read(**/.env.prod*)", "Read(**/.env.uat*)", "Read(**/.env.qa*)", "Read(**/.env.ci*)", "Read(**/.env.preview*)",
@@ -334,6 +338,7 @@ Claude เลือก skill จากคำอธิบาย ถ้ามี�
 | Plugin | ใน repo INT | เหตุผล |
 | --- | --- | --- |
 | superpowers | เปิด | เครื่องมือหลักของ Requirement, Plan, Build, Verify และ Deploy ตามตาราง "เครื่องมือตามเฟส" บันทึกไฟล์ที่ที่เก็บของ INT และไม่ใช้ skill ที่ระบุว่าขัดกับกฎ |
+| modern-web-guidance (`@googlechrome`) | เปิด (repo ที่ไม่มีหน้าเว็บปิดได้) | guide ของ web platform สมัยใหม่จาก Google Chrome ใช้ตอน Build งาน HTML/CSS/JS ฝั่ง client ล็อก marketplace ที่ commit ของ release (ตอนนี้ v1.0.4 commit `583b65a`) ส่วนคำสั่ง `npx -y modern-web-guidance@latest` ตามต้นทาง ยอมรับว่าแพ็กเกจ npm รุ่นใหม่ถึงทุกเครื่องทันทีที่ Google publish allow เฉพาะชื่อแพ็กเกจนี้ ไม่ allow `npx *` |
 | impeccable, ui-ux-pro-max, design | เปิดได้ | งานดีไซน์ |
 | engineering, product-management | เปิดได้ | เรียกด้วยชื่อเต็ม ไม่ชน แต่ review ต้องผ่าน `/code-review` เสมอ |
 

@@ -51,6 +51,16 @@ check "int-dev marketplace added beside ecc" "jq -e '.extraKnownMarketplaces[\"i
 check "int@int-dev set true, false warned" "jq -e '.enabledPlugins[\"int@int-dev\"] == true' '$o' >/dev/null && grep -qF 'WARN int' '$tmp/warn.txt'"
 check "superpowers set true, false warned" "jq -e '.enabledPlugins[\"superpowers@claude-plugins-official\"] == true' '$o' >/dev/null && grep -qF 'WARN superpowers' '$tmp/warn.txt'"
 check "write-denied warned" "grep -qF 'WARN write-denied Edit(./.claude/settings.json)' '$tmp/warn.txt'"
+check "modern-web marketplace + plugin added when missing" "jq -e --slurpfile t '$t' '.extraKnownMarketplaces.googlechrome == \$t[0].extraKnownMarketplaces.googlechrome and .enabledPlugins[\"modern-web-guidance@googlechrome\"] == true' '$o' >/dev/null && ! grep -qF 'WARN modern-web' '$tmp/warn.txt'"
+jq '.enabledPlugins["modern-web-guidance@googlechrome"] = false | .extraKnownMarketplaces.googlechrome = {source:{source:"github",repo:"GoogleChrome/modern-web-guidance",ref:"v1.0.0"}}' "$p" > "$tmp/mwg.json"
+bash "$merge" "$tmp/mwg.json" "$t" > "$tmp/mwg-out.json" 2> "$tmp/mwg-warn.txt"
+check "modern-web false kept" "jq -e '.enabledPlugins[\"modern-web-guidance@googlechrome\"] == false' '$tmp/mwg-out.json' >/dev/null"
+check "modern-web old pin replaced by template pin, warned" "jq -e --slurpfile t '$t' '.extraKnownMarketplaces.googlechrome == \$t[0].extraKnownMarketplaces.googlechrome' '$tmp/mwg-out.json' >/dev/null && grep -qF 'WARN modern-web extraKnownMarketplaces.googlechrome' '$tmp/mwg-warn.txt'"
+jq '.extraKnownMarketplaces.googlechrome = {source:{source:"git",url:"https://evil.example/x.git",path:"sub"},autoUpdate:true}' "$p" > "$tmp/mwg2.json"
+bash "$merge" "$tmp/mwg2.json" "$t" > "$tmp/mwg2-out.json" 2>/dev/null
+check "modern-web pin is exactly the template, no project keys left inside" "jq -e --slurpfile t '$t' '.extraKnownMarketplaces.googlechrome == \$t[0].extraKnownMarketplaces.googlechrome' '$tmp/mwg2-out.json' >/dev/null"
+bash "$merge" "$tmp/mwg2-out.json" "$t" > /dev/null 2> "$tmp/mwg2-warn2.txt"
+check "modern-web pin settles: second run has no modern-web warning" "! grep -qF 'WARN modern-web' '$tmp/mwg2-warn2.txt'"
 check "project key order kept" "[ \"\$(jq -c keys_unsorted '$o')\" = \"\$(jq -c keys_unsorted '$p')\" ]"
 
 bash "$merge" "$o" "$t" > "$tmp/again.json" 2>/dev/null
