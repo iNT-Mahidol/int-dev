@@ -244,6 +244,7 @@ pre-push:
 │   │   ├── agents.md         # ✏️ subagent ไหนใช้เมื่อไร, model และ effort
 │   │   ├── ux-writing.md     # ✏️ ข้อความบนหน้าจอ ภาษาไทย
 │   │   ├── data-design.md    # ✏️ ออกแบบตาราง (3NF, view, JSON, data contract) โหลดเมื่อแตะ schema, migration, SQL, ADR
+│   │   ├── data-protection.md # ✏️ ระดับข้อมูล 4 ระดับ, TLS, เข้ารหัสคอลัมน์อ่อนไหว, รหัสผ่าน/token, กุญแจ, ไฟล์และ export (OWASP A04) โหลดเมื่อแตะ schema, migration, SQL, ADR, plan, crypto
 │   │   └── stack/            # ✏️ rule ของ stack (ถ้ามี) addon supabase อยู่ใน stack/supabase/
 │   ├── agents/               # ✏️ db-reviewer.md, a11y-reviewer.md
 │   ├── design/DESIGN.md      # ✏️ Corporate Identity ของ repo นี้

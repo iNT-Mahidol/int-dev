@@ -41,6 +41,7 @@ has   "R4 addon folder without header" "ADDON-NOT-IN-HEADER supabase"
 hasnt "R5 single version: no warning" "NEWER-INSTALLED"
 has   "R10 no override: lefthook.yml required" "MISSING lefthook.yml"
 hasnt "R10 no override: no skip line" "lefthook=override"
+has   "data-protection rule required" "MISSING .claude/rules/data-protection.md"
 
 # --- case 2: hook wired, header has addon, newer copy installed, lefthook override
 jq '.hooks = {PreToolUse: [{matcher: "Bash", hooks: [{type: "command", command: "node .claude/hooks/guard.mjs"}]}]}' \
