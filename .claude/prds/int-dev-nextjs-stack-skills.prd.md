@@ -43,3 +43,20 @@
 - login: ADFS ผ่าน `genericOAuth`, mock OIDC ใน e2e, dev login = magic link ลง log ภายใต้ `DEV_AUTH_*` (Clarify Q4)
 - test DB: `pnpm test:db` apply migration เฉพาะ DB `_test` ใน docker (Clarify Q5)
 - ส่งผ่าน plugin (skill ของ plugin โหลดทุกโปรเจกต์ที่ติดตั้ง int) ไม่คัดเข้าโปรเจกต์ด้วย `/int:init` description จำกัดว่าใช้เฉพาะโปรเจกต์ที่มี `.claude/rules/stack/nextjs.md`
+
+### ไฟล์ของ `nextjs-rbac/templates/` (แบบ `src/domains/identity/`)
+
+| ไฟล์ | หน้าที่ |
+| --- | --- |
+| `prisma/schema/identity.prisma` | model ของ Better Auth (map snake_case) + `status` + `role`, `role_permission`, `user_role`, `audit_log` |
+| `prisma/rbac.sql` | CHECK และ COMMENT ON ที่วางท้าย migration ที่สร้างด้วย `--create-only` |
+| `prisma/seed.ts` | upsert role ตั้งต้น, grant, super admin คนแรกจาก env แบบ idempotent |
+| `src/domains/identity/domain/permissions.ts` | `PERMISSIONS`, `SUPER_ADMIN_ONLY`, `SUPER_ADMIN_ROLE`, type `Permission` |
+| `src/domains/identity/domain/policies/can.ts` | `can(actor, permission, scope?)`, `isSuperAdmin(actor)` แบบ pure |
+| `src/domains/identity/domain/policies/grant-guard.ts` | กันยกสิทธิ์, แก้ของตัวเอง, super admin คนสุดท้าย แบบ pure |
+| `src/domains/identity/infrastructure/db-functions/*.ts` | `loadActor` (React `cache()` ต่อ request), `setUserStatus` (status + ลบ session + audit), `setRoleGrants`, `assignRole` (+ audit ใน transaction) |
+| `src/domains/identity/application/use-cases/*.ts` | `deactivateUser`, `updateRoleGrants`, `assignRole` ตามลำดับ validate → authorize → invariant → db-functions |
+| `src/domains/identity/**/*.test.ts`, `*.db.test.ts` | unit test ของ policy และ test matrix กับ DB จริง |
+| `docs/permission-matrix.md` | ตาราง permission, คำอธิบาย, super-admin-only, role ตั้งต้น |
+
+feature folder: `permissions.ts`/`can.ts`/`grant-guard.ts` → `src/lib/auth/`, use-case → `src/features/accounts/`
