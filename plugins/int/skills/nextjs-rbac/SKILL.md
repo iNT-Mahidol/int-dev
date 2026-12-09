@@ -145,6 +145,8 @@ template มี test ชุดนี้ ห้ามลบ ถ้าเปลี
   - `deactivateUser`: session หายและลง audit, ไม่ใช่ super admin ได้ FORBIDDEN แม้มีแถว grant `user:manage`, ปิดตัวเองไม่ได้
   - super admin คนสุดท้าย: ถอน role หรือปิดคนสุดท้ายที่ยังใช้งานได้ไม่ได้ ทดสอบที่ db-function เพราะ use-case กันการแก้ของตัวเองไว้ก่อนแล้ว
   - seed: รันซ้ำได้ผลเท่าเดิม และมอบ super admin แบบไม่ซ้ำ
+  - `revokeRole` สำเร็จ (ใน scope และถอน super admin ที่ยังเหลือคนอื่น) พร้อม audit
+  - log ของ FORBIDDEN และ NOT_FOUND: JSON หนึ่งบรรทัด มีแค่ id ไม่มีอีเมล (spy `process.stderr.write` เปลี่ยนเมื่อใช้ logger ของโปรเจกต์)
   - audit อยู่ใน transaction เดียวกับการเปลี่ยน: ส่ง actor ที่ไม่มีอยู่ (audit ชน FK) แล้ว grant, user_role, status และ session ต้องเหมือนเดิม
 - use-case ใหม่ทุกตัวที่ใช้ permission มี test ทั้งกรณีมีสิทธิ์และกรณีไม่มีสิทธิ์ (ได้ FORBIDDEN หรือ NOT_FOUND) ระบบหลายหน่วยมี test ว่านอก scope แล้วไม่เห็น
 - coverage วัดรวม `pnpm test` กับ `pnpm test:db` ตาม skill `int:nextjs-prisma`

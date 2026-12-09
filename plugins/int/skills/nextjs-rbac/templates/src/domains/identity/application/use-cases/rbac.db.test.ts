@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadActor } from "@/domains/identity/infrastructure/db-functions/actor";
 import type { Actor } from "@/domains/identity/domain/types";
 import { prisma } from "@/shared/db/prisma";
@@ -252,5 +252,52 @@ describe("audit อยู่ใน transaction เดียวกับการ
     expect((await db.disableUser(ghost, u.id)).ok).toBe(false);
     expect((await prisma.user.findUniqueOrThrow({ where: { id: u.id } })).status).toBe("active");
     expect(await prisma.session.count({ where: { userId: u.id } })).toBe(1);
+  });
+});
+
+describe("revokeRole สำเร็จ", () => {
+  it("unit_manager ถอน viewer ของคนอื่นใน scope ได้พร้อม audit", async () => {
+    const m = await user();
+    await give(m.id, "unit_manager", "unit-a");
+    const t = await user();
+    const ur = await give(t.id, "viewer", "unit-a");
+    expect(await revokeRole(await actorOf(m.id), { userRoleId: ur.id })).toMatchObject({ ok: true });
+    expect(await prisma.userRole.count({ where: { id: ur.id } })).toBe(0);
+    expect(await prisma.auditLog.count({ where: { action: "user_role.delete", targetRef: ur.id } })).toBe(1);
+  });
+  it("super admin ถอน super_admin ของอีกคนได้เมื่อยังเหลือ super admin", async () => {
+    const s = await user();
+    await give(s.id, "super_admin");
+    const t = await user();
+    const ur = await give(t.id, "super_admin");
+    expect(await revokeRole(await actorOf(s.id), { userRoleId: ur.id })).toMatchObject({ ok: true });
+    expect(await prisma.userRole.count({ where: { id: ur.id } })).toBe(0);
+    expect(await prisma.auditLog.count({ where: { action: "user_role.delete", targetRef: ur.id } })).toBe(1);
+  });
+});
+
+describe("log ของ FORBIDDEN และ NOT_FOUND", () => {
+  it("ลง JSON หนึ่งบรรทัดต่อครั้ง ไม่มีอีเมล", async () => {
+    const lines: string[] = [];
+    const spy = vi.spyOn(process.stderr, "write").mockImplementation((chunk) => (lines.push(String(chunk)), true));
+    try {
+      const m = await user("manager@example.com");
+      await give(m.id, "unit_manager", "unit-a");
+      const t = await user("target@example.com");
+      const other = await give(t.id, "viewer", "unit-b");
+      const a = await actorOf(m.id);
+      expect(await assignRole(a, { userId: t.id, roleCode: "viewer", scope: "unit-b" })).toMatchObject({ code: "FORBIDDEN" });
+      expect(await revokeRole(a, { userRoleId: other.id })).toMatchObject({ code: "NOT_FOUND" });
+    } finally {
+      spy.mockRestore();
+    }
+    const logs = lines.filter((l) => l.includes("access_denied"));
+    expect(logs).toHaveLength(2);
+    for (const l of logs) {
+      expect(l.endsWith("\n")).toBe(true);
+      expect(Object.keys(JSON.parse(l)).sort()).toEqual(["actorId", "at", "event", "permission", "resource", "result"]);
+      expect(l).not.toMatch(/@example\.com/);
+    }
+    expect(logs.map((l) => JSON.parse(l).result)).toEqual(["FORBIDDEN", "NOT_FOUND"]);
   });
 });

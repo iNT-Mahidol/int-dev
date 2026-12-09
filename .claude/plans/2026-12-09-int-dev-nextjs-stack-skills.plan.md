@@ -195,5 +195,6 @@ Analyze: สะอาด 2026-12-09 (เหลือ MEDIUM: story S3/S5/S6 ท�
 
 ## Converge 3 (M2)
 
-- [ ] **C5 test ถอน role สำเร็จพร้อม audit** (R3) ทดสอบแยก: db test `revokeRole` แบบ unit_manager ถอน viewer ของคนอื่นใน unit-a และ super admin ถอน super_admin ของอีกคนที่ยังเหลือ super admin ได้ `ok: true`, แถวหาย, audit `user_role.delete` หนึ่งแถว
-- [ ] **C6 test log ของ FORBIDDEN และ NOT_FOUND** (R3) ทดสอบแยก: spy `process.stderr.write` แล้ว FORBIDDEN (มอบนอก scope) และ NOT_FOUND (ถอนนอก scope) ได้ JSON หนึ่งบรรทัด มี `event`, `actorId`, `permission`, `resource`, `result`, `at` และไม่มีอีเมล
+- [x] **C5 test ถอน role สำเร็จพร้อม audit** (R3) ทดสอบแยก: db test `revokeRole` แบบ unit_manager ถอน viewer ของคนอื่นใน unit-a และ super admin ถอน super_admin ของอีกคนที่ยังเหลือ super admin ได้ `ok: true`, แถวหาย, audit `user_role.delete` หนึ่งแถว
+- [x] **C6 test log ของ FORBIDDEN และ NOT_FOUND** (R3) ทดสอบแยก: spy `process.stderr.write` แล้ว FORBIDDEN (มอบนอก scope) และ NOT_FOUND (ถอนนอก scope) ได้ JSON หนึ่งบรรทัด มี `event`, `actorId`, `permission`, `resource`, `result`, `at` และไม่มีอีเมล
+- C5 และ C6 อยู่ commit เดียวกันเพราะเพิ่ม test ใน `rbac.db.test.ts` ไฟล์เดียวกัน C6 ตรวจแล้วว่า fail เมื่อปิดการเรียก `logAccessDenied`
