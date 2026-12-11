@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.20.0
+
+- skill ภายนอกใหม่สองตัว คัดตรงตัวพร้อม `ATTRIBUTION.md` (repo, commit, license) ทุก repo ที่เปิด plugin `int` ได้ทันทีโดยไม่ต้องรัน `/int:init` (README หัวข้อ shadcn, web-design-guidelines):
+  - `int:shadcn`: skill ทางการของ shadcn/ui จาก `shadcn-ui/ui` commit `c666d3c` (MIT)
+  - `int:web-design-guidelines`: skill ของ Vercel จาก `vercel-labs/agent-skills` commit `5a37a63` (MIT ตาม `README.md` ของ repo, `references/command.md` จาก `vercel-labs/web-interface-guidelines` MIT)
+- ความเสี่ยงที่ยอมรับ: `int:shadcn` รัน `npx shadcn@latest info --json` **อัตโนมัติทุกครั้งที่โหลด skill** (dynamic context) และ allow `npx`/`pnpm dlx`/`bunx` `shadcn@latest *` โดยไม่ถาม ไม่ล็อกเวอร์ชัน skill โหลดเองเมื่องานเกี่ยวกับ shadcn/ui หรือโปรเจกต์มี `components.json`
+
 ## 0.19.0
 
 - skill how-to ใหม่สามตัวของ stack nextjs (Claude เรียกเองได้เมื่องานตรง, ใช้เฉพาะโปรเจกต์ที่มี `.claude/rules/stack/nextjs.md`, อ้างกฎใน `.claude/rules/stack/` ไม่คัดลอก):
