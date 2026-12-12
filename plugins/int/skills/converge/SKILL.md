@@ -17,7 +17,7 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## 1. ส่งให้ agent Plan
 
-เรียก agent Plan (แก้ไฟล์ไม่ได้) ด้วย brief converge ใน `.claude/rules/agents.md` หัวข้อ "Brief ตายตัว" ตามตัวอักษร พร้อม path ของ plan และ milestone ที่ตรวจ ห้ามส่งข้อสรุปที่อยากให้ยืนยัน ห้ามตรวจเองแทน
+เรียก agent Plan ด้วย `model: "sonnet"` (แก้ไฟล์ไม่ได้) ด้วย brief converge ใน `.claude/rules/agents.md` หัวข้อ "Brief ตายตัว" ตามตัวอักษร พร้อม path ของ plan และ milestone ที่ตรวจ ห้ามส่งข้อสรุปที่อยากให้ยืนยัน ห้ามตรวจเองแทน
 
 ## 2. ต่อท้าย plan
 
