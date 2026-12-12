@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.1
+
+- `/int:analyze` และ `/int:converge` เรียก agent Plan ด้วย `model: "sonnet"` เพราะ `subagent_type` Plan ไม่ทำตาม `CLAUDE_CODE_SUBAGENT_MODEL` และรันเป็น Opus พฤติกรรมอื่นเหมือนเดิม
+
 ## 0.20.0
 
 - skill ภายนอกใหม่สองตัว คัดตรงตัวพร้อม `ATTRIBUTION.md` (repo, commit, license) ทุก repo ที่เปิด plugin `int` ได้ทันทีโดยไม่ต้องรัน `/int:init` (README หัวข้อ shadcn, web-design-guidelines):

@@ -1,6 +1,6 @@
 {
   "name": "int",
-  "version": "0.20.0",
+  "version": "0.20.1",
   "description": "วางไฟล์มาตรฐาน INT ลงในโปรเจกต์ (/int:init), ตรวจว่าโปรเจกต์ยังตรงมาตรฐาน (/int:doctor) และพาเดินตามขั้น SDLC ของ INT ทีละ command (/int:intent … /int:pr)",
   "author": {
     "name": "iNT-Mahidol"

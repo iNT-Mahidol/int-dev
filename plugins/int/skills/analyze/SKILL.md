@@ -18,7 +18,7 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## 1. ส่งให้ agent Plan
 
-เรียก agent Plan (ไม่มี Edit/Write จึงแก้ไฟล์ไม่ได้) ด้วย brief analyze ใน `.claude/rules/agents.md` หัวข้อ "Brief ตายตัว" ตามตัวอักษร พร้อม path ของ plan, PRD (ถ้ามี) และ `int.md` ห้ามส่งข้อสรุปที่อยากให้ยืนยัน ห้ามตรวจเองแทน
+เรียก agent Plan ด้วย `model: "sonnet"` (ไม่มี Edit/Write จึงแก้ไฟล์ไม่ได้) ด้วย brief analyze ใน `.claude/rules/agents.md` หัวข้อ "Brief ตายตัว" ตามตัวอักษร พร้อม path ของ plan, PRD (ถ้ามี) และ `int.md` ห้ามส่งข้อสรุปที่อยากให้ยืนยัน ห้ามตรวจเองแทน
 
 path ของ `int.md`: ปกติ `.claude/rules/int.md` ถ้าบรรทัด `int-dev:` ใน `AGENTS.md` ไม่ตรงกับ `version` ใน `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` (เช่น ระหว่างรับ int หรืออัปเกรด) ใช้ `${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/rules/int.md` แทน เพราะไฟล์ของ repo ยังเป็นรุ่นเก่า
 
