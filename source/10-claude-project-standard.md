@@ -134,7 +134,7 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 
 ### 3. TDD: test ก่อน แล้วทำตาม plan
 
-- เริ่ม session ด้วยการอ่าน plan แล้วหา story แรกที่ยังไม่ติ๊ก (`grep -n '^\s*- \[ \]' <plan>`) plan คือสิ่งที่ส่งต่อระหว่าง session
+- เริ่ม session ด้วยการอ่าน plan แล้วหา story แรกที่ยังไม่ติ๊ก (`grep -n '^\s*- \[ \]' <plan>`) ข้ามข้อที่มี `ผลตรวจ: รอ test` ส่วน `- [!]` คือค้าง ไม่ใช่เสร็จ plan คือสิ่งที่ส่งต่อระหว่าง session
 - เขียน test ที่ fail ก่อนตามตาราง "Test ก่อน ตามชนิดงาน" แล้วจึงเขียนโค้ดให้ผ่าน ห้ามแก้หรือลบ test เพื่อให้ผ่าน ถ้า test fail ให้แก้โค้ด
 - ลงมือทีละ story ตามลำดับใน plan ทำต่างจาก plan ต้องแก้ plan ใน commit เดียวกัน
 - UI ใช้ token และ component ตาม `.claude/design/DESIGN.md` เท่านั้น
@@ -345,7 +345,7 @@ Claude เลือก skill จากคำอธิบาย ถ้ามี�
 
 ไม่มีสมุดจดนอก repo ไฟล์ plan ใน repo คือสิ่งที่ส่งต่อระหว่าง session
 
-- ทุก session เริ่มจากอ่าน plan แล้วหา story แรกที่ยังไม่ติ๊ก งาน L ใช้ 1 milestone = 1 session ใหม่
+- ทุก session เริ่มจากอ่าน plan แล้วหา story แรกที่ยังไม่ติ๊ก (ข้าม `- [!]` และข้อที่ `ผลตรวจ: รอ test`) งาน L ใช้ 1 milestone = 1 session ใหม่
 - บรรทัด story เขียนเป็น `- [ ] **S1 <ชื่อ>**` เพราะตัว sync จับ `^\s*- \[x\] \*\*<ID>\b`
 - ติ๊ก story หลัง commit ที่มี story id ใน subject เท่านั้น
 - ตอน compact ให้เก็บ: path ของ plan, story id ที่กำลังทำ, ไฟล์ที่แก้, คำสั่ง check และผลล่าสุด
@@ -420,7 +420,7 @@ design: <design>
 - เรียกเฉพาะ subagent ใน .claude/rules/agents.md และเฉพาะเมื่อมีเหตุตามตารางนั้น
 - ทุกครั้งที่ส่งงาน กำหนดรูปแบบผลลัพธ์: รายการไม่เกิน 10 ข้อ มี file:line ห้ามแปะโค้ด log หรือเนื้อไฟล์
 ## Session
-- plan คือสิ่งที่ส่งต่อระหว่าง session เริ่มจาก story แรกที่ยังไม่ติ๊ก
+- plan คือสิ่งที่ส่งต่อระหว่าง session เริ่มจาก story แรกที่ยังไม่ติ๊ก (ข้าม `- [!]` และข้อที่ `ผลตรวจ: รอ test`)
 - ตอน compact ให้เก็บ path ของ plan, story id ที่กำลังทำ, ไฟล์ที่แก้, คำสั่ง check และผลล่าสุด
 - คำสั่งถูก deny ให้เขียน BLOCKED: <เหตุผล> แล้วหยุด ห้ามลองซ้ำ
 ```
