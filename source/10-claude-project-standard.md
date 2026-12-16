@@ -2,7 +2,7 @@
 
 ## หลักการ
 
-มาตรฐานนี้กำหนดว่าทุกระบบของ INT พัฒนาด้วย Claude Code อย่างไร **SDLC ตาม AI-Native SDLC Playbook ของ Anthropic เป็นกระบวนการ** ที่บอกว่าต้องผ่านด่านไหน ส่งมอบอะไร และใครอนุมัติ ส่วน **งานประจำวันเดินตาม 5 ขั้น Plan → TDD → Review → Verify → Commit** plugin `int` ส่งไฟล์กติกาไม่กี่ไฟล์, agent 2 ตัวที่เขียนเอง (`db-reviewer`, `a11y-reviewer`) และ `int:screenshot-verdict` ให้ทุก repo INT ส่วนเครื่องมือแต่ละขั้นใช้ superpowers และคำสั่งที่มากับ Claude Code (`/code-review`, `/security-review`)
+มาตรฐานนี้กำหนดว่าทุกระบบของ INT พัฒนาด้วย Claude Code อย่างไร **SDLC ตาม AI-Native SDLC Playbook ของ Anthropic เป็นกระบวนการ** ที่บอกว่าต้องผ่านด่านไหน ส่งมอบอะไร และใครอนุมัติ ส่วน **งานประจำวันเดินตาม 5 ขั้น Plan → TDD → Review → Verify → Commit** plugin `int` ส่งไฟล์กติกาไม่กี่ไฟล์, agent 2 ตัวที่เขียนเอง (`db-reviewer`, `a11y-reviewer`) และ `int:screenshot-verdict` ให้ทุก repo INT ส่วนวิธีทำแต่ละขั้นอยู่ใน skill `/int:*` และใช้คำสั่งที่มากับ Claude Code (`/code-review`, `/security-review`)
 
 1. **ทุกระยะจบด้วย artifact ที่ commit ลง git** ระยะถัดไปเริ่มจากการอ่าน artifact นั้น ห่วงโซ่ของ commit คือ audit trail ว่าใครขออะไร agent ทำอะไร และใครอนุมัติ
 2. **คนยืนอยู่เหนือวงจร** คนเป็นผู้เริ่ม กำกับ และอนุมัติที่ gate ส่วนงานระหว่าง gate ให้ agent ทำ
@@ -63,15 +63,15 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 
 | เฟส | command | เครื่องมือ | ผลลัพธ์ |
 | --- | --- | --- | --- |
-| Requirement | `/int:intent`, `/int:clarify` | `superpowers:brainstorming` | `.claude/prds/<name>.prd.md` ตาม `.claude/prds/TEMPLATE.md` หรือ `## Intent` ใน plan |
+| Requirement | `/int:intent`, `/int:clarify` | - | `.claude/prds/<name>.prd.md` ตาม `.claude/prds/TEMPLATE.md` หรือ `## Intent` ใน plan |
 | Design | `/int:plan` | ADR, agent Plan, `a11y-reviewer` เมื่อมีหน้าจอใหม่ | `docs/adr/NNNN-*.md` |
-| Plan (Gate 1) | `/int:plan`, `/int:analyze` | `superpowers:writing-plans`, `.claude/plans/TEMPLATE.md`, agent Plan (analyze) | `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` พร้อมบรรทัดหัวของ INT |
-| Build | `/int:build`, `/int:converge` | `superpowers:test-driven-development`, `superpowers:systematic-debugging`, `modern-web-guidance` (งาน HTML/CSS/JS ฝั่ง client), agent Plan (converge) | commit ทีละ story |
-| Test/Review (Gate 2) | `/int:verify` | `/code-review` (ข้อตรวจ = `rules/int.md`), `/security-review` (เกณฑ์ `int:owasp-top-10`), `db-reviewer`, `a11y-reviewer`, `superpowers:verification-before-completion` + verifier ใน context ใหม่ | findings และผลรันจริง |
+| Plan (Gate 1) | `/int:plan`, `/int:analyze` | `.claude/plans/TEMPLATE.md`, agent Plan (analyze) | `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` พร้อมบรรทัดหัวของ INT |
+| Build | `/int:build`, `/int:converge` | `modern-web-guidance` (งาน HTML/CSS/JS ฝั่ง client), agent Plan (converge) | commit ทีละ story |
+| Test/Review (Gate 2) | `/int:verify` | `/code-review` (ข้อตรวจ = `rules/int.md`), `/security-review` (เกณฑ์ `int:owasp-top-10`), `db-reviewer`, `a11y-reviewer`, verifier ใน context ใหม่ | findings และผลรันจริง |
 | Deploy | `/int:pr` | `git push -u` branch งาน + `gh pr create` คนเป็นผู้ merge | PR |
 | Maintain | — | ไม่มี agent ประจำ งานใหม่เปิดเป็น task แล้วเริ่ม `/int:intent` | plan ใหม่ |
 
-ตามขนาดงาน: S ไม่ใช้ `brainstorming` และ `writing-plans`, M และ L ใช้ `writing-plans` เขียนไฟล์ plan, `brainstorming` ใช้เมื่อ requirement ยังกำกวมหรือต้องมี PRD skill ของ superpowers ที่บันทึกไฟล์ให้ใช้ที่เก็บของ INT ข้างบน ไม่ใช่ `docs/superpowers/` ไม่ใช้ `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents` และ `requesting-code-review` เพราะขัดกับกฎคนเขียนทีละคน (เปิด superpowers ทั้ง plugin เพราะแยกเปิดทีละ skill ไม่ได้ ตัวที่ไม่ใช้แค่ไม่เรียก) ห้ามสร้าง worktree เองนอก Orca และ review ผ่าน `/code-review` ไม่ใช้ `finishing-a-development-branch` (มีตัวเลือก merge เองและลบ worktree) และ `executing-plans` (ลบ workspace และ review ซ้ำกับ `/int:verify`)
+ตามขนาดงาน: S ไม่มี PRD และไม่มีไฟล์ plan, M และ L เขียนไฟล์ plan, PRD ใช้เมื่องาน L หรือ requirement ยังกำกวม ไม่ใช้ skill ภายนอกที่แย่งขั้นของ INT: `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents`, `requesting-code-review` (ขัดกับกฎคนเขียนทีละคน ห้ามสร้าง worktree เองนอก Orca และ review ผ่าน `/code-review`), `finishing-a-development-branch` (มีตัวเลือก merge เองและลบ worktree) และ `executing-plans` (ลบ workspace และ review ซ้ำกับ `/int:verify`)
 
 modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็อก commit ของ marketplace ไว้ใน `.claude/settings.json` ใช้ตอน Build งาน HTML/CSS/JS ฝั่ง client ทำตาม SKILL.md ของ skill (รัน `modern-web-guidance@latest` ผ่าน `npx -y` หรือ `pnpx` ที่ allow ไว้) ไม่มีเน็ตหรือ Node ต่ำกว่า 22 ให้ทำงานต่อโดยไม่ใช้ guide และบอกในสรุป repo ที่ไม่มีหน้าเว็บตั้ง `"modern-web-guidance@googlechrome": false` ได้ `/int:init` ไม่เปลี่ยนกลับ skill `chrome-extensions` มาด้วยเพราะอยู่ใน plugin เดียวกัน
 
@@ -120,7 +120,7 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 
 โครงเต็มอยู่ใน `.claude/plans/TEMPLATE.md` (แหล่งจริง `source/12-plan-template.md`): บรรทัดหัว, เหตุผลขนาด, Intent, Clarify, Constitution check, ผลกระทบต่อ data model, Requirements (R#), Milestone + story, Risks, ตัดสินใจเอง, Gate 1 questions
 
-- บรรทัด story เขียนเป็น `- [ ] **<ID> <ชื่อ>** (<ขนาด>) (R#) ทดสอบแยก: <...> Done: <...>` เสมอ ติ๊กเป็น `- [x]` หลัง commit ของ story นั้น ไม่ติ๊กก่อน และไม่รวมติ๊กตอนจบ
+- บรรทัด story เขียนเป็น `- [ ] **<ID> <ชื่อ>** (<ขนาด>) (R#) ทดสอบแยก: <...> Done: <...>` เสมอ ใต้บรรทัดมีบรรทัดย่อย `ไฟล์:`, `ตาม:`, `ไม่ทำ:` (ไม่ใช่ checkbox, plan เก่าไม่มีก็ใช้ต่อได้) ติ๊กเป็น `- [x]` หลัง commit ของ story นั้น ไม่ติ๊กก่อน และไม่รวมติ๊กตอนจบ
 - ท้ายทุก milestone มีบรรทัด `- [ ] **G2-M<n>** Gate 2` Product Owner บอกว่าผ่าน Gate 2 แล้ว `/int:pr` ติ๊กก่อน push
 - งาน L แบ่ง story เป็น milestone ที่จบได้ใน session เดียว
 
@@ -145,7 +145,7 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 - Check ของทุก story และทุกข้อใน Success Criteria ต้องตรวจด้วยคำสั่งได้
 - Converge (M/L, ก่อน review): agent Plan (อ่านอย่างเดียว) เทียบ `git diff <base>...HEAD` กับ story และ R# ของ milestone ใน plan ตาม brief ใน `rules/agents.md` session หลักต่อท้าย plan ด้วยหัวข้อ `## Converge <n> (M<k>)` ทุกครั้ง ถ้าขาดใส่ story `- [ ] **C<n> <ชื่อ>** (R#) ทดสอบแยก: ...` ถ้าครบใส่บรรทัด `ครบ <วันที่>` ห้ามแก้หรือลบบรรทัดเดิม story ที่โยง R# เดิมทำต่อได้และแสดงที่ Gate 2 ถ้าต้องมี R# ใหม่ให้หยุดและขอ Gate 1 ใหม่
 - Review: `/code-review` ใน context ใหม่ ตรวจ `git diff <base>...HEAD` เทียบกับข้อตรวจใน `rules/int.md` แก้ Important ทั้งหมด ที่เหลือแจ้งที่ Gate 2 reviewer เฉพาะทางตาม diff: `/security-review` (auth, permission/authz, API, ข้อมูลส่วนบุคคล, secret, upload, input จากภายนอก, คอลัมน์ระดับอ่อนไหวหรือความลับ, crypto, key, export ข้อมูลส่วนบุคคล · ใช้ skill `int:owasp-top-10` หมวดที่ตรงกับ diff เป็นเกณฑ์ เรื่องข้อมูลและ crypto ใช้หมวด A04), `db-reviewer` (schema, migration, query: `prisma/`, db-functions, `supabase/migrations/`, SQL), `a11y-reviewer` (UI ที่โต้ตอบได้)
-- Verify: `superpowers:verification-before-completion` แล้ว verifier ใน context ใหม่รัน Check, Test, Build และบรรทัด `- Gate 2:` ของ AGENTS.md (ถ้ามีและไม่ใช่ `ไม่มี`) จริง ดู coverage ตามเกณฑ์ และเทียบกับ prd/plan พร้อมหลักฐาน งานหน้าจอเทียบ screenshot ทุกธีมที่ระบบมี (light และ dark หรือ light อย่างเดียวตาม DESIGN.md ของระบบ) กับ mockup ผ่าน `int:screenshot-verdict`
+- Verify: verifier ใน context ใหม่รัน Check, Test, Build และบรรทัด `- Gate 2:` ของ AGENTS.md (ถ้ามีและไม่ใช่ `ไม่มี`) จริง ดู coverage ตามเกณฑ์ และเทียบกับ prd/plan พร้อมหลักฐาน งานหน้าจอเทียบ screenshot ทุกธีมที่ระบบมี (light และ dark หรือ light อย่างเดียวตาม DESIGN.md ของระบบ) กับ mockup ผ่าน `int:screenshot-verdict`
 - Gate 2: git hook ผ่าน และ Product Owner อ่าน findings กับผลรันจริง รายงานว่าเสร็จได้เมื่อแนบผลการรันจริงเท่านั้น
 
 ### 5. Commit: ทีละ story
@@ -156,7 +156,7 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 
 ### Deploy: คนกดเอง
 
-- ปิด branch ด้วย `superpowers:finishing-a-development-branch` เปิด PR แล้วคนเป็นผู้ merge
+- ปิด branch ด้วย `/int:pr` เปิด PR แล้วคนเป็นผู้ merge
 - คำสั่ง deploy production ถูก deny ไว้ใน `settings.json` Claude เตรียม release ได้ แต่ผู้รับผิดชอบ release เป็นคนอนุมัติและรันเอง
 - rollback ต้องเป็นคำสั่งเดียวที่ซ้อมบน staging แล้ว
 - หลัง release ทำเอกสารให้ตรงกับโค้ด อัปเดต Decision Log หรือ ADR และเปลี่ยนสถานะ plan เป็น done
@@ -237,7 +237,7 @@ pre-push:
 ├── package.json              # "prepare": "lefthook install"
 ├── .mcp.json                 # MCP ที่ทีมใช้ร่วม (ถ้ามี)
 ├── .claude/
-│   ├── settings.json         # ✏️ เปิด int, superpowers และ modern-web-guidance, deny
+│   ├── settings.json         # ✏️ เปิด int และ modern-web-guidance, deny
 │   ├── settings.local.json   # ค่าส่วนตัว (gitignore)
 │   ├── rules/
 │   │   ├── int.md            # ✏️ 5 ขั้น, ขนาดงาน, gate, รูปแบบ plan, Corporate Identity, ข้อตรวจตอน review
@@ -282,7 +282,6 @@ pre-push:
     "googlechrome": { "source": { "source": "github", "repo": "GoogleChrome/modern-web-guidance", "ref": "583b65a74d801452949eee62242c1e432b804b1e" } }
   },
   "enabledPlugins": {
-    "superpowers@claude-plugins-official": true,
     "int@int-dev": true,
     "modern-web-guidance@googlechrome": true
   },
@@ -316,7 +315,7 @@ pre-push:
 
 `allow` ของคำสั่ง Check, Test, Build มาจาก stack (`templates/stacks/<stack>/stack.json`) `/int:init` รวมเข้าให้
 
-ถ้าโปรเจกต์มี `.claude/settings.json` อยู่แล้ว `/int:init` รวมให้แทนการทับ: allow และ deny ของโปรเจกต์อยู่ครบตามลำดับเดิม เพิ่มเฉพาะกฎที่ยังไม่มี, เปิด `int@int-dev` และ superpowers, key อื่น (`hooks`, `env` ฯลฯ) ใช้ค่าของโปรเจกต์ เพิ่มเฉพาะ key ที่ยังไม่มี แสดง diff และถามก่อนเขียน สำรองไฟล์เดิมเป็น `.claude/settings.json.bak-int` ถ้าโปรเจกต์ห้าม Claude แก้ `settings.json` init จะแสดง JSON ที่รวมแล้วให้คนวางเอง ของ ECC ไม่ลบให้ (เป็นงานของ `/int:init migrate`)
+ถ้าโปรเจกต์มี `.claude/settings.json` อยู่แล้ว `/int:init` รวมให้แทนการทับ: allow และ deny ของโปรเจกต์อยู่ครบตามลำดับเดิม เพิ่มเฉพาะกฎที่ยังไม่มี, เปิด `int@int-dev`, key อื่น (`hooks`, `env` ฯลฯ) ใช้ค่าของโปรเจกต์ เพิ่มเฉพาะ key ที่ยังไม่มี แสดง diff และถามก่อนเขียน สำรองไฟล์เดิมเป็น `.claude/settings.json.bak-int` ถ้าโปรเจกต์ห้าม Claude แก้ `settings.json` init จะแสดง JSON ที่รวมแล้วให้คนวางเอง ของ ECC ไม่ลบให้ (เป็นงานของ `/int:init migrate`)
 
 | ชนิดโปรเจกต์ | ตรวจจาก | stack |
 | --- | --- | --- |
@@ -338,7 +337,6 @@ Claude เลือก skill จากคำอธิบาย ถ้ามี�
 
 | Plugin | ใน repo INT | เหตุผล |
 | --- | --- | --- |
-| superpowers | เปิด | เครื่องมือหลักของ Requirement, Plan, Build, Verify และ Deploy ตามตาราง "เครื่องมือตามเฟส" บันทึกไฟล์ที่ที่เก็บของ INT และไม่ใช้ skill ที่ระบุว่าขัดกับกฎ |
 | modern-web-guidance (`@googlechrome`) | เปิด (repo ที่ไม่มีหน้าเว็บปิดได้) | guide ของ web platform สมัยใหม่จาก Google Chrome ใช้ตอน Build งาน HTML/CSS/JS ฝั่ง client ล็อก marketplace ที่ commit ของ release (ตอนนี้ v1.0.4 commit `583b65a`) ส่วนคำสั่ง `npx -y modern-web-guidance@latest` ตามต้นทาง ยอมรับว่าแพ็กเกจ npm รุ่นใหม่ถึงทุกเครื่องทันทีที่ Google publish allow เฉพาะชื่อแพ็กเกจนี้ ไม่ allow `npx *` |
 | impeccable, ui-ux-pro-max, design | เปิดได้ | งานดีไซน์ |
 | engineering, product-management | เปิดได้ | เรียกด้วยชื่อเต็ม ไม่ชน แต่ review ต้องผ่าน `/code-review` เสมอ |

@@ -19,8 +19,8 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 milestone ปัจจุบัน = milestone แรกที่ `G2-M<n>` ยังไม่ติ๊ก ทำ story ที่ยังไม่ติ๊กของ milestone นั้นตามลำดับ: story ใต้หัวข้อ milestone ก่อน แล้วจึง story `C<n>` ใต้ `## Converge … (M<n>)` ของ milestone เดียวกัน (อยู่ท้ายไฟล์) ห้ามข้ามไป milestone ถัดไปขณะที่ยังมี `C<n>` ค้าง
 
-1. อ่าน story, R# ที่โยง และ "ทดสอบแยก:" ของ story
-2. `superpowers:test-driven-development`: เขียน test ที่ fail ก่อนตามตาราง "Test ก่อน ตามชนิดงาน" ของ stack แล้วเขียนโค้ดให้ผ่าน พังแบบไม่รู้สาเหตุใช้ `superpowers:systematic-debugging` build พัง ส่ง general-purpose ตาม `.claude/rules/agents.md`
+1. อ่าน story, R# ที่โยง, "ทดสอบแยก:" และบรรทัดย่อย `ไฟล์:`/`ตาม:`/`ไม่ทำ:` (plan เก่าอาจไม่มี)
+2. เขียน test ก่อนตามตาราง "Test ก่อน ตามชนิดงาน" ของ stack รันให้เห็นว่า fail ด้วยเหตุที่คาด แล้วเขียนโค้ดเท่าที่ทำให้ผ่าน พังแบบไม่รู้สาเหตุ: ทำให้พังซ้ำได้ อ่าน error จริง ตั้งสมมติฐานทีละข้อ แก้ที่ root cause build พัง ส่ง general-purpose ตาม `.claude/rules/agents.md`
 3. รัน Check, Test, Build จาก `AGENTS.md` ต้องผ่านทั้งหมด test fail ให้แก้โค้ด ห้ามแก้หรือลบ test ห้ามลดความเข้มของ check
 4. commit หนึ่ง story ใส่ story id ใน subject (`feat: S3 <สรุป>`) git hook ต้องผ่าน ห้าม `--no-verify`
 5. ติ๊ก story เป็น `- [x]` หลัง commit ของ story นั้น ทำต่างจาก plan ให้แก้ plan ใน commit เดียวกัน

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.0
+
+- ทุกขั้นของ `/int:*` ทำงานได้โดยไม่ต้องมี plugin superpowers: `/int:intent`, `/int:plan`, `/int:build`, `/int:verify` เขียนวิธีทำที่จำเป็นไว้ในขั้นเอง และ `rules/int.md` ไม่อ้าง skill ของ superpowers ลำดับขั้นและ Gate เหมือนเดิม
+- template `settings.json` ไม่เปิด superpowers แล้ว `/int:init` ไม่บังคับเป็น `true` (ใช้ค่าของโปรเจกต์) และ `/int:doctor` ไม่ตรวจข้อนี้
+- story ใน `plans/TEMPLATE.md` มีบรรทัดย่อย `ไฟล์:`, `ตาม:`, `ไม่ทำ:` บรรทัด story เดิมไม่เปลี่ยน plan เก่าใช้ต่อได้
+
 ## 0.20.1
 
 - `/int:analyze` และ `/int:converge` เรียก agent Plan ด้วย `model: "sonnet"` เพราะ `subagent_type` Plan ไม่ทำตาม `CLAUDE_CODE_SUBAGENT_MODEL` และรันเป็น Opus พฤติกรรมอื่นเหมือนเดิม

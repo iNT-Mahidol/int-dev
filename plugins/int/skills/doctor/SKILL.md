@@ -47,7 +47,7 @@ allowed-tools:
 
 `doctor.sh` พิมพ์ `NEWER-INSTALLED <v>` เมื่อ cache ของ plugin มี version ใหม่กว่าที่ session นี้โหลด เป็น ⚠️ เพราะ session ที่เปิดอยู่ใช้ skill รุ่นเก่าจนกว่าจะเปิดใหม่ วิธีแก้: ปิด session แล้วเปิดใหม่ แล้วรัน `/int:doctor` ซ้ำ
 
-### 3. ของเหลือจาก ECC และเวอร์ชันก่อน, superpowers
+### 3. ของเหลือจาก ECC และเวอร์ชันก่อน
 
 รันทีละคำสั่ง (ไฟล์ settings ไม่มีให้ข้ามคำสั่ง `jq` และระบุว่าดูข้อ 1)
 
@@ -61,7 +61,6 @@ jq '.extraKnownMarketplaces // {} | has("ecc")' .claude/settings.json
 jq '.env // {} | has("ECC_HOOK_PROFILE")' .claude/settings.json
 jq '[.hooks // {} | .. | .command? // empty | select(test("\\bck-|\\becc\\b|/ck\\b"; "i"))]' .claude/settings.json
 grep -niE '\becc\b|/ck\b' CLAUDE.md AGENTS.md
-jq '.enabledPlugins["superpowers@claude-plugins-official"]' .claude/settings.json
 jq '.enabledPlugins["int@int-dev"]' .claude/settings.json
 jq '.enabledPlugins["modern-web-guidance@googlechrome"]' .claude/settings.json
 jq -c '.extraKnownMarketplaces.googlechrome' .claude/settings.json "${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/settings.json"   # สองบรรทัดไม่เท่ากัน = differs
@@ -82,8 +81,7 @@ grep -rnE 'int:(reviewer|security-reviewer)' .claude/rules .claude/agents CLAUDE
 | `int@int-dev` | เป็น `false` (❌) หรือไม่มี key (⚠️) | วิธีแก้: ตั้ง `"int@int-dev": true` |
 | modern-web-guidance (`modern-web=`) | ไม่มี key (`null`) | ⚠️ วิธีแก้: รัน `/int:init` (รวม settings) ถ้าเป็น `false` ✅ โปรเจกต์ปิดเอง (repo ที่ไม่มีหน้าเว็บ) |
 | ล็อก marketplace `googlechrome` (`modern-web-pin=`) | `differs` (ไม่มี หรือต่างจาก template ของ plugin ที่รันอยู่) | ⚠️ แสดงค่า project และ template วิธีแก้: รัน `/int:init` (init ใช้ค่าของ template เสมอ) |
-| superpowers | ไม่ใช่ `true` | ❌ วิธีแก้: ตั้ง `"superpowers@claude-plugins-official": true` ใน `.claude/settings.json` หรือรัน `/int:init` (รวม settings) |
-| อ้าง skill ของ superpowers ที่ `int.md` ห้ามใช้ (`finishing-a-development-branch`, `executing-plans`, `subagent-driven-development`, `dispatching-parallel-agents`, `requesting-code-review`, `using-git-worktrees`) ใน `CLAUDE.md`, `AGENTS.md`, `.claude/rules`, `.claude/agents` (ไม่นับ `int.md` ที่เขียนข้อห้ามเอง) | `grep -rnE '<ชื่อ skill คั่นด้วย \|>'` เจอบรรทัด | ⚠️ แสดง `file:line` ไม่เกิน 10 บรรทัด วิธีแก้: แก้ข้อความให้ใช้ขั้นตาม "Slash command ตามขั้น" ใน `int.md` (เช่น `/int:pr` แทน `finishing-a-development-branch`) เอกสารประวัติใน `docs/` ไม่ตรวจ |
+| อ้าง skill ภายนอกที่ `int.md` ห้ามใช้ (`finishing-a-development-branch`, `executing-plans`, `subagent-driven-development`, `dispatching-parallel-agents`, `requesting-code-review`, `using-git-worktrees`) ใน `CLAUDE.md`, `AGENTS.md`, `.claude/rules`, `.claude/agents` (ไม่นับ `int.md` ที่เขียนข้อห้ามเอง) | `grep -rnE '<ชื่อ skill คั่นด้วย \|>'` เจอบรรทัด | ⚠️ แสดง `file:line` ไม่เกิน 10 บรรทัด วิธีแก้: แก้ข้อความให้ใช้ขั้นตาม "Slash command ตามขั้น" ใน `int.md` (เช่น `/int:pr` แทน `finishing-a-development-branch`) เอกสารประวัติใน `docs/` ไม่ตรวจ |
 | อ้าง `int:reviewer` หรือ `int:security-reviewer` (ลบใน 0.6.0) | `grep` เจอบรรทัด | ⚠️ แสดง `file:line` ไม่เกิน 10 บรรทัด วิธีแก้: รัน `/int:init` ซ้ำ ให้ rules ใช้ `/code-review`, `/security-review`, `db-reviewer`, `a11y-reviewer` |
 
 วิธีแก้ของแถว ECC และ ck ทุกแถว: ดู "ข้อเสนอการย้าย" ท้ายรายงาน แล้วรัน `/int:init migrate` บน branch ที่สร้างเอง
@@ -96,10 +94,10 @@ grep -rnE 'int:(reviewer|security-reviewer)' .claude/rules .claude/agents CLAUDE
 
 1. `git rm -r -q -- .claude/rules/ecc`
 2. `git rm -q -- .claude/rules/ecc-agents.md` แล้ววาง `.claude/rules/agents.md` จาก template (ถ้ายังไม่มี)
-3. `.claude/settings.json`: ลบ key ที่เจอ ลบ hook entry ที่ `command` ตรง `\bck-|\becc\b|/ck\b` และตั้ง `int@int-dev` กับ superpowers เป็น `true` ด้วยคำสั่งนี้ (ลบ `env` ที่ว่าง และกลุ่ม hook ที่ว่างด้วย)
+3. `.claude/settings.json`: ลบ key ที่เจอ ลบ hook entry ที่ `command` ตรง `\bck-|\becc\b|/ck\b` และตั้ง `int@int-dev` เป็น `true` ด้วยคำสั่งนี้ (ลบ `env` ที่ว่าง และกลุ่ม hook ที่ว่างด้วย)
 
 ```bash
-jq 'del(.enabledPlugins["ecc@ecc"], .extraKnownMarketplaces.ecc, .env.ECC_HOOK_PROFILE) | if .env == {} then del(.env) else . end | .enabledPlugins["int@int-dev"] = true | .enabledPlugins["superpowers@claude-plugins-official"] = true | if .hooks then .hooks |= (with_entries(.value |= (map(.hooks |= map(select((.command // "") | test("\\bck-|\\becc\\b|/ck\\b"; "i") | not))) | map(select(.hooks | length > 0)))) | with_entries(select(.value | length > 0))) else . end' .claude/settings.json
+jq 'del(.enabledPlugins["ecc@ecc"], .extraKnownMarketplaces.ecc, .env.ECC_HOOK_PROFILE) | if .env == {} then del(.env) else . end | .enabledPlugins["int@int-dev"] = true | if .hooks then .hooks |= (with_entries(.value |= (map(.hooks |= map(select((.command // "") | test("\\bck-|\\becc\\b|/ck\\b"; "i") | not))) | map(select(.hooks | length > 0)))) | with_entries(select(.value | length > 0))) else . end' .claude/settings.json
 ```
 
 4. ไฟล์ hook ของ ck หรือ ECC ที่ Glob เจอ: `git rm -q -- "<ไฟล์>"` ทีละไฟล์
