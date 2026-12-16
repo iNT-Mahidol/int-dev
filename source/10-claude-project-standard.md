@@ -96,7 +96,7 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 | `/int:converge` | ข้าม | ตอนจบ | ทุก milestone |
 | `/int:verify` | แค่ Check/Test/Build | ตอนจบ | ทุก milestone |
 
-**รู้ขั้นจากไฟล์** (ตรวจบนลงล่าง ข้อแรกที่ตรงคือขั้นปัจจุบัน): อยู่บน main ไม่มี plan → intent · branch งานที่ไม่มี plan ของ branch นี้ (งาน S) ยังไม่มี commit → build, มี commit → verify แล้วรอ Gate 2 → pr · plan มีแค่ Intent หรือยังไม่มี Requirements แต่มีป้าย `[NEEDS CLARIFICATION: …]` ค้าง → clarify · มี `## Clarify` (คำถามที่ตอบแล้ว หรือ "ไม่มี") แต่ไม่มี Requirements → plan · `draft` ไม่มีบรรทัด `Analyze: สะอาด` → analyze · `draft` มีบรรทัดนั้น → รอ Gate 1 · `approved` + story ค้าง → build · story ของ milestone ครบ ไม่มี `## Converge` ของ milestone ที่เขียนว่า `ครบ` → converge · converge ครบ `G2-M<n>` ไม่ติ๊ก → verify แล้วรอ Gate 2 · `G2-M<n>` ติ๊ก ยังไม่มี PR → pr · PR ที่มี milestone สุดท้าย merged → done
+**รู้ขั้นจากไฟล์** (ตรวจบนลงล่าง ข้อแรกที่ตรงคือขั้นปัจจุบัน): อยู่บน main ไม่มี plan → intent · branch งานที่ไม่มี plan ของ branch นี้ (งาน S) ยังไม่มี commit → build, มี commit → verify แล้วรอ Gate 2 → pr · plan มีแค่ Intent หรือยังไม่มี Requirements แต่มีป้าย `[NEEDS CLARIFICATION: …]` ค้าง → clarify · มี `## Clarify` (คำถามที่ตอบแล้ว หรือ "ไม่มี") แต่ไม่มี Requirements → plan · `draft` ไม่มีบรรทัด `Analyze: สะอาด` → analyze · `draft` มีบรรทัดนั้น → รอ Gate 1 · `approved` + story ค้างที่ทำได้ (`- [ ]` ที่ไม่มี `ผลตรวจ: รอ test`) → build · `approved` + story ค้างมีแต่ `- [!]` หรือ `รอ test` → รอเจ้าของ (ปลด BLOCKED หรือสั่งรัน test; สั่งแล้ว → build) · story ของ milestone ครบ ไม่มี `## Converge` ของ milestone ที่เขียนว่า `ครบ` → converge · converge ครบ `G2-M<n>` ไม่ติ๊ก → verify แล้วรอ Gate 2 · `G2-M<n>` ติ๊ก ยังไม่มี PR → pr · PR ที่มี milestone สุดท้าย merged → done
 
 งาน L: Gate 2 ทุก milestone PO เลือกว่า `/int:pr` จะ push และเปิด PR ทุก milestone หรือแค่ติ๊ก `G2-M<n>` แล้วทำ milestone ถัดไปบน branch เดิม (PR เดียวตอนจบ) `/int:pr` บันทึกที่เลือกเป็นบรรทัด `PR ของ L: ทุก milestone | ตอนจบ` ใต้ `### คำตอบ Gate 1` PR ทุก milestone: milestone ถัดไปแตก branch ใหม่จาก main หลัง PR ก่อนหน้า merge
 
@@ -120,7 +120,7 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 
 โครงเต็มอยู่ใน `.claude/plans/TEMPLATE.md` (แหล่งจริง `source/12-plan-template.md`): บรรทัดหัว, เหตุผลขนาด, Intent, Clarify, Constitution check, ผลกระทบต่อ data model, Requirements (R#), Milestone + story, Risks, ตัดสินใจเอง, Gate 1 questions
 
-- บรรทัด story เขียนเป็น `- [ ] **<ID> <ชื่อ>** (<ขนาด>) (R#) ทดสอบแยก: <...> Done: <...>` เสมอ ใต้บรรทัดมีบรรทัดย่อย `ไฟล์:`, `ตาม:`, `ไม่ทำ:` (ไม่ใช่ checkbox, plan เก่าไม่มีก็ใช้ต่อได้) ติ๊กเป็น `- [x]` หลัง commit ของ story นั้น ไม่ติ๊กก่อน และไม่รวมติ๊กตอนจบ
+- บรรทัด story เขียนเป็น `- [ ] **<ID> <ชื่อ>** (<ขนาด>) (R#) ทดสอบแยก: <...> Done: <...>` เสมอ ใต้บรรทัดมีบรรทัดย่อย `ไฟล์:`, `ตาม:`, `ไม่ทำ:` (ไม่ใช่ checkbox, plan เก่าไม่มีก็ใช้ต่อได้) ติ๊กเป็น `- [x]` ได้หลัง commit ของ story และเมื่อมีบรรทัดย่อย `ผลตรวจ: <คำสั่ง> → <ยอดรวมจากการรันจริง>` ของ story นั้น (คำว่า "เสร็จแล้ว" จาก agent หรือ worker ไม่นับ) ไม่ติ๊กก่อน ไม่รวมติ๊กตอนจบ เจ้าของยังไม่สั่งรัน test: คง `- [ ]` เขียน `ผลตรวจ: รอ test (<commit>)` ทำ story ถัดไปได้ ไม่เขียนโค้ดข้อนั้นซ้ำ ไม่ใช่ BLOCKED ไปต่อไม่ได้: เปลี่ยนเป็น `- [!]` เพิ่มบรรทัดย่อย `BLOCKED: <เหตุผลบรรทัดเดียว และสิ่งที่ต้องได้เพื่อไปต่อ>` ปลดแล้วกลับเป็น `- [ ]` และลบบรรทัด BLOCKED `- [!]` และ `รอ test` นับเป็น story ค้าง (ยังไม่ครบ) story ที่ติ๊กไปแล้วไม่ต้องย้อนเติม
 - ท้ายทุก milestone มีบรรทัด `- [ ] **G2-M<n>** Gate 2` Product Owner บอกว่าผ่าน Gate 2 แล้ว `/int:pr` ติ๊กก่อน push
 - งาน L แบ่ง story เป็น milestone ที่จบได้ใน session เดียว
 
@@ -134,7 +134,7 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 
 ### 3. TDD: test ก่อน แล้วทำตาม plan
 
-- เริ่ม session ด้วยการอ่าน plan แล้วหา story แรกที่ยังไม่ติ๊ก (`grep -n '^\s*- \[ \]' <plan>`) plan คือสิ่งที่ส่งต่อระหว่าง session
+- เริ่ม session ด้วยการอ่าน plan แล้วหา story แรกที่ยังไม่ติ๊ก (`grep -n '^\s*- \[ \]' <plan>`) ข้ามข้อที่มี `ผลตรวจ: รอ test` ส่วน `- [!]` คือค้าง ไม่ใช่เสร็จ plan คือสิ่งที่ส่งต่อระหว่าง session
 - เขียน test ที่ fail ก่อนตามตาราง "Test ก่อน ตามชนิดงาน" แล้วจึงเขียนโค้ดให้ผ่าน ห้ามแก้หรือลบ test เพื่อให้ผ่าน ถ้า test fail ให้แก้โค้ด
 - ลงมือทีละ story ตามลำดับใน plan ทำต่างจาก plan ต้องแก้ plan ใน commit เดียวกัน
 - UI ใช้ token และ component ตาม `.claude/design/DESIGN.md` เท่านั้น
@@ -345,7 +345,7 @@ Claude เลือก skill จากคำอธิบาย ถ้ามี�
 
 ไม่มีสมุดจดนอก repo ไฟล์ plan ใน repo คือสิ่งที่ส่งต่อระหว่าง session
 
-- ทุก session เริ่มจากอ่าน plan แล้วหา story แรกที่ยังไม่ติ๊ก งาน L ใช้ 1 milestone = 1 session ใหม่
+- ทุก session เริ่มจากอ่าน plan แล้วหา story แรกที่ยังไม่ติ๊ก (ข้าม `- [!]` และข้อที่ `ผลตรวจ: รอ test`) งาน L ใช้ 1 milestone = 1 session ใหม่
 - บรรทัด story เขียนเป็น `- [ ] **S1 <ชื่อ>**` เพราะตัว sync จับ `^\s*- \[x\] \*\*<ID>\b`
 - ติ๊ก story หลัง commit ที่มี story id ใน subject เท่านั้น
 - ตอน compact ให้เก็บ: path ของ plan, story id ที่กำลังทำ, ไฟล์ที่แก้, คำสั่ง check และผลล่าสุด
@@ -420,7 +420,7 @@ design: <design>
 - เรียกเฉพาะ subagent ใน .claude/rules/agents.md และเฉพาะเมื่อมีเหตุตามตารางนั้น
 - ทุกครั้งที่ส่งงาน กำหนดรูปแบบผลลัพธ์: รายการไม่เกิน 10 ข้อ มี file:line ห้ามแปะโค้ด log หรือเนื้อไฟล์
 ## Session
-- plan คือสิ่งที่ส่งต่อระหว่าง session เริ่มจาก story แรกที่ยังไม่ติ๊ก
+- plan คือสิ่งที่ส่งต่อระหว่าง session เริ่มจาก story แรกที่ยังไม่ติ๊ก (ข้าม `- [!]` และข้อที่ `ผลตรวจ: รอ test`)
 - ตอน compact ให้เก็บ path ของ plan, story id ที่กำลังทำ, ไฟล์ที่แก้, คำสั่ง check และผลล่าสุด
 - คำสั่งถูก deny ให้เขียน BLOCKED: <เหตุผล> แล้วหยุด ห้ามลองซ้ำ
 ```
