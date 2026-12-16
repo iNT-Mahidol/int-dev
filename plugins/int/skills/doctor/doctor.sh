@@ -44,7 +44,6 @@ if have_settings; then
   echo "ecc-marketplace=$(q '.extraKnownMarketplaces // {} | has("ecc")' "$S")"
   echo "ecc-env=$(q '.env // {} | has("ECC_HOOK_PROFILE")' "$S")"
   echo "ecc-hooks=$(q -c '[.hooks // {} | .. | .command? // empty | select(test("\\bck-|\\becc\\b|/ck\\b"; "i"))]' "$S")"
-  echo "superpowers=$(q '.enabledPlugins["superpowers@claude-plugins-official"]' "$S")"
   echo "int=$(q '.enabledPlugins["int@int-dev"]' "$S")"
   echo "modern-web=$(q '.enabledPlugins["modern-web-guidance@googlechrome"]' "$S")"
   mw_p=$(q -c '.extraKnownMarketplaces.googlechrome' "$S"); mw_t=$(q -c '.extraKnownMarketplaces.googlechrome' "$PLUGIN/templates/base/.claude/settings.json")
@@ -56,7 +55,7 @@ echo "-- ecc lines in CLAUDE.md/AGENTS.md"
 grep -niE '\becc\b|/ck\b' CLAUDE.md AGENTS.md 2>/dev/null | head -10
 echo "-- int:reviewer refs"
 grep -rnE 'int:(reviewer|security-reviewer)' .claude/rules .claude/agents CLAUDE.md AGENTS.md 2>/dev/null | head -10
-echo "-- retired superpowers skills"
+echo "-- retired workflow skills"
 grep -rnE 'finishing-a-development-branch|executing-plans|subagent-driven-development|dispatching-parallel-agents|requesting-code-review|using-git-worktrees' \
   .claude/rules .claude/agents CLAUDE.md AGENTS.md 2>/dev/null | grep -v '^\.claude/rules/int\.md:' | head -10
 

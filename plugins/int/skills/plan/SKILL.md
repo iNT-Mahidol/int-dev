@@ -26,13 +26,13 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## 3. เขียน plan
 
-ใช้ `superpowers:writing-plans` แต่บันทึกที่ไฟล์ plan เดิม (ไม่ใช่ `docs/superpowers/plans/`) ใช้โครง `TEMPLATE.md` แทน header ของ skill นั้น (ไม่ใส่บรรทัดที่สั่งให้ใช้ `executing-plans` หรือ `subagent-driven-development`) และไม่ทำขั้นส่งต่อท้าย skill (ไม่เสนอวิธีลงมือ) เพราะขั้นถัดไปคือ analyze และ Gate 1 คง `## Intent` และ `## Clarify` เดิมไว้:
+เปิดโค้ดจริงก่อนเขียน path หรือชื่อฟังก์ชัน แบ่งงานเป็น story ละหนึ่ง commit ให้ worker ที่เพิ่งเริ่มอ่าน story เดียวแล้วลงมือได้ ห้ามใส่โค้ดเต็มใน plan อ้าง `path:line` แทน เขียนลงไฟล์ plan เดิมตามโครง `TEMPLATE.md` คง `## Intent` และ `## Clarify` เดิมไว้ และไม่เสนอวิธีลงมือ เพราะขั้นถัดไปคือ analyze และ Gate 1:
 
 - **Constitution check**: หนึ่งบรรทัดต่อกฎใน `int.md` ที่เกี่ยวกับงาน (หัวข้อ Gate, ขนาดงาน, Plan, คนเขียนทีละคน, ข้อตรวจตอน review, Corporate Identity, ห้าม) ✅/❌ + เหตุผล ❌ ต้องแก้ design หรือเขียนเหตุผล
 - **Complexity Tracking** (ใต้ Constitution check): ตอบ checklist ก่อนออกแบบ 3 ข้อใน template ข้อที่ไม่ผ่านเขียนเหตุผลและทางที่ง่ายกว่าที่ไม่เลือก ไม่มีให้เขียน "ไม่มี"
 - **ผลกระทบต่อ data model**: ไม่มีให้เขียน "ไม่มี" มีให้เขียนตาม `.claude/rules/data-design.md`
 - **Requirements**: รหัส R1, R2, …
-- **Milestone + story**: ทุก story โยง R# และมี "ทดสอบแยก:" ที่รันได้โดยไม่ต้องรอ story อื่น ทุก R# มี story ท้ายทุก milestone มี `- [ ] **G2-M<n>** Gate 2` งาน M มี milestone เดียว
+- **Milestone + story**: ทุก story โยง R# และมี "ทดสอบแยก:" ที่รันได้โดยไม่ต้องรอ story อื่น ทุก R# มี story ใต้บรรทัด story มีบรรทัดย่อย (ไม่ใช่ checkbox) ข้อละบรรทัดสั้นๆ: `ไฟล์:` ที่จะแก้, `ตาม:` โค้ดเดิมใน repo ที่ให้ทำตาม, `ไม่ทำ:` สิ่งที่อยู่นอก story ส่วนเกณฑ์เสร็จและคำสั่งตรวจอยู่ที่ `ทดสอบแยก:` และ `Done:` ท้ายทุก milestone มี `- [ ] **G2-M<n>** Gate 2` งาน M มี milestone เดียว
 - **Gate 1 questions**: เฉพาะเรื่อง design ที่เกิดตอนเขียน plan ตาม "รูปแบบการถาม" ไม่มีให้เขียน "ไม่มี"
 - ไม่แน่ใจเรื่องไหนใส่ป้าย `[NEEDS CLARIFICATION: <คำถาม>]` แทนการเดา ป้ายที่เป็นเรื่อง scope หรือ requirement ให้กลับไป `/int:clarify` ก่อน
 - หัวข้อที่ไม่เกี่ยวเขียน "ไม่มี" ห้ามลบ ลบบรรทัด `<!-- … -->` ของ template ออก

@@ -8,17 +8,15 @@ Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน �
 ## เครื่องมือตามเฟส
 | เฟส | command | เครื่องมือ |
 | --- | --- | --- |
-| Requirement | `/int:intent`, `/int:clarify` | `superpowers:brainstorming` → `.claude/prds/<name>.prd.md` ตาม `.claude/prds/TEMPLATE.md` (L หรือกำกวม) หรือ `## Intent` ใน plan |
+| Requirement | `/int:intent`, `/int:clarify` | `.claude/prds/<name>.prd.md` ตาม `.claude/prds/TEMPLATE.md` (L หรือกำกวม) หรือ `## Intent` ใน plan |
 | Design | `/int:plan` | ADR ใน `docs/adr/`, agent Plan, `a11y-reviewer` เมื่อมีหน้าจอใหม่ |
-| Plan | `/int:plan`, `/int:analyze` | `superpowers:writing-plans` → `.claude/plans/` ตาม `.claude/plans/TEMPLATE.md` |
-| Build | `/int:build`, `/int:converge` | `superpowers:test-driven-development`, `superpowers:systematic-debugging`, `modern-web-guidance` (งาน HTML/CSS/JS ฝั่ง client) |
-| Review, Verify | `/int:verify` | `/code-review`, `/security-review` (เกณฑ์ `int:owasp-top-10`), `db-reviewer`, `a11y-reviewer`, `superpowers:verification-before-completion` + verifier ตาม `.claude/rules/agents.md` |
+| Plan | `/int:plan`, `/int:analyze` | `.claude/plans/` ตาม `.claude/plans/TEMPLATE.md` |
+| Build | `/int:build`, `/int:converge` | test ก่อนโค้ด, หา root cause ก่อนแก้, `modern-web-guidance` (งาน HTML/CSS/JS ฝั่ง client) |
+| Review, Verify | `/int:verify` | `/code-review`, `/security-review` (เกณฑ์ `int:owasp-top-10`), `db-reviewer`, `a11y-reviewer`, verifier ตาม `.claude/rules/agents.md` |
 | Deploy | `/int:pr` | `git push -u` branch งาน + `gh pr create` คนเป็นผู้ merge |
 
-- ตามขนาด: S ไม่ใช้ `brainstorming` และ `writing-plans`, M และ L ใช้ `writing-plans` เขียนไฟล์ plan, `brainstorming` เมื่อ requirement กำกวมหรือต้องมี PRD
-- skill ของ superpowers บันทึกไฟล์ที่ที่เก็บข้างบน ห้ามใช้ `docs/superpowers/`
 - `modern-web-guidance@googlechrome` (Google Chrome) เปิดทุก repo และล็อก commit ของ marketplace ไว้ใน `.claude/settings.json` ทำตาม SKILL.md ของ skill (รัน `modern-web-guidance@latest` ผ่าน `npx -y` หรือ `pnpx` ที่ allow ไว้) ไม่มีเน็ตหรือ Node ต่ำกว่า 22 ให้ทำงานต่อโดยไม่ใช้ guide และบอกในสรุป repo ที่ไม่มีหน้าเว็บตั้ง `"modern-web-guidance@googlechrome": false` ได้ `/int:init` ไม่เปลี่ยนกลับ ได้ skill `chrome-extensions` มาด้วยเพราะอยู่ใน plugin เดียวกัน
-- ไม่ใช้ `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents`, `requesting-code-review`, `finishing-a-development-branch`, `executing-plans` (เปิด superpowers ทั้ง plugin เพราะ skill ที่ใช้อยู่ใน plugin เดียวกันและแยกเปิดทีละ skill ไม่ได้ ตัวที่ไม่ใช้แค่ไม่เรียก)
+- ไม่ใช้ skill ภายนอกที่แย่งขั้นของ INT: `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents`, `requesting-code-review`, `finishing-a-development-branch`, `executing-plans`
 
 ## Slash command ตามขั้น
 `<base>` ในคำสั่ง git ของทุก skill คือ branch ที่งานจะ merge เข้า: `git config branch.<branch งาน>.base` ถ้าตั้งไว้ (โปรเจกต์ที่มีหลาย release line เช่น `git config branch.fix/x.base self-host`) ไม่ตั้งคือ `main`
@@ -53,7 +51,7 @@ Plan (story + Check, รอ Gate 1) → TDD (test ที่ fail ก่อน �
 - ทุก requirement มีรหัส R1… ทุก story ระบุ R# และวิธีทดสอบแยก ทุก R# มี story PRD เฉพาะงาน L หรือกำกวม งาน M ใช้ `## Intent`
 - บรรทัดหัว (ขึ้นต้นด้วย `สถานะ:` ตรงตัว ห้ามใช้แบบอื่นเช่น `**Status**:` เพราะ `/int:doctor` อ่านบรรทัดนี้ marker ที่เครื่องมืออ่าน ได้แก่ `สถานะ:`, `draft`/`approved`/`done`, `Analyze: สะอาด`, `ครบ`, `## Intent`, `## Clarify`, `## Requirements`, `## Converge` ให้คัดตรงตัว ห้ามแปลแม้ repo ใช้ภาษาอังกฤษ): `สถานะ: draft | approved | done · ขนาด: S | M | L · อนุมัติโดย: <PO> <วันที่> · ผู้ขอยืนยัน: <ชื่อ> · Task: <ลิงก์>`
 - ผลกระทบต่อ data model: มีทุก plan ไม่มีให้เขียน "ไม่มี" งานที่เพิ่มหรือแก้ตารางเขียนตาม `.claude/rules/data-design.md` (หรือ ADR เมื่อเป็นการตัดสินใจเชิงโครงสร้าง) ก่อนเขียน migration
-- บรรทัด story: `- [ ] **S1 <ชื่อ>** (R1) ทดสอบแยก: <...>` ติ๊กเป็น `- [x]` หลัง commit ของ story ไม่ติ๊กก่อน ไม่รวมติ๊กตอนจบ ท้ายทุก milestone มี `- [ ] **G2-M<n>** Gate 2`
+- บรรทัด story: `- [ ] **S1 <ชื่อ>** (R1) ทดสอบแยก: <...>` ใต้บรรทัดมีบรรทัดย่อย `ไฟล์:`, `ตาม:`, `ไม่ทำ:` (ไม่ใช่ checkbox, plan เก่าไม่มีก็ใช้ต่อได้) ติ๊กเป็น `- [x]` หลัง commit ของ story ไม่ติ๊กก่อน ไม่รวมติ๊กตอนจบ ท้ายทุก milestone มี `- [ ] **G2-M<n>** Gate 2`
 - Converge: story ที่ขาดต่อท้ายใต้ `## Converge <n> (M<k>)` เป็น `- [ ] **C<n> …** (R#)` (ครบให้เขียน `ครบ <วันที่>`) ห้ามแก้บรรทัดเดิม story ที่โยง R# เดิมทำต่อได้ ต้องมี R# ใหม่ให้ขอ Gate 1 ใหม่
 - plan เกิน 40 KB: ย้ายเนื้อ story ที่เสร็จไป `.claude/plans/completed/<plan>-history.md` เหลือ `- [x] **<ID> <ชื่อ>** → history` รายละเอียด design ที่ยาว (โครง module, รายชื่อไฟล์, key ของ i18n) ไปอยู่ใน PRD หรือ ADR plan เก็บ requirement และ story
 

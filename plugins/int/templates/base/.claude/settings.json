@@ -4,7 +4,6 @@
     "googlechrome": { "source": { "source": "github", "repo": "GoogleChrome/modern-web-guidance", "ref": "583b65a74d801452949eee62242c1e432b804b1e" } }
   },
   "enabledPlugins": {
-    "superpowers@claude-plugins-official": true,
     "int@int-dev": true,
     "modern-web-guidance@googlechrome": true
   },

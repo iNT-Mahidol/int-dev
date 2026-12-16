@@ -71,19 +71,19 @@ flowchart LR
 
 | command | ทำอะไร | skill หรือ agent ที่ใช้ | หยุดรอ |
 | --- | --- | --- | --- |
-| `/int:intent <งาน>` | ประเมินขนาด S/M/L, เช็ก repo, แตก branch, ร่าง PRD หรือหัว plan | `superpowers:brainstorming` (เมื่อเป็นงาน L หรือกำกวม) | |
+| `/int:intent <งาน>` | ประเมินขนาด S/M/L, เช็ก repo, แตก branch, ร่าง PRD หรือหัว plan | | |
 | `/int:clarify` | ถามไม่เกิน 5 ข้อแบบ A/B/C จากจุดกำกวมและป้าย `[NEEDS CLARIFICATION: …]` | | รอคำตอบ |
-| `/int:plan` | เขียน plan ตาม `TEMPLATE.md`: constitution check (`rules/int.md`), Complexity Tracking, data model, R# ที่โยงกับ story | `superpowers:writing-plans`, Explore (งาน L), agent Plan, `a11y-reviewer` | |
+| `/int:plan` | เขียน plan ตาม `TEMPLATE.md`: constitution check (`rules/int.md`), Complexity Tracking, data model, R# ที่โยงกับ story | Explore (งาน L), agent Plan, `a11y-reviewer` | |
 | `/int:analyze` | ตรวจว่า PRD, plan และ story สอดคล้องกัน ข้อ CRITICAL และ HIGH ต้องแก้ก่อน | agent Plan (อ่านอย่างเดียว) | **Gate 1** |
-| `/int:build` | ทำทีละ story: เขียน test ก่อน, รัน Check/Test/Build, commit, ติ๊ก | `superpowers:test-driven-development`, `superpowers:systematic-debugging` | |
+| `/int:build` | ทำทีละ story: เขียน test ก่อน, รัน Check/Test/Build, commit, ติ๊ก | | |
 | `/int:converge` | เทียบ diff กับ story แล้วต่อท้าย story ที่ขาดใน plan | agent Plan (อ่านอย่างเดียว) | |
-| `/int:verify` | review ตาม diff, แก้ข้อ Important, ให้ verifier ตรวจใน context ใหม่ | `/code-review`, `/security-review`, `db-reviewer`, `a11y-reviewer`, `superpowers:verification-before-completion` | **Gate 2** |
+| `/int:verify` | review ตาม diff, แก้ข้อ Important, ให้ verifier ตรวจใน context ใหม่ | `/code-review`, `/security-review`, `db-reviewer`, `a11y-reviewer` | **Gate 2** |
 | `/int:pr` | ติ๊ก `G2-M<n>`, push branch งาน, เปิด PR | `git`, `gh` | คน merge เอง |
 | `/int:flow` | บอกขั้นปัจจุบันและ command ถัดไป | | |
 
 ### repo ที่ผ่าน init แล้วได้อะไร
 
-- ใช้ superpowers ตามเฟส: brainstorming เขียนลง `.claude/prds/`, writing-plans เขียนลง `.claude/plans/` ตาม `.claude/plans/TEMPLATE.md`, TDD และ verification
+- แต่ละขั้นมีวิธีทำอยู่ใน skill `/int:*` เอง ไม่ต้องเปิด plugin workflow อื่น
 - review ด้วย `/code-review` และ `/security-review` ของ Claude Code
 - มี agent `db-reviewer` และ `a11y-reviewer` ใน `.claude/agents/` ส่วนเมื่อไรใช้ subagent ตัวไหน ดูได้ใน `.claude/rules/agents.md`
 
@@ -178,7 +178,7 @@ skill how-to ของ stack nextjs ทำงานเดียวกันแ�
 
 แสดงผลเป็นตาราง ✅ ⚠️ ❌ พร้อมวิธีแก้ ข้อมูลทั้งหมดได้จาก `doctor.sh` ที่รันครั้งเดียวแบบอ่านอย่างเดียว
 
-**สิ่งที่ตรวจ:** ไฟล์บังคับ, เวอร์ชัน, ของเหลือจาก ECC และเวอร์ชันก่อน, การเปิด superpowers และ modern-web-guidance, `permissions.deny`, lefthook, stack rules, ช่องอนุมัติของ plan, ขนาดไฟล์ และรูปแบบบรรทัด story
+**สิ่งที่ตรวจ:** ไฟล์บังคับ, เวอร์ชัน, ของเหลือจาก ECC และเวอร์ชันก่อน, การเปิด modern-web-guidance, `permissions.deny`, lefthook, stack rules, ช่องอนุมัติของ plan, ขนาดไฟล์ และรูปแบบบรรทัด story
 
 **บรรทัด override:** บรรทัด `> override: …` ใน stack rules ไม่นับเป็นการแก้ไฟล์ ส่วนรูปแบบเก่าของ 0.10.0 (`> <ชื่อโปรเจกต์>: …`) จะขึ้น ⚠️ `OLD-OVERRIDE` ให้เปลี่ยนเป็น `> override: …`
 

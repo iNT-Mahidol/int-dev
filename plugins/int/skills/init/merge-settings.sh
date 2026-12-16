@@ -49,8 +49,7 @@ out=$(jq -n --slurpfile p "$project" --slurpfile t "$template" --argjson other "
   | ($t * $p
      | .permissions.allow = union($p.permissions.allow // []; $t.permissions.allow // [])
      | .permissions.deny = union($p.permissions.deny // []; $t.permissions.deny // [])
-     | .enabledPlugins["int@int-dev"] = true
-     | .enabledPlugins["superpowers@claude-plugins-official"] = true) as $m
+     | .enabledPlugins["int@int-dev"] = true) as $m
   # $p * $m: same values as $m, but the project key order comes first (smaller diff)
   # the pin is set after the deep merge, so no project key survives inside it and old commits do not stay forever
   | ($p * $m | .extraKnownMarketplaces.googlechrome = $t.extraKnownMarketplaces.googlechrome) as $m
@@ -70,7 +69,6 @@ out=$(jq -n --slurpfile p "$project" --slurpfile t "$template" --argjson other "
         + (if ($p.extraKnownMarketplaces.googlechrome // null) != null and $p.extraKnownMarketplaces.googlechrome != $t.extraKnownMarketplaces.googlechrome
            then ["WARN modern-web extraKnownMarketplaces.googlechrome: ค่าเดิม \($p.extraKnownMarketplaces.googlechrome | tojson) เปลี่ยนเป็นค่าของมาตรฐาน (ล็อก commit ของ modern-web-guidance)"] else [] end)
         + (if $p.enabledPlugins["int@int-dev"] == false then ["WARN int enabledPlugins.int@int-dev: เดิมเป็น false รวมแล้วเป็น true"] else [] end)
-        + (if $p.enabledPlugins["superpowers@claude-plugins-official"] == false then ["WARN superpowers enabledPlugins.superpowers@claude-plugins-official: เดิมเป็น false รวมแล้วเป็น true (มาตรฐาน 0.6.0 ใช้ superpowers ตามเฟส)"] else [] end)
         + [ ([$p.permissions.deny // [] | .[] | [., $pf]] + $other)[]
             | select(.[0] | blocks_write)
             | "WARN write-denied \(.[0]) [\(.[1])]: อาจห้าม Claude เขียน .claude/settings.json ให้แสดง JSON ที่รวมแล้วให้ผู้ใช้วางเอง" ]
