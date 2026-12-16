@@ -15,7 +15,7 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## เงื่อนไขก่อนเริ่ม
 
-- M/L: story ของ milestone ปัจจุบันติ๊กครบ มี `## Converge` ของ milestone ที่เขียนว่า `ครบ` และ `G2-M<n>` ยังไม่ติ๊ก
+- M/L: story ของ milestone ปัจจุบันติ๊กครบ (`- [!]` และ `ผลตรวจ: รอ test` ยังไม่ครบ) มี `## Converge` ของ milestone ที่เขียนว่า `ครบ` และ `G2-M<n>` ยังไม่ติ๊ก
 - S: branch งานมี commit แล้ว
 - นอกนั้นบอก command ที่ถูกตาม "รู้ขั้นจากไฟล์" ใน `.claude/rules/int.md` แล้วหยุด
 

@@ -29,7 +29,7 @@ allowed-tools:
 - บรรทัด `สถานะ:` และ `ขนาด:` ของ plan
 - มีหัวข้อ `## Intent`, `## Clarify`, `## Requirements` หรือไม่ และมีป้าย `[NEEDS CLARIFICATION: …]` ค้างหรือไม่
 - บรรทัด `Analyze: สะอาด` ใต้ `## Gate 1 questions`
-- story `- [ ]` / `- [x]` ของ milestone ปัจจุบัน (milestone แรกที่ `G2-M<n>` ยังไม่ติ๊ก)
+- story `- [ ]` / `- [x]` / `- [!]` และบรรทัดย่อย `ผลตรวจ: รอ test` ของ milestone ปัจจุบัน (milestone แรกที่ `G2-M<n>` ยังไม่ติ๊ก) `- [!]` และ `รอ test` นับเป็นยังไม่ครบ
 - `## Converge <n> (M<k>)` ล่าสุดของ milestone เขียนว่า `ครบ` หรือมี story `C<n>` ค้าง
 - งาน S (ไม่มี plan): branch งานมี commit นำหน้า `<base>` หรือไม่ (`git log --oneline <base>..HEAD`)
 - PR: `gh pr view --json state,url` (ไม่มี `gh` หรือไม่ได้ login ให้เขียนว่า "ตรวจ PR ไม่ได้")
@@ -40,5 +40,5 @@ allowed-tools:
 
 - plan, ขนาด, สถานะ
 - ขั้นปัจจุบัน และเหตุผลหนึ่งบรรทัด (หลักฐานจากไฟล์ เช่น `S3` ยังไม่ติ๊ก)
-- command ที่ควรเรียกต่อ หรือ "รอเจ้าของ: Gate 1 / Gate 2 / merge" (`G2-M<n>` ยังไม่ติ๊กหลัง verify แปลว่ารอ Gate 2 หรือเจ้าของผ่านแล้วแต่ยังไม่รัน `/int:pr`)
+- command ที่ควรเรียกต่อ หรือ "รอเจ้าของ: Gate 1 / Gate 2 / merge / ปลด BLOCKED / สั่งรัน test" (`G2-M<n>` ยังไม่ติ๊กหลัง verify แปลว่ารอ Gate 2 หรือเจ้าของผ่านแล้วแต่ยังไม่รัน `/int:pr`)
 - สิ่งที่ผิดปกติ เช่น plan ไม่มีบรรทัด `สถานะ:` (แนะนำ `/int:doctor`)
