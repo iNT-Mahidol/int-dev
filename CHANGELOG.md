@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.24.0
+
+- `/int:init tool=both` วางไฟล์ของ Google Antigravity เพิ่ม: `GEMINI.md` (เรื่องเฉพาะ Antigravity เทียบกับ `CLAUDE.md`), `.agents/rules/` ที่ดึงเนื้อจาก `.claude/rules/` ด้วย `@[ชื่อ](path)` จึงมีกฎที่เดียว และ `.agents/agents/` ที่เป็น `db-reviewer`, `a11y-reviewer` แบบ Antigravity ไฟล์ใน `.agents/` สร้างด้วย `skills/init/antigravity.sh` ห้ามแก้ตรง
+- `/int:doctor` ข้อ 11 เตือนเมื่อ `.agents/` ไม่ตรงกับ `.claude/` และข้อ 8 เตือนเมื่อ `GEMINI.md` เกิน 2 KB
+- ค่าเริ่มต้นยังเป็น `tool=claude` repo เดิมไม่เปลี่ยน คำสั่ง `/int:*` ยังใช้ได้เฉพาะ Claude Code
+
 ## 0.23.0
 
 - งาน L ที่มีมากกว่าหนึ่ง milestone: แต่ละ milestone ต้องเป็นส่วนที่เจ้าของลองใช้ได้จริงต้นจนจบ ไม่แบ่งตามชั้น และมีบรรทัด `จบแล้วลองได้:` ใต้หัวข้อ (ไม่มีอะไรให้ลองเขียน `ไม่มี (<เหตุผล>)`) กฎเต็มอยู่ใน `/int:plan` และ brief analyze ตรวจข้อนี้ก่อน Gate 1

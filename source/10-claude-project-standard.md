@@ -233,6 +233,7 @@ pre-push:
 ```text
 <repo>/
 ├── CLAUDE.md                 # ✏️ @AGENTS.md + เรื่องเฉพาะ Claude Code (ไม่เกิน 2 KB)
+├── GEMINI.md                 # ✏️ เรื่องเฉพาะ Google Antigravity (เฉพาะ `tool=both`, ไม่เกิน 2 KB)
 ├── AGENTS.md                 # ✏️ หัวไฟล์ (int-dev, stack, design), คำสั่ง Check / Test / Build / Gate 2, Workflow (ไม่เกิน 8 KB)
 ├── lefthook.yml              # ✏️ quality gate บนเครื่อง (ของโปรเจกต์ ตัดงานที่ซ้ำกับ Check ได้)
 ├── package.json              # "prepare": "lefthook install"
@@ -252,6 +253,9 @@ pre-push:
 │   ├── prds/                 # 🤖 PRD ของงานใหญ่ + TEMPLATE.md
 │   └── plans/                # 🤖 1 change = 1 ไฟล์, TEMPLATE.md = โครง plan (⚙️ จาก plugin)
 │       └── completed/        # 🤖 เนื้อ story ที่เสร็จแล้ว (<plan>-history.md)
+├── .agents/                  # ⚙️ เฉพาะ `tool=both` สร้างจาก `.claude/` ห้ามแก้ตรง
+│   ├── rules/                # ตัวชี้ไป `.claude/rules/` ไฟล์ละหนึ่ง rule (trigger + @include)
+│   └── agents/               # db-reviewer.md, a11y-reviewer.md แบบ Antigravity
 └── docs/
     ├── adr/                  # การตัดสินใจที่อยู่ยาว
     └── lessons/              # บทเรียนหลังเกิดเหตุ
@@ -410,6 +414,14 @@ design: <design>
 - plan ตาม `.claude/plans/TEMPLATE.md`: constitution check, ผลกระทบต่อ data model, R# โยง story, วิธีทดสอบแยก, `G2-M<n>` ท้ายทุก milestone, clarify ไม่เกิน 5 ข้อก่อนเขียน plan, คำถาม Gate 1 เฉพาะ design ที่เกิดตอนเขียน plan
 - slash command ตามขั้น (`/int:intent` … `/int:pr`) และ "รู้ขั้นจากไฟล์"
 - คนเขียนทีละคน: 1 repo มี session หรือ worker ที่เขียนโค้ดได้ทีละหนึ่ง (นับรวม Orca workspace) และ subagent ที่แก้ไฟล์ได้ทำทีละตัว (หัวข้อ "ทำงานคู่ขนาน")
+
+### Google Antigravity
+
+repo ที่มีคนใช้ Antigravity ใช้ `/int:init tool=both` กฎยังอยู่ที่ `.claude/rules/` ที่เดียว Antigravity อ่าน `AGENTS.md` และ `GEMINI.md` เอง ส่วน `.agents/rules/` เป็นตัวชี้ที่ดึงเนื้อจาก `.claude/rules/` ด้วย `@[ชื่อ](path)` และ `.agents/agents/` เป็น reviewer เนื้อเดียวกับ `.claude/agents/` (ที่มา: antigravity.google/docs หน้า Customization discovery, Rules, Custom subagents, Migrating from Claude Code อ่านเมื่อ 20 Dec 2026)
+
+- Antigravity ไม่อ่าน `.claude/settings.json` และไม่มีไฟล์ permission ระดับ repo deny จึงเป็นคำแนะนำใน `GEMINI.md` สิ่งที่บังคับทุกคนได้จริงยังเป็น lefthook และ gitleaks
+- ไม่มีคำสั่ง `/int:*` ใน Antigravity ทำ 5 ขั้นตาม `rules/int.md` และหยุดรอที่ Gate 1, Gate 2 เหมือนเดิม
+- `/int:doctor` ข้อ 11 สร้าง `.agents/` ใหม่จาก `.claude/` แล้วเทียบ เตือนเมื่อไม่ตรง
 
 ### ส่วนบังคับใน CLAUDE.md
 
