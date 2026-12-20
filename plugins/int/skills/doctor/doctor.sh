@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Read-only data dump for /int:doctor: prints raw inputs for checks 1-10 in one call.
-# SKILL.md owns the pass/fail rules; this script only collects. Never writes files, never reads .env.
+# Read-only data dump for /int:doctor: prints raw inputs for checks 1-11 in one call.
+# SKILL.md owns the pass/fail rules; this script only collects. Never writes in the repo (check 11 builds into a temp dir), never reads .env.
 # Usage (from anywhere inside the target repo): bash doctor.sh <CLAUDE_PLUGIN_ROOT>
 set -u
 PLUGIN=${1:?usage: doctor.sh <plugin-root>}
@@ -134,7 +134,7 @@ for p in .claude/plans/*.plan.md; do
 done
 
 echo "== 8 sizes"
-for f in CLAUDE.md AGENTS.md .claude/plans/*.plan.md; do [ -f "$f" ] && echo "$(wc -c <"$f") $f"; done
+for f in CLAUDE.md AGENTS.md GEMINI.md .claude/plans/*.plan.md; do [ -f "$f" ] && echo "$(wc -c <"$f") $f"; done
 
 echo "== 9 story lines not matching '- [x] **<ID>'"
 for p in .claude/plans/*.plan.md; do
@@ -151,4 +151,22 @@ done
 grep -lE '^[[:space:]*#/]*Theme Name:' style.css 2>/dev/null | sed 's/^/wp-theme /'
 grep -lE '^[[:space:]*#/]*Plugin Name:' ./*.php 2>/dev/null | sed 's/^/wp-plugin /'
 ls astro.config.* 2>/dev/null | sed 's/^/event-landing /'
+echo "== 11 antigravity (only when GEMINI.md or .agents/ exists)"
+if [ -f GEMINI.md ] || [ -d .agents/rules ] || [ -d .agents/agents ]; then
+  [ -f GEMINI.md ] || echo "MISSING GEMINI.md"
+  T=$(mktemp -d)
+  if bash "$PLUGIN/skills/init/antigravity.sh" . "$T" 2>&1; then
+    for d in rules agents; do
+      [ -d "$T/.agents/$d" ] || continue
+      for f in "$T/.agents/$d"/*.md; do
+        t=".agents/$d/$(basename "$f")"
+        if [ ! -f "$t" ]; then echo "MISSING $t"; elif ! cmp -s "$f" "$t"; then echo "DIFF $t"; fi
+      done
+      for t in .agents/"$d"/*.md; do [ -f "$t" ] && [ ! -f "$T/$t" ] && echo "EXTRA $t"; done
+    done
+  fi
+  rm -rf "$T"
+else
+  echo "not used"
+fi
 echo "== end"

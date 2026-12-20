@@ -100,6 +100,7 @@ flowchart LR
 | `stack` | ค่าในตาราง stack ข้างล่าง หรือ `none` | ถ้าไม่ระบุ skill จะตรวจชนิดโปรเจกต์แล้วถามยืนยัน |
 | `addon` | `supabase` | ใช้คู่กับ `stack=nextjs` เพื่อเพิ่ม rules ของ Supabase |
 | `design` | `int` หรือ `client` | `int` คัด DESIGN ของ INT ส่วน `client` สร้าง `DESIGN.md` เปล่าให้กรอกแบรนด์ลูกค้า |
+| `tool` | `claude` (ค่าเริ่มต้น) หรือ `both` | `both` วางไฟล์ของ Google Antigravity เพิ่ม ดูหัวข้อ Antigravity ข้างล่าง ถ้าโปรเจกต์มี `GEMINI.md` อยู่แล้วจะใช้ `both` เอง |
 
 ถ้าไม่ระบุ skill จะถามเอง และจะถามคำสั่ง Check, Test, Build ทุกครั้ง พร้อมคำสั่งตรวจก่อน Gate 2 (ไม่บังคับ ใส่ในบรรทัด `- Gate 2:` ของ `AGENTS.md`)
 
@@ -121,6 +122,20 @@ flowchart LR
 init ตรวจ `package.json` ที่ root, `apps/*` และ `packages/*` ส่วน `paths:` ของกฎขึ้นต้นด้วย `**/` จึงโหลดใน `apps/<แอป>/src/` ด้วย ถ้า monorepo มีแอปอื่นที่ไม่ใช่ stack นี้ กฎจะโหลดในแอปนั้นด้วย ให้เขียนบรรทัด override
 
 </details>
+
+### Antigravity
+
+`/int:init tool=both` ทำให้คนที่เปิด repo ด้วย Google Antigravity ได้กฎชุดเดียวกับ Claude Code โดยกฎยังมีที่เดียวคือ `.claude/rules/`
+
+- `AGENTS.md`: Antigravity อ่านเองอยู่แล้ว ไม่ต้องทำอะไร
+- `GEMINI.md`: เรื่องเฉพาะ Antigravity (เทียบกับ `CLAUDE.md`) ไม่มีคำสั่ง `/int:*` จึงให้ทำ 5 ขั้นใน `int.md` เอง และหยุดที่ Gate 1, Gate 2
+- `.agents/rules/<ชื่อ>.md`: ไฟล์ละหนึ่ง rule มีแค่ frontmatter (`paths:` เป็น `trigger: glob`, ไม่มี `paths:` เป็น `trigger: always_on`) และบรรทัด `@[ชื่อ](../../.claude/rules/<path>)` ที่ดึงเนื้อจากต้นฉบับ rule ใน `stack/` เป็นชื่อแบน เช่น `stack-authz.md` เพราะ Antigravity อ่าน `.agents/rules/` ชั้นเดียว
+- `.agents/agents/db-reviewer.md`, `a11y-reviewer.md`: เนื้อเดียวกับ `.claude/agents/` เปลี่ยน frontmatter เป็นของ Antigravity (`tools: [read_file, run_command]`, `model: flash`, `subagent: true`)
+
+ข้อจำกัด:
+- Antigravity ไม่อ่าน `.claude/settings.json` และไม่มีไฟล์ permission ระดับ repo deny ของ INT จึงเป็นแค่คำสั่งใน `GEMINI.md` แต่ละคนต้องตั้ง permission ใน Antigravity ของตัวเอง ส่วน gitleaks และ lefthook ยังกันได้เหมือนเดิม
+- agent ของ Antigravity จำกัดคำสั่งได้แค่ระดับ `run_command` ไม่ได้ล็อกเฉพาะ `git diff`/`git log` แบบ Claude Code
+- แก้ rule หรือ agent ที่ `.claude/` แล้วรัน `/int:init` ใหม่ `/int:doctor` ข้อ 11 เตือนเมื่อ `.agents/` ไม่ตรงกับ `.claude/`
 
 ### ไฟล์ที่มีอยู่แล้ว
 

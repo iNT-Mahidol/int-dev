@@ -1,6 +1,6 @@
 ---
 description: วางไฟล์มาตรฐาน INT ลงในโปรเจกต์ปัจจุบัน ถามก่อนทับไฟล์ที่ต่างจากเดิมทุกไฟล์ เรียกเมื่อผู้ใช้หรือ coordinator สั่ง /int:init เท่านั้น
-argument-hint: "[migrate | overwrite=unchanged] [stack=nextjs|wp-theme|wp-plugin|event-landing|none] [addon=supabase] [design=int|client]"
+argument-hint: "[migrate | overwrite=unchanged] [stack=nextjs|wp-theme|wp-plugin|event-landing|none] [addon=supabase] [design=int|client] [tool=claude|both]"
 ---
 
 # /int:init
@@ -19,7 +19,7 @@ argument-hint: "[migrate | overwrite=unchanged] [stack=nextjs|wp-theme|wp-plugin
 ทำเมื่ออาร์กิวเมนต์มี `overwrite=unchanged` ใช้กับโปรเจกต์ที่เคย init แล้วเท่านั้น ไม่ถามคนเลย (ไม่ใช้ AskUserQuestion) ทำข้อ 1–7 ตามปกติ ยกเว้นที่ต่างข้างล่าง
 
 - ก่อนเริ่ม: `git status --porcelain` ต้องว่าง และ `AGENTS.md` ต้องมีบรรทัด `int-dev:`, `stack:`, `design:`, `- Check:`, `- Test:`, `- Build:` ที่ไม่ใช่ `{{...}}` ไม่ผ่านให้บอกเหตุผลแล้วหยุด
-- ข้อ 2 และ 3: ใช้ค่า `stack`, `design` และคำสั่ง Check/Test/Build จาก `AGENTS.md` (ตัดหมายเหตุในวงเล็บท้ายบรรทัดออก) ไม่ตรวจชนิดโปรเจกต์ ไม่ถาม
+- ข้อ 2 และ 3: ใช้ค่า `stack`, `design` และคำสั่ง Check/Test/Build จาก `AGENTS.md` (ตัดหมายเหตุในวงเล็บท้ายบรรทัดออก) ไม่ตรวจชนิดโปรเจกต์ ไม่ถาม `tool` เป็น `both` เมื่อโปรเจกต์มี `GEMINI.md` นอกนั้นเป็น `claude`
 - หา `BASE` = commit ล่าสุดที่เปลี่ยนบรรทัด `int-dev:` ด้วย `git log -1 --format=%H -G '^int-dev:' -- AGENTS.md` ไม่เจอให้หยุด
 - ไฟล์ `DIFF` (ยกเว้น `.claude/settings.json`, `AGENTS.md`, `.claude/design/DESIGN.md`) ทับด้วย `cp` เมื่อผ่านทั้งสามข้อ ลงตารางเป็นทับ นอกนั้นไม่แตะ ลงตารางเป็น "ข้าม (<ข้อที่ไม่ผ่าน>)"
   1. commit `BASE` วางไฟล์นี้เอง: `git diff-tree --root -r --name-only BASE -- <ไฟล์>` พิมพ์ชื่อไฟล์ (ไฟล์ที่ init ครั้งก่อนข้ามไว้จะไม่อยู่ใน BASE จึงไม่ถูกทับ)
@@ -78,6 +78,8 @@ ls astro.config.*
 
 เมื่อมี addon ค่า `STACK` ที่ใส่ใน AGENTS.md คือ `nextjs+supabase` ส่วน `STACK_DIR` คือ stack หลัก (เช่น `nextjs`)
 
+`tool` คือ `claude` (ค่าเริ่มต้น) หรือ `both` (`both` วางไฟล์ของ Google Antigravity เพิ่ม: `GEMINI.md`, `.agents/rules/`, `.agents/agents/`) ถ้าไม่ระบุ `tool=` และโปรเจกต์มี `GEMINI.md` อยู่แล้วให้ใช้ `both` ไม่ต้องถาม
+
 `design=client` คือโปรเจกต์ลูกค้า จะไม่คัด DESIGN ของ INT แต่สร้าง `.claude/design/DESIGN.md` เปล่าให้กรอกแบรนด์ลูกค้า
 
 ## 3. ถามคำสั่ง Check, Test, Build, Gate 2
@@ -120,6 +122,14 @@ cp -R "${CLAUDE_PLUGIN_ROOT}/templates/stacks/supabase/.claude" "$STAGE/"
 ```bash
 perl -0pi -e 's/^    lint:\n(      .*\n)+//m' "$STAGE/lefthook.yml"
 ```
+
+ถ้า `tool=both` ให้ทำหลังคัด stack และ addon ครบแล้ว เพราะ script สร้างไฟล์ของ Antigravity จาก `.claude/rules/` และ `.claude/agents/` ที่อยู่ใน staging ตอนนั้น:
+
+```bash
+STAGE='...' && cp -R "${CLAUDE_PLUGIN_ROOT}/templates/antigravity/." "$STAGE/" && bash "${CLAUDE_PLUGIN_ROOT}/skills/init/antigravity.sh" "$STAGE"
+```
+
+script แปลงทุกไฟล์ใน `.claude/rules/` (รวม `stack/` และ `stack/supabase/`) เป็น `.agents/rules/<path ที่ / เป็น ->.md` ที่มีแค่ frontmatter (`paths:` เป็น `trigger: glob` + `globs:`, ไม่มี `paths:` เป็น `trigger: always_on`) และบรรทัด `@[ชื่อ](../../.claude/rules/<path>)` ที่ดึงเนื้อจากไฟล์ต้นฉบับ กฎจึงมีที่เดียว และแปลง `.claude/agents/*.md` เป็น `.agents/agents/` เนื้อเดิม frontmatter ของ Antigravity ไฟล์ทั้งหมดเทียบและวางตามข้อ 6 เหมือนไฟล์อื่น `antigravity.test.sh` ข้าง script เป็น self-check ตอนแก้ script ใน int-dev ไม่ต้องรันตอน init
 
 ## 5. Design
 
@@ -279,3 +289,4 @@ diff -u package.json "$STAGE/package.json.new"
 3. `pnpm install`
 4. ปรับ `pnpm deploy:prod` ใน `.claude/settings.json` ให้ตรงคำสั่ง deploy จริงของระบบ
 5. `/int:doctor`
+6. ถ้า `tool=both`: ตั้ง permission ของ Antigravity ในเครื่องเอง (ห้ามอ่าน `.env`, ห้าม force push) เพราะ Antigravity ไม่อ่าน `.claude/settings.json` และไม่มีไฟล์ permission ระดับ repo และเมื่อแก้ `.claude/rules/` หรือ `.claude/agents/` ให้รัน `/int:init` ใหม่เพื่อสร้าง `.agents/` ให้ตรง
