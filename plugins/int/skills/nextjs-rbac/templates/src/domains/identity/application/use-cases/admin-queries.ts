@@ -27,6 +27,14 @@ export function adminMenu(actor: Actor) {
   };
 }
 
+// ปุ่มของหน้าผู้ใช้งาน: ค่าสำหรับซ่อนปุ่มเท่านั้น use-case ของแต่ละปุ่มตรวจสิทธิ์เองอีกครั้ง (app/ ไม่เรียก can() เอง ตาม app-router.md)
+export function userListPermissions(actor: Actor) {
+  return {
+    canAssign: hasScope(scopesFor(actor, "role:assign")),
+    canSetStatus: can(actor, "user:manage"),
+  };
+}
+
 export async function listUsers(actor: Actor, input: unknown) {
   const scopes = scopesFor(actor, "user:read");
   if (!hasScope(scopes)) return denied(actor, "user:read", "user:*", err("FORBIDDEN"));

@@ -18,6 +18,7 @@
 | 25 | `components.md` ให้ shadcn อยู่ `shared/ui/primitives/` ห้ามแก้ไฟล์ที่ generate และให้แก้ใน wrapper แต่ `DESIGN.md` (INT System Standard) ให้คัดไป `components/ui/`, `components/int/`, `components/lib/` ซึ่งเป็น shadcn ที่แก้แล้ว | 0.19.0 `nextjs-rbac` | skill ทำตาม `DESIGN.md` เพราะ INT System Standard อยู่เหนือ `DESIGN.md` ของโปรเจกต์ใน Corporate Identity ให้ PO ตัดสินว่าจะแก้ `components.md` ให้ตรงหรือให้มาตรฐานย้าย path |
 | 26 | INT System Standard รุ่นปัจจุบัน: focus ring ไม่แสดงกับ Tailwind v4 (`outline-none` คู่ `focus-visible:outline-2`), type ไม่ผ่าน React 19 (`form-dialog`, `dropdown-menu`, `select`, `tabs`), ไม่มี RadioGroup, Alert, date picker, `ConfirmDialog` ปิดทันทีที่กดยืนยัน (ไม่มี pending และเหตุผลที่กรอกหายเมื่อ server ตอบ error) | 0.19.0 `nextjs-rbac` | skill บอกวิธีแก้ในโปรเจกต์ไปก่อน ต้องส่งกลับเจ้าของมาตรฐาน |
 | 24 | เงินใน `data-design.md` เป็น `decimal(14,2)` แต่ handbook ของ INT Database Hub (v0.2) ล็อก `numeric(15,2)` | 0.14.0 | ใช้ `decimal(14,2)` ตามมาตรฐาน (รับยอดได้ถึงราว 9.9 แสนล้านบาท เกินยอดของ INT มาก) ให้ PO ยืนยัน แล้วแก้ handbook ของ Hub ให้ตรง |
+| 27 | script ของ `pnpm check:*` (`domain-boundary`, `app-purity` และตัวอื่น) อยู่ในแต่ละโปรเจกต์ int-dev มีแต่สเปกในกฎ เมื่อกฎเปลี่ยน แต่ละ repo ต้องแก้ script เอง และอาจตรวจไม่เหมือนกัน | 0.25.0 | เขียนสิ่งที่ check ต้องตรวจไว้ท้ายกฎ (`domains.md` หัวข้อ "สิ่งที่ check ต้องตรวจ", `app-router.md` บรรทัดบังคับด้วย) ให้ PO ตัดสินว่าจะให้ plugin มี script ตัวอย่างกลางหรือไม่ |
 
 ## ปิดแล้ว
 

@@ -48,9 +48,9 @@ template ทดสอบแล้ว (2026-12) กับ better-auth 1.7.30, Pri
 | `src/domains/identity/infrastructure/auth/require-actor.ts` | `requireActor()` บรรทัดแรกของ action |
 | `src/domains/identity/application/validation/rbac.ts` | Zod schema ของ use-case |
 | `src/domains/identity/application/use-cases/rbac.ts` | `updateRoleGrants`, `createRole`, `updateRole`, `assignRole`, `revokeRole`, `deactivateUser`, `reactivateUser` |
-| `src/domains/identity/application/use-cases/admin-queries.ts` | `adminMenu`, `listUsers`, `getUserDetail`, `getAssignOptions`, `getRolesMatrix`, `listAudit` ทุกตัวตรวจ `can()` เอง และ type ของข้อมูลที่หน้าจอได้รับ |
+| `src/domains/identity/application/use-cases/admin-queries.ts` | `adminMenu`, `userListPermissions`, `listUsers`, `getUserDetail`, `getAssignOptions`, `getRolesMatrix`, `listAudit` ทุกตัวตรวจ `can()` เอง และ type ของข้อมูลที่หน้าจอได้รับ (`adminMenu` กับ `userListPermissions` คืนค่าซ่อนเมนูและปุ่ม หน้าใน `src/app/` จึงไม่เรียก `can()` เอง ตาม `app-router.md`) |
 | `src/domains/identity/application/actions/rbac.ts` | Server Action ของทุก mutation: `requireActor()` → use-case → `revalidatePath` |
-| `src/app/(admin)/admin/**` | 4 หน้า (ผู้ใช้งาน, รายละเอียดผู้ใช้, บทบาทและสิทธิ์, ประวัติการเปลี่ยนสิทธิ์) พร้อม `loading.tsx`, `error.tsx`, `not-found.tsx` ดูข้อ 9 |
+| `src/app/(admin)/admin/**` | 4 หน้า (ผู้ใช้งาน, รายละเอียดผู้ใช้, บทบาทและสิทธิ์, ประวัติการเปลี่ยนสิทธิ์) พร้อม `loading.tsx`, `error.tsx`, `not-found.tsx` ดูข้อ 9 ทุกหน้าเรียกแค่ `requireActor()`, use-case และ component ใน `ui/` |
 | `src/app/api/admin/users/search/route.ts` | ค้นชื่อหรืออีเมลผู้ใช้ผ่าน POST (ห้ามข้อมูลส่วนบุคคลใน query string) |
 | `src/domains/identity/ui/**` | client component ของหน้าจอ: ตาราง, ฟอร์มมอบบทบาท, dialog ยืนยัน, ตาราง role × permission, รูปแบบข้อความของ audit |
 | `src/shared/log/access-denied.ts` | log FORBIDDEN/NOT_FOUND แบบมีโครงสร้าง |
