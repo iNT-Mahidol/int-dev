@@ -10,4 +10,5 @@
 - ทำตาม deny ใน `.claude/settings.json` ทุกข้อ เพราะ Antigravity ไม่อ่านไฟล์นั้น: ห้ามแตะ `.env` และ `secrets/`, ห้าม `--no-verify`, ห้าม push เข้า main หรือ force push, ห้าม `git reset --hard`
 - คำสั่งถูกปฏิเสธให้เขียน BLOCKED: <เหตุผล> แล้วหยุด ห้ามลองซ้ำ
 ## Session
+- งาน L: เปิด conversation ใหม่ก่อนลงมือทุก milestone (หลัง Gate 1 และหลัง Gate 2 ของ milestone ก่อน) แล้วเริ่มจาก plan ในไฟล์
 - เริ่มจาก story แรกใน plan ที่ยังไม่ติ๊ก (ข้าม `- [!]` และ `ผลตรวจ: รอ test`)

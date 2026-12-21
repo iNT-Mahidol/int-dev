@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.29.0
+
+- ให้สองข้อของ 0.28.0 ใช้กับ Google Antigravity ได้ด้วย เพราะ Antigravity ไม่มีคำสั่ง `/int:*` และอ่านแค่ `.claude/rules/` (ผ่าน `.agents/rules/`) กับ `GEMINI.md`
+- `int.md` หัวข้อ Plan: story ขนาด L ใหญ่เกินหนึ่ง commit ให้หั่น (เดิมอยู่แค่ใน `/int:plan`) ส่วน brief analyze ใน `agents.md` ถึง Antigravity อยู่แล้วผ่าน `.agents/rules/`
+- `GEMINI.md` หัวข้อ Session: งาน L เปิด conversation ใหม่ก่อนลงมือทุก milestone (แทนบรรทัดที่ `/int:analyze` และ `/int:pr` บอกใน Claude Code)
+- repo ที่ init ไว้แล้ว: รัน `/int:init` แล้วรับ `int.md` ใหม่ repo ที่ใช้ `tool=both` รับ `GEMINI.md` ใหม่ด้วย
+
 ## 0.28.0
 
 - `/int:plan`: story ขนาด L ใหญ่เกินหนึ่ง commit ให้หั่นเป็นหลาย story ที่ละชิ้นทดสอบได้เอง (ข้อ Small ของ INVEST ส่วนข้ออื่นมีอยู่แล้ว: ทดสอบแยก, โยง R#, ขนาดต่อ story)
