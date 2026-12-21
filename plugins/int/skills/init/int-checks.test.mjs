@@ -49,6 +49,22 @@ test("infrastructure/ may not import application/", () => {
   }), "infrastructure/ may not import application/");
 });
 
+test("infrastructure/ may import the port file it implements, and a port file stays a contract", () => {
+  ok(run(DB, {
+    "src/domains/project/application/use-cases/ports.ts": "export type ProjectRepository = { find(): number }\nexport class ProjectTaken extends Error {}\n",
+    "src/domains/project/infrastructure/db-functions/p.ts":
+      'import { ProjectTaken, type ProjectRepository } from "../../application/use-cases/ports"\nexport const r = ProjectTaken\n',
+  }));
+  fails(run(DB, {
+    "src/domains/project/application/use-cases/ports.ts": 'import { db } from "../../infrastructure/db-functions/p"\nexport type R = number\n',
+    "src/domains/project/infrastructure/db-functions/p.ts": "export const db = 1\n",
+  }), "a port file may not import infrastructure/");
+  fails(run(DB, {
+    "src/domains/project/application/use-cases/list.ts": "export type ListInput = number\n",
+    "src/domains/project/infrastructure/db-functions/p.ts": 'import type { ListInput } from "../../application/use-cases/list"\n',
+  }), "infrastructure/ may not import application/");
+});
+
 test("ui/ may import a use-case type but not its value", () => {
   const files = (imp) => ({
     "src/domains/project/application/use-cases/list.ts": "export type L = number\nexport const list = 1\n",

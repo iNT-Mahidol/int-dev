@@ -14,6 +14,8 @@ const SAME_DOMAIN = {
   ui: ["application", "domain", "ui"],
 };
 // domain/ is pure: no framework, Prisma or I/O
+// domains.md: infrastructure/ may import the port file that it implements; the port file is a contract only
+const PORT = /^application\/use-cases\/ports(\.tsx?$|\/|$)/;
 const IMPURE = /^(next|react|react-dom)(\/|$)|^@prisma\/|^src\/generated\/|^src\/shared\/(db|storage)(\/|$)|^(node:)?(fs|net|http|https|http2|child_process|dns|tls|dgram|worker_threads)(\/|$)/;
 const DOMAIN = /^src\/domains\/([^/]+)(?:\/(.*))?$/;
 const doors = new RegExp(`^(${config.doors.join("|")})(\\.tsx?)?$`);
@@ -41,7 +43,10 @@ for (const file of sourceFiles(SRC)) {
     if (domain === ownDomain) {
       const layer = rest?.split("/")[0];
       if (!LAYERS.includes(ownLayer) || !LAYERS.includes(layer)) continue;
-      if (!SAME_DOMAIN[ownLayer].includes(layer)) violations.push(`${at} ${ownLayer}/ may not import ${layer}/ ("${spec}")`);
+      const ownRest = own[2];
+      if (PORT.test(ownRest) && (layer === "infrastructure" || layer === "ui")) violations.push(`${at} a port file may not import ${layer}/ ("${spec}")`);
+      else if (ownLayer === "infrastructure" && layer === "application" && PORT.test(rest)) continue;
+      else if (!SAME_DOMAIN[ownLayer].includes(layer)) violations.push(`${at} ${ownLayer}/ may not import ${layer}/ ("${spec}")`);
       // ui/ takes actions, validation and types from application/; a use-case value would pull server code
       else if (ownLayer === "ui" && layer === "application" && /^application\/use-cases\//.test(rest) && !typeOnly)
         violations.push(`${at} ui/ imports a use-case value; use "import type" or an action ("${spec}")`);
