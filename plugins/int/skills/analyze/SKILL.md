@@ -39,4 +39,4 @@ path ของ `int.md`: ปกติ `.claude/rules/int.md` ถ้าบรร�
 
 ## จบ
 
-อนุมัติแล้ว บอกขั้นถัดไป: `/int:build`
+อนุมัติแล้ว บอกขั้นถัดไป: `/int:build` งาน L ให้บอกเจ้าของเปิด session ใหม่ (หรือ `/clear`) ก่อนรัน `/int:build` เพราะ build ควรเริ่มจาก plan ในไฟล์อย่างเดียว ไม่ใช่บริบทที่ค้างจากตอน plan และ analyze (1 milestone = 1 session ตาม `int.md`)

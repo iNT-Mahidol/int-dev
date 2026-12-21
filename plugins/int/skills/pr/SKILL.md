@@ -19,10 +19,10 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## เปิด PR
 
-1. M/L: ติ๊ก `G2-M<n>` ของ milestone นี้ แล้ว commit (`docs(plan): <slug> tick G2-M<n>`) งาน L: ครั้งแรกให้ถามเจ้าของแบบ A/B (A: PR ทุก milestone, B: PR เดียวตอนจบ) แล้วบันทึกบรรทัด `PR ของ L: ทุก milestone` หรือ `PR ของ L: ตอนจบ` ใต้ `### คำตอบ Gate 1` (มีอยู่แล้วให้ใช้ตามนั้น) ถ้าเป็นตอนจบและยังมี milestone ค้าง: commit แล้วหยุดตรงนี้ บอกให้ไป `/int:build`
+1. M/L: ติ๊ก `G2-M<n>` ของ milestone นี้ แล้ว commit (`docs(plan): <slug> tick G2-M<n>`) งาน L: ครั้งแรกให้ถามเจ้าของแบบ A/B (A: PR ทุก milestone, B: PR เดียวตอนจบ) แล้วบันทึกบรรทัด `PR ของ L: ทุก milestone` หรือ `PR ของ L: ตอนจบ` ใต้ `### คำตอบ Gate 1` (มีอยู่แล้วให้ใช้ตามนั้น) ถ้าเป็นตอนจบและยังมี milestone ค้าง: commit แล้วหยุดตรงนี้ บอกให้เปิด session ใหม่แล้วไป `/int:build` ของ milestone ถัดไป
 2. `git push -u origin <branch งาน>` ห้าม push เข้า main ห้าม force push ห้าม `--no-verify`
 3. `gh pr create --base <base>` body มี: ลิงก์ plan, story ที่ทำ, ผล Check/Test/Build จริง, findings ที่เหลือ และคำตอบ Gate 2 ของเจ้าของ (งาน S ไม่มี plan ใส่สรุปงานแทน)
-4. รายงานลิงก์ PR
+4. รายงานลิงก์ PR งาน L ที่ยังมี milestone ค้าง: บอกให้เปิด session ใหม่แล้วไป `/int:build` ของ milestone ถัดไป
 
 **หยุด** เจ้าของเป็นคน merge ห้ามรัน `gh pr merge`, `git merge` เข้า main หรือกด merge แทน
 
