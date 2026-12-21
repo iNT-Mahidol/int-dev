@@ -1,8 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { PageHeader } from "@/components/int/page-header";
-import { getAssignOptions, listUsers } from "@/domains/identity/application/use-cases/admin-queries";
+import { getAssignOptions, listUsers, userListPermissions } from "@/domains/identity/application/use-cases/admin-queries";
 import { listUsersSchema } from "@/domains/identity/application/validation/rbac";
-import { can, scopesFor } from "@/domains/identity/domain/policies/can";
 import { requireActor } from "@/domains/identity/infrastructure/auth/require-actor";
 import { UsersTable } from "@/domains/identity/ui/users/users-table";
 
@@ -15,7 +14,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
   const [r, options] = await Promise.all([listUsers(actor.value, filters), getAssignOptions(actor.value)]);
   if (!r.ok) notFound();
   const { roles, units, ...initial } = r.value;
-  const assignable = scopesFor(actor.value, "role:assign");
+  const perms = userListPermissions(actor.value);
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -28,8 +27,8 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
         actorId={actor.value.userId}
         roles={roles}
         units={units}
-        canAssign={assignable === "all" || assignable.length > 0}
-        canSetStatus={can(actor.value, "user:manage")}
+        canAssign={perms.canAssign}
+        canSetStatus={perms.canSetStatus}
         assignOptions={options.ok ? options.value : null}
       />
     </div>

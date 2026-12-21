@@ -3,7 +3,7 @@ import type { Actor } from "@/domains/identity/domain/types";
 import { loadActor } from "@/domains/identity/infrastructure/db-functions/actor";
 import { prisma } from "@/shared/db/prisma";
 import { seedRbac } from "../../../../../prisma/seed";
-import { getAssignOptions, getRolesMatrix, getUserDetail, listAudit, listUsers } from "./admin-queries";
+import { getAssignOptions, getRolesMatrix, getUserDetail, listAudit, listUsers, userListPermissions } from "./admin-queries";
 import { assignRole, createRole, deactivateUser, reactivateUser, updateRole, updateRoleGrants } from "./rbac";
 
 // test ของ use-case ที่หน้าตั้งค่าสิทธิ์ใช้ ทุกตัวมีกรณีมีสิทธิ์และไม่มีสิทธิ์ (authz.md)
@@ -178,6 +178,19 @@ describe("listUsers / getUserDetail", () => {
     const s2 = await user();
     await give(s2.id, "super_admin");
     expect(await getUserDetail(await actorOf(s2.id), s.id)).toMatchObject({ ok: true, value: { lastSuperAdmin: false } });
+  });
+});
+
+describe("userListPermissions", () => {
+  it("ผู้จัดการหน่วยมอบบทบาทได้แต่ปิดบัญชีไม่ได้ super admin ได้ทั้งสอง ผู้ดูอย่างเดียวไม่ได้เลย", async () => {
+    const m = await user();
+    await give(m.id, "unit_manager", "unit-a");
+    expect(userListPermissions(await actorOf(m.id))).toEqual({ canAssign: true, canSetStatus: false });
+    const { a } = await superAdmin();
+    expect(userListPermissions(a)).toEqual({ canAssign: true, canSetStatus: true });
+    const v = await user();
+    await give(v.id, "viewer");
+    expect(userListPermissions(await actorOf(v.id))).toEqual({ canAssign: false, canSetStatus: false });
   });
 });
 

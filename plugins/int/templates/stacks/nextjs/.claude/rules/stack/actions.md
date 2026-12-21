@@ -6,7 +6,7 @@ paths:
 
 ## ลำดับงาน
 - action: requireActor() → (validate ด้วย Zod ได้ ถ้าต้องการ) → เรียก use-case → revalidate ห้ามตรวจสิทธิ์เอง
-- use-case: validate → authorize → ตรวจ invariant → เรียก db-functions → คืน Result<T>
+- use-case: validate → authorize → ตรวจ invariant → เรียก db-functions → คืน Result<T> (โดเมน CRUD ตาม `domains.md` ไม่มีขั้นตรวจ invariant)
 - "use server" อยู่ได้เฉพาะ application/actions/ ใช้กับ mutation เท่านั้น เพราะทุก export เป็น endpoint สาธารณะ
 - use-case เป็นฟังก์ชันธรรมดา signature: (actor: Actor, input: unknown) => Promise<Result<T>>
 
@@ -27,7 +27,7 @@ paths:
 - validationError(zodError) คืน err("VALIDATION") พร้อม fieldErrors: Record<string, string[]> key คือ issue.path.join(".") (เช่น items.0.qty) ตรงกับชื่อ field ของ React Hook Form issue ที่ไม่มี path ใช้ key ""
 - action ที่ฟอร์มเรียกคืน Result ให้ฟอร์มเสมอ (ยกเว้น redirect เมื่อสำเร็จ) ไม่ throw error ที่คาดไว้ ฟอร์มนำ fieldErrors ไปแสดงตาม .claude/rules/stack/react-hook-form.md
 - ข้อความ error ภาษาไทยเขียนไว้ใน schema
-- schema ตรวจรูปแบบเท่านั้น กฎธุรกิจอยู่ใน domain/policies/ และคืน INVARIANT
+- schema ตรวจรูปแบบเท่านั้น กฎธุรกิจอยู่ใน domain/policies/ และคืน INVARIANT (โดเมน CRUD ที่เจอกฎข้อแรกให้สร้าง domain/ ตาม `domains.md`)
 
 ตัวอย่างต้นแบบ: Golden reference ใน AGENTS.md
 บังคับด้วย: pnpm check:server-action (ลำดับงานและรหัส error ยังไม่มี check ใช้ type ของ Result คุม)

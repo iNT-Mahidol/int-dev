@@ -1,6 +1,6 @@
 # Stack: Next.js (ที่มา: Profile: Next.js)
 
-สถาปัตยกรรม Domain-oriented Modular Monolith with per-domain Clean Architecture ใช้โครงสร้างเต็มทุกระบบ ไม่มีระดับ Lite
+สถาปัตยกรรม Domain-oriented Modular Monolith with per-domain Clean Architecture ใช้กับทุกระบบ ไม่มีระดับ Lite ของระบบ แต่จำนวนชั้นในแต่ละโดเมนขึ้นกับงานของโดเมน: โดเมนที่มีกฎธุรกิจมี domain/, application/, infrastructure/ ส่วนโดเมน CRUD มีแค่ application/ กับ infrastructure/ (เกณฑ์ใน `domains.md`) และ src/app/ เป็นทางเข้าที่เรียก use-case เท่านั้น (`app-router.md`)
 
 ## Stack (ห้ามเปลี่ยนโดยไม่มี ADR)
 - Next.js App Router, React 19, TypeScript strict; Next.js 16+ ใช้ proxy.ts ไม่ใช่ middleware.ts
@@ -17,7 +17,7 @@
 - ห้าม `any` และ `@ts-ignore` ใช้ `unknown` แล้วตรวจด้วย Zod ห้ามทิ้ง `console.log` ใน `src/`
 
 ## ลำดับ phase ใน plan
-domain → use-case → db-functions → route → UI (ลบ phase ที่ไม่มีงาน)
+domain → use-case → db-functions → route → UI (ลบ phase ที่ไม่มีงาน โดเมน CRUD ไม่มี phase domain)
 
 ## Commands
 - Check: pnpm check:all (ห้ามปิดหรือข้ามตัวใด)

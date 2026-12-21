@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.25.0
+
+- nextjs `domains.md`: จำนวนชั้นในโดเมนขึ้นกับงานของโดเมน **โดเมนมีกฎธุรกิจ** (กฎที่ Zod ตรวจไม่ได้, สถานะมากกว่า 2 หรือ flow อนุมัติ, การคำนวณที่ต้องทดสอบ, สิทธิ์ระดับ record และ identity เสมอ) มี `domain/` ครบสามชั้นเหมือนเดิม **โดเมน CRUD** มีแค่ `application/` กับ `infrastructure/` ไม่มีไฟล์ type กลาง (db-function ใช้ type ในตัว, type ของ ui export จากไฟล์ use-case) เมื่อเพิ่มกฎข้อแรกให้สร้าง `domain/` ในงานนั้นโดยไม่ต้องมี ADR ส่วนการเพิ่มโดเมนใหม่ ADR ต้องระบุชนิดโดเมน
+- `domains.md` เขียนทิศทาง import ภายในโดเมนเป็นตาราง (domain/ → domain/, application/ → domain/ infrastructure/ application/, infrastructure/ → domain/ infrastructure/, ui/ → application/ domain/ ui/) ใช้กับทั้งสองชนิด และระบุสิ่งที่ `pnpm check:domain-boundary` ต้องตรวจ: โดเมนที่ไม่มี `domain/` ไม่นับเป็นข้อผิด แต่ infrastructure/ ยัง import application/ ไม่ได้
+- nextjs `app-router.md` หัวข้อใหม่ app/ บาง: ไฟล์ใน `src/app/` ทำได้แค่ gate ด้วย `requireActor()`, parse `params`/`searchParams` ด้วย schema จาก `application/validation/`, เรียก use-case หรือ `composition/queries` และแปลง Result เป็น redirect/notFound/response ห้ามตัดสินสิทธิ์เอง (`can()`, `scopesFor()`), ห้ามเงื่อนไขหรือการคำนวณจากข้อมูลธุรกิจ, ห้ามเรียก db-function หรือ Prisma พร้อมรายการ import ที่ใช้ได้ และให้ `pnpm check:app-purity` ตรวจรายการ import ด้วย
+- `nextjs.md`, `actions.md` อ้างชนิดโดเมน (โดเมน CRUD ไม่มี phase domain และขั้นตรวจ invariant)
+- `int:nextjs-rbac`: use-case ใหม่ `userListPermissions(actor)` คืนค่าซ่อนปุ่มของหน้าผู้ใช้งาน หน้า `/admin/users` จึงไม่ import `domain/policies/can` แล้ว พร้อม db test
+- repo ที่ init ไว้แล้ว: รัน `/int:init` เพื่อรับกฎใหม่ แล้วแก้ script ของ `check:domain-boundary` (ไม่บังคับ `domain/`, ตรวจตาราง import) และ `check:app-purity` (ตรวจ import ของ `src/app/`) ในโปรเจกต์ script อยู่ในแต่ละ repo ไม่ได้มากับ plugin โดเมนเดิมที่มี `domain/` อยู่แล้วไม่ต้องย้าย หน้าที่เรียก `can()` หรือมีเงื่อนไขธุรกิจใน `src/app/` แก้เมื่อแตะ
+
 ## 0.24.0
 
 - `/int:init tool=both` วางไฟล์ของ Google Antigravity เพิ่ม: `GEMINI.md` (เรื่องเฉพาะ Antigravity เทียบกับ `CLAUDE.md`), `.agents/rules/` ที่ดึงเนื้อจาก `.claude/rules/` ด้วย `@[ชื่อ](path)` จึงมีกฎที่เดียว และ `.agents/agents/` ที่เป็น `db-reviewer`, `a11y-reviewer` แบบ Antigravity ไฟล์ใน `.agents/` สร้างด้วย `skills/init/antigravity.sh` ห้ามแก้ตรง
