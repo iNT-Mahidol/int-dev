@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.28.0
+
+- `/int:plan`: story ขนาด L ใหญ่เกินหนึ่ง commit ให้หั่นเป็นหลาย story ที่ละชิ้นทดสอบได้เอง (ข้อ Small ของ INVEST ส่วนข้ออื่นมีอยู่แล้ว: ทดสอบแยก, โยง R#, ขนาดต่อ story)
+- brief analyze ใน `agents.md`: ตรวจว่าไม่มี story ขนาด L นับเป็น MEDIUM
+- `/int:analyze` และ `/int:pr`: งาน L บอกให้เปิด session ใหม่ (หรือ `/clear`) ก่อน `/int:build` ของแต่ละ milestone เพื่อให้ build เริ่มจาก plan ในไฟล์ ไม่ใช่บริบทที่ค้างจากตอน plan (ทำให้กฎ 1 milestone = 1 session ใน `int.md` เห็นตอนลงมือ)
+- repo ที่ init ไว้แล้ว: รัน `/int:init` แล้วรับ `agents.md` ใหม่
+
 ## 0.27.0
 
 - nextjs `domains.md`: infrastructure/ import ไฟล์ port (`application/use-cases/ports.ts` หรือโฟลเดอร์ `ports/`) ได้ เพื่อ implement สัญญาที่ use-case ประกาศไว้ ไฟล์ port มีแค่ type ของสัญญาและ error class ที่สัญญากำหนด ห้ามมี logic และห้าม import infrastructure/ หรือ ui/ ส่วน application/ อื่นยัง import ไม่ได้เหมือนเดิม
