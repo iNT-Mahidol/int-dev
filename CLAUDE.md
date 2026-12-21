@@ -9,6 +9,7 @@ Claude Code plugin marketplace with one plugin, `int`. `/int:init` copies the IN
 - `plugins/int/skills/*/SKILL.md`: the skills. Skills do not set `disable-model-invocation` (Orca workers call them through the Skill tool). Each description ends with "เรียกเมื่อผู้ใช้หรือ coordinator สั่ง /int:<name> เท่านั้น". Exception: the how-to skills `nextjs-better-auth`, `nextjs-prisma` and `nextjs-rbac` are not SDLC steps. Claude may call them when the task matches, so their descriptions say what they do and end with "ในโปรเจกต์ที่มี .claude/rules/stack/nextjs.md เท่านั้น". They reference the rules in `source/21-rules-nextjs/` and must not restate or contradict them.
 - `plugins/int/skills/owasp-top-10/`: vendored from `microsoft/hve-core` (CC BY-SA 4.0), copied unchanged at the commit in its `ATTRIBUTION.md`. It is also an exception to the description rule above: it is `user-invocable: false` and keeps the upstream description. Update it only by re-copying from a new commit (see README).
 - `plugins/int/skills/shadcn/` and `plugins/int/skills/web-design-guidelines/`: vendored from `shadcn-ui/ui` and `vercel-labs/agent-skills` (MIT), copied unchanged at the commit in each `ATTRIBUTION.md`. Same exception as `owasp-top-10`: they keep the upstream frontmatter and description. Update them only by re-copying from a new commit (see README).
+- `source/27-checks-nextjs/`: the shared check scripts (`scripts/int-checks/`, plugin-owned, replaced by `/int:init`) and the `int-checks.config.mjs` template (project-owned, created once). Plain Node, no dependencies. Copied to `plugins/int/templates/stacks/nextjs/files/`.
 - `OPEN-QUESTIONS.md`: unresolved questions about the standard.
 
 ## Verify
@@ -27,6 +28,9 @@ diff -r source/23-rules-wordpress plugins/int/templates/stacks/wordpress/.claude
 diff -r source/24-rules-wp-theme plugins/int/templates/stacks/wp-theme/.claude/rules/stack
 diff -r source/25-rules-wp-plugin plugins/int/templates/stacks/wp-plugin/.claude/rules/stack
 diff -r source/26-rules-event-landing plugins/int/templates/stacks/event-landing/.claude/rules/stack
+diff -r source/27-checks-nextjs plugins/int/templates/stacks/nextjs/files
+node --test plugins/int/skills/init/int-checks.test.mjs
+bash plugins/int/skills/doctor/doctor.test.sh
 ```
 
 ## Rules

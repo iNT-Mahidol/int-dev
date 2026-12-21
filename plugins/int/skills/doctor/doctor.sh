@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only data dump for /int:doctor: prints raw inputs for checks 1-11 in one call.
+# Read-only data dump for /int:doctor: prints raw inputs for checks 1-12 in one call.
 # SKILL.md owns the pass/fail rules; this script only collects. Never writes in the repo (check 11 builds into a temp dir), never reads .env.
 # Usage (from anywhere inside the target repo): bash doctor.sh <CLAUDE_PLUGIN_ROOT>
 set -u
@@ -15,7 +15,7 @@ if [ -f AGENTS.md ]; then grep -m3 -E '^(int-dev|stack|design):' AGENTS.md; else
 VER=$(grep -m1 '^int-dev:' AGENTS.md 2>/dev/null | sed 's/^int-dev:[[:space:]]*//; s/[[:space:]\r]*$//')
 LEFTHOOK_OFF=$(grep -m1 '^> override: lefthook' AGENTS.md 2>/dev/null | sed 's/[[:space:]\r]*$//')
 STACK=$(grep -m1 '^stack:' AGENTS.md 2>/dev/null | sed 's/^stack:[[:space:]]*//; s/[[:space:]\r]*$//')
-command -v jq >/dev/null || echo "NO-JQ (checks 2, 3, 4, 6, 10 need jq: read the files instead)"
+command -v jq >/dev/null || echo "NO-JQ (checks 2, 3, 4, 6, 10, 12 need jq: read the files instead)"
 
 echo "== 1 required files"
 for f in CLAUDE.md AGENTS.md lefthook.yml .claude/settings.json .claude/plans/TEMPLATE.md .claude/prds/TEMPLATE.md .claude/rules/int.md \
@@ -169,4 +169,22 @@ if [ -f GEMINI.md ] || [ -d .agents/rules ] || [ -d .agents/agents ]; then
 else
   echo "not used"
 fi
+echo "== 12 int-checks (stack layers that ship files/)"
+CHK=0
+if [ -n "$STACK" ] && [ "$STACK" != none ] && [ -f "$PLUGIN/templates/stacks/${STACK%%+*}/stack.json" ]; then
+  for L in $(jq -r '.layers[]' "$PLUGIN/templates/stacks/${STACK%%+*}/stack.json") $( [ "$STACK" != "${STACK%%+*}" ] && echo "${STACK#*+}" | tr '+' ' '); do
+    base="$PLUGIN/templates/stacks/$L/files"
+    [ -d "$base/scripts/int-checks" ] || continue
+    CHK=1
+    (cd "$base" && find scripts/int-checks -type f | sort) | while IFS= read -r f; do
+      if [ ! -f "$f" ]; then echo "MISSING $f"; elif ! cmp -s "$base/$f" "$f"; then echo "DIFF $f"; fi
+    done
+    for f in scripts/int-checks/*; do [ -f "$f" ] && [ ! -f "$base/$f" ] && echo "EXTRA $f"; done
+    [ -f int-checks.config.mjs ] || echo "MISSING int-checks.config.mjs"
+    if [ -f package.json ]; then
+      q -r --slurpfile s "$PLUGIN/templates/stacks/$L/stack.json" '($s[0].scripts // {}) as $t | (.scripts // {}) as $p | $t | to_entries[] | if $p[.key] == null then "SCRIPT-MISSING \(.key)" elif $p[.key] != .value then "SCRIPT-OTHER \(.key)=\($p[.key])" else empty end' package.json
+    fi
+  done
+fi
+[ "$CHK" = 1 ] || echo "not used"
 echo "== end"

@@ -102,4 +102,27 @@ has   "MW false" "modern-web=false"
 has   "MW old pin shows project value" 'modern-web-pin=differs project={"source":{"source":"github","repo":"GoogleChrome/modern-web-guidance","ref":"v1.0.0"}}'
 has   "MW old pin shows template value" 'template={"source":{"source":"github","repo":"GoogleChrome/modern-web-guidance","ref":"583b65a74d801452949eee62242c1e432b804b1e"}}'
 
+# --- case 6: central check scripts (int-checks)
+sed -n '/== 12/,/== end/p' "$tmp/out" > "$tmp/c12"
+grep -qF "MISSING scripts/int-checks/run-all.mjs" "$tmp/c12" && ok "C12 missing scripts reported" || bad "C12 missing scripts reported"
+cp -r "$plugin/templates/stacks/nextjs/files/." .
+jq -n --slurpfile s "$plugin/templates/stacks/nextjs/stack.json" '{scripts: $s[0].scripts}' > package.json
+run
+sed -n '/== 12/,/== end/p' "$tmp/out" > "$tmp/c12"
+if grep -qE '^(MISSING|DIFF|EXTRA|SCRIPT-)' "$tmp/c12"; then bad "C12 fresh copy clean"; cat "$tmp/c12"; else ok "C12 fresh copy clean"; fi
+echo '// local edit' >> scripts/int-checks/lib.mjs
+echo 'x' > scripts/int-checks/check-own.mjs
+rm int-checks.config.mjs
+jq '.scripts["check:all"] = "pnpm a && pnpm b" | del(.scripts["check:design-tokens"])' package.json > "$tmp/p.json" && mv "$tmp/p.json" package.json
+run
+has   "C12 edited script" "DIFF scripts/int-checks/lib.mjs"
+has   "C12 project script in plugin folder" "EXTRA scripts/int-checks/check-own.mjs"
+has   "C12 config missing" "MISSING int-checks.config.mjs"
+has   "C12 script missing" "SCRIPT-MISSING check:design-tokens"
+has   "C12 script points elsewhere" "SCRIPT-OTHER check:all=pnpm a && pnpm b"
+printf 'int-dev: 0.11.0\nstack: none\n' > AGENTS.md
+run
+sed -n '/== 12/,/== end/p' "$tmp/out" > "$tmp/c12"
+grep -qx "not used" "$tmp/c12" && ok "C12 no stack: not used" || bad "C12 no stack: not used"
+
 exit $fail

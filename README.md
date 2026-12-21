@@ -193,7 +193,7 @@ skill how-to ของ stack nextjs ทำงานเดียวกันแ�
 
 แสดงผลเป็นตาราง ✅ ⚠️ ❌ พร้อมวิธีแก้ ข้อมูลทั้งหมดได้จาก `doctor.sh` ที่รันครั้งเดียวแบบอ่านอย่างเดียว
 
-**สิ่งที่ตรวจ:** ไฟล์บังคับ, เวอร์ชัน, ของเหลือจาก ECC และเวอร์ชันก่อน, การเปิด modern-web-guidance, `permissions.deny`, lefthook, stack rules, ช่องอนุมัติของ plan, ขนาดไฟล์ และรูปแบบบรรทัด story
+**สิ่งที่ตรวจ:** ไฟล์บังคับ, เวอร์ชัน, ของเหลือจาก ECC และเวอร์ชันก่อน, การเปิด modern-web-guidance, `permissions.deny`, lefthook, stack rules, ช่องอนุมัติของ plan, ขนาดไฟล์, รูปแบบบรรทัด story, Antigravity และสคริปต์ check ชุดกลาง (`scripts/int-checks/` ต้องตรงกับ plugin)
 
 **บรรทัด override:** บรรทัด `> override: …` ใน stack rules ไม่นับเป็นการแก้ไฟล์ ส่วนรูปแบบเก่าของ 0.10.0 (`> <ชื่อโปรเจกต์>: …`) จะขึ้น ⚠️ `OLD-OVERRIDE` ให้เปลี่ยนเป็น `> override: …`
 
@@ -208,7 +208,7 @@ skill how-to ของ stack nextjs ทำงานเดียวกันแ�
 | milestone | ทำอะไร | จบเมื่อ |
 | --- | --- | --- |
 | **M1 ไฟล์ base** | `/int:init`, `.claude/settings.json` (deny ครบ, ต่อ hook เดิมของโปรเจกต์กลับ), git hook หรือบรรทัด `> override: lefthook <เหตุผล>` ใน `AGENTS.md` | `/int:doctor` ข้อ 1–5 ผ่าน |
-| **M2 กฎ stack** | คัดกฎรุ่นใหม่ ส่วนที่โปรเจกต์ต่างให้เขียนเป็นบรรทัด `> override:` และตัด `AGENTS.md` ให้ต่ำกว่า 8 KB | `/int:doctor` ข้อ 6, 8, 10 ผ่าน |
+| **M2 กฎ stack** | คัดกฎรุ่นใหม่ ส่วนที่โปรเจกต์ต่างให้เขียนเป็นบรรทัด `> override:` และตัด `AGENTS.md` ให้ต่ำกว่า 8 KB ย้าย check เฉพาะโปรเจกต์ไป `extraChecks` ของ `int-checks.config.mjs` | `/int:doctor` ข้อ 6, 8, 10, 12 ผ่าน |
 | **หนี้ที่เจอระหว่างทาง** | เช่น ตารางที่ไม่ตรง `data-design.md` หรือฟอร์มที่ไม่ตรงกฎ ให้จดเป็นรายการแล้วทำเป็น plan แยก | ไม่รวมในงานรับ int |
 
 > [!WARNING]

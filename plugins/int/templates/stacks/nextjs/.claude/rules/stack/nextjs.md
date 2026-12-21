@@ -20,7 +20,7 @@
 domain → use-case → db-functions → route → UI (ลบ phase ที่ไม่มีงาน โดเมน CRUD ไม่มี phase domain)
 
 ## Commands
-- Check: pnpm check:all (ห้ามปิดหรือข้ามตัวใด)
+- Check: pnpm check:all (ห้ามปิดหรือข้ามตัวใด ผ่านพิมพ์บรรทัดเดียว ไม่ผ่านพิมพ์เฉพาะตัวที่ตก ดูทั้งหมดด้วย `--verbose`)
 - Test: pnpm test, coverage 80% ขึ้นไป
 - Build: pnpm build
 
