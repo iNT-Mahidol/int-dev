@@ -4,5 +4,14 @@
   "test": "CI=true pnpm test",
   "build": "pnpm build",
   "lint": true,
-  "allow": ["Bash(pnpm check:*)", "Bash(pnpm test *)", "Bash(pnpm build)", "Bash(CI=true pnpm test*)"]
+  "allow": ["Bash(pnpm check:*)", "Bash(pnpm test *)", "Bash(pnpm build)", "Bash(CI=true pnpm test*)"],
+  "scripts": {
+    "check:all": "node scripts/int-checks/run-all.mjs",
+    "check:domain-boundary": "node scripts/int-checks/check-domain-boundary.mjs",
+    "check:shared-purity": "node scripts/int-checks/check-shared-purity.mjs",
+    "check:app-purity": "node scripts/int-checks/check-app-purity.mjs",
+    "check:server-action": "node scripts/int-checks/check-server-action.mjs",
+    "check:prisma-boundary": "node scripts/int-checks/check-prisma-boundary.mjs",
+    "check:design-tokens": "node scripts/int-checks/check-design-tokens.mjs"
+  }
 }

@@ -23,4 +23,4 @@ paths:
 - ห้าม `dangerouslySetInnerHTML` กับข้อมูลที่ยังไม่ sanitize และห้ามใส่ URL จากผู้ใช้ใน `href`/`src` โดยไม่ตรวจว่าเป็น `http:` หรือ `https:` (กัน `javascript:`)
 
 Review: หน้าจอใหม่หรือ component ที่มีการโต้ตอบ (ฟอร์ม, dialog, menu) = `a11y-reviewer` ตรวจ (label, ใช้ keyboard ได้, focus, contrast) งาน S ที่ไม่มี review ให้ session หลักตรวจเอง
-บังคับด้วย: pnpm check:design-tokens, pnpm check:datetime-format (ตำแหน่ง component ยังไม่มี check)
+บังคับด้วย: pnpm check:design-tokens (check:datetime-format ยังไม่อยู่ในชุดกลาง โปรเจกต์ที่มีให้ใส่ใน `extraChecks` ตำแหน่ง component ยังไม่มี check)

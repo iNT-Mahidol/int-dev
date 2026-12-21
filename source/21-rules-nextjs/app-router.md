@@ -46,4 +46,4 @@ import ที่ไฟล์ใน src/app/ ใช้ได้ (นอกจา�
 - เปลี่ยนหรือลบ URL ที่เคยใช้จริงต้องมี redirect ถาวร (`redirects()` ใน `next.config` หรือ `permanentRedirect()`) ในงานเดียวกัน
 - `src/app/api/v1/` ใช้เฉพาะผู้เรียกจากภายนอกและ webhook มี version ใน path เปลี่ยนแบบไม่เข้ากันขึ้น `v2` route handler ที่แอปเรียกเองเพราะ Server Action ทำไม่ได้ (เช่น ดาวน์โหลดไฟล์ตาม `storage.md`) อยู่ใต้ `api/` ไม่มี version
 
-บังคับด้วย: pnpm check:app-purity (script อยู่ในแต่ละโปรเจกต์ ต้องตรวจทั้งชื่อไฟล์ใน src/app/ และรายการ import ของหัวข้อ app/ บาง เงื่อนไขธุรกิจในไฟล์และหัวข้อ Route path ตรวจตอน review)
+บังคับด้วย: pnpm check:app-purity (ตรวจชื่อไฟล์ใน src/app/ และรายการ import ของหัวข้อ app/ บาง เงื่อนไขธุรกิจในไฟล์และหัวข้อ Route path ตรวจตอน review)

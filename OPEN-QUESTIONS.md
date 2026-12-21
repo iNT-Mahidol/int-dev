@@ -18,12 +18,14 @@
 | 25 | `components.md` ให้ shadcn อยู่ `shared/ui/primitives/` ห้ามแก้ไฟล์ที่ generate และให้แก้ใน wrapper แต่ `DESIGN.md` (INT System Standard) ให้คัดไป `components/ui/`, `components/int/`, `components/lib/` ซึ่งเป็น shadcn ที่แก้แล้ว | 0.19.0 `nextjs-rbac` | skill ทำตาม `DESIGN.md` เพราะ INT System Standard อยู่เหนือ `DESIGN.md` ของโปรเจกต์ใน Corporate Identity ให้ PO ตัดสินว่าจะแก้ `components.md` ให้ตรงหรือให้มาตรฐานย้าย path |
 | 26 | INT System Standard รุ่นปัจจุบัน: focus ring ไม่แสดงกับ Tailwind v4 (`outline-none` คู่ `focus-visible:outline-2`), type ไม่ผ่าน React 19 (`form-dialog`, `dropdown-menu`, `select`, `tabs`), ไม่มี RadioGroup, Alert, date picker, `ConfirmDialog` ปิดทันทีที่กดยืนยัน (ไม่มี pending และเหตุผลที่กรอกหายเมื่อ server ตอบ error) | 0.19.0 `nextjs-rbac` | skill บอกวิธีแก้ในโปรเจกต์ไปก่อน ต้องส่งกลับเจ้าของมาตรฐาน |
 | 24 | เงินใน `data-design.md` เป็น `decimal(14,2)` แต่ handbook ของ INT Database Hub (v0.2) ล็อก `numeric(15,2)` | 0.14.0 | ใช้ `decimal(14,2)` ตามมาตรฐาน (รับยอดได้ถึงราว 9.9 แสนล้านบาท เกินยอดของ INT มาก) ให้ PO ยืนยัน แล้วแก้ handbook ของ Hub ให้ตรง |
-| 27 | script ของ `pnpm check:*` (`domain-boundary`, `app-purity` และตัวอื่น) อยู่ในแต่ละโปรเจกต์ int-dev มีแต่สเปกในกฎ เมื่อกฎเปลี่ยน แต่ละ repo ต้องแก้ script เอง และอาจตรวจไม่เหมือนกัน | 0.25.0 | เขียนสิ่งที่ check ต้องตรวจไว้ท้ายกฎ (`domains.md` หัวข้อ "สิ่งที่ check ต้องตรวจ", `app-router.md` บรรทัดบังคับด้วย) ให้ PO ตัดสินว่าจะให้ plugin มี script ตัวอย่างกลางหรือไม่ |
+| 28 | ตารางชั้นใน `domains.md` ห้าม infrastructure/ import application/ แต่ INT-Flow วาง interface ของ port ไว้ที่ `application/use-cases/ports` แล้วให้ infrastructure/ implement (เจอ 14 จุดตอนลองรันสคริปต์ชุดกลาง) | 0.26.0 | คงกฎเดิม ให้ PO ตัดสินว่าจะยอมให้ infrastructure/ import port ใน application/ หรือให้ย้าย port ไป domain/ |
+| 29 | `components.md` อ้าง `check:datetime-format` และ `data-model.md` เสนอ `check:prisma-naming` แต่สคริปต์ชุดกลางยังไม่มีสองตัวนี้ | 0.26.0 | โปรเจกต์ที่มีใส่ใน `extraChecks` ของ `int-checks.config.mjs` ไปก่อน เพิ่มเข้าชุดกลางเมื่อมีสเปกที่ตรวจได้ |
 
 ## ปิดแล้ว
 
 | # | เรื่อง | เหตุที่ปิด |
 | --- | --- | --- |
+| 27 | script ของ `pnpm check:*` อยู่ในแต่ละโปรเจกต์ int-dev มีแต่สเปกในกฎ แต่ละ repo ต้องแก้ script เองและอาจตรวจไม่เหมือนกัน | 0.26.0 plugin มีสคริปต์ชุดกลางใน `scripts/int-checks/` ที่ `/int:init` วางให้และ `/int:doctor` ตรวจว่าตรงกับ plugin ค่าของแต่ละโปรเจกต์อยู่ใน `int-checks.config.mjs` |
 | 9 | `permissions.allow` ผูกกับ pnpm (`pnpm check:*`, `pnpm test *`, `pnpm build`) แต่บาง stack ไม่ใช้ pnpm | 0.5.0 ย้าย allow ของ pnpm ไปไว้ใน `stack.json` ของแต่ละ stack base เหลือแค่ git กับ `Read(./.env.example)` |
 | 14 | lefthook ผูกกับ pnpm และต้องรัน `pnpm add -D lefthook --allow-build=lefthook` ก่อน `pnpm install` ไม่เช่นนั้น `prepare` fail | 0.5.0 ทุก stack ยังใช้ pnpm (wp-theme, wp-plugin ใช้กับ e2e และ build) ลำดับติดตั้งในสรุปของ init ใช้ได้ทุก stack ถ้ามี stack ที่ไม่มี pnpm ให้เปิดข้อใหม่ |
 | 1 | `source/10` บอกว่า INT ไม่เขียน skill ของตัวเอง แต่ plugin มี 2 skill | 0.4.0 แก้หลักการข้อ 5 ใน `source/10` เป็น "แต่ละโปรเจกต์เก็บเฉพาะมาตรฐานของตัวเอง" |

@@ -111,6 +111,12 @@ jq -e . "$STAGE/settings.json.new" > /dev/null && mv "$STAGE/settings.json.new" 
 
 ถ้า `jq -e` ไม่ผ่านให้หยุดและรายงาน
 
+ชั้นที่มีโฟลเดอร์ `files/` (ตอนนี้มีแค่ `nextjs`: script ตรวจ `scripts/int-checks/` และ `int-checks.config.mjs`) ให้คัดเข้าราก staging ด้วย ไฟล์เหล่านี้เทียบและวางตามข้อ 6 เหมือนไฟล์อื่น
+
+```bash
+STAGE='...' && SJ="${CLAUDE_PLUGIN_ROOT}/templates/stacks/<STACK_DIR>/stack.json" && for l in $(jq -r '.layers[]' "$SJ"); do d="${CLAUDE_PLUGIN_ROOT}/templates/stacks/$l/files"; [ -d "$d" ] && cp -R "$d/." "$STAGE/"; done; true
+```
+
 ถ้า `addon=supabase`:
 
 ```bash
@@ -182,6 +188,12 @@ grep -rn '{{' "$STAGE" --include='AGENTS.md' --include='lefthook.yml'
 STAGE='...' && cd "ROOT" && grep -qm1 '^> override: lefthook' AGENTS.md 2>/dev/null && rm -f "$STAGE/lefthook.yml" && echo "LEFTHOOK-OVERRIDE" || true
 ```
 
+`int-checks.config.mjs` เป็นไฟล์ของโปรเจกต์ (ทิศข้ามโดเมน หนี้ที่รู้แล้ว ไฟล์ยกเว้น) init วางให้ครั้งแรกเท่านั้น ถ้าโปรเจกต์มีอยู่แล้วให้เอาออกจาก staging ก่อนเทียบ ลงตารางเป็น "ข้าม (ไฟล์ของโปรเจกต์)"
+
+```bash
+STAGE='...' && cd "ROOT" && [ -f int-checks.config.mjs ] && rm -f "$STAGE/int-checks.config.mjs" && echo "KEEP-CHECKS-CONFIG" || true
+```
+
 ### เทียบกับโปรเจกต์
 
 ```bash
@@ -205,6 +217,7 @@ done
 - ไฟล์เดิมมีบรรทัด override (`grep -nE '^> [^:]+:' <ไฟล์เดิม>` เจอ ตามหัวข้อ "Override กฎ" ใน `int.md` รวมรูปแบบเก่า `> <ชื่อโปรเจกต์>:`): ใส่ในคำถามว่า "ทับแล้ว override N บรรทัดจะหาย" พร้อมบรรทัดนั้น ตัวเลือกแรกคือ "ข้าม (แนะนำ)" ถ้าเลือกทับ ให้แสดงบรรทัด override ที่หายในสรุปเพื่อให้ผู้ใช้คัดกลับ
 - ตัวเลือก "ทับ" และ "ข้าม" ต้องมีฟิลด์ `preview` ที่เป็นผล `diff -u` จริงแบบไม่สรุป ยาวเกิน 80 บรรทัดให้ตัดและบอกจำนวนบรรทัดทั้งหมด
 - ถ้าไม่มี AskUserQuestion ให้พิมพ์ diff เป็น code block แล้วถามในข้อความ
+- ไฟล์ใน `scripts/int-checks/` เป็นของ plugin ค่าของโปรเจกต์อยู่ใน `int-checks.config.mjs` ตัวเลือกแรกคือ "ทับ (แนะนำ)" ถ้าโปรเจกต์แก้ script เอง ให้บอกในคำถามว่าย้ายค่านั้นไป config (เช่น `baseline`, `prismaAllow`) หรือเสนอแก้ที่ int-dev
 
 วางไฟล์ด้วย `cp` เท่านั้น ห้ามพิมพ์เนื้อหาใหม่ เพื่อให้ไฟล์ตรงกับ template ทุกไบต์
 
@@ -279,6 +292,17 @@ diff -u package.json "$STAGE/package.json.new"
 ```
 
 ถ้า diff เปลี่ยนเฉพาะส่วนของ `scripts` และ `prepare` ให้ `cp "$STAGE/package.json.new" package.json` ถ้ามีบรรทัดอื่นเปลี่ยนด้วย เช่น `jq` จัดรูปแบบไฟล์ใหม่ ให้ถามตามกติกาการถามไฟล์ `DIFF` ก่อน
+
+### เพิ่ม check:* ใน package.json
+
+ทำเมื่อมี `ROOT/package.json` และ stack.json มี `.scripts` เท่านั้น ตรวจ `jq -e 'type == "object"' package.json` ก่อนเหมือนหัวข้อบน เพิ่มเฉพาะชื่อที่โปรเจกต์ยังไม่มี ไม่ทับของเดิม:
+
+```bash
+STAGE='...' && cd "ROOT" && SJ="${CLAUDE_PLUGIN_ROOT}/templates/stacks/<STACK_DIR>/stack.json" && jq --slurpfile s "$SJ" '(.scripts // {}) as $p | .scripts = ($p + (($s[0].scripts // {}) | with_entries(select($p[.key] == null))))' package.json > "$STAGE/package.json.checks" && diff -u package.json "$STAGE/package.json.checks"
+jq -r --slurpfile s "$SJ" '($s[0].scripts // {}) as $t | .scripts // {} | to_entries[] | select($t[.key] != null and $t[.key] != .value) | "OTHER \(.key)=\(.value)"' package.json
+```
+
+ถ้า diff เปลี่ยนเฉพาะบรรทัดใน `scripts` ให้ `cp "$STAGE/package.json.checks" package.json` ลงตารางเป็นแก้ไข (diff ว่างลงเป็นข้าม) ถ้ามีบรรทัดอื่นเปลี่ยนด้วยให้ถามตามกติกาการถามไฟล์ `DIFF` บรรทัด `OTHER` คือ script ชื่อเดียวกันที่โปรเจกต์ตั้งเป็นคำสั่งอื่น (เช่น `check:all` เดิมที่ต่อคำสั่งเอง) ไม่ทับให้ แสดงในสรุปพร้อมคำสั่งของมาตรฐาน check ของโปรเจกต์เองย้ายไปใส่ `extraChecks` ใน `int-checks.config.mjs` ได้ `check:all` จึงรันทุกตัวด้วยคำสั่งเดียว
 
 ## 7. สรุป
 

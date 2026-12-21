@@ -59,7 +59,7 @@ import ภายในโดเมนเดียวกันได้ตาม�
 การเพิ่มโดเมนต้องมี ADR ที่ระบุชนิดโดเมน (มีกฎธุรกิจ หรือ CRUD) พร้อมเหตุผล
 
 ## สิ่งที่ check ต้องตรวจ
-script อยู่ในแต่ละโปรเจกต์ ต้องตรวจอย่างน้อย:
+สคริปต์ชุดกลางอยู่ใน `scripts/int-checks/` (/int:init วางให้ ห้ามแก้ในโปรเจกต์ ค่าของโปรเจกต์ใส่ใน `int-checks.config.mjs`) ตรวจ:
 - `pnpm check:domain-boundary`: ตาราง import ด้านบน, import ข้ามโดเมนที่ไม่ผ่าน index.ts, วงวนระหว่างโดเมน, โฟลเดอร์ชั้นที่ว่าง และไฟล์ใน domain/ ที่ import framework หรือ Prisma โดเมนที่ไม่มี domain/ ไม่นับเป็นข้อผิด
 - `pnpm check:shared-purity`: shared/ ที่ import domains/
 

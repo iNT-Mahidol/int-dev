@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.26.0
+
+- stack nextjs มีสคริปต์ check ชุดกลางใน `scripts/int-checks/` (Node ล้วน ไม่มี dependency): `check:domain-boundary`, `check:shared-purity`, `check:app-purity`, `check:server-action`, `check:prisma-boundary`, `check:design-tokens` ตรวจตามกฎ 0.25.0 ทุกโปรเจกต์ใช้ไฟล์ชุดเดียวกัน ห้ามแก้ในโปรเจกต์
+- ค่าที่ต่างกันตามโปรเจกต์อยู่ใน `int-checks.config.mjs` ที่ root (ทิศทางระหว่างโดเมน, ชื่อไฟล์ประตูของโดเมน, ไฟล์ที่ยอมให้ใช้ Prisma, `baseline` ของหนี้ที่รู้แล้ว, `extraChecks` สำหรับ check เฉพาะโปรเจกต์) ไฟล์นี้ init สร้างครั้งเดียวแล้วไม่ทับอีก
+- `pnpm check:all` รันทุกตัวในคำสั่งเดียว ผ่านพิมพ์บรรทัดเดียว ไม่ผ่านพิมพ์เฉพาะตัวที่ตก (ตัวละไม่เกิน `maxLines` บรรทัด ดูทั้งหมดด้วย `--verbose`) จึงกินโทเคนน้อยลงเมื่อ agent รันซ้ำ
+- `/int:init` วางสคริปต์และ config และเพิ่ม script `check:*` ใน `package.json` โดยไม่ทับ script ชื่อเดียวกันที่โปรเจกต์มีอยู่แล้ว
+- nextjs `testing.md` หัวข้อใหม่ "รันให้กินโทเคนน้อย": ระหว่างเขียน test รันเฉพาะไฟล์ที่เกี่ยว (`vitest related`, reporter `dot`) ชุดเต็มยังรันตามคำสั่ง Test ทุกครั้ง และส่ง output ของ Test, Build ลงไฟล์แล้วอ่านแค่ท้ายเมื่อตก
+- template `lefthook.yml` ตั้ง `output: [summary, failure]` คำสั่งที่ผ่านใน pre-commit และ pre-push ไม่พิมพ์ output (repo เดิมได้เมื่อรัน `/int:init` แล้วเลือกรับ `lefthook.yml` ใหม่ หรือเพิ่มสามบรรทัดนี้เอง)
+- `/int:doctor` ข้อ 12 เตือนเมื่อสคริปต์ในโปรเจกต์ไม่ตรงกับ plugin, มีไฟล์ของโปรเจกต์ในโฟลเดอร์ของ plugin, ไม่มี config หรือ script ใน `package.json` หายหรือชี้ไปที่อื่น
+- repo ที่ init ไว้แล้ว: รัน `/int:init` แล้วใส่ค่าของโปรเจกต์ใน `int-checks.config.mjs` ย้าย check เฉพาะโปรเจกต์ไป `extraChecks` แล้วลบ script เดิมที่ซ้ำกับชุดกลาง
+
 ## 0.25.0
 
 - nextjs `domains.md`: จำนวนชั้นในโดเมนขึ้นกับงานของโดเมน **โดเมนมีกฎธุรกิจ** (กฎที่ Zod ตรวจไม่ได้, สถานะมากกว่า 2 หรือ flow อนุมัติ, การคำนวณที่ต้องทดสอบ, สิทธิ์ระดับ record และ identity เสมอ) มี `domain/` ครบสามชั้นเหมือนเดิม **โดเมน CRUD** มีแค่ `application/` กับ `infrastructure/` ไม่มีไฟล์ type กลาง (db-function ใช้ type ในตัว, type ของ ui export จากไฟล์ use-case) เมื่อเพิ่มกฎข้อแรกให้สร้าง `domain/` ในงานนั้นโดยไม่ต้องมี ADR ส่วนการเพิ่มโดเมนใหม่ ADR ต้องระบุชนิดโดเมน

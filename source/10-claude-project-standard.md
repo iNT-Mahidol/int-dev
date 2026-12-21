@@ -187,6 +187,7 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 
 ```yaml
 # lefthook.yml: คำสั่งชุดเดียวกับใน AGENTS.md
+output: [summary, failure]   # คำสั่งที่ผ่านไม่พิมพ์ output
 pre-commit:
   parallel: true
   commands:
