@@ -36,11 +36,12 @@ import ภายในโดเมนเดียวกันได้ตาม�
 | --- | --- |
 | domain/ | domain/ |
 | application/ | domain/, infrastructure/, application/ |
-| infrastructure/ | domain/, infrastructure/ |
+| infrastructure/ | domain/, infrastructure/, port ใน application/ |
 | ui/ | application/ (actions, validation และ type ที่ use-case export), domain/, ui/ |
 
 - domain/ ต้อง pure: ห้าม import framework, Prisma หรือ I/O
-- infrastructure/ ห้าม import application/ และ ui/ ไม่ว่าโดเมนจะมี domain/ หรือไม่ (โดเมน CRUD จึงใช้ type ในตัวตามหัวข้อบน)
+- infrastructure/ ห้าม import application/ และ ui/ ไม่ว่าโดเมนจะมี domain/ หรือไม่ ยกเว้นไฟล์ port (โดเมน CRUD จึงใช้ type ในตัวตามหัวข้อบน)
+- port คือสัญญาที่ use-case ประกาศว่าต้องการอะไรจากข้างนอก (เช่น repository, ที่เก็บไฟล์) อยู่ที่ `application/use-cases/ports.ts` หรือโฟลเดอร์ `application/use-cases/ports/` infrastructure/ import ไฟล์นี้เพื่อ implement ได้ ไฟล์ port มีแค่ type ของสัญญาและ error class ที่สัญญากำหนดให้ throw ห้ามมี logic และห้าม import infrastructure/ หรือ ui/ ค่าอื่นที่ infrastructure/ ต้องใช้ (ค่าคงที่, type ของ input) ย้ายเข้า port หรือ domain/
 - ui/ ห้าม import infrastructure/ และ Prisma
 - domains/ ห้าม import composition/
 - shared/ ห้าม import domains/

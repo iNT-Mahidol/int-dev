@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.27.0
+
+- nextjs `domains.md`: infrastructure/ import ไฟล์ port (`application/use-cases/ports.ts` หรือโฟลเดอร์ `ports/`) ได้ เพื่อ implement สัญญาที่ use-case ประกาศไว้ ไฟล์ port มีแค่ type ของสัญญาและ error class ที่สัญญากำหนด ห้ามมี logic และห้าม import infrastructure/ หรือ ui/ ส่วน application/ อื่นยัง import ไม่ได้เหมือนเดิม
+- `check:domain-boundary` ยอม import จากไฟล์ port และเตือนเมื่อไฟล์ port import infrastructure/ หรือ ui/
+- repo ที่ init ไว้แล้ว: รัน `/int:init` แล้วเลือก "ทับ" ที่ `scripts/int-checks/` และรับ `domains.md` ใหม่
+
 ## 0.26.0
 
 - stack nextjs มีสคริปต์ check ชุดกลางใน `scripts/int-checks/` (Node ล้วน ไม่มี dependency): `check:domain-boundary`, `check:shared-purity`, `check:app-purity`, `check:server-action`, `check:prisma-boundary`, `check:design-tokens` ตรวจตามกฎ 0.25.0 ทุกโปรเจกต์ใช้ไฟล์ชุดเดียวกัน ห้ามแก้ในโปรเจกต์
