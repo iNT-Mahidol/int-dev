@@ -70,7 +70,7 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 | เฟส | command | เครื่องมือ | ผลลัพธ์ |
 | --- | --- | --- | --- |
 | Requirement | `/int:intent`, `/int:clarify` | - | `.claude/prds/<name>.prd.md` ตาม `.claude/prds/TEMPLATE.md` หรือ `## Intent` ใน plan |
-| Design | `/int:plan` | ADR, agent Plan, `a11y-reviewer` เมื่อมีหน้าจอใหม่ | `docs/adr/NNNN-*.md` |
+| Design | `/int:plan` | ADR, agent Plan, `mockup-builder` และ `a11y-reviewer` เมื่อมีหน้าจอใหม่ | `docs/adr/NNNN-*.md` |
 | Plan (Gate 1) | `/int:plan`, `/int:analyze` | `.claude/plans/TEMPLATE.md`, agent Plan (analyze) | `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` พร้อมบรรทัดหัวของ INT |
 | Build | `/int:build`, `/int:converge` | `modern-web-guidance` (งาน HTML/CSS/JS ฝั่ง client), agent Plan (converge) | commit ทีละ story |
 | Test/Review (Gate 2) | `/int:verify` | `/code-review` (ข้อตรวจ = `rules/int.md`), `/security-review` (เกณฑ์ `int:owasp-top-10`), `db-reviewer`, `a11y-reviewer`, verifier ใน context ใหม่ | findings และผลรันจริง |
@@ -135,7 +135,7 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 
 - เมื่อมีการตัดสินใจเชิงโครงสร้าง บันทึกเป็น ADR (`docs/adr/NNNN-*.md`, สถานะ proposed → accepted → superseded) ถ้า plan เปลี่ยนการตัดสินใจเดิม ให้เขียน ADR ใหม่ที่ supersede ฉบับเดิมใน commit เดียวกัน
 - งานที่มีผู้ใช้: ใช้ ISO 9241-210 เป็นแกน เริ่มด้วย Jobs To Be Done และ Service Blueprint แล้วเขียนผลลงหัวข้อ Requirements
-- งานหน้าจอ: ทำ mockup ตาม `.claude/design/DESIGN.md` ตรวจกับ Nielsen's 10 Heuristics แล้วให้ Product Owner ยืนยันก่อนลงมือ
+- งานหน้าจอ: ให้ `mockup-builder` (sonnet) ทำ mockup ตาม `.claude/design/DESIGN.md` จาก plan ที่ clarify แล้ว เจอ user journey ที่ยังไม่ clarify ให้กลับ `/int:clarify` ไม่เดาแทน ตรวจกับ Nielsen's 10 Heuristics แล้วให้ Product Owner ยืนยันก่อนลงมือ
 - จุดที่น่ากังวลหรือนโยบายขัดกัน ระบุในหัวข้อ Risks และปิดกับเจ้าของนโยบายก่อนลงมือ
 - ถ้า design ทำให้ Requirements เปลี่ยน ให้แก้ plan แล้วขอ Gate 1 ใหม่
 
@@ -255,20 +255,20 @@ pre-push:
 │   │   ├── data-design.md    # ✏️ ออกแบบตาราง (3NF, view, JSON, data contract) โหลดเมื่อแตะ schema, migration, SQL, ADR
 │   │   ├── data-protection.md # ✏️ ระดับข้อมูล 4 ระดับ, TLS, เข้ารหัสคอลัมน์อ่อนไหว, รหัสผ่าน/token, กุญแจ, ไฟล์และ export (OWASP A04) โหลดเมื่อแตะ schema, migration, SQL, ADR, plan, crypto
 │   │   └── stack/            # ✏️ rule ของ stack (ถ้ามี) addon supabase อยู่ใน stack/supabase/
-│   ├── agents/               # ✏️ db-reviewer.md, a11y-reviewer.md
+│   ├── agents/               # ✏️ db-reviewer.md, a11y-reviewer.md, mockup-builder.md
 │   ├── design/DESIGN.md      # ✏️ Corporate Identity ของ repo นี้
 │   ├── prds/                 # 🤖 PRD ของงานใหญ่ + TEMPLATE.md
 │   └── plans/                # 🤖 1 change = 1 ไฟล์, TEMPLATE.md = โครง plan (⚙️ จาก plugin)
 │       └── completed/        # 🤖 เนื้อ story ที่เสร็จแล้ว (<plan>-history.md)
 ├── .agents/                  # ⚙️ เฉพาะ `tool=both` สร้างจาก `.claude/` ห้ามแก้ตรง
 │   ├── rules/                # ตัวชี้ไป `.claude/rules/` ไฟล์ละหนึ่ง rule (trigger + @include)
-│   └── agents/               # db-reviewer.md, a11y-reviewer.md แบบ Antigravity
+│   └── agents/               # db-reviewer.md, a11y-reviewer.md, mockup-builder.md แบบ Antigravity
 └── docs/
     ├── adr/                  # การตัดสินใจที่อยู่ยาว
     └── lessons/              # บทเรียนหลังเกิดเหตุ
 ```
 
-`db-reviewer` และ `a11y-reviewer` คัดลอกลง `.claude/agents/` ของ repo ด้วย `/int:init` ส่วน `int:screenshot-verdict` มากับ plugin `int` อัปเดตพร้อม plugin
+`db-reviewer`, `a11y-reviewer` และ `mockup-builder` คัดลอกลง `.claude/agents/` ของ repo ด้วย `/int:init` ส่วน `int:screenshot-verdict` มากับ plugin `int` อัปเดตพร้อม plugin
 
 `.gitignore` ต้องมี `.claude/settings.local.json`, `.claude/worktrees/`, `CLAUDE.local.md` และ `.claude/settings.json.bak-int` (ไฟล์สำรองตอน `/int:init` รวม settings) ส่วน `.claude/plans/` และ `.claude/prds/` ต้อง commit เพราะเป็นหลักฐานของ gate
 
@@ -456,7 +456,7 @@ repo ที่มีคนใช้ Antigravity ใช้ `/int:init tool=both` 
 | เฟส | subagent |
 | --- | --- |
 | Requirement | ไม่ใช้ |
-| Design | ประเมิน: ผู้ออกแบบสถาปัตยกรรม (agent Plan ที่มากับ Claude Code) เมื่อมีการตัดสินใจเชิงโครงสร้างหรือ ADR, `a11y-reviewer` เมื่อมีหน้าจอใหม่ |
+| Design | ประเมิน: ผู้ออกแบบสถาปัตยกรรม (agent Plan ที่มากับ Claude Code) เมื่อมีการตัดสินใจเชิงโครงสร้างหรือ ADR, `mockup-builder` สร้างและแก้ mockup ของหน้าจอใหม่ (sonnet), `a11y-reviewer` เมื่อมีหน้าจอใหม่ |
 | Plan | S ไม่มี plan, M session หลักเขียนเอง, L ใช้ Explore ค้นก่อน |
 | Analyze ก่อน Gate 1 | ทุกงาน M/L ครั้งเดียว: agent Plan (อ่านอย่างเดียว) ตรวจ prd, plan และ story สอดคล้องกัน |
 | ค้น codebase | ทุกขนาด: Explore เมื่ออ่านเยอะแต่ผลสั้น |
@@ -478,7 +478,7 @@ repo ที่มีคนใช้ Antigravity ใช้ `/int:init tool=both` 
 - ห้ามส่งต่อเป็นทอด subagent ไม่เรียก subagent อื่น
 - brief ส่งแค่โค้ดกับ prd/plan ไม่ส่งข้อสรุปที่อยากให้ยืนยัน
 - reviewer ไม่เจอปัญหา ไม่ต้องเรียกตัวที่สองมาตรวจซ้ำ
-- agent ที่เขียนเองมีให้น้อยที่สุด: `db-reviewer`, `a11y-reviewer` (ใน `.claude/agents/` ของ repo) และ `int:screenshot-verdict` (มากับ plugin เปิดภาพแทน session หลัก) นอกนั้นใช้ `/code-review`, `/security-review` และ agent ที่มากับ Claude Code (Explore, Plan, general-purpose)
+- agent ที่เขียนเองมีให้น้อยที่สุด: `db-reviewer`, `a11y-reviewer`, `mockup-builder` (ใน `.claude/agents/` ของ repo) และ `int:screenshot-verdict` (มากับ plugin เปิดภาพแทน session หลัก) นอกนั้นใช้ `/code-review`, `/security-review` และ agent ที่มากับ Claude Code (Explore, Plan, general-purpose)
 - session หลักไม่เปิดไฟล์ภาพ (`.png`) เอง เพราะภาพค้างอยู่ใน context จนจบ session
 - brief ตายตัว (ส่งพร้อม path ของ plan ทุกครั้ง ผลไม่เกิน 10 ข้อ ห้ามแก้ไฟล์):
   - analyze (agent Plan): อ่าน prd (ถ้ามี), plan และ `int.md` ตาม path ที่ได้ (ปกติ `rules/int.md` ระหว่างรับ int ที่ `int-dev:` ไม่ตรงกับ plugin ใช้ `templates/base/.claude/rules/int.md` ของ plugin) ตรวจว่าทุก acceptance criteria (AC#) ของ prd มี R#, ทุก R# มี story, ทุก story โยง R# และมีวิธีทดสอบแยก, constitution check ครบและ ❌ มีเหตุผล, checklist ก่อนออกแบบข้อที่ไม่ผ่านมีแถวใน Complexity Tracking, ไม่มีป้าย `[NEEDS CLARIFICATION: …]` ค้าง, มีหัวข้อผลกระทบต่อ data model, งาน L ที่มีมากกว่าหนึ่ง milestone ไม่แบ่งตามชั้นและทุก milestone มีบรรทัด `จบแล้วลองได้:` (ถ้าเป็น `ไม่มี` ต้องมีเหตุผล), ไม่มี story ขนาด L, ไม่มีงานนอก Intent ตอบเป็นตาราง ID, ระดับ, ตำแหน่ง, สรุป, วิธีแก้ ระดับ CRITICAL = ขัดกฎ `rules/int.md` หรือ R# ไม่มี story, HIGH = AC# ของ prd ไม่มี R#, story ไม่มีวิธีทดสอบ, ขัดกับ prd/Intent, ป้าย NEEDS CLARIFICATION ค้าง หรือข้อที่ไม่ผ่านไม่มีเหตุผลใน Complexity Tracking, MEDIUM = story ขนาด L (ให้หั่น), MEDIUM/LOW = ที่เหลือ

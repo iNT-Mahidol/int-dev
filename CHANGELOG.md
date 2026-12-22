@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.31.0
+
+- agent ใหม่ `mockup-builder` (`model: sonnet`) สร้างและแก้ mockup HTML ของหน้าจอใหม่ตอน Design ก่อนปิด Gate 1 เพราะถึงขั้นนี้โจทย์ clarify แล้วและต้องแก้หลายรอบตามคำติของ PO จึงไม่จำเป็นต้องใช้ Opus
+- การตีโจทย์ยังอยู่กับ session หลัก: `agents.md` บังคับ opus/high ที่ clarify, plan, design และ analyze ยังใช้ agent Plan เหมือนเดิม
+- `mockup-builder` ห้ามคิดแทน: เจอ user journey, สิทธิ์, ช่องข้อมูล หรือ state ที่ Clarify ไม่ได้บอก ให้ตอบ `ต้อง clarify:` แล้ว `/int:plan` ใส่ป้าย `[NEEDS CLARIFICATION: …]` กลับไป `/int:clarify`
+- `/int:plan` ข้อ design เรียก `mockup-builder` ก่อน `a11y-reviewer` ส่วน `/int:analyze` ที่ Gate 1: PO ติแค่หน้าตา mockup ส่งให้ `mockup-builder` แก้โดยไม่ต้อง analyze ซ้ำ คำติที่เปลี่ยน user journey ถือเป็นการแก้ plan
+- `/int:doctor` ข้อ 1 นับ `.claude/agents/mockup-builder.md` เป็นไฟล์ที่ต้องมี
+- Antigravity: `/int:init tool=both` แปลงเป็น `.agents/agents/mockup-builder.md` (`model: flash`, เขียนไฟล์ได้) ให้อัตโนมัติ ไม่ต้องแก้ `GEMINI.md`
+- repo ที่ init ไว้แล้ว: รัน `/int:init` แล้วรับ `agents.md` และ `.claude/agents/mockup-builder.md` ใหม่
+
 ## 0.30.0
 
 - ขนาด S/M/L เป็นเกณฑ์เลือกขั้นตอนตามความเสี่ยง ตัดสินตอน intent ซึ่งรู้น้อยที่สุด จึงเพิ่มสามข้อใต้ตาราง "ขนาดงาน" ใน `int.md`

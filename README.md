@@ -73,7 +73,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | `/int:intent <งาน>` | ประเมินขนาด S/M/L, เช็ก repo, แตก branch, ร่าง PRD หรือหัว plan | | |
 | `/int:clarify` | ถามไม่เกิน 5 ข้อแบบ A/B/C จากจุดกำกวมและป้าย `[NEEDS CLARIFICATION: …]` | | รอคำตอบ |
-| `/int:plan` | เขียน plan ตาม `TEMPLATE.md`: constitution check (`rules/int.md`), Complexity Tracking, data model, R# ที่โยงกับ story | Explore (งาน L), agent Plan, `a11y-reviewer` | |
+| `/int:plan` | เขียน plan ตาม `TEMPLATE.md`: constitution check (`rules/int.md`), Complexity Tracking, data model, R# ที่โยงกับ story | Explore (งาน L), agent Plan, `mockup-builder`, `a11y-reviewer` | |
 | `/int:analyze` | ตรวจว่า PRD, plan และ story สอดคล้องกัน ข้อ CRITICAL และ HIGH ต้องแก้ก่อน | agent Plan (อ่านอย่างเดียว) | **Gate 1** |
 | `/int:build` | ทำทีละ story: เขียน test ก่อน, รัน Check/Test/Build, commit, ติ๊ก | | |
 | `/int:converge` | เทียบ diff กับ story แล้วต่อท้าย story ที่ขาดใน plan | agent Plan (อ่านอย่างเดียว) | |
@@ -85,7 +85,7 @@ flowchart LR
 
 - แต่ละขั้นมีวิธีทำอยู่ใน skill `/int:*` เอง ไม่ต้องเปิด plugin workflow อื่น
 - review ด้วย `/code-review` และ `/security-review` ของ Claude Code
-- มี agent `db-reviewer` และ `a11y-reviewer` ใน `.claude/agents/` ส่วนเมื่อไรใช้ subagent ตัวไหน ดูได้ใน `.claude/rules/agents.md`
+- มี agent `db-reviewer`, `a11y-reviewer` และ `mockup-builder` (ทำ mockup ด้วย Sonnet) ใน `.claude/agents/` ส่วนเมื่อไรใช้ subagent ตัวไหน ดูได้ใน `.claude/rules/agents.md`
 
 ## /int:init
 
@@ -130,7 +130,7 @@ init ตรวจ `package.json` ที่ root, `apps/*` และ `packages/*`
 - `AGENTS.md`: Antigravity อ่านเองอยู่แล้ว ไม่ต้องทำอะไร
 - `GEMINI.md`: เรื่องเฉพาะ Antigravity (เทียบกับ `CLAUDE.md`) ไม่มีคำสั่ง `/int:*` จึงให้ทำ 5 ขั้นใน `int.md` เอง และหยุดที่ Gate 1, Gate 2
 - `.agents/rules/<ชื่อ>.md`: ไฟล์ละหนึ่ง rule มีแค่ frontmatter (`paths:` เป็น `trigger: glob`, ไม่มี `paths:` เป็น `trigger: always_on`) และบรรทัด `@[ชื่อ](../../.claude/rules/<path>)` ที่ดึงเนื้อจากต้นฉบับ rule ใน `stack/` เป็นชื่อแบน เช่น `stack-authz.md` เพราะ Antigravity อ่าน `.agents/rules/` ชั้นเดียว
-- `.agents/agents/db-reviewer.md`, `a11y-reviewer.md`: เนื้อเดียวกับ `.claude/agents/` เปลี่ยน frontmatter เป็นของ Antigravity (`tools: [read_file, run_command]`, `model: flash`, `subagent: true`)
+- `.agents/agents/db-reviewer.md`, `a11y-reviewer.md`, `mockup-builder.md`: เนื้อเดียวกับ `.claude/agents/` เปลี่ยน frontmatter เป็นของ Antigravity (`tools: [read_file, run_command]`, `model: flash`, `subagent: true`)
 
 ข้อจำกัด:
 - Antigravity ไม่อ่าน `.claude/settings.json` และไม่มีไฟล์ permission ระดับ repo deny ของ INT จึงเป็นแค่คำสั่งใน `GEMINI.md` แต่ละคนต้องตั้ง permission ใน Antigravity ของตัวเอง ส่วน gitleaks และ lefthook ยังกันได้เหมือนเดิม

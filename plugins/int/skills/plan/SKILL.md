@@ -22,7 +22,7 @@ argument-hint: "[path หรือ slug ของ plan]"
 ## 2. design
 
 - การตัดสินใจเชิงโครงสร้าง: ปรึกษา agent Plan แล้วร่าง ADR ใน `docs/adr/`
-- หน้าจอใหม่: ให้ `a11y-reviewer` ดู mockup ตาม `.claude/design/DESIGN.md`
+- หน้าจอใหม่: ให้ `mockup-builder` สร้าง mockup ตาม brief ใน `agents.md` (session หลักไม่เขียน HTML เอง) แล้วให้ `a11y-reviewer` ดู mockup ตาม `.claude/design/DESIGN.md` ผลมี `ต้อง clarify:` ให้ใส่ป้าย `[NEEDS CLARIFICATION: …]` แล้วกลับ `/int:clarify` ก่อน ห้ามเดาแทน
 
 ## 3. เขียน plan
 
