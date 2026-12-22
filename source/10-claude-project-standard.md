@@ -110,7 +110,7 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 - Constitution check: `rules/int.md` คือ constitution ไม่มีไฟล์แยก plan ใส่หนึ่งบรรทัดต่อกฎที่เกี่ยวกับงาน ✅ หรือ ❌ พร้อมเหตุผล กฎที่นับคือทุกบรรทัดในหัวข้อ Gate, ขนาดงาน, Plan, คนเขียนทีละคน, ข้อตรวจตอน review, Corporate Identity และ ห้าม ❌ ต้องแก้หรือมีเหตุผลใน plan
 - Complexity Tracking (อยู่ใน Constitution check ไม่ใช่ขั้นใหม่): checklist ก่อนออกแบบ 3 ข้อ ไม่เพิ่ม abstraction, layer หรือ dependency ที่ไม่จำเป็น · ไม่เพิ่มตารางเกินจำเป็นตาม `.claude/rules/data-design.md` · ทดสอบแบบ integration ก่อน ข้อที่ไม่ผ่านเขียนในตาราง Complexity Tracking: ข้อ, เหตุผล, ทางที่ง่ายกว่าและเหตุที่ไม่เลือก
 - ผลกระทบต่อ data model: มีทุก plan ไม่มีให้เขียน "ไม่มี" งานที่เพิ่มหรือแก้ตารางเขียนตาม `.claude/rules/data-design.md` (หรือ ADR เมื่อเป็นการตัดสินใจเชิงโครงสร้าง) ก่อนเขียน migration
-- ทุก requirement มีรหัส R1, R2, … ทุก story ระบุ R# ที่ครอบ และวิธีทดสอบแยก (คำสั่งหรือ test ที่รันได้โดยไม่ต้องรอ story อื่น) ทุก R# มี story
+- ทุก requirement มีรหัส R1, R2, … ทุก story ระบุ R# ที่ครอบ และวิธีทดสอบแยก (คำสั่งหรือ test ที่รันได้โดยไม่ต้องรอ story อื่น) ทุก R# มี story story ขนาด L ใหญ่เกินหนึ่ง commit ให้หั่นเป็นหลาย story ที่ละชิ้นทดสอบได้เอง
 - PRD ที่ `.claude/prds/<name>.prd.md` ตามโครง `.claude/prds/TEMPLATE.md` (แหล่งจริง `source/13-prd-template.md`: ปัญหา, ผู้ใช้, user stories, acceptance criteria AC#, นอกขอบเขต, design) เฉพาะงาน L หรือ requirement กำกวม งาน M เขียน `## Intent` ใน plan
 - Analyze (M/L): ก่อนขอ Gate 1 agent Plan (อ่านอย่างเดียว) ตรวจความสอดคล้องของ prd, plan และ story ตาม brief ใน `rules/agents.md` มี CRITICAL หรือ HIGH ยังขอ Gate 1 ไม่ได้ MEDIUM/LOW แสดงที่ Gate 1
 - ซักถาม plan: อะไรอาจพัง ขั้นไหนเสี่ยงที่สุด และทางเลือกที่ไม่เลือก วนจนคนที่ไม่เคยเห็นบทสนทนาลงมือตามได้
@@ -421,7 +421,7 @@ design: <design>
 repo ที่มีคนใช้ Antigravity ใช้ `/int:init tool=both` กฎยังอยู่ที่ `.claude/rules/` ที่เดียว Antigravity อ่าน `AGENTS.md` และ `GEMINI.md` เอง ส่วน `.agents/rules/` เป็นตัวชี้ที่ดึงเนื้อจาก `.claude/rules/` ด้วย `@[ชื่อ](path)` และ `.agents/agents/` เป็น reviewer เนื้อเดียวกับ `.claude/agents/` (ที่มา: antigravity.google/docs หน้า Customization discovery, Rules, Custom subagents, Migrating from Claude Code อ่านเมื่อ 20 Dec 2026)
 
 - Antigravity ไม่อ่าน `.claude/settings.json` และไม่มีไฟล์ permission ระดับ repo deny จึงเป็นคำแนะนำใน `GEMINI.md` สิ่งที่บังคับทุกคนได้จริงยังเป็น lefthook และ gitleaks
-- ไม่มีคำสั่ง `/int:*` ใน Antigravity ทำ 5 ขั้นตาม `rules/int.md` และหยุดรอที่ Gate 1, Gate 2 เหมือนเดิม
+- ไม่มีคำสั่ง `/int:*` ใน Antigravity ทำ 5 ขั้นตาม `rules/int.md` และหยุดรอที่ Gate 1, Gate 2 เหมือนเดิม งาน L เปิด conversation ใหม่ก่อนลงมือทุก milestone (บอกไว้ใน `GEMINI.md` แทนบรรทัดที่ `/int:analyze` และ `/int:pr` บอกใน Claude Code)
 - `/int:doctor` ข้อ 11 สร้าง `.agents/` ใหม่จาก `.claude/` แล้วเทียบ เตือนเมื่อไม่ตรง
 
 ### ส่วนบังคับใน CLAUDE.md
