@@ -36,6 +36,12 @@
 
 ตัดสินขนาดก่อนเริ่มทุกครั้ง ถ้าไม่แน่ใจระหว่างสองขนาด ให้เลือกขนาดที่ใหญ่กว่า แล้วเขียนเหตุผลหนึ่งบรรทัดใน plan ไม่ต้องถาม Product Owner
 
+ขนาดเป็นเกณฑ์เลือกขั้นตอนตามความเสี่ยง ไม่ใช่การประมาณเวลา และตอน intent เป็นจุดที่รู้น้อยที่สุด (Cone of Uncertainty) จึงมีสามข้อกำกับ:
+
+- requirement กำกวมตอน intent ไม่ใช่ S ข้อที่เจ้าของยังตอบไม่ได้หลัง clarify ทำให้งานต้องมี PRD แม้เป็น M เพราะตารางวัดจากโค้ดที่แตะ ไม่ได้วัดความไม่แน่นอน
+- `/int:clarify` ทบทวนขนาดหนึ่งครั้งจากคำตอบ ใหญ่ขึ้นปรับเองได้ เล็กลงต้องให้ Product Owner เห็นด้วย และเขียนเหตุผลว่าปรับจากอะไรเป็นอะไร
+- `/int:pr` บันทึกบรรทัด `ผลจริง:` (ขนาดตอน intent→ตอนจบ, จำนวน story, commit และรอบ clarify) ใต้ `G2-M<n>` หรือใน PR ของงาน S ไว้ทบทวนตารางนี้จากงานจริงแทนการเดา
+
 ### Gate และการ merge
 
 - **Gate 1:** Product Owner อนุมัติ plan ไม่มีโค้ดก่อน Gate 1 (ยกเว้นงาน S)
@@ -82,13 +88,13 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 | command | เงื่อนไขก่อนเริ่ม | ทำ | จบด้วย |
 | --- | --- | --- | --- |
 | `/int:intent <งาน>` | ยังไม่มี plan ของงานนี้ | เช็ก repo เบา, ขนาด S/M/L + เหตุผล, branch จาก main, PRD (L หรือกำกวม) หรือ plan ที่มีแค่บรรทัดหัว + Intent | S → `/int:build`, M/L → `/int:clarify` |
-| `/int:clarify` | M/L, plan ยังไม่มี `## Clarify` หรือมีป้าย `[NEEDS CLARIFICATION: …]` ค้าง | ถามไม่เกิน 5 ข้อ ไม่มีจุดกำกวมเขียน "ไม่มี" | **หยุด** รอคำตอบ → `/int:plan` |
+| `/int:clarify` | M/L, plan ยังไม่มี `## Clarify` หรือมีป้าย `[NEEDS CLARIFICATION: …]` ค้าง | ถามไม่เกิน 5 ข้อ ไม่มีจุดกำกวมเขียน "ไม่มี" แล้วทบทวนขนาดจากคำตอบ | **หยุด** รอคำตอบ → `/int:plan` |
 | `/int:plan` | M/L, Clarify ตอบครบ | plan ตาม `TEMPLATE.md` | → `/int:analyze` |
 | `/int:analyze` | M/L, `สถานะ: draft` | agent Plan ตรวจความสอดคล้อง แก้จนไม่มี CRITICAL/HIGH แล้วเขียน `Analyze: สะอาด <วันที่>` ใต้ `## Gate 1 questions` | **หยุด** Gate 1 |
 | `/int:build` | S หรือ `approved` มี story ค้าง | ทีละ story: test fail ก่อน, โค้ด, Check/Test/Build, commit, ติ๊ก | M/L → `/int:converge`, S → `/int:verify` |
 | `/int:converge` | M/L, story ของ milestone ติ๊กครบ | agent Plan เทียบ diff กับ story ต่อท้าย story ที่ขาด | ขาด → `/int:build`, ครบ → `/int:verify` |
 | `/int:verify` | build เสร็จ (M/L: converge ครบ), `G2-M<n>` ยังไม่ติ๊ก | reviewer ตาม diff, แก้ Important, verifier | **หยุด** Gate 2 |
-| `/int:pr` | PO บอกว่าผ่าน Gate 2 (ในแชทหรือผ่าน coordinator) | ติ๊ก `G2-M<n>` (งาน S ไม่มี ใส่คำตอบ PO ใน PR body), push branch งาน, เปิด PR, PR ของ milestone สุดท้าย merged แล้วแก้เป็น `done` | **หยุด** PO merge เอง |
+| `/int:pr` | PO บอกว่าผ่าน Gate 2 (ในแชทหรือผ่าน coordinator) | ติ๊ก `G2-M<n>` พร้อมบรรทัด `ผลจริง:` (งาน S ไม่มี ใส่คำตอบ PO และ `ผลจริง:` ใน PR body), push branch งาน, เปิด PR, PR ของ milestone สุดท้าย merged แล้วแก้เป็น `done` | **หยุด** PO merge เอง |
 
 | command | S | M | L |
 | --- | --- | --- | --- |
@@ -406,7 +412,7 @@ design: <design>
 
 - 5 ขั้นและ gate: ไม่มีโค้ดก่อน Gate 1 และไม่ merge ก่อน Product Owner พูดว่า "merge"
 - ที่เก็บ plan, บรรทัดหัว plan `สถานะ · ขนาด (S/M/L) · อนุมัติโดย · ผู้ขอยืนยัน · Task`, บรรทัด story และการติ๊ก
-- ขนาดงาน S/M/L ตัดสินก่อนเริ่มทุกครั้งตามตาราง "ขนาดงาน S/M/L" ถ้าไม่แน่ใจให้เลือกขนาดที่ใหญ่กว่า แล้วเขียนเหตุผลหนึ่งบรรทัดใน plan
+- ขนาดงาน S/M/L ตัดสินก่อนเริ่มทุกครั้งตามตาราง "ขนาดงาน S/M/L" ถ้าไม่แน่ใจให้เลือกขนาดที่ใหญ่กว่า แล้วเขียนเหตุผลหนึ่งบรรทัดใน plan ทบทวนหนึ่งครั้งหลัง clarify และบันทึกผลจริงตอนเปิด PR
 - UI ตาม `.claude/design/DESIGN.md` และ Nielsen's 10 Heuristics
 - coverage ของโค้ดที่แก้ 80% ขึ้นไป วัดไม่ได้ให้เขียน "ไม่ได้วัด" พร้อมเหตุผล
 - ข้อตรวจตอน review: ตรงกับ Requirements ของ plan, ไม่มีงานนอกขอบเขต, ไม่มี secret หรือข้อมูลส่วนบุคคลใน log, คอลัมน์ใหม่หรือที่เปลี่ยนความหมายมีระดับใน `## ระดับข้อมูล` ของ plan และป้องกันตาม `rules/data-protection.md` (ระดับอ่อนไหว/ความลับ, crypto หรือ key ผ่าน `/security-review` ด้วย `int:owasp-top-10` หมวด A04), โค้ดทำตาม rule ใน `rules/stack/` ที่ `paths:` ตรงกับไฟล์ที่แก้ Important คือสิ่งที่ทำให้ระบบพัง ข้อมูลรั่ว หรือผิดนโยบาย เรื่องชื่อและสไตล์เป็น Nit
