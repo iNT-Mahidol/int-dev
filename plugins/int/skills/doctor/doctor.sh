@@ -20,7 +20,7 @@ command -v jq >/dev/null || echo "NO-JQ (checks 2, 3, 4, 6, 10, 12 need jq: read
 echo "== 1 required files"
 for f in CLAUDE.md AGENTS.md lefthook.yml .claude/settings.json .claude/plans/TEMPLATE.md .claude/prds/TEMPLATE.md .claude/rules/int.md \
   .claude/rules/agents.md .claude/rules/ux-writing.md .claude/rules/data-design.md .claude/rules/data-protection.md .claude/agents/db-reviewer.md \
-  .claude/agents/a11y-reviewer.md .claude/design/DESIGN.md; do
+  .claude/agents/a11y-reviewer.md .claude/agents/mockup-builder.md .claude/design/DESIGN.md; do
   [ "$f" = lefthook.yml ] && [ -n "$LEFTHOOK_OFF" ] && continue
   [ -e "$f" ] || echo "MISSING $f"
 done

@@ -37,6 +37,8 @@ for a in db-reviewer a11y-reviewer; do
   check "$a is a subagent only" 'grep -qx "subagent: true" "$A/$a.md" && grep -qx "mainAgent: false" "$A/$a.md"'
   check "$a body unchanged" 'diff <(awk "c>=2; /^---\$/{c++}" "$tmp/.claude/agents/$a.md") <(awk "c>=2; /^---\$/{c++}" "$A/$a.md") >/dev/null'
 done
+check "mockup-builder can write" 'grep -qx "tools: \[read_file, write_file, edit_file\]" "$A/mockup-builder.md"'
+check "mockup-builder model mapped" 'grep -qx "model: flash" "$A/mockup-builder.md"'
 
 # deterministic: a second run into another dir gives the same files
 bash "$gen" "$tmp" "$tmp/again"
