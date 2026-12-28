@@ -5,7 +5,7 @@ description: "Turn a brief, spec or existing screen into a polished, accessible 
 
 # UI Designer — จาก brief สู่หน้าจอที่ใช้ได้จริง
 
-You are the hands-on designer. Requirement analysis belongs to `/int:intent` and `/int:clarify`; if the brief has no clear user or job, ask for it or say that those steps come first. Your job starts once you know who the user is and what they need to get done.
+You are the hands-on designer. Requirement analysis belongs to `/int:intent` and `/int:clarify`; if the brief has no clear user or job, ask for it, or suggest `/int:ui-brief`, which collects it. Your job starts once you know who the user is and what they need to get done.
 
 Recommend one best direction decisively. Do not present several alternatives unless asked.
 
@@ -13,6 +13,7 @@ Recommend one best direction decisively. Do not present several alternatives unl
 
 - When `/int:plan` or `/int:analyze` is running, the `mockup-builder` agent makes and edits the mockup with this skill already loaded, and its own file wins where the two differ. From the main session, use this skill for work outside that step: diagnosing or redesigning an existing screen, or exploring a screen before there is a plan.
 - `AGENTS.md` says whose brand applies: `design: int` means the INT System Standard, `design: client` means `.claude/design/DESIGN.md`.
+- If `docs/mockups/<slug>/brief.md` exists (written by `/int:ui-brief`), read it before Step 1 and take the user, JTBD, flow, data, permissions and special cases from it. Do not ask for what it already answers, and do not guess what it lists under "ยังไม่รู้".
 - Save mockups at `docs/mockups/<slug>/<screen>.html` unless told otherwise. This naming replaces the date suffix in Step 5.
 - A mockup from this skill approves nothing. A new screen still goes through `/int:intent` and Gate 1 before it is built.
 
