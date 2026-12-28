@@ -185,6 +185,17 @@ skill how-to ของ stack nextjs ทำงานเดียวกันแ�
 
 เขียนเองโดยอ้างเอกสารทางการ ไม่ vendor: `better-auth/skills` ไม่มี license และ `prisma/skills` (MIT) สอน `migrate deploy`/`migrate reset` และบริการเสียเงินซึ่งขัดกฎของมาตรฐาน
 
+### ui-designer, int-ux-writing
+
+skill ออกแบบหน้าจอ ใช้ได้ทุก stack ไม่ใช่ขั้นของ SDLC จึง Claude เรียกเองได้เมื่องานตรงกับ description และไม่ต้องรัน `/int:init` ใหม่ ทั้งสองตัวเก็บแค่วิธีทำงาน กฎอ่านสดจาก [INT System Standard](https://claude.ai/artifact/X96LvyGaaVEFLBRYvcsrZu) ทุกครั้ง เปิดลิงก์ไม่ได้จึงใช้สำเนาใน repo
+
+- `int:ui-designer`: วิเคราะห์ปัญหาของหน้าจอเดิม หรือออกแบบหน้าใหม่เป็น mockup HTML แล้วตรวจกับ Nielsen 10 ข้อ, WCAG 2.2 AA และมาตรฐาน INT ก่อนส่ง
+- `int:int-ux-writing`: เขียน แก้ หรือตรวจข้อความทุกจุดบนหน้าจอ (label, helper text, error, toast, กล่องยืนยัน, ปุ่ม) ส่งเป็นตารางเดิม/ใหม่/เหตุผล
+
+ในขั้น `/int:plan` agent `mockup-builder` โหลดสอง skill นี้มาใช้ทำ mockup เอง ส่วนนี้ต้องรัน `/int:init` ซ้ำหนึ่งครั้งหลังอัปเดต plugin เพราะ agent และ `ux-writing.md` เป็นไฟล์ใน repo ไม่ได้มากับ plugin
+
+นอกขั้น `/int:plan` เช่น ปรับหน้าจอที่ทำไว้แล้ว หรือตรวจข้อความก่อน Gate 2 ให้ขอเป็นข้อความธรรมดาหรือเรียกชื่อ skill
+
 ## /int:doctor
 
 ```text
@@ -193,12 +204,12 @@ skill how-to ของ stack nextjs ทำงานเดียวกันแ�
 
 แสดงผลเป็นตาราง ✅ ⚠️ ❌ พร้อมวิธีแก้ ข้อมูลทั้งหมดได้จาก `doctor.sh` ที่รันครั้งเดียวแบบอ่านอย่างเดียว
 
-**สิ่งที่ตรวจ:** ไฟล์บังคับ, เวอร์ชัน, ของเหลือจาก ECC และเวอร์ชันก่อน, การเปิด modern-web-guidance, `permissions.deny`, lefthook, stack rules, ช่องอนุมัติของ plan, ขนาดไฟล์, รูปแบบบรรทัด story, Antigravity และสคริปต์ check ชุดกลาง (`scripts/int-checks/` ต้องตรงกับ plugin)
+**สิ่งที่ตรวจ:** ไฟล์บังคับ, เวอร์ชัน, ของเหลือจาก ECC และเวอร์ชันก่อน, การเปิด modern-web-guidance, `permissions.deny`, lefthook, stack rules, ช่องอนุมัติของ plan, ขนาดไฟล์, รูปแบบบรรทัด story, Antigravity, สคริปต์ check ชุดกลาง (`scripts/int-checks/` ต้องตรงกับ plugin) และเนื้อไฟล์กฎกลางกับ agent (`.claude/rules/`, `.claude/agents/`)
 
-**บรรทัด override:** บรรทัด `> override: …` ใน stack rules ไม่นับเป็นการแก้ไฟล์ ส่วนรูปแบบเก่าของ 0.10.0 (`> <ชื่อโปรเจกต์>: …`) จะขึ้น ⚠️ `OLD-OVERRIDE` ให้เปลี่ยนเป็น `> override: …`
+**บรรทัด override:** บรรทัด `> override: …` ใน stack rules, กฎกลาง และ agent ไม่นับเป็นการแก้ไฟล์ ส่วนรูปแบบเก่าของ 0.10.0 (`> <ชื่อโปรเจกต์>: …`) จะขึ้น ⚠️ `OLD-OVERRIDE` ให้เปลี่ยนเป็น `> override: …`
 
 > [!NOTE]
-> - `permissions.deny` กัน force push แบบ flag รวมได้ไม่ครบ (มีแค่ `-fu` และ `-uf`) ด่านจริงคือ guard hook ของโปรเจกต์ และ branch protection เมื่อเพิ่มบน GitHub ดู `source/10-claude-project-standard.md` หัวข้อ "Quality gate บนเครื่อง"
+> - `permissions.deny` กัน force push แบบ flag รวมได้ไม่ครบ (มีแค่ `-fu` และ `-uf`) และกัน push เข้า main ไม่ได้เมื่อมี option ก่อน `push` เช่น `git -C <path> push origin main` ด่านจริงคือ guard hook ของโปรเจกต์ และ branch protection เมื่อเพิ่มบน GitHub ดู `source/10-claude-project-standard.md` หัวข้อ "Quality gate บนเครื่อง"
 > - `allowed-tools` ของ skill นี้แค่ข้ามการขอสิทธิ์ของคำสั่งอ่าน ไม่ได้จำกัดเครื่องมืออื่น การไม่แก้ไฟล์จึงบังคับด้วยคำสั่งใน skill เท่านั้น
 
 ## รับ int ในโปรเจกต์ที่มีกระบวนการเดิม
@@ -237,6 +248,8 @@ skill how-to ของ stack nextjs ทำงานเดียวกันแ�
    diff -r source/24-rules-wp-theme plugins/int/templates/stacks/wp-theme/.claude/rules/stack
    diff -r source/25-rules-wp-plugin plugins/int/templates/stacks/wp-plugin/.claude/rules/stack
    diff -r source/26-rules-event-landing plugins/int/templates/stacks/event-landing/.claude/rules/stack
+   bash plugins/int/skills/doctor/doctor.test.sh
+   bash plugins/int/skills/init/deny.test.sh
    ```
 
 4. ถ้าจะอัปเดต owasp-top-10: หา commit ใหม่ด้วย `gh api "repos/microsoft/hve-core/commits?path=.github/skills/security/owasp-top-10&per_page=1" --jq '.[0].sha'` ลบ `plugins/int/skills/owasp-top-10/references/` เดิม แล้วคัด `SKILL.md` และ `references/*` ของ commit นั้นมาแทน (ห้ามแก้เนื้อหา) ด้วย `C=<sha>; B=.github/skills/security/owasp-top-10; D=plugins/int/skills/owasp-top-10; for f in SKILL.md $(gh api "repos/microsoft/hve-core/contents/$B/references?ref=$C" --jq '.[].name' | sed 's#^#references/#'); do gh api "repos/microsoft/hve-core/contents/$B/$f?ref=$C" --jq .content | base64 -d > "$D/$f"; done` แก้ commit ใน `ATTRIBUTION.md` ใน release เดียวกัน ตรวจว่าสัญญาอนุญาตยังเป็น CC BY-SA 4.0 แล้วรันข้อ 3 ซ้ำ

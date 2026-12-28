@@ -83,7 +83,7 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 
 ### Slash command ตามขั้น
 
-หนึ่งขั้นเป็นหนึ่ง command ของ plugin `int` ทุกตัวเป็น skill ที่ผู้ใช้หรือ coordinator ใน Orca สั่งทีละขั้น (worker เรียกผ่าน Skill tool ได้ จึงไม่ตั้ง `disable-model-invocation`) Claude ไม่เรียก skill ของขั้นเองถ้าไม่ได้ถูกสั่ง (skill how-to ของ stack เช่น `int:nextjs-prisma`, `int:nextjs-better-auth`, `int:nextjs-rbac` เรียกเองได้เมื่องานตรงกับ description) และไม่เรียก command ถัดไปต่อเอง `<base>` ในคำสั่ง git คือ branch ที่งานจะ merge เข้า (`git config branch.<branch งาน>.base` ถ้าตั้งไว้ ไม่ตั้งคือ `main`) ทุกตัวตรวจเงื่อนไขก่อนเริ่มจากไฟล์ ไม่ผ่านให้บอก command ที่ควรเรียกแทนแล้วหยุด และจบด้วยชื่อ command ถัดไป `/int:flow` อ่านอย่างเดียว บอกขั้นปัจจุบันและ command ที่ควรเรียกต่อ branch ที่ไม่มี plan แต่แก้ไฟล์ plan/spec/prd นอก `.claude/plans/` ได้คำเตือนแทนการเดาว่าเป็นงาน S skill ที่ไม่มี `int:` นำหน้า (เช่น `intent`) คือ skill ของโปรเจกต์ ติดตั้ง plugin ระดับ project ไม่ใช่ user เพราะชื่อ skill ชนกับ repo อื่นที่มี spec workflow ของตัวเอง
+หนึ่งขั้นเป็นหนึ่ง command ของ plugin `int` ทุกตัวเป็น skill ที่ผู้ใช้หรือ coordinator ใน Orca สั่งทีละขั้น (worker เรียกผ่าน Skill tool ได้ จึงไม่ตั้ง `disable-model-invocation`) Claude ไม่เรียก skill ของขั้นเองถ้าไม่ได้ถูกสั่ง (skill how-to ของ stack เช่น `int:nextjs-prisma`, `int:nextjs-better-auth`, `int:nextjs-rbac` และ skill ออกแบบ `int:ui-designer`, `int:int-ux-writing` เรียกเองได้เมื่องานตรงกับ description) และไม่เรียก command ถัดไปต่อเอง `<base>` ในคำสั่ง git คือ branch ที่งานจะ merge เข้า (`git config branch.<branch งาน>.base` ถ้าตั้งไว้ ไม่ตั้งคือ `main`) ทุกตัวตรวจเงื่อนไขก่อนเริ่มจากไฟล์ ไม่ผ่านให้บอก command ที่ควรเรียกแทนแล้วหยุด และจบด้วยชื่อ command ถัดไป `/int:flow` อ่านอย่างเดียว บอกขั้นปัจจุบันและ command ที่ควรเรียกต่อ branch ที่ไม่มี plan แต่แก้ไฟล์ plan/spec/prd นอก `.claude/plans/` ได้คำเตือนแทนการเดาว่าเป็นงาน S skill ที่ไม่มี `int:` นำหน้า (เช่น `intent`) คือ skill ของโปรเจกต์ ติดตั้ง plugin ระดับ project ไม่ใช่ user เพราะชื่อ skill ชนกับ repo อื่นที่มี spec workflow ของตัวเอง
 
 | command | เงื่อนไขก่อนเริ่ม | ทำ | จบด้วย |
 | --- | --- | --- | --- |
@@ -135,7 +135,7 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 
 - เมื่อมีการตัดสินใจเชิงโครงสร้าง บันทึกเป็น ADR (`docs/adr/NNNN-*.md`, สถานะ proposed → accepted → superseded) ถ้า plan เปลี่ยนการตัดสินใจเดิม ให้เขียน ADR ใหม่ที่ supersede ฉบับเดิมใน commit เดียวกัน
 - งานที่มีผู้ใช้: ใช้ ISO 9241-210 เป็นแกน เริ่มด้วย Jobs To Be Done และ Service Blueprint แล้วเขียนผลลงหัวข้อ Requirements
-- งานหน้าจอ: ให้ `mockup-builder` (sonnet) ทำ mockup ตาม `.claude/design/DESIGN.md` จาก plan ที่ clarify แล้ว เจอ user journey ที่ยังไม่ clarify ให้กลับ `/int:clarify` ไม่เดาแทน ตรวจกับ Nielsen's 10 Heuristics แล้วให้ Product Owner ยืนยันก่อนลงมือ
+- งานหน้าจอ: ให้ `mockup-builder` (sonnet) ทำ mockup ตาม `.claude/design/DESIGN.md` ด้วยวิธีของ skill `int:ui-designer` และ `int:int-ux-writing` จาก plan ที่ clarify แล้ว เจอ user journey ที่ยังไม่ clarify ให้กลับ `/int:clarify` ไม่เดาแทน ตรวจกับ Nielsen's 10 Heuristics แล้วให้ Product Owner ยืนยันก่อนลงมือ
 - จุดที่น่ากังวลหรือนโยบายขัดกัน ระบุในหัวข้อ Risks และปิดกับเจ้าของนโยบายก่อนลงมือ
 - ถ้า design ทำให้ Requirements เปลี่ยน ให้แก้ plan แล้วขอ Gate 1 ใหม่
 
@@ -215,6 +215,8 @@ pre-push:
 ```
 
 `deny` จับ pattern ของข้อความคำสั่ง จึงกัน flag รวมได้ไม่ครบ (มีแค่ `-fu`/`-uf` ส่วน `-fq`, `-vf` ฯลฯ หลุดได้) และไม่เพิ่ม glob กว้างอย่าง `-*f*` เพราะจะกัน `git push -u origin feat/x` ไปด้วย ด่านจริงของ force push คือ guard hook ของโปรเจกต์ (PreToolUse) และ branch protection เมื่อทีมเพิ่มบน GitHub
+
+push เข้า main กันทั้งแบบ `git push origin main` และแบบระบุปลายทาง เช่น `HEAD:main` หรือ `x:refs/heads/main` ส่วน `--no-verify` กันทุกตำแหน่งในคำสั่ง ข้อความ commit ที่มีคำว่า `--no-verify` หรือ ` -n ` จึงถูกกันไปด้วย ให้เขียนข้อความลงไฟล์แล้วใช้ `git commit -F <ไฟล์>` คำสั่งที่มี option ก่อน `push` เช่น `git -C <path> push` ยังหลุด deny และ `no-main` ของ lefthook ดูแค่ชื่อ branch ที่ยืนอยู่ ไม่ดูปลายทาง ด่านจริงของ main จึงเป็น branch protection
 
 ใส่ `"prepare": "lefthook install"` ใน `package.json` เพื่อให้ hook ติดตั้งเองตอน `pnpm install` ต้องเพิ่ม `lefthook` ใน devDependencies ก่อนหรือใน commit เดียวกัน ไม่อย่างนั้น `pnpm install --frozen-lockfile` (CI, Docker) จะพัง build ที่ไม่มี `.git` เช่น Docker ให้ใช้ `--ignore-scripts` หรือกัน script นี้ไว้ ข้อจำกัดคือคนยังพิมพ์ `--no-verify` ข้ามได้ แต่ Claude ถูก deny ไว้ เมื่อทีมโตขึ้นค่อยเพิ่ม CI บน GitHub โดยใช้คำสั่งชุดเดียวกัน
 
@@ -314,8 +316,11 @@ pre-push:
       "Edit(**/.env.copy*)", "Edit(**/.env.tmp*)", "Edit(**/.env.temp*)", "Edit(**/.env~)", "Edit(**/.env.secret*)", "Edit(**/.env.example.*)",
       "Edit(**/.env.keys)", "Edit(**/.env.vault)", "Edit(**/.env.me)", "Edit(**/.env-*)", "Edit(**/.env_*)", "Edit(**/.envrc)",
       "Edit(**/secrets/**)",
-      "Bash(git commit --no-verify *)", "Bash(git commit -n *)", "Bash(git push --no-verify *)",
-      "Bash(git push * main)", "Bash(git push --force *)", "Bash(git push -f *)", "Bash(git reset --hard *)",
+      "Bash(git commit *--no-verify*)", "Bash(git commit -n *)", "Bash(git commit * -n)", "Bash(git commit * -n *)",
+      "Bash(git commit -nm *)", "Bash(git commit -anm *)", "Bash(git push *--no-verify*)",
+      "Bash(git push * main)", "Bash(git push * main *)", "Bash(git push *:main)", "Bash(git push *:main *)",
+      "Bash(git push *refs/heads/main)", "Bash(git push *refs/heads/main *)", "Bash(git push *--all*)", "Bash(git push *--mirror*)",
+      "Bash(git push --force *)", "Bash(git push -f *)", "Bash(git reset --hard *)",
       "Bash(git push --force)", "Bash(git push -f)", "Bash(git push --force-with-lease*)", "Bash(git push * --force*)",
       "Bash(git push * -f)", "Bash(git push * -f *)", "Bash(git push -fu*)", "Bash(git push -uf*)", "Bash(git push * -fu*)", "Bash(git push * -uf*)", "Bash(git push *+*)", "Bash(git reset --hard)", "Bash(git reset * --hard*)",
       "Bash(git diff *--output*)", "Bash(git log *--output*)", "Bash(git diff *--no-index*)",
@@ -456,7 +461,7 @@ repo ที่มีคนใช้ Antigravity ใช้ `/int:init tool=both` 
 | เฟส | subagent |
 | --- | --- |
 | Requirement | ไม่ใช้ |
-| Design | ประเมิน: ผู้ออกแบบสถาปัตยกรรม (agent Plan ที่มากับ Claude Code) เมื่อมีการตัดสินใจเชิงโครงสร้างหรือ ADR, `mockup-builder` สร้างและแก้ mockup ของหน้าจอใหม่ (sonnet), `a11y-reviewer` เมื่อมีหน้าจอใหม่ |
+| Design | ประเมิน: ผู้ออกแบบสถาปัตยกรรม (agent Plan ที่มากับ Claude Code) เมื่อมีการตัดสินใจเชิงโครงสร้างหรือ ADR, `mockup-builder` สร้างและแก้ mockup ของหน้าจอใหม่ (sonnet โหลด skill `int:ui-designer` และ `int:int-ux-writing` เอง), `a11y-reviewer` เมื่อมีหน้าจอใหม่ |
 | Plan | S ไม่มี plan, M session หลักเขียนเอง, L ใช้ Explore ค้นก่อน |
 | Analyze ก่อน Gate 1 | ทุกงาน M/L ครั้งเดียว: agent Plan (อ่านอย่างเดียว) ตรวจ prd, plan และ story สอดคล้องกัน |
 | ค้น codebase | ทุกขนาด: Explore เมื่ออ่านเยอะแต่ผลสั้น |

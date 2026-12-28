@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.33.0
+
+- skill ใหม่ `int:ui-designer` และ `int:int-ux-writing` สำหรับออกแบบหน้าจอและเขียนข้อความบนหน้าจอ เก็บแค่วิธีทำงาน กฎอ่านจาก INT System Standard Claude เรียกเองได้เมื่องานตรงกับ description
+- `mockup-builder` โหลดสอง skill นี้ผ่าน `skills:` ใน frontmatter mockup ใน `/int:plan` จึงใช้วิธีออกแบบ เขียนข้อความ และตรวจ (Nielsen, WCAG 2.2 AA) ชุดเดียวกับงานนอกขั้นนั้น กฎของ agent ยังชนะเมื่อขัดกัน เช่น ห้ามเดา user journey แทน Clarify
+- `ux-writing.md` เพิ่มหมวด "น้ำเสียงของเว็บภายใน INT": ภาษาทางการแบบแนะนำ (กรุณา, แนะนำให้, ท่านสามารถ) เฉพาะระบบ INT ที่ต้องเข้าสู่ระบบ ชนะหมวดอื่นในไฟล์เมื่อขัดกัน
+- `int.md`: เพิ่มสอง skill นี้ในรายชื่อที่ Claude เรียกเองได้
+- `/int:doctor` ข้อ 13 ใหม่: เทียบเนื้อไฟล์กฎกลางและ agent กับ template (ข้าม `> override:`) เดิมดูแค่ว่ามีไฟล์ ไฟล์รุ่นเก่าจึงผ่านเมื่อบรรทัด `int-dev:` เป็นรุ่นใหม่แล้ว
+- `permissions.deny`: กัน push เข้า main แบบระบุปลายทาง (`HEAD:main`, `x:refs/heads/main`), `--all`, `--mirror` และกัน `--no-verify` กับ `git commit -n` ทุกตำแหน่งในคำสั่ง พร้อม `deny.test.sh`
+- `/int:plan` ตรวจว่า `mockup-builder.md` ใน repo เป็นรุ่นที่โหลดสอง skill แล้วก่อนเรียก
+- repo ที่ init ไว้แล้ว: รัน `/int:init` แล้วรับ `ux-writing.md`, `int.md`, `agents.md`, `mockup-builder.md` และ deny ใหม่ใน `settings.json` ส่วน skill ใช้ได้ทันทีเมื่ออัปเดต plugin ถ้ายังไม่รัน mockup ใน `/int:plan` จะยังไม่ใช้สอง skill
+
 ## 0.32.0
 
 - `ux-writing.md` หมวด helper text เขียนใหม่: มีเฉพาะเมื่อช่วยให้กรอกถูกตั้งแต่ครั้งแรก, ห้ามเล่าว่าระบบทำอะไร, กติกาทั้งหมวดของฟอร์มเขียนครั้งเดียวใต้หัวข้อ, ห้ามมีแค่ใน placeholder พร้อมตัวอย่างก่อน/หลังจากฟอร์มผู้ประดิษฐ์

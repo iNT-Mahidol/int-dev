@@ -125,4 +125,24 @@ run
 sed -n '/== 12/,/== end/p' "$tmp/out" > "$tmp/c12"
 grep -qx "not used" "$tmp/c12" && ok "C12 no stack: not used" || bad "C12 no stack: not used"
 
+# --- case 7: base rules and agents compared by content
+mkdir -p .claude/agents
+cp "$plugin"/templates/base/.claude/rules/*.md .claude/rules/
+cp "$plugin"/templates/base/.claude/agents/*.md .claude/agents/
+echo 'กฎของโปรเจกต์' > .claude/rules/own.md
+run
+sed -n '/== 13/,/== end/p' "$tmp/out" > "$tmp/c13"
+if grep -q '^CHANGED' "$tmp/c13"; then bad "C13 fresh copy clean"; else ok "C13 fresh copy clean"; fi
+has   "C13 rule compared" "SAME .claude/rules/int.md"
+has   "C13 agent compared" "SAME .claude/agents/mockup-builder.md"
+hasnt "C13 project's own rule skipped" ".claude/rules/own.md"
+echo '> override: ใช้ npm แทน pnpm เพราะ host ไม่มี pnpm' >> .claude/rules/int.md
+sed -i '/^skills:/,/int-ux-writing$/d' .claude/agents/mockup-builder.md
+rm .claude/rules/ux-writing.md
+run
+has   "C13 override line is not a change" "OVERRIDE .claude/rules/int.md (1 lines)"
+has   "C13 old agent reported" "CHANGED .claude/agents/mockup-builder.md (override lines: 0, only in project: 0, only in template: 3)"
+hasnt "C13 missing file left to check 1" "CHANGED .claude/rules/ux-writing.md"
+has   "C13 missing file in check 1" "MISSING .claude/rules/ux-writing.md"
+
 exit $fail

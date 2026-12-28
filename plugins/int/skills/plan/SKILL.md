@@ -22,7 +22,7 @@ argument-hint: "[path หรือ slug ของ plan]"
 ## 2. design
 
 - การตัดสินใจเชิงโครงสร้าง: ปรึกษา agent Plan แล้วร่าง ADR ใน `docs/adr/`
-- หน้าจอใหม่: ให้ `mockup-builder` สร้าง mockup ตาม brief ใน `agents.md` (session หลักไม่เขียน HTML เอง) แล้วให้ `a11y-reviewer` ดู mockup ตาม `.claude/design/DESIGN.md` ผลมี `ต้อง clarify:` ให้ใส่ป้าย `[NEEDS CLARIFICATION: …]` แล้วกลับ `/int:clarify` ก่อน ห้ามเดาแทน
+- หน้าจอใหม่: ให้ `mockup-builder` สร้าง mockup ตาม brief ใน `agents.md` (session หลักไม่เขียน HTML เอง agent นี้โหลด skill `int:ui-designer` และ `int:int-ux-writing` มาแล้ว ไม่ต้องเรียกซ้ำ ก่อนเรียกให้ Grep `int:ui-designer` ใน `.claude/agents/mockup-builder.md` ไม่เจอแปลว่า repo อัปเดต plugin แต่ยังไม่ได้คัดไฟล์ agent ใหม่ ให้บอกผู้ใช้รัน `/int:init` ก่อน ผู้ใช้ให้ทำต่อเลยจึงทำ และเขียนใน plan ว่า mockup นี้ไม่ได้ใช้สอง skill) แล้วให้ `a11y-reviewer` ดู mockup ตาม `.claude/design/DESIGN.md` ผลมี `ต้อง clarify:` ให้ใส่ป้าย `[NEEDS CLARIFICATION: …]` แล้วกลับ `/int:clarify` ก่อน ห้ามเดาแทน
 
 ## 3. เขียน plan
 
