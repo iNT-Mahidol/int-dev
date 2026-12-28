@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.34.0
+
+- command ใหม่ `/int:ui-brief`: รับความต้องการออกแบบหน้าจอจากข้อความ ภาพ ลิงก์ หรือ plan ถามเฉพาะที่ขาดไม่เกิน 5 ข้อ แล้วเขียน `docs/mockups/<slug>/brief.md` ไม่ใช่ขั้นบังคับ ไม่ออกแบบและไม่อนุมัติอะไร
+- `/int:intent` ลิงก์ brief ใน `## Intent` และคัดป้ายที่ค้างมาด้วย, `/int:clarify` ไม่ถามข้อที่ brief ตอบแล้ว, `/int:plan` ส่ง path ของ brief ให้ `mockup-builder`, `int:ui-designer` อ่าน brief ก่อนเริ่ม
+- repo ที่ init ไว้แล้ว: command ใช้ได้ทันทีเมื่ออัปเดต plugin รัน `/int:init` แล้วรับ `int.md`, `agents.md` และ `mockup-builder.md` ใหม่ เพื่อให้ `mockup-builder` อ่าน brief เอง
+
 ## 0.33.0
 
 - skill ใหม่ `int:ui-designer` และ `int:int-ux-writing` สำหรับออกแบบหน้าจอและเขียนข้อความบนหน้าจอ เก็บแค่วิธีทำงาน กฎอ่านจาก INT System Standard Claude เรียกเองได้เมื่องานตรงกับ description

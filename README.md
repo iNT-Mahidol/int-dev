@@ -80,6 +80,7 @@ flowchart LR
 | `/int:verify` | review ตาม diff, แก้ข้อ Important, ให้ verifier ตรวจใน context ใหม่ | `/code-review`, `/security-review`, `db-reviewer`, `a11y-reviewer` | **Gate 2** |
 | `/int:pr` | ติ๊ก `G2-M<n>`, push branch งาน, เปิด PR | `git`, `gh` | คน merge เอง |
 | `/int:flow` | บอกขั้นปัจจุบันและ command ถัดไป | | |
+| `/int:ui-brief <หน้าจอที่ต้องการ>` | ไม่ใช่ขั้นบังคับ: รับความต้องการออกแบบหน้าจอ แล้วเขียน `docs/mockups/<slug>/brief.md` ให้ intent, clarify และ mockup ใช้ต่อ | `int:screenshot-verdict` เมื่อให้ภาพมา | รอคำตอบ |
 
 ### repo ที่ผ่าน init แล้วได้อะไร
 
@@ -184,6 +185,20 @@ skill how-to ของ stack nextjs ทำงานเดียวกันแ�
 - `int:nextjs-rbac`: scaffold RBAC ตาม `authz.md` จาก `templates/` (schema, seed, `PERMISSIONS`, `can()`, กันยกสิทธิ์, super admin คนสุดท้าย, audit, test matrix, permission matrix) และ checklist ตรวจโปรเจกต์เดิม
 
 เขียนเองโดยอ้างเอกสารทางการ ไม่ vendor: `better-auth/skills` ไม่มี license และ `prisma/skills` (MIT) สอน `migrate deploy`/`migrate reset` และบริการเสียเงินซึ่งขัดกฎของมาตรฐาน
+
+### ui-brief
+
+```text
+/int:ui-brief หน้าขอยืมอุปกรณ์ของเจ้าหน้าที่
+/int:ui-brief docs/screens/old-form.png
+```
+
+รับความต้องการก่อนออกแบบหน้าจอ อ่านข้อความ ภาพ ลิงก์ plan และโค้ดเดิมก่อน แล้วถามเฉพาะที่ขาดไม่เกิน 5 ข้อแบบ A/B/C ไม่ถามเรื่องสีหรือการจัดวาง เพราะมาตรฐานตอบแล้ว ผลคือ `docs/mockups/<slug>/brief.md` (ผู้ใช้, JTBD, เส้นทาง, ข้อมูล, สิทธิ์, กรณีพิเศษ และข้อที่ยังไม่รู้)
+
+- จะทำจริง: ต่อด้วย `/int:intent` ซึ่งลิงก์ brief ไว้ใน plan `/int:clarify` จะไม่ถามซ้ำ และ `mockup-builder` อ่าน brief ตอน `/int:plan`
+- อยากเห็นหน้าตาก่อน: ขอให้ `int:ui-designer` ทำ mockup จาก brief
+
+คำสั่งใช้ได้ทันทีเมื่ออัปเดต plugin ส่วน `mockup-builder` ที่อ่าน brief เองต้องรัน `/int:init` ซ้ำหนึ่งครั้ง
 
 ### ui-designer, int-ux-writing
 

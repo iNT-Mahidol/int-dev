@@ -17,12 +17,12 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## 1. อ่าน
 
-`## Intent`, `## Clarify`, PRD ที่ลิงก์, `.claude/rules/int.md`, `.claude/rules/agents.md`, `.claude/plans/TEMPLATE.md`, ADR ใน `docs/adr/` และโค้ดที่เกี่ยว งาน L ใช้ Explore ค้นก่อน (ตาม `agents.md`)
+`## Intent`, `## Clarify`, PRD และ UI brief ที่ลิงก์, `.claude/rules/int.md`, `.claude/rules/agents.md`, `.claude/plans/TEMPLATE.md`, ADR ใน `docs/adr/` และโค้ดที่เกี่ยว งาน L ใช้ Explore ค้นก่อน (ตาม `agents.md`)
 
 ## 2. design
 
 - การตัดสินใจเชิงโครงสร้าง: ปรึกษา agent Plan แล้วร่าง ADR ใน `docs/adr/`
-- หน้าจอใหม่: ให้ `mockup-builder` สร้าง mockup ตาม brief ใน `agents.md` (session หลักไม่เขียน HTML เอง agent นี้โหลด skill `int:ui-designer` และ `int:int-ux-writing` มาแล้ว ไม่ต้องเรียกซ้ำ ก่อนเรียกให้ Grep `int:ui-designer` ใน `.claude/agents/mockup-builder.md` ไม่เจอแปลว่า repo อัปเดต plugin แต่ยังไม่ได้คัดไฟล์ agent ใหม่ ให้บอกผู้ใช้รัน `/int:init` ก่อน ผู้ใช้ให้ทำต่อเลยจึงทำ และเขียนใน plan ว่า mockup นี้ไม่ได้ใช้สอง skill) แล้วให้ `a11y-reviewer` ดู mockup ตาม `.claude/design/DESIGN.md` ผลมี `ต้อง clarify:` ให้ใส่ป้าย `[NEEDS CLARIFICATION: …]` แล้วกลับ `/int:clarify` ก่อน ห้ามเดาแทน
+- หน้าจอใหม่: ให้ `mockup-builder` สร้าง mockup ตาม brief ใน `agents.md` (session หลักไม่เขียน HTML เอง agent นี้โหลด skill `int:ui-designer` และ `int:int-ux-writing` มาแล้ว ไม่ต้องเรียกซ้ำ ก่อนเรียกให้ Grep `int:ui-designer` ใน `.claude/agents/mockup-builder.md` ไม่เจอแปลว่า repo อัปเดต plugin แต่ยังไม่ได้คัดไฟล์ agent ใหม่ ให้บอกผู้ใช้รัน `/int:init` ก่อน ผู้ใช้ให้ทำต่อเลยจึงทำ และเขียนใน plan ว่า mockup นี้ไม่ได้ใช้สอง skill มี UI brief ให้ส่ง path ไปใน brief ด้วย) แล้วให้ `a11y-reviewer` ดู mockup ตาม `.claude/design/DESIGN.md` ผลมี `ต้อง clarify:` ให้ใส่ป้าย `[NEEDS CLARIFICATION: …]` แล้วกลับ `/int:clarify` ก่อน ห้ามเดาแทน
 
 ## 3. เขียน plan
 

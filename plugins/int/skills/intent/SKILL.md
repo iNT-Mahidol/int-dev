@@ -30,11 +30,13 @@ argument-hint: "<งานที่ต้องทำ>"
 
 ## 4. intent
 
+มี `docs/mockups/*/brief.md` ของงานนี้ (จาก `/int:ui-brief`): ใช้เป็นข้อมูลตั้งต้นและใช้ slug เดียวกัน ใส่บรรทัด `UI brief: <path>` ใน `## Intent` และคัดป้าย `[NEEDS CLARIFICATION: …]` ที่ค้างใน brief มาไว้ใน PRD (ไม่มี PRD ใส่ใน `## Intent`) ข้อที่ brief เขียนว่า (อนุมาน) หรืออยู่ใต้ "ตัดสินใจเอง" ยังไม่ใช่คำตอบของเจ้าของ ห้ามเขียนเป็น AC โดยไม่มีป้าย
+
 - **S**: ไม่มี PRD ไม่มี plan สรุปงานและขนาดในแชท แล้วไป `/int:build`
 - **M**: คัดบรรทัดหัวจาก `.claude/plans/TEMPLATE.md` เป็น `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` ใส่ `สถานะ: draft`, ขนาด, เหตุผลขนาด และ `## Intent` (ปัญหา, ผลที่ต้องการ, ขอบเขต) ยังไม่ใส่หัวข้ออื่น ไม่แน่ใจตรงไหนใส่ป้าย `[NEEDS CLARIFICATION: <คำถาม>]` แทนการเดา
 - **L หรือ requirement กำกวม**: อ่านงานและโค้ดที่เกี่ยว แล้วร่าง PRD ที่ `.claude/prds/<name>.prd.md` ครบทุกหัวข้อของ `.claude/prds/TEMPLATE.md` เขียน AC# ทุกข้อให้ตรวจได้ว่าผ่านหรือไม่ และเขียนสิ่งที่ไม่ทำ **ขั้นนี้ไม่ถามคนและไม่เขียน story ต่อ** จุดที่ไม่รู้ใส่ป้าย `[NEEDS CLARIFICATION: <คำถาม>]` แทน เพราะคำถามทั้งหมดไปถามที่ `/int:clarify` (ไม่เกิน 5 ข้อ แบบ A/B/C) แล้วสร้างไฟล์ plan แบบ M โดย `## Intent` ลิงก์ไปที่ PRD
 
-M/L: commit ไฟล์ที่สร้าง (`docs(plan): <slug> intent`) S ไม่มีไฟล์ให้ commit
+M/L: commit ไฟล์ที่สร้างรวม UI brief (`docs(plan): <slug> intent`) S ไม่ commit ในขั้นนี้ (UI brief ไปกับ commit แรกของ `/int:build`)
 
 ## จบ
 
