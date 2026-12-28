@@ -135,7 +135,7 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 
 - เมื่อมีการตัดสินใจเชิงโครงสร้าง บันทึกเป็น ADR (`docs/adr/NNNN-*.md`, สถานะ proposed → accepted → superseded) ถ้า plan เปลี่ยนการตัดสินใจเดิม ให้เขียน ADR ใหม่ที่ supersede ฉบับเดิมใน commit เดียวกัน
 - งานที่มีผู้ใช้: ใช้ ISO 9241-210 เป็นแกน เริ่มด้วย Jobs To Be Done และ Service Blueprint แล้วเขียนผลลงหัวข้อ Requirements
-- งานหน้าจอ: ให้ `mockup-builder` (sonnet) ทำ mockup ตาม `.claude/design/DESIGN.md` จาก plan ที่ clarify แล้ว เจอ user journey ที่ยังไม่ clarify ให้กลับ `/int:clarify` ไม่เดาแทน ตรวจกับ Nielsen's 10 Heuristics แล้วให้ Product Owner ยืนยันก่อนลงมือ
+- งานหน้าจอ: ให้ `mockup-builder` (sonnet) ทำ mockup ตาม `.claude/design/DESIGN.md` ด้วยวิธีของ skill `int:ui-designer` และ `int:int-ux-writing` จาก plan ที่ clarify แล้ว เจอ user journey ที่ยังไม่ clarify ให้กลับ `/int:clarify` ไม่เดาแทน ตรวจกับ Nielsen's 10 Heuristics แล้วให้ Product Owner ยืนยันก่อนลงมือ
 - จุดที่น่ากังวลหรือนโยบายขัดกัน ระบุในหัวข้อ Risks และปิดกับเจ้าของนโยบายก่อนลงมือ
 - ถ้า design ทำให้ Requirements เปลี่ยน ให้แก้ plan แล้วขอ Gate 1 ใหม่
 
@@ -456,7 +456,7 @@ repo ที่มีคนใช้ Antigravity ใช้ `/int:init tool=both` 
 | เฟส | subagent |
 | --- | --- |
 | Requirement | ไม่ใช้ |
-| Design | ประเมิน: ผู้ออกแบบสถาปัตยกรรม (agent Plan ที่มากับ Claude Code) เมื่อมีการตัดสินใจเชิงโครงสร้างหรือ ADR, `mockup-builder` สร้างและแก้ mockup ของหน้าจอใหม่ (sonnet), `a11y-reviewer` เมื่อมีหน้าจอใหม่ |
+| Design | ประเมิน: ผู้ออกแบบสถาปัตยกรรม (agent Plan ที่มากับ Claude Code) เมื่อมีการตัดสินใจเชิงโครงสร้างหรือ ADR, `mockup-builder` สร้างและแก้ mockup ของหน้าจอใหม่ (sonnet โหลด skill `int:ui-designer` และ `int:int-ux-writing` เอง), `a11y-reviewer` เมื่อมีหน้าจอใหม่ |
 | Plan | S ไม่มี plan, M session หลักเขียนเอง, L ใช้ Explore ค้นก่อน |
 | Analyze ก่อน Gate 1 | ทุกงาน M/L ครั้งเดียว: agent Plan (อ่านอย่างเดียว) ตรวจ prd, plan และ story สอดคล้องกัน |
 | ค้น codebase | ทุกขนาด: Explore เมื่ออ่านเยอะแต่ผลสั้น |

@@ -1,6 +1,6 @@
 ---
 name: ui-designer
-description: "Turn a brief, spec or existing screen into a polished, accessible UI as an HTML mockup (INT or client brand), with design diagnosis and self-critique. Use for requests like \"ออกแบบหน้านี้\", \"ปรับหน้าจอนี้ให้ตรงมาตรฐาน INT\", \"หน้านี้ดูเหมือน AI ทำ\", or to review a screen another team built. Not for requirement analysis, and not for the mockup step inside /int:plan, which belongs to the mockup-builder agent."
+description: "Turn a brief, spec or existing screen into a polished, accessible UI as an HTML mockup (INT or client brand), with design diagnosis and self-critique. Use for requests like \"ออกแบบหน้านี้\", \"ปรับหน้าจอนี้ให้ตรงมาตรฐาน INT\", \"หน้านี้ดูเหมือน AI ทำ\", or to review a screen another team built. Not for requirement analysis, and not to be called from the main session during /int:plan, where the mockup-builder agent already has it loaded."
 ---
 
 # UI Designer — จาก brief สู่หน้าจอที่ใช้ได้จริง
@@ -11,7 +11,7 @@ Recommend one best direction decisively. Do not present several alternatives unl
 
 ## In a repo that follows the INT process
 
-- When `/int:plan` or `/int:analyze` is running, the `mockup-builder` agent makes and edits the mockup. Do not take over that step. Use this skill when the user asks for a design outside it: diagnosing or redesigning an existing screen, or exploring a screen before there is a plan.
+- When `/int:plan` or `/int:analyze` is running, the `mockup-builder` agent makes and edits the mockup with this skill already loaded, and its own file wins where the two differ. From the main session, use this skill for work outside that step: diagnosing or redesigning an existing screen, or exploring a screen before there is a plan.
 - `AGENTS.md` says whose brand applies: `design: int` means the INT System Standard, `design: client` means `.claude/design/DESIGN.md`.
 - Save mockups at `docs/mockups/<slug>/<screen>.html` unless told otherwise. This naming replaces the date suffix in Step 5.
 - A mockup from this skill approves nothing. A new screen still goes through `/int:intent` and Gate 1 before it is built.
