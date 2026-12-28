@@ -185,6 +185,15 @@ skill how-to ของ stack nextjs ทำงานเดียวกันแ�
 
 เขียนเองโดยอ้างเอกสารทางการ ไม่ vendor: `better-auth/skills` ไม่มี license และ `prisma/skills` (MIT) สอน `migrate deploy`/`migrate reset` และบริการเสียเงินซึ่งขัดกฎของมาตรฐาน
 
+### ui-designer, int-ux-writing
+
+skill ออกแบบหน้าจอ ใช้ได้ทุก stack ไม่ใช่ขั้นของ SDLC จึง Claude เรียกเองได้เมื่องานตรงกับ description และไม่ต้องรัน `/int:init` ใหม่ ทั้งสองตัวเก็บแค่วิธีทำงาน กฎอ่านสดจาก [INT System Standard](https://claude.ai/artifact/X96LvyGaaVEFLBRYvcsrZu) ทุกครั้ง เปิดลิงก์ไม่ได้จึงใช้สำเนาใน repo
+
+- `int:ui-designer`: วิเคราะห์ปัญหาของหน้าจอเดิม หรือออกแบบหน้าใหม่เป็น mockup HTML แล้วตรวจกับ Nielsen 10 ข้อ, WCAG 2.2 AA และมาตรฐาน INT ก่อนส่ง
+- `int:int-ux-writing`: เขียน แก้ หรือตรวจข้อความทุกจุดบนหน้าจอ (label, helper text, error, toast, กล่องยืนยัน, ปุ่ม) ส่งเป็นตารางเดิม/ใหม่/เหตุผล
+
+mockup ในขั้น `/int:plan` ยังเป็นงานของ agent `mockup-builder` เหมือนเดิม สอง skill นี้ใช้กับงานนอกขั้นนั้น เช่น ปรับหน้าจอที่ทำไว้แล้ว
+
 ## /int:doctor
 
 ```text

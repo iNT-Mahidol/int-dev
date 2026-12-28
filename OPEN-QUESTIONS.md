@@ -19,6 +19,7 @@
 | 26 | INT System Standard รุ่นปัจจุบัน: focus ring ไม่แสดงกับ Tailwind v4 (`outline-none` คู่ `focus-visible:outline-2`), type ไม่ผ่าน React 19 (`form-dialog`, `dropdown-menu`, `select`, `tabs`), ไม่มี RadioGroup, Alert, date picker, `ConfirmDialog` ปิดทันทีที่กดยืนยัน (ไม่มี pending และเหตุผลที่กรอกหายเมื่อ server ตอบ error) | 0.19.0 `nextjs-rbac` | skill บอกวิธีแก้ในโปรเจกต์ไปก่อน ต้องส่งกลับเจ้าของมาตรฐาน |
 | 24 | เงินใน `data-design.md` เป็น `decimal(14,2)` แต่ handbook ของ INT Database Hub (v0.2) ล็อก `numeric(15,2)` | 0.14.0 | ใช้ `decimal(14,2)` ตามมาตรฐาน (รับยอดได้ถึงราว 9.9 แสนล้านบาท เกินยอดของ INT มาก) ให้ PO ยืนยัน แล้วแก้ handbook ของ Hub ให้ตรง |
 | 29 | `components.md` อ้าง `check:datetime-format` และ `data-model.md` เสนอ `check:prisma-naming` แต่สคริปต์ชุดกลางยังไม่มีสองตัวนี้ | 0.26.0 | โปรเจกต์ที่มีใส่ใน `extraChecks` ของ `int-checks.config.mjs` ไปก่อน เพิ่มเข้าชุดกลางเมื่อมีสเปกที่ตรวจได้ |
+| 30 | สำเนา `DESIGN.md` คัดมาเมื่อ 6 พ.ย. 2026 ยังไม่มีส่วนเว็บภายในและน้ำเสียงใหม่ของ INT System Standard repo ที่เปิดลิงก์มาตรฐานไม่ได้จะเห็นรุ่นเก่า | `source/30-design-int/DESIGN.md`, 0.33.0 | `ux-writing.md` มีหมวดน้ำเสียงแล้ว ส่วน `DESIGN.md` ยังคงเดิม ต้องคัดรุ่นใหม่ใน release ของตัวเอง เพราะกระทบทุกหน้าจอ |
 
 ## ปิดแล้ว
 
