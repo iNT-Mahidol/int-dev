@@ -216,6 +216,8 @@ pre-push:
 
 `deny` จับ pattern ของข้อความคำสั่ง จึงกัน flag รวมได้ไม่ครบ (มีแค่ `-fu`/`-uf` ส่วน `-fq`, `-vf` ฯลฯ หลุดได้) และไม่เพิ่ม glob กว้างอย่าง `-*f*` เพราะจะกัน `git push -u origin feat/x` ไปด้วย ด่านจริงของ force push คือ guard hook ของโปรเจกต์ (PreToolUse) และ branch protection เมื่อทีมเพิ่มบน GitHub
 
+push เข้า main กันทั้งแบบ `git push origin main` และแบบระบุปลายทาง เช่น `HEAD:main` หรือ `x:refs/heads/main` ส่วน `--no-verify` กันทุกตำแหน่งในคำสั่ง ข้อความ commit ที่มีคำว่า `--no-verify` หรือ ` -n ` จึงถูกกันไปด้วย ให้เขียนข้อความลงไฟล์แล้วใช้ `git commit -F <ไฟล์>` คำสั่งที่มี option ก่อน `push` เช่น `git -C <path> push` ยังหลุด deny และ `no-main` ของ lefthook ดูแค่ชื่อ branch ที่ยืนอยู่ ไม่ดูปลายทาง ด่านจริงของ main จึงเป็น branch protection
+
 ใส่ `"prepare": "lefthook install"` ใน `package.json` เพื่อให้ hook ติดตั้งเองตอน `pnpm install` ต้องเพิ่ม `lefthook` ใน devDependencies ก่อนหรือใน commit เดียวกัน ไม่อย่างนั้น `pnpm install --frozen-lockfile` (CI, Docker) จะพัง build ที่ไม่มี `.git` เช่น Docker ให้ใช้ `--ignore-scripts` หรือกัน script นี้ไว้ ข้อจำกัดคือคนยังพิมพ์ `--no-verify` ข้ามได้ แต่ Claude ถูก deny ไว้ เมื่อทีมโตขึ้นค่อยเพิ่ม CI บน GitHub โดยใช้คำสั่งชุดเดียวกัน
 
 ## Override กฎ
@@ -314,8 +316,11 @@ pre-push:
       "Edit(**/.env.copy*)", "Edit(**/.env.tmp*)", "Edit(**/.env.temp*)", "Edit(**/.env~)", "Edit(**/.env.secret*)", "Edit(**/.env.example.*)",
       "Edit(**/.env.keys)", "Edit(**/.env.vault)", "Edit(**/.env.me)", "Edit(**/.env-*)", "Edit(**/.env_*)", "Edit(**/.envrc)",
       "Edit(**/secrets/**)",
-      "Bash(git commit --no-verify *)", "Bash(git commit -n *)", "Bash(git push --no-verify *)",
-      "Bash(git push * main)", "Bash(git push --force *)", "Bash(git push -f *)", "Bash(git reset --hard *)",
+      "Bash(git commit *--no-verify*)", "Bash(git commit -n *)", "Bash(git commit * -n)", "Bash(git commit * -n *)",
+      "Bash(git commit -nm *)", "Bash(git commit -anm *)", "Bash(git push *--no-verify*)",
+      "Bash(git push * main)", "Bash(git push * main *)", "Bash(git push *:main)", "Bash(git push *:main *)",
+      "Bash(git push *refs/heads/main)", "Bash(git push *refs/heads/main *)", "Bash(git push *--all*)", "Bash(git push *--mirror*)",
+      "Bash(git push --force *)", "Bash(git push -f *)", "Bash(git reset --hard *)",
       "Bash(git push --force)", "Bash(git push -f)", "Bash(git push --force-with-lease*)", "Bash(git push * --force*)",
       "Bash(git push * -f)", "Bash(git push * -f *)", "Bash(git push -fu*)", "Bash(git push -uf*)", "Bash(git push * -fu*)", "Bash(git push * -uf*)", "Bash(git push *+*)", "Bash(git reset --hard)", "Bash(git reset * --hard*)",
       "Bash(git diff *--output*)", "Bash(git log *--output*)", "Bash(git diff *--no-index*)",

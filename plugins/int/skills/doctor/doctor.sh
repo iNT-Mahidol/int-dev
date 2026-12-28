@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only data dump for /int:doctor: prints raw inputs for checks 1-12 in one call.
+# Read-only data dump for /int:doctor: prints raw inputs for checks 1-13 in one call.
 # SKILL.md owns the pass/fail rules; this script only collects. Never writes in the repo (check 11 builds into a temp dir), never reads .env.
 # Usage (from anywhere inside the target repo): bash doctor.sh <CLAUDE_PLUGIN_ROOT>
 set -u
@@ -187,4 +187,18 @@ if [ -n "$STACK" ] && [ "$STACK" != none ] && [ -f "$PLUGIN/templates/stacks/${S
   done
 fi
 [ "$CHK" = 1 ] || echo "not used"
+
+echo "== 13 base rules and agents (override lines '> override:' ignored)"
+# a missing file is reported by check 1; counts only, these files have very long lines
+for f in "$PLUGIN"/templates/base/.claude/rules/*.md "$PLUGIN"/templates/base/.claude/agents/*.md; do
+  t=${f#"$PLUGIN/templates/base/"}
+  [ -f "$t" ] || continue
+  n=$(grep -cE '^> override:' "$t")
+  if diff -q -I '^> override:' "$f" "$t" >/dev/null; then
+    [ "$n" -gt 0 ] && echo "OVERRIDE $t ($n lines)" || echo "SAME $t"
+  else
+    d=$(diff "$f" "$t")
+    echo "CHANGED $t (override lines: $n, only in project: $(printf '%s\n' "$d" | grep -c '^>'), only in template: $(printf '%s\n' "$d" | grep -c '^<'))"
+  fi
+done
 echo "== end"

@@ -32,6 +32,7 @@ diff -r source/26-rules-event-landing plugins/int/templates/stacks/event-landing
 diff -r source/27-checks-nextjs plugins/int/templates/stacks/nextjs/files
 node --test plugins/int/skills/init/int-checks.test.mjs
 bash plugins/int/skills/doctor/doctor.test.sh
+bash plugins/int/skills/init/deny.test.sh
 ```
 
 ## Rules
