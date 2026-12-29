@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.34.1
+
+- `design-tokens.json`: คำอธิบาย `space-3` บอกว่าป้ายชื่อห่างช่องกรอก 6px (`gap-1.5` ใน `Field`) ให้ตรงกับโค้ดและ INT System Standard เดิมเขียนเหมือนใช้ 12px ค่า token และ component ไม่เปลี่ยน
+- repo ที่ init ไว้แล้ว: รัน `/int:init` แล้วรับ `.claude/design/design-tokens.json` ใหม่
+
 ## 0.34.0
 
 - command ใหม่ `/int:ui-brief`: รับความต้องการออกแบบหน้าจอจากข้อความ ภาพ ลิงก์ หรือ plan ถามเฉพาะที่ขาดไม่เกิน 5 ข้อ แล้วเขียน `docs/mockups/<slug>/brief.md` ไม่ใช่ขั้นบังคับ ไม่ออกแบบและไม่อนุมัติอะไร
