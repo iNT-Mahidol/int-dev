@@ -521,7 +521,7 @@
    {
     "name": "space-3",
     "value": "12px",
-    "usage": "gap-3: logo to system name; form label to field."
+    "usage": "gap-3: logo to system name. Form label to field is 6px (gap-1.5, set in Field), not this step."
    },
    {
     "name": "space-4",
