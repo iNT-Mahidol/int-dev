@@ -223,3 +223,8 @@ Analyze: สะอาด 2026-12-30 (รอบหลังทำให้เบ�
 ## Converge 3 (M1)
 
 ครบ 2026-12-30
+
+
+## Converge 4 (M1)
+
+- [ ] **C12 กัน `docker volume remove` (ชื่อพ้องของ `rm`)** (R3) ทดสอบแยก: `deny.test.sh` กรณี `docker volume remove <ชื่อ>` ถูกกัน และ `docker volume ls` ยังใช้ได้
