@@ -216,3 +216,8 @@ Analyze: สะอาด 2026-12-30 (รอบหลังทำให้เบ�
   - ผลตรวจ: `claude plugin validate --strict plugins/int` → passed · ไล่ข้อความตาม "ทดสอบแยก:" แล้ว
 - [x] **C11 plan เก่าที่ story ครบเข้า build ได้** (R1, R7) ทดสอบแยก: plan approved, story ครบ, ไม่มี `T-M<n>` ต้องเติม marker ได้
   - ผลตรวจ: `claude plugin validate --strict plugins/int` → passed · ไล่ข้อความตาม "ทดสอบแยก:" แล้ว
+
+
+## Converge 3 (M1)
+
+ครบ 2026-12-30
