@@ -129,7 +129,7 @@
   - ตาม: `K/pr/SKILL.md:14-33`, `CHANGELOG.md:1-30`
   - ไม่ทำ: ไม่ merge ไม่ deploy ไม่สร้าง GitHub Release ไม่เพิ่มข้อตรวจใน `/int:doctor` ไม่เปลี่ยนวิธีออก version ของ int-dev
   - ผลตรวจ: validate `plugins/int` และ `.` → passed · grep `gh pr merge|deploy` ใน release เหลือแต่ข้อห้ามหรือหน้าที่เจ้าของ · version `0.35.0` (8b34430)
-- [x] **T-M1** หม่อนตรวจแล้ว เขียน test (ไม่เปิดระบบ: repo นี้เป็นเอกสารและ script) เพิ่มกรณีใน `deny.test.sh`: ลบ volume ถูกกัน ส่วน `down`, `stop`, `up` และ `git push origin v1.4.2` ไม่ถูกกัน
+- [ ] **T-M1** หม่อนตรวจแล้ว เขียน test (ไม่เปิดระบบ: repo นี้เป็นเอกสารและ script) เพิ่มกรณีใน `deny.test.sh`: ลบ volume ถูกกัน ส่วน `down`, `stop`, `up` และ `git push origin v1.4.2` ไม่ถูกกัน
   - ตรวจโดย: หม่อน 2026-12-30
   - ผลตรวจ: `bash plugins/int/skills/init/deny.test.sh` → ผ่าน 58 ล้ม 0 (562492c)
 - [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง (รัน `deny.test.sh`, `doctor.test.sh`, `merge-settings.test.sh`, `antigravity.test.sh`, `int-checks.test.mjs` และ `diff` ทุกคู่ใน `CLAUDE.md`)
@@ -227,4 +227,5 @@ Analyze: สะอาด 2026-12-30 (รอบหลังทำให้เบ�
 
 ## Converge 4 (M1)
 
-- [ ] **C12 กัน `docker volume remove` (ชื่อพ้องของ `rm`)** (R3) ทดสอบแยก: `deny.test.sh` กรณี `docker volume remove <ชื่อ>` ถูกกัน และ `docker volume ls` ยังใช้ได้
+- [x] **C12 กัน `docker volume remove` (ชื่อพ้องของ `rm`)** (R3) ทดสอบแยก: `deny.test.sh` กรณี `docker volume remove <ชื่อ>` ถูกกัน และ `docker volume ls` ยังใช้ได้
+  - ผลตรวจ: `claude plugin validate --strict plugins/int` → passed · `jq -e .` settings.json → ผ่าน (00015bf)
