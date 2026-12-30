@@ -10,7 +10,7 @@
 - compose ทั้งระบบชุดเดียวต่อโปรเจกต์ (หัวข้อ "เปิดระบบบนเครื่อง" ใน `int.md`) `permissions.deny` กันคำสั่งลบ volume
 - repo ที่ init ไว้แล้ว:
   1. รัน `/int:init` แล้วรับ `int.md`, `agents.md`, `TEMPLATE.md`, `CLAUDE.md`, rule ของ stack, `lefthook.yml` และ deny ใหม่ใน `settings.json`
-  2. เติมบรรทัด `- E2E:` และ `- Local:` ใน `AGENTS.md`
+  2. เติมบรรทัด `- E2E:` และ `- Local:` ใน `AGENTS.md` และแก้หัวข้อ `## Verifying your work` กับ `## Workflow` ให้ตรง template (ข้อความเดิมสั่งรัน test ก่อนรายงานว่าเสร็จ)
   3. ย้าย e2e ออกจากบรรทัด Test, Gate 2 และ script `ci:local` (stack WordPress เพิ่ม script `composer test`)
   4. เอา test ออกจาก pre-push ใน `lefthook.yml` ถ้าแก้ไฟล์นั้นเอง
   5. ใส่ `name:` เป็นข้อความตายตัวใน compose ของโปรเจกต์
