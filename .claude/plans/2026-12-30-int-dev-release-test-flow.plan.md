@@ -204,3 +204,11 @@ Analyze: สะอาด 2026-12-30 (รอบหลังทำให้เบ�
   - ผลตรวจ: `claude plugin validate --strict plugins/int` และ `.` → passed · diff 21-rules-nextjs → ว่าง · อ่าน/grep ข้อความตาม "ทดสอบแยก:" แล้ว (0a1d460)
 - [x] **C7 มาตรฐานไม่เขียนให้รัน e2e ต่อ milestone** (R4) ทดสอบแยก: `grep -n 'e2e' source/10-claude-project-standard.md` ไม่เหลือข้อความให้รันต่อ milestone
   - ผลตรวจ: `claude plugin validate --strict plugins/int` และ `.` → passed · diff 21-rules-nextjs → ว่าง · อ่าน/grep ข้อความตาม "ทดสอบแยก:" แล้ว (0a1d460)
+
+
+## Converge 2 (M1)
+
+- [ ] **C8 งาน L แบบ PR เดียวตอนจบไม่ย้อนไป milestone เก่า** (R1) ทดสอบแยก: ไล่จาก "G2-M1 ติ๊กแล้ว, ตอนจบ, มีโค้ด M2" ต้องไป Gate 2 ของ M2
+- [ ] **C9 release ที่ล้มหรือถูกปิดเริ่มใหม่ได้** (R5) ทดสอบแยก: ไล่ "ข้อ 4 ล้ม", "PR release ถูกปิด", "test บน merge commit ล้ม" ต้องออก release ที่มีโค้ดแก้ได้
+- [ ] **C10 release จำ base ของตัวเอง** (R5) ทดสอบแยก: ตั้ง release line อื่น ทุกขั้นรวม session ใหม่ใช้ค่าเดียวกัน
+- [ ] **C11 plan เก่าที่ story ครบเข้า build ได้** (R1, R7) ทดสอบแยก: plan approved, story ครบ, ไม่มี `T-M<n>` ต้องเติม marker ได้
