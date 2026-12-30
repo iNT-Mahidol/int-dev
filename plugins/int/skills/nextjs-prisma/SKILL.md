@@ -225,7 +225,7 @@ volumes:
 ```
 
 - บริการแอปตั้ง `depends_on: { migrate: { condition: service_completed_successfully } }` `up --wait` จะล้มเมื่อ migration ล้ม
-- DB ของชุดนี้อาจค้าง migration ของงานก่อน ตรวจด้วย `docker compose run --rm migrate pnpm exec prisma migrate status` มี migration ใน DB ที่ branch นี้ไม่มีให้หยุดถามเจ้าของ ห้าม reset หรือลบ volume เอง
+- DB ของชุดนี้อาจค้าง migration ของงานก่อน ตรวจด้วย `docker compose run --rm --build migrate pnpm exec prisma migrate status` (ต้องมี `--build` ไม่อย่างนั้นได้ image ของงานก่อน และตรวจก่อน `up`) มี migration ใน DB ที่ branch นี้ไม่มีให้หยุดถามเจ้าของ ห้าม reset หรือลบ volume เอง
 
 `.env.test` (commit ได้เพราะเป็นค่าของ DB ทดสอบในเครื่อง ไม่ใช่ secret): `DATABASE_URL=postgresql://app:app@localhost:55432/app_test`
 
