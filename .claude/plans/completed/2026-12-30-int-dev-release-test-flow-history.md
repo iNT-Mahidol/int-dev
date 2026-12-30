@@ -19,7 +19,6 @@
 | Gate 2 และ PR | `int.md:25-26,31`, `K/verify/SKILL.md:34-38`, `K/pr/SKILL.md:16,24`, `STD:48,156`, `README.md:61,80` | เจ้าของอ่าน findings กับผลรัน ไม่มีขั้นอ่านโค้ดหรือเปิดระบบ | R2, R7 |
 | docker compose | ไม่มีในมาตรฐาน init และ doctor ตัวอย่างที่มีคือ `K/nextjs-prisma/SKILL.md:199-212,282` (`compose.test.yaml` ไม่มี `name:`) และ `K/nextjs-better-auth/SKILL.md:243-256` | ทุก worktree ได้ container ชุดใหม่ | R3 |
 | release และ version | `int.md:33`, `STD:164-169`, `K/pr/SKILL.md:32-33` พูดแค่ว่า agent เตรียม release ได้ | ไม่มีเลข version, CHANGELOG, tag หรือลำดับขั้น | R5 |
-| คำอธิบาย method | ไม่มีกฎใน `int.md` หัวข้อ "ข้อตรวจตอน review" (`int.md:78-83`) และ `STD:414-428` | ไม่บังคับ | R6 |
 
 ที่คัดจาก `source/` ต้องแก้คู่กันตามคำสั่ง diff ใน `CLAUDE.md`: `12-plan-template.md`, `21-rules-nextjs/`, `23-rules-wordpress/`
 
