@@ -19,13 +19,13 @@ argument-hint: "[migrate | overwrite=unchanged] [stack=nextjs|wp-theme|wp-plugin
 ทำเมื่ออาร์กิวเมนต์มี `overwrite=unchanged` ใช้กับโปรเจกต์ที่เคย init แล้วเท่านั้น ไม่ถามคนเลย (ไม่ใช้ AskUserQuestion) ทำข้อ 1–7 ตามปกติ ยกเว้นที่ต่างข้างล่าง
 
 - ก่อนเริ่ม: `git status --porcelain` ต้องว่าง และ `AGENTS.md` ต้องมีบรรทัด `int-dev:`, `stack:`, `design:`, `- Check:`, `- Test:`, `- Build:` ที่ไม่ใช่ `{{...}}` ไม่ผ่านให้บอกเหตุผลแล้วหยุด
-- ข้อ 2 และ 3: ใช้ค่า `stack`, `design` และคำสั่ง Check/Test/Build จาก `AGENTS.md` (ตัดหมายเหตุในวงเล็บท้ายบรรทัดออก) ไม่ตรวจชนิดโปรเจกต์ ไม่ถาม `tool` เป็น `both` เมื่อโปรเจกต์มี `GEMINI.md` นอกนั้นเป็น `claude`
+- ข้อ 2 และ 3: ใช้ค่า `stack`, `design` และคำสั่ง Check/Test/Build จาก `AGENTS.md` (ตัดหมายเหตุในวงเล็บท้ายบรรทัดออก) บรรทัด `- E2E:` และ `- Local:` ใช้จาก `AGENTS.md` ถ้ามี ไม่มีใช้ค่าเริ่มต้นของข้อ 3 ไม่ตรวจชนิดโปรเจกต์ ไม่ถาม `tool` เป็น `both` เมื่อโปรเจกต์มี `GEMINI.md` นอกนั้นเป็น `claude`
 - หา `BASE` = commit ล่าสุดที่เปลี่ยนบรรทัด `int-dev:` ด้วย `git log -1 --format=%H -G '^int-dev:' -- AGENTS.md` ไม่เจอให้หยุด
 - ไฟล์ `DIFF` (ยกเว้น `.claude/settings.json`, `AGENTS.md`, `.claude/design/DESIGN.md`) ทับด้วย `cp` เมื่อผ่านทั้งสามข้อ ลงตารางเป็นทับ นอกนั้นไม่แตะ ลงตารางเป็น "ข้าม (<ข้อที่ไม่ผ่าน>)"
   1. commit `BASE` วางไฟล์นี้เอง: `git diff-tree --root -r --name-only BASE -- <ไฟล์>` พิมพ์ชื่อไฟล์ (ไฟล์ที่ init ครั้งก่อนข้ามไว้จะไม่อยู่ใน BASE จึงไม่ถูกทับ)
   2. โปรเจกต์ไม่ได้แก้หลังจากนั้น: `git diff --quiet BASE -- <ไฟล์>` คืน 0
   3. ไม่มีบรรทัด override: `grep -qE '^> [^:]+:' <ไฟล์>` ไม่เจอ (จับทั้ง `> override:` และรูปแบบเก่า `> <ชื่อโปรเจกต์>:` เพื่อไม่ทับ override ที่ยังไม่ได้แปลง)
-- `AGENTS.md` และ `.claude/design/DESIGN.md` ไม่ทับในโหมดนี้เสมอ (มีเนื้อหาของโปรเจกต์ เช่น บรรทัด `- Gate 2:` และแบรนด์ลูกค้า) ลงตารางเป็นข้าม และเขียนในสรุปว่า `AGENTS.md` ต้องรวมเองรวมถึงบรรทัด `int-dev:`
+- `AGENTS.md` และ `.claude/design/DESIGN.md` ไม่ทับในโหมดนี้เสมอ (มีเนื้อหาของโปรเจกต์ เช่น บรรทัด `- Gate 2:` และแบรนด์ลูกค้า) ลงตารางเป็นข้าม และเขียนในสรุปว่า `AGENTS.md` ต้องรวมเองรวมถึงบรรทัด `int-dev:` และถ้ายังไม่มีบรรทัด `- E2E:` กับ `- Local:` ให้พิมพ์สองบรรทัดที่ต้องเติมพร้อมค่าที่เสนอ
 - `.claude/settings.json`: รวมโดยไม่ถามเมื่อ `rc` เป็น 0 และไม่ถูกห้ามเขียน (การรวมไม่ลบของโปรเจกต์) บรรทัด `WARN` ไปอยู่ในสรุป
 - `package.json` ที่ `prepare` เป็นค่าอื่น หรือ diff เปลี่ยนบรรทัดอื่นด้วย: ข้าม
 - สรุป: ตารางข้อ 7 และ `diff -u` ของทุกไฟล์ที่ข้าม (ไฟล์ละไม่เกิน 40 บรรทัด บอกจำนวนบรรทัดทั้งหมด) ในข้อความเดียว ใน Orca ส่งผ่าน `orca orchestration send` ถึง coordinator ให้ตัดสินไฟล์ที่ข้ามครั้งเดียว
@@ -82,9 +82,11 @@ ls astro.config.*
 
 `design=client` คือโปรเจกต์ลูกค้า จะไม่คัด DESIGN ของ INT แต่สร้าง `.claude/design/DESIGN.md` เปล่าให้กรอกแบรนด์ลูกค้า
 
-## 3. ถามคำสั่ง Check, Test, Build, Gate 2
+## 3. ถามคำสั่ง Check, Test, Build, Gate 2, E2E, Local
 
 ถามผู้ใช้ทั้งสามคำสั่ง ค่าเริ่มต้นที่เสนอคือ `.check`, `.test`, `.build` ใน `${CLAUDE_PLUGIN_ROOT}/templates/stacks/<STACK_DIR>/stack.json` (`stack=none` ไม่มีค่าเริ่มต้น) และถามในการเรียกเดียวกันว่ามีคำสั่งตรวจก่อน Gate 2 เพิ่มไหม (เช่น `pnpm ci:local`) ค่าเริ่มต้นคือ `ไม่มี` ค่านี้เป็น `GATE2_CMD`
+
+ถามอีกสองคำสั่งในรอบเดียวกัน: E2E (`E2E_CMD`, ค่าเริ่มต้นคือ `.e2e` ใน stack.json เดียวกัน `stack=none` คือ `ไม่มี` รันเฉพาะใน `/int:release`) และ Local (`LOCAL_CMD`, คำสั่งเปิดระบบให้เจ้าของลอง ค่าเริ่มต้นคือ `docker compose up -d --build --wait --remove-orphans` งานที่ไม่มีระบบให้เปิดตอบ `ไม่มี`) Test และ Gate 2 ต้องไม่มี e2e
 
 แต่ละค่าต้องไม่ว่าง เป็นบรรทัดเดียว ไม่มี `'`, `: ` หรือ ` #` และไม่ขึ้นต้นด้วยอักขระพิเศษของ YAML (`{ [ & * ! | > " % @` และ backtick) เพราะค่าจะถูกใส่ในคำสั่ง shell แบบ single quote และวางลงใน `lefthook.yml` ถ้าไม่ผ่านให้ขอให้ห่อเป็น script ใน `package.json` แล้วถามใหม่
 
@@ -175,8 +177,8 @@ Source:
 ใส่ค่าที่ได้ผ่านตัวแปรแวดล้อม เพื่อให้อักขระพิเศษในคำสั่งไม่ถูกตีความ `VERSION` อ่านจาก `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`
 
 ```bash
-VERSION='...' STACK='...' DESIGN='...' CHECK_CMD='...' TEST_CMD='...' BUILD_CMD='...' GATE2_CMD='...' \
-  perl -pi -e 's/\{\{(?<k>VERSION|STACK|DESIGN|CHECK_CMD|TEST_CMD|BUILD_CMD|GATE2_CMD)\}\}/$ENV{$+{k}}/g' "$STAGE/AGENTS.md" "$STAGE/lefthook.yml"
+VERSION='...' STACK='...' DESIGN='...' CHECK_CMD='...' TEST_CMD='...' BUILD_CMD='...' GATE2_CMD='...' E2E_CMD='...' LOCAL_CMD='...' \
+  perl -pi -e 's/\{\{(?<k>VERSION|STACK|DESIGN|CHECK_CMD|TEST_CMD|BUILD_CMD|GATE2_CMD|E2E_CMD|LOCAL_CMD)\}\}/$ENV{$+{k}}/g' "$STAGE/AGENTS.md" "$STAGE/lefthook.yml"
 grep -rn '{{' "$STAGE" --include='AGENTS.md' --include='lefthook.yml'
 ```
 
@@ -305,6 +307,8 @@ jq -r --slurpfile s "$SJ" '($s[0].scripts // {}) as $t | .scripts // {} | to_ent
 ถ้า diff เปลี่ยนเฉพาะบรรทัดใน `scripts` ให้ `cp "$STAGE/package.json.checks" package.json` ลงตารางเป็นแก้ไข (diff ว่างลงเป็นข้าม) ถ้ามีบรรทัดอื่นเปลี่ยนด้วยให้ถามตามกติกาการถามไฟล์ `DIFF` บรรทัด `OTHER` คือ script ชื่อเดียวกันที่โปรเจกต์ตั้งเป็นคำสั่งอื่น (เช่น `check:all` เดิมที่ต่อคำสั่งเอง) ไม่ทับให้ แสดงในสรุปพร้อมคำสั่งของมาตรฐาน check ของโปรเจกต์เองย้ายไปใส่ `extraChecks` ใน `int-checks.config.mjs` ได้ `check:all` จึงรันทุกตัวด้วยคำสั่งเดียว
 
 ## 7. สรุป
+
+บอกในสรุปด้วยเมื่อเจอ (ไม่แก้ `package.json` หรือ `composer.json` เรื่อง script test และ e2e): โปรเจกต์ที่มีระบบให้เปิดแต่ไม่มีไฟล์ compose หรือ compose ไม่มี `name:` · stack WordPress ไม่มี script `composer test` · คำสั่ง E2E เรียก script ที่ไม่มีอยู่ · บรรทัด Test หรือ Gate 2 มี e2e
 
 แสดงตาราง `ไฟล์ | ผล` โดยผลเป็น สร้าง, ทับ, รวม, แก้ไข หรือ ข้าม พร้อมจำนวนรวมแต่ละแบบ และบรรทัด `WARN` ของ settings.json ถ้าลงเป็นรวม ให้บอกว่าตรวจ `git diff .claude/settings.json` แล้วลบ `.claude/settings.json.bak-int` เอง จากนั้นบอกขั้นตอนที่ผู้ใช้ต้องทำเองตามลำดับนี้:
 

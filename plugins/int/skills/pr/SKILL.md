@@ -15,13 +15,14 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 - เจ้าของบอกว่าผ่าน Gate 2 แล้ว ในแชทหรือผ่าน coordinator ไม่แน่ใจให้ถาม ห้ามเดา
 - อยู่บน branch งาน ไม่ใช่ main
+- ผล test ยังตรงกับโค้ด: `<commit>` คือค่าใน `ผลตรวจ:` ใต้ `G2-M<n>` (งาน S ใช้ commit ที่ `/int:verify` รายงาน) รัน `git diff --name-only --no-renames <commit>..HEAD` ต้องมีแต่ไฟล์ใต้ `.claude/plans/` และ `git status --porcelain` ไม่มีไฟล์ค้างนอก `.claude/plans/` ไม่ผ่าน ไม่มีบรรทัดนั้น หรือไม่รู้ commit → ห้าม push บอกให้ `/int:verify` ใหม่ (`G2-M<n>` ที่ติ๊กไปแล้วให้กลับเป็น `- [ ]` ลบ `ผลตรวจ:` ใต้มัน และ commit ก่อน ต้องขอ Gate 2 ใหม่) (PR ที่ merge แล้วไม่ต้องตรวจข้อนี้)
 - ถ้า PR ของ branch นี้ merge แล้ว (`gh pr view --json state` ได้ `MERGED`): ยังมี milestone ค้าง → แตก branch ใหม่จาก `<base>` ล่าสุด (`git switch <base>`, `git pull --ff-only`, `git switch -c <branch>-m<n>`) แล้วบอกให้ไป `/int:build` ไม่มี milestone ค้าง → ข้ามไปหัวข้อ "หลัง merge"
 
 ## เปิด PR
 
 1. M/L: ติ๊ก `G2-M<n>` ของ milestone นี้ แล้วเพิ่มบรรทัด `ผลจริง:` ใต้บรรทัดนั้นตาม "ขนาดงาน" ใน `int.md` (ขนาดตอน intent ดูจาก `git log --reverse -p -- <plan>` ครั้งแรก, story = story ที่ติ๊กของ milestone นี้, commit = `git rev-list --count --no-merges <base>..HEAD`, clarify = จำนวน commit `docs(plan): <slug> clarify` ใน `git log`) แล้ว commit (`docs(plan): <slug> tick G2-M<n>`) งาน L: ครั้งแรกให้ถามเจ้าของแบบ A/B (A: PR ทุก milestone, B: PR เดียวตอนจบ) แล้วบันทึกบรรทัด `PR ของ L: ทุก milestone` หรือ `PR ของ L: ตอนจบ` ใต้ `### คำตอบ Gate 1` (มีอยู่แล้วให้ใช้ตามนั้น) ถ้าเป็นตอนจบและยังมี milestone ค้าง: commit แล้วหยุดตรงนี้ บอกให้เปิด session ใหม่แล้วไป `/int:build` ของ milestone ถัดไป
-2. `git push -u origin <branch งาน>` ห้าม push เข้า main ห้าม force push ห้าม `--no-verify`
-3. `gh pr create --base <base>` body มี: ลิงก์ plan, story ที่ทำ, ผล Check/Test/Build จริง, findings ที่เหลือ และคำตอบ Gate 2 ของเจ้าของ (งาน S ไม่มี plan ใส่สรุปงานและบรรทัด `ผลจริง:` แทน)
+2. ตรวจ `git diff --name-only --no-renames <commit>..HEAD` ตามเงื่อนไขก่อนเริ่มอีกครั้ง แล้ว `git push -u origin <branch งาน>` ห้าม push เข้า main ห้าม force push ห้าม `--no-verify`
+3. branch นี้มี PR เปิดอยู่แล้ว: ไม่สร้างใหม่ แก้ body ด้วย `gh pr edit` ยังไม่มี: `gh pr create --base <base>` body มี: ข้อความสามบรรทัด (`เปลี่ยน:`, `ไฟล์:`, `ลองที่:`), ลิงก์ plan, story ที่ทำ, ผล Check/Test/Build จริง, findings ที่เหลือ และคำตอบ Gate 2 ของเจ้าของ (งาน S ไม่มี plan ใส่สรุปงานและบรรทัด `ผลจริง:` แทน)
 4. รายงานลิงก์ PR งาน L ที่ยังมี milestone ค้าง: บอกให้เปิด session ใหม่แล้วไป `/int:build` ของ milestone ถัดไป
 
 **หยุด** เจ้าของเป็นคน merge ห้ามรัน `gh pr merge`, `git merge` เข้า main หรือกด merge แทน

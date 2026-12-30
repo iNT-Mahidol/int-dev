@@ -55,7 +55,7 @@ template ทดสอบแล้ว (2026-12) กับ better-auth 1.7.30, Pri
 | `src/domains/identity/ui/**` | client component ของหน้าจอ: ตาราง, ฟอร์มมอบบทบาท, dialog ยืนยัน, ตาราง role × permission, รูปแบบข้อความของ audit |
 | `src/shared/log/access-denied.ts` | log FORBIDDEN/NOT_FOUND แบบมีโครงสร้าง |
 | `src/shared/result.ts`, `src/shared/validation.ts`, `src/shared/http.ts` | ใช้เฉพาะเมื่อโปรเจกต์ยังไม่มี (`actions.md`) มีแล้วให้แก้ import ไปใช้ของโปรเจกต์ |
-| `*.test.ts`, `*.test.tsx`, `*.db.test.ts` | test matrix ชุดมาตรฐาน |
+| `*.test.ts`, `*.test.tsx`, `*.db.test.ts` | test matrix ชุดมาตรฐาน **ไม่คัดในรอบโค้ด** คัดในรอบ test ของ `/int:build` หลังเจ้าของตรวจโค้ดและสั่ง test |
 | `docs/permission-matrix.md` | เอกสาร permission matrix |
 
 - ไฟล์ที่มีอยู่แล้วในโปรเจกต์ ห้ามทับ ให้เทียบแล้วรวมเฉพาะส่วนที่ขาด
@@ -146,7 +146,7 @@ return listProjects(scopes === "all" ? {} : { unitCode: { in: scopes } });
 
 ## 7. test matrix
 
-template มี test ชุดนี้ ห้ามลบ ถ้าเปลี่ยนชื่อ permission ให้แก้ test ตาม:
+template มี test ชุดนี้ คัดเข้าโปรเจกต์ในรอบ test (หลังเจ้าของตรวจโค้ดและสั่ง test) ห้ามลบ ถ้าเปลี่ยนชื่อ permission ให้แก้ test ตาม:
 
 - `permissions.test.ts`: inline snapshot ของ role → permission ตั้งต้น และตรวจว่า seed ไม่มี super-admin-only หรือรหัสที่ไม่รู้จัก
 - `can.test.ts`: deny by default, super admin ผ่าน, super-admin-only ให้ผ่าน grant ไม่ได้, scope ตรงหรือ `all`, `scopesFor`

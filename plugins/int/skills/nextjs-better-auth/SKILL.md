@@ -242,13 +242,14 @@ export const signInWithDevLink = (email: string) => authClient.signIn.magicLink(
 
 ## 8. mock OIDC สำหรับ test และ e2e
 
-ใช้ `ghcr.io/navikt/mock-oauth2-server` (MIT, ฟรี) ใน compose ของ test เป็น code path เดียวกับ ADFS:
+ใช้ `ghcr.io/navikt/mock-oauth2-server` (MIT, ฟรี) ใน `compose.yaml` ของโปรเจกต์ใต้ `profiles: [test]` เป็น code path เดียวกับ ADFS (เริ่มด้วย `docker compose --profile test up -d --wait oidc-test`):
 
 ```yaml
 services:
   oidc-test:
+    profiles: [test]
     image: ghcr.io/navikt/mock-oauth2-server:8.0.1
-    ports: ["55480:8080"]
+    ports: ["127.0.0.1:55480:8080"]
     environment:
       JSON_CONFIG: >-
         {"interactiveLogin":false,"tokenCallbacks":[{"issuerId":"default","requestMappings":[{"requestParam":"grant_type","match":"authorization_code","claims":{"sub":"u1","email":"staff@example.com","email_verified":true,"name":"Staff"}}]}]}

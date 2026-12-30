@@ -13,7 +13,7 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## เงื่อนไขก่อนเริ่ม
 
-ทำได้เมื่อ plan (M/L) เป็น `approved` และ story ของ milestone ปัจจุบันติ๊กครบ (`- [!]` และ `ผลตรวจ: รอ test` ยังไม่ครบ) งาน S ไม่มีขั้นนี้ นอกนั้นบอก command ที่ถูกตาม "รู้ขั้นจากไฟล์" ใน `.claude/rules/int.md` แล้วหยุด
+ทำได้เมื่อ plan (M/L) เป็น `approved` และ story กับ `T-M<n>` ของ milestone ปัจจุบันติ๊กครบ (`- [!]` ยังไม่ครบ) งาน S ไม่มีขั้นนี้ นอกนั้นบอก command ที่ถูกตาม "รู้ขั้นจากไฟล์" ใน `.claude/rules/int.md` แล้วหยุด
 
 ## 1. ส่งให้ agent Plan
 
@@ -31,4 +31,4 @@ commit (`docs(plan): <slug> converge <n>`)
 
 ## จบ
 
-ขาด → `/int:build` (แล้ว converge ใหม่), ครบ → `/int:verify` story ที่เพิ่มแสดงที่ Gate 2
+ขาด → `/int:build` (ทำโค้ดของ `C<n>` เจ้าของตรวจและสั่ง test แล้วจึง converge ใหม่), ครบ → `/int:verify` story ที่เพิ่มแสดงที่ Gate 2

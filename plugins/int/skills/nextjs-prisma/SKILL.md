@@ -196,18 +196,36 @@ export async function archiveProject(id: string) {
 
 ## 9. test กับ DB จริง (`pnpm test:db`)
 
-DB ทดสอบอยู่ใน docker compose ของโปรเจกต์ ชื่อ `<app>_test` และใช้ port ที่ไม่ชนกับ DB อื่นในเครื่อง:
+โปรเจกต์มี `compose.yaml` ทั้งระบบชุดเดียว (`int.md` หัวข้อ "เปิดระบบบนเครื่อง") DB สำหรับลองระบบ, บริการ `migrate` และ DB ทดสอบอยู่ในไฟล์เดียวกัน DB ทดสอบชื่อ `<app>_test` อยู่ใน `profiles: [test]` และใช้ port ที่ไม่ชนกับ DB อื่นในเครื่อง ตัวอย่างส่วนของ DB (บริการแอปเป็นของโปรเจกต์):
 
 ```yaml
-# compose.test.yaml
+# compose.yaml
+name: myapp # ชื่อตายตัวของโปรเจกต์ ห้ามใช้ตัวแปร
 services:
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: app, POSTGRES_PASSWORD: app, POSTGRES_DB: app }
+    ports: ["127.0.0.1:55431:5432"]
+    volumes: [db-data:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U app -d app"], interval: 1s, retries: 20 }
+  migrate:
+    build: { context: ., target: migrate } # stage ใน Dockerfile ของโปรเจกต์ที่มี prisma CLI, prisma.config.ts และ prisma/
+    command: pnpm exec prisma migrate deploy
+    environment: { DATABASE_URL: "postgresql://app:app@db:5432/app" }
+    depends_on: { db: { condition: service_healthy } }
   db-test:
+    profiles: [test]
     image: postgres:17-alpine
     environment: { POSTGRES_USER: app, POSTGRES_PASSWORD: app, POSTGRES_DB: app_test }
-    ports: ["55432:5432"]
+    ports: ["127.0.0.1:55432:5432"]
     tmpfs: [/var/lib/postgresql/data]
     healthcheck: { test: ["CMD-SHELL", "pg_isready -U app -d app_test"], interval: 1s, retries: 20 }
+volumes:
+  db-data:
 ```
+
+- บริการแอปตั้ง `depends_on: { migrate: { condition: service_completed_successfully } }` `up --wait` จะล้มเมื่อ migration ล้ม
+- DB ของชุดนี้อาจค้าง migration ของงานก่อน ตรวจด้วย `docker compose run --rm --build migrate pnpm exec prisma migrate status` (ต้องมี `--build` ไม่อย่างนั้นได้ image ของงานก่อน และตรวจก่อน `up`) มี migration ใน DB ที่ branch นี้ไม่มีให้หยุดถามเจ้าของ ห้าม reset หรือลบ volume เอง
 
 `.env.test` (commit ได้เพราะเป็นค่าของ DB ทดสอบในเครื่อง ไม่ใช่ secret): `DATABASE_URL=postgresql://app:app@localhost:55432/app_test`
 
@@ -219,7 +237,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { parseEnv } from "node:util";
 
-// host ของ DB ทดสอบ: เครื่องตัวเอง และชื่อ service ใน compose.test.yaml (แก้ที่นี่ ไม่รับจาก env)
+// host ของ DB ทดสอบ: เครื่องตัวเอง และชื่อ service ของ test ใน compose.yaml (แก้ที่นี่ ไม่รับจาก env)
 const ALLOWED_HOSTS = new Set(["localhost", "127.0.0.1", "db-test"]);
 
 export function assertTestDatabase(url, expectedUrl) {
@@ -254,7 +272,8 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
 
 - ด่านกันหยุดเมื่อ `DATABASE_URL` ใน shell ไม่ตรงกับ `.env.test` (เช่นค้างจาก DB อื่นหรือคนละ port), เมื่อมี query string (`?host=` เปลี่ยน host ที่ driver ต่อได้) และเมื่อ host ไม่อยู่ในรายการที่เขียนตายตัวในไฟล์
 - CI ที่ไม่มี `.env.test` ตั้ง `DATABASE_URL` ชี้ service `db-test` ของ compose ชื่อ service อื่นให้แก้ `ALLOWED_HOSTS` ในไฟล์ ห้ามรับจาก env
-- `package.json`: `"test:db": "node scripts/test-db.mjs"` แยกจาก `"test": "vitest run"` ที่ pre-push เรียก
+- `package.json`: `"test:db": "node scripts/test-db.mjs"` แยกจาก `"test": "vitest run"` ที่ `/int:verify` เรียก
+- บรรทัด `- Gate 2:` ของ `AGENTS.md` ต้องรัน `pnpm test:db` ด้วย (เช่น `docker compose --profile test up -d --wait db-test && pnpm test:db`) เพื่อให้รอบเต็มของ `/int:verify` และ `/int:release` รัน test ที่แตะ DB จริง ไม่อย่างนั้นโค้ดที่แก้หลังรอบ test ของ `/int:build` จะไม่มี db test รันซ้ำ
 - ไฟล์ test ชื่อ `*.db.test.ts` ส่วน `vitest.config.ts` ใส่ `exclude: ["src/**/*.db.test.ts"]`
 - coverage 80% ของ `testing.md` วัดรวมทั้งสองชุด: db-functions ส่วนใหญ่มีแค่ db test จึงต้องรัน `pnpm test:db -- --coverage` ด้วย และรวมรายงานตามที่ repo ตั้งไว้ (เช่น `vitest --merge-reports`) ห้ามตัด `infrastructure/` ออกจาก coverage เพื่อให้ผ่าน
 
@@ -279,7 +298,7 @@ export default defineConfig({
 - ล้างข้อมูลใน `beforeEach` ด้วย `TRUNCATE TABLE … RESTART IDENTITY CASCADE` ไม่ reset schema และปิด connection ใน `afterAll(() => prisma.$disconnect())`
 - ทุก db-function ที่แปลง error มี test ของ CONFLICT และ NOT_FOUND ส่วน transaction มี test ว่าแถวหนึ่งพังแล้วทั้งชุดไม่ถูกเขียน
 - test ของด่านกันเอง (`scripts/test-db.test.mjs`) ต้องครอบกรณี DB ไม่ลงท้าย `_test`, host ภายนอก, `?host=`, URL ไม่ตรง `.env.test` และไม่มี URL
-- คำสั่งเริ่ม DB ทดสอบ: `docker compose -f compose.test.yaml up -d --wait`
+- คำสั่งเริ่ม DB ทดสอบ: `docker compose --profile test up -d --wait db-test`
 
 ## Checklist ตรวจโปรเจกต์เดิม
 

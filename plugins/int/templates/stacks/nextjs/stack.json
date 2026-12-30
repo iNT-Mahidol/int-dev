@@ -2,9 +2,10 @@
   "layers": ["nextjs"],
   "check": "pnpm check:all",
   "test": "CI=true pnpm test",
+  "e2e": "pnpm test:e2e",
   "build": "pnpm build",
   "lint": true,
-  "allow": ["Bash(pnpm check:*)", "Bash(pnpm test *)", "Bash(pnpm build)", "Bash(CI=true pnpm test*)"],
+  "allow": ["Bash(pnpm check:*)", "Bash(pnpm test *)", "Bash(pnpm build)", "Bash(CI=true pnpm test*)", "Bash(pnpm test:e2e)", "Bash(pnpm test:e2e *)"],
   "scripts": {
     "check:all": "node scripts/int-checks/run-all.mjs",
     "check:domain-boundary": "node scripts/int-checks/check-domain-boundary.mjs",
