@@ -17,7 +17,8 @@ paths:
 - db-functions แปลง error ที่คาดได้: P2002 → CONFLICT, P2025 → NOT_FOUND ที่เหลือ throw ต่อ
 - ห้ามแก้ src/generated/prisma/ (สร้างใหม่ด้วย postinstall)
 - ห้ามรัน prisma migrate reset, migrate deploy หรือ db push เอง
-- ข้อยกเว้นเดียว: script `pnpm test:db` ของโปรเจกต์ apply migration ลง DB ทดสอบใน docker ได้ script ต้องหยุด (exit ≠ 0) ก่อนแตะ DB ถ้าชื่อ DB ไม่ลงท้าย `_test`, host ไม่ใช่ `localhost`, `127.0.0.1` หรือชื่อ service ใน compose ของ test, URL มี query string หรือไม่ตรงกับ `.env.test` agent รัน `pnpm test:db` ได้ แต่ยังห้ามรัน `migrate deploy` ตรง และห้ามชี้ไปที่ DB อื่นที่รันอยู่ในเครื่องหรือ production
+- ข้อยกเว้นที่หนึ่ง: script `pnpm test:db` ของโปรเจกต์ apply migration ลง DB ทดสอบใน docker ได้ script ต้องหยุด (exit ≠ 0) ก่อนแตะ DB ถ้าชื่อ DB ไม่ลงท้าย `_test`, host ไม่ใช่ `localhost`, `127.0.0.1` หรือชื่อ service ของ test ใน compose, URL มี query string หรือไม่ตรงกับ `.env.test` agent รัน `pnpm test:db` ได้ แต่ยังห้ามรัน `migrate deploy` ตรง และห้ามชี้ไปที่ DB อื่นที่รันอยู่ในเครื่องหรือ production
+- ข้อยกเว้นที่สอง: บริการ `migrate` ใน compose ของโปรเจกต์รัน `migrate deploy` กับบริการ `db` ของชุดเดียวกันตอนเปิดระบบได้ ห้ามชี้ไปที่ DB อื่น DB มี migration ที่ branch นี้ไม่มีให้หยุดถามเจ้าของ
 
 Review: แก้ไฟล์ในโฟลเดอร์นี้ = `db-reviewer` ตรวจ query, index และ transaction งาน S ที่ไม่มี review ให้ session หลักตรวจเอง
 บังคับด้วย: pnpm check:prisma-boundary (ทิศ relation และ single write gateway ยังไม่มี check)
