@@ -22,7 +22,7 @@ paths:
 | คอลัมน์ | ความหมาย |
 | --- | --- |
 | `id` | uuid สร้างในแอปก่อนเขียนไฟล์ ใช้เป็น `<fileId>` ใน key |
-| `key` | key ใน storage, unique |
+| `key` | key ใน storage รูปแบบตามหัวข้อ key, unique |
 | `original_name` | ชื่อไฟล์ที่ผู้ใช้ตั้ง ระดับส่วนบุคคล (มักมีชื่อคน) ห้ามลง log ห้ามใช้เป็น path หรือใส่ใน URL |
 | `mime` | ชนิดที่ตรวจจาก magic bytes ไม่ใช่ค่าที่ browser ส่งมา |
 | `size` | byte (bigint) |
@@ -34,8 +34,11 @@ paths:
 ผูกกับ entity ด้วย FK จริง ไม่ใช้คู่ `entity_type`/`entity_id`: ไฟล์เดียวเป็นคอลัมน์ของ entity (`user.avatar_file_id`) หลายไฟล์เป็นตาราง `<entity>_file` (`project_id`, `file_id` unique) ไฟล์ที่ไม่มี entity อ้างคือ "ยังไม่ผูก"
 
 ## key
-- service สร้าง key เป็น `<entity>/<entityId>/<fileId>` (`projects/<projectId>/<fileId>`) ไม่มีชื่อไฟล์, นามสกุล หรือข้อความใดจากผู้ใช้ ไฟล์ที่อัปก่อนมี entity ใช้ `uploads/<userId>/<fileId>` และไม่ย้าย object เมื่อผูก
-- service ตรวจรูปแบบ key ด้วย regex ของตัวเอง (เช่น `^[a-z-]+/[0-9a-f-]{36}/[0-9a-f-]{36}$`) ก่อนส่งให้ driver ทุกครั้ง
+- service สร้าง key เป็น `<domain>/<entity>/<entityId>/<fileId>` (`project/projects/<projectId>/<fileId>`) ไม่มีชื่อไฟล์, นามสกุล หรือข้อความใดจากผู้ใช้
+- `<domain>` = ชื่อโฟลเดอร์ `src/domains/<domain>` ของ use-case ที่อัป (โปรเจกต์แบบ feature folder ใช้ชื่อ feature folder ที่เป็นเจ้าของ use-case นั้น) use-case ส่งเป็นค่าคงที่ในโค้ด ไม่รับจากผู้ใช้
+- ไฟล์ที่อัปก่อนมี entity ใช้ `<domain>/_pending/<userId>/<fileId>` และไม่ย้าย object เมื่อผูก key จึงยังอยู่ใต้ `_pending` สถานะผูกดูจาก FK ไม่ดูจาก key
+- service ตรวจรูปแบบ key ด้วย regex ของตัวเอง (เช่น `^[a-z][a-z0-9-]*/([a-z][a-z-]*|_pending)/[0-9a-f-]{36}/[0-9a-f-]{36}$`) ก่อนส่งให้ driver ทุกครั้ง
+- โปรเจกต์ที่มีไฟล์ key รูปแบบเก่าอยู่แล้ว (`<entity>/<entityId>/<fileId>`, `uploads/<userId>/<fileId>`) ไม่ต้องย้ายไฟล์ ให้ service รับ regex เก่า `^[a-z-]+/[0-9a-f-]{36}/[0-9a-f-]{36}$` เพิ่มเฉพาะตอน `get` และ `delete` (ไฟล์ใหม่ใช้รูปแบบใหม่เท่านั้น) โปรเจกต์ใหม่ไม่ต้องรับรูปแบบเก่า
 
 ## อัปโหลด
 - allowlist ชนิดและขนาดสูงสุดต่อการใช้งาน (เช่น รูปโปรไฟล์: jpeg, png, webp ไม่เกิน 2 MB) ประกาศไว้ที่เดียวกับ use-case ตั้ง body size limit ของ Server Action ใน `next.config` ให้ไม่ต่ำกว่าค่าสูงสุดที่ใช้จริง จำกัดจำนวนหรือขนาดรวมที่อัปได้ต่อผู้ใช้ต่อช่วงเวลา
@@ -54,6 +57,15 @@ paths:
 - URL และ HTML มีแค่ `fileId` ไม่มี key หรือ path ของ storage
 
 ## localfs
+- ไฟล์อยู่ที่ `STORAGE_LOCAL_ROOT/<key>` (s3 และ seaweedfs ใช้ key รูปแบบเดียวกัน) เช่น
+  ```text
+  STORAGE_LOCAL_ROOT/
+  ├── project/
+  │   ├── projects/<projectId>/<fileId>
+  │   └── _pending/<userId>/<fileId>
+  └── identity/
+      └── users/<userId>/<fileId>
+  ```
 - root จาก env `STORAGE_LOCAL_ROOT` เป็น absolute path อยู่นอก `public/` และนอก repo ตรวจตอน start ว่าไม่อยู่ใต้โฟลเดอร์โปรเจกต์
 - resolve path จาก key แล้วตรวจด้วย `path.relative(root, p)` (ห้ามขึ้นต้นด้วย `..` หรือเป็น absolute) และ `realpath` (กัน symlink) ว่ายังอยู่ใต้ root (กัน path traversal)
 - root อยู่ใน backup ของ server รอบเดียวกับ DB และจดวิธีกู้ใน README ของโปรเจกต์
@@ -66,6 +78,6 @@ paths:
 
 ## test
 - test สัญญา driver ชุดเดียว (`put`/`get`/`delete`, key ที่ไม่มี) รันกับ localfs บน temp dir จริง ไม่ mock `fs` driver s3 รันชุดเดียวกันเมื่อมี S3 ที่ใช้ test ได้ (MinIO, seaweedfs)
-- อัป: ไฟล์นามสกุลถูกแต่ magic bytes ผิด (`.png` ที่เป็น HTML) และไฟล์เกินขนาดถูกปฏิเสธ, key ไม่มีชื่อเดิม, key ที่มี `../` หรือไม่ตรงรูปแบบ throw, ผูกไฟล์ของคนอื่นหรือไฟล์ที่ผูกแล้วไม่ได้
+- อัป: ไฟล์นามสกุลถูกแต่ magic bytes ผิด (`.png` ที่เป็น HTML) และไฟล์เกินขนาดถูกปฏิเสธ, key ไม่มีชื่อเดิม, key เป็น `<domain>/<entity>/<entityId>/<fileId>` หรือ `<domain>/_pending/<userId>/<fileId>`, key ที่มี `../` หรือไม่ตรงรูปแบบ throw (โปรเจกต์ที่รับรูปแบบเก่า: ไฟล์เก่ายัง `get` และ `delete` ได้ แต่ `put` ด้วยรูปแบบเก่า throw), ผูกไฟล์ของคนอื่นหรือไฟล์ที่ผูกแล้วไม่ได้
 - ดาวน์โหลด: ผู้ใช้ที่ไม่มีสิทธิ์ใน entity และไฟล์ที่ลบแล้วได้ 404, header `attachment`, `nosniff` และ CSP ครบ
 - ไฟล์ระดับอ่อนไหว: เนื้อใน storage ไม่ตรงกับต้นฉบับ และถอดกลับได้ `sha256` เดิม
