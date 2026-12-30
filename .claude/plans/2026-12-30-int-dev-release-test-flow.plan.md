@@ -94,8 +94,10 @@
 - [x] **T-M1** หม่อนตรวจแล้ว เขียน test (ไม่เปิดระบบ: repo นี้เป็นเอกสารและ script) เพิ่มกรณีใน `deny.test.sh`: ลบ volume ถูกกัน ส่วน `down`, `stop`, `up` และ `git push origin v1.4.2` ไม่ถูกกัน
   - ตรวจโดย: หม่อน 2026-12-30
   - ผลตรวจ: `bash plugins/int/skills/init/deny.test.sh` → ผ่าน 59 ล้ม 0 (b456de9)
-- [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง (รัน `deny.test.sh`, `doctor.test.sh`, `merge-settings.test.sh`, `antigravity.test.sh`, `int-checks.test.mjs` และ `diff` ทุกคู่ใน `CLAUDE.md`)
+- [x] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง (รัน `deny.test.sh`, `doctor.test.sh`, `merge-settings.test.sh`, `antigravity.test.sh`, `int-checks.test.mjs` และ `diff` ทุกคู่ใน `CLAUDE.md`)
   - ผลตรวจ: `claude plugin validate --strict` 2 คำสั่ง, `diff` 12 คู่, `int-checks.test.mjs` 13/0, `doctor.test.sh` 47/0, `deny.test.sh` 59/0, `merge-settings.test.sh` 53/0, `antigravity.test.sh` 20/0 → ผ่านครบ 19 คำสั่ง (8dc85df)
+  - Gate 2: ผ่าน (หม่อน 2026-12-30 "ผ่าน push และเปิด PR ได้เลย")
+  - ผลจริง: ขนาด M→M · story 17 · commit 42 · clarify 1 รอบ
 
 ## Risks
 
