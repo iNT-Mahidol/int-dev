@@ -208,7 +208,11 @@ Analyze: สะอาด 2026-12-30 (รอบหลังทำให้เบ�
 
 ## Converge 2 (M1)
 
-- [ ] **C8 งาน L แบบ PR เดียวตอนจบไม่ย้อนไป milestone เก่า** (R1) ทดสอบแยก: ไล่จาก "G2-M1 ติ๊กแล้ว, ตอนจบ, มีโค้ด M2" ต้องไป Gate 2 ของ M2
-- [ ] **C9 release ที่ล้มหรือถูกปิดเริ่มใหม่ได้** (R5) ทดสอบแยก: ไล่ "ข้อ 4 ล้ม", "PR release ถูกปิด", "test บน merge commit ล้ม" ต้องออก release ที่มีโค้ดแก้ได้
-- [ ] **C10 release จำ base ของตัวเอง** (R5) ทดสอบแยก: ตั้ง release line อื่น ทุกขั้นรวม session ใหม่ใช้ค่าเดียวกัน
-- [ ] **C11 plan เก่าที่ story ครบเข้า build ได้** (R1, R7) ทดสอบแยก: plan approved, story ครบ, ไม่มี `T-M<n>` ต้องเติม marker ได้
+- [x] **C8 งาน L แบบ PR เดียวตอนจบไม่ย้อนไป milestone เก่า** (R1) ทดสอบแยก: ไล่จาก "G2-M1 ติ๊กแล้ว, ตอนจบ, มีโค้ด M2" ต้องไป Gate 2 ของ M2
+  - ผลตรวจ: `claude plugin validate --strict plugins/int` → passed · ไล่ข้อความตาม "ทดสอบแยก:" แล้ว
+- [x] **C9 release ที่ล้มหรือถูกปิดเริ่มใหม่ได้** (R5) ทดสอบแยก: ไล่ "ข้อ 4 ล้ม", "PR release ถูกปิด", "test บน merge commit ล้ม" ต้องออก release ที่มีโค้ดแก้ได้
+  - ผลตรวจ: `claude plugin validate --strict plugins/int` → passed · ไล่ข้อความตาม "ทดสอบแยก:" แล้ว
+- [x] **C10 release จำ base ของตัวเอง** (R5) ทดสอบแยก: ตั้ง release line อื่น ทุกขั้นรวม session ใหม่ใช้ค่าเดียวกัน
+  - ผลตรวจ: `claude plugin validate --strict plugins/int` → passed · ไล่ข้อความตาม "ทดสอบแยก:" แล้ว
+- [x] **C11 plan เก่าที่ story ครบเข้า build ได้** (R1, R7) ทดสอบแยก: plan approved, story ครบ, ไม่มี `T-M<n>` ต้องเติม marker ได้
+  - ผลตรวจ: `claude plugin validate --strict plugins/int` → passed · ไล่ข้อความตาม "ทดสอบแยก:" แล้ว
