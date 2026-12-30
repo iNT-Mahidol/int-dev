@@ -9,6 +9,7 @@ paths:
 - Vitest หรือ Node built-in test runner (node:test + sinon + c8) เลือกอย่างใดอย่างหนึ่งต่อ repo (E2E ใช้ Playwright)
 - script `test` ต้องรันจบแล้วออก ไม่ค้างแบบ watch (Vitest ใช้ `vitest run`) เพราะ `/int:verify` เรียกคำสั่งนี้ และห้ามรวม e2e (e2e อยู่ใน script `test:e2e` รันตอน release ด้วย `/int:release`)
 - เขียนไฟล์ test หลังเจ้าของอ่านโค้ด ลองระบบ และสั่ง test เท่านั้น เขียนจาก requirement ไม่ใช่จากโค้ด
+- repo ที่มี `pnpm test:db` ต้องใส่ไว้ในบรรทัด `- Gate 2:` ของ AGENTS.md เพื่อให้รันในรอบเต็มของ `/int:verify` และ `/int:release`
 - วางไฟล์ test ข้างไฟล์ที่ทดสอบ: create-project.ts คู่กับ create-project.test.ts
 - บังคับ test สำหรับ logic ใน domain/ และ use-case ที่มี invariant
 - coverage ขั้นต่ำ 80% ทั้ง repo รวม actions/ และ ui/

@@ -273,6 +273,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
 - ด่านกันหยุดเมื่อ `DATABASE_URL` ใน shell ไม่ตรงกับ `.env.test` (เช่นค้างจาก DB อื่นหรือคนละ port), เมื่อมี query string (`?host=` เปลี่ยน host ที่ driver ต่อได้) และเมื่อ host ไม่อยู่ในรายการที่เขียนตายตัวในไฟล์
 - CI ที่ไม่มี `.env.test` ตั้ง `DATABASE_URL` ชี้ service `db-test` ของ compose ชื่อ service อื่นให้แก้ `ALLOWED_HOSTS` ในไฟล์ ห้ามรับจาก env
 - `package.json`: `"test:db": "node scripts/test-db.mjs"` แยกจาก `"test": "vitest run"` ที่ `/int:verify` เรียก
+- บรรทัด `- Gate 2:` ของ `AGENTS.md` ต้องรัน `pnpm test:db` ด้วย (เช่น `docker compose --profile test up -d --wait db-test && pnpm test:db`) เพื่อให้รอบเต็มของ `/int:verify` และ `/int:release` รัน test ที่แตะ DB จริง ไม่อย่างนั้นโค้ดที่แก้หลังรอบ test ของ `/int:build` จะไม่มี db test รันซ้ำ
 - ไฟล์ test ชื่อ `*.db.test.ts` ส่วน `vitest.config.ts` ใส่ `exclude: ["src/**/*.db.test.ts"]`
 - coverage 80% ของ `testing.md` วัดรวมทั้งสองชุด: db-functions ส่วนใหญ่มีแค่ db test จึงต้องรัน `pnpm test:db -- --coverage` ด้วย และรวมรายงานตามที่ repo ตั้งไว้ (เช่น `vitest --merge-reports`) ห้ามตัด `infrastructure/` ออกจาก coverage เพื่อให้ผ่าน
 

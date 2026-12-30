@@ -14,6 +14,7 @@
   3. ย้าย e2e ออกจากบรรทัด Test, Gate 2 และ script `ci:local` (stack WordPress เพิ่ม script `composer test`)
   4. เอา test ออกจาก pre-push ใน `lefthook.yml` ถ้าแก้ไฟล์นั้นเอง
   5. ใส่ `name:` เป็นข้อความตายตัวใน compose ของโปรเจกต์
+  6. โปรเจกต์ที่มี `pnpm test:db` ใส่ในบรรทัด `- Gate 2:`
 - plan เดิมที่ยังไม่จบ: `/int:build` เติม `T-M<n>` ให้ และ story ที่ค้าง `รอ test` นับว่าโค้ดเสร็จ
 
 ## 0.34.1

@@ -521,7 +521,7 @@ repo ที่มีคนใช้ Antigravity ใช้ `/int:init tool=both` 
 - อ้าง commit จากผล `git log --oneline` ที่รันจริงเท่านั้น
 - คำสั่งถูก deny ให้เขียน `BLOCKED: <เหตุผล>` แล้วหยุด ห้ามลองซ้ำ
 
-นิสัยระหว่าง session เช่น รวมคำสั่ง shell ไว้ในครั้งเดียว, `grep -n` ก่อนอ่านไฟล์ใหญ่ และรัน e2e เต็มชุดครั้งเดียวต่อ milestone อยู่ใน `~/.claude/CLAUDE.md` ของแต่ละคน ไม่คัดลอกเข้า repo
+e2e รันตอน release (`/int:release`) ไม่รันต่อ story หรือ milestone นิสัยระหว่าง session เช่น รวมคำสั่ง shell ไว้ในครั้งเดียว และ `grep -n` ก่อนอ่านไฟล์ใหญ่ อยู่ใน `~/.claude/CLAUDE.md` ของแต่ละคน ไม่คัดลอกเข้า repo
 
 **วัดผล:** เก็บ token ต่อ plan แยกตามขนาด S/M/L จากรายงานการใช้งานของ Claude Code แล้วทบทวนกติกานี้ทุกเดือนพร้อมตัวชี้วัดอื่น
 
