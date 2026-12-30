@@ -61,10 +61,12 @@ flowchart LR
     analyze --> build["/int:build"] --> converge["/int:converge"] --> verify["/int:verify<br/>Gate 2"] --> pr["/int:pr"]
     intent -. "งาน S" .-> build
     build -. "งาน S" .-> verify
+    pr -. "เจ้าของสั่ง release" .-> release["/int:release"]
 ```
 
 - **งาน M และ L** เดินครบทุกขั้น
 - **งาน S** เดินแค่ `/int:intent` → `/int:build` → `/int:verify` → `/int:pr` ไม่มี plan, clarify, analyze และ converge
+- **เจ้าของตรวจก่อนเขียน test**: `/int:build` เขียนโค้ดครบแล้วเปิดระบบ บอกสั้นๆ ว่าเปลี่ยนอะไร แล้วหยุด เจ้าของอ่านโค้ด ลองระบบ และสั่ง test จึงเรียก `/int:build` อีกรอบ test ชุดเต็มรันใน `/int:verify` ส่วน e2e รันตอน release
 - **คนเป็นคนเรียกทีละขั้น** worker ใน Orca เรียกผ่าน Skill tool ได้ แต่ Claude ไม่เรียก command เองถ้าไม่ได้ถูกสั่ง และไม่เรียก command ถัดไปต่อเอง
 - **agent ไม่ merge และไม่ deploy production**
 - ไม่แน่ใจว่าอยู่ขั้นไหน ใช้ `/int:flow` เพื่อดูขั้นปัจจุบันและ command ถัดไป (อ่านอย่างเดียว)
@@ -75,10 +77,11 @@ flowchart LR
 | `/int:clarify` | ถามไม่เกิน 5 ข้อแบบ A/B/C จากจุดกำกวมและป้าย `[NEEDS CLARIFICATION: …]` | | รอคำตอบ |
 | `/int:plan` | เขียน plan ตาม `TEMPLATE.md`: constitution check (`rules/int.md`), Complexity Tracking, data model, R# ที่โยงกับ story | Explore (งาน L), agent Plan, `mockup-builder`, `a11y-reviewer` | |
 | `/int:analyze` | ตรวจว่า PRD, plan และ story สอดคล้องกัน ข้อ CRITICAL และ HIGH ต้องแก้ก่อน | agent Plan (อ่านอย่างเดียว) | **Gate 1** |
-| `/int:build` | ทำทีละ story: เขียน test ก่อน, รัน Check/Test/Build, commit, ติ๊ก | | |
+| `/int:build` | รอบโค้ด: ทีละ story โค้ด, Check/Build, commit, ติ๊ก แล้วเปิดระบบ · รอบ test: เขียนและรัน test เมื่อเจ้าของสั่ง | | **เจ้าของตรวจ** |
 | `/int:converge` | เทียบ diff กับ story แล้วต่อท้าย story ที่ขาดใน plan | agent Plan (อ่านอย่างเดียว) | |
 | `/int:verify` | review ตาม diff, แก้ข้อ Important, ให้ verifier ตรวจใน context ใหม่ | `/code-review`, `/security-review`, `db-reviewer`, `a11y-reviewer` | **Gate 2** |
 | `/int:pr` | ติ๊ก `G2-M<n>`, push branch งาน, เปิด PR | `git`, `gh` | คน merge เอง |
+| `/int:release` | เสนอเลข version, แก้ manifest และ `CHANGELOG.md`, รัน test เต็มชุดและ e2e, เปิด PR, ติด tag หลัง merge | `git`, `gh` | เจ้าของยืนยันเลขและผล แล้ว merge เอง |
 | `/int:flow` | บอกขั้นปัจจุบันและ command ถัดไป | | |
 | `/int:ui-brief <หน้าจอที่ต้องการ>` | ไม่ใช่ขั้นบังคับ: รับความต้องการออกแบบหน้าจอ แล้วเขียน `docs/mockups/<slug>/brief.md` ให้ intent, clarify และ mockup ใช้ต่อ | `int:screenshot-verdict` เมื่อให้ภาพมา | รอคำตอบ |
 
@@ -103,7 +106,7 @@ flowchart LR
 | `design` | `int` หรือ `client` | `int` คัด DESIGN ของ INT ส่วน `client` สร้าง `DESIGN.md` เปล่าให้กรอกแบรนด์ลูกค้า |
 | `tool` | `claude` (ค่าเริ่มต้น) หรือ `both` | `both` วางไฟล์ของ Google Antigravity เพิ่ม ดูหัวข้อ Antigravity ข้างล่าง ถ้าโปรเจกต์มี `GEMINI.md` อยู่แล้วจะใช้ `both` เอง |
 
-ถ้าไม่ระบุ skill จะถามเอง และจะถามคำสั่ง Check, Test, Build ทุกครั้ง พร้อมคำสั่งตรวจก่อน Gate 2 (ไม่บังคับ ใส่ในบรรทัด `- Gate 2:` ของ `AGENTS.md`)
+ถ้าไม่ระบุ skill จะถามเอง และจะถามคำสั่ง Check, Test, Build ทุกครั้ง พร้อมคำสั่งตรวจก่อน Gate 2 (ไม่บังคับ ใส่ในบรรทัด `- Gate 2:` ของ `AGENTS.md`), คำสั่ง e2e ที่รันตอน release (`- E2E:`) และคำสั่งเปิดระบบบนเครื่อง (`- Local:`)
 
 ### Stack ที่รองรับ
 

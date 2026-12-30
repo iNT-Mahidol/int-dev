@@ -77,7 +77,7 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 | Plan (Gate 1) | `/int:plan`, `/int:analyze` | `.claude/plans/TEMPLATE.md`, agent Plan (analyze) | `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` พร้อมบรรทัดหัวของ INT |
 | Build | `/int:build`, `/int:converge` | `modern-web-guidance` (งาน HTML/CSS/JS ฝั่ง client), agent Plan (converge) | commit ทีละ story |
 | Test/Review (Gate 2) | `/int:verify` | `/code-review` (ข้อตรวจ = `rules/int.md`), `/security-review` (เกณฑ์ `int:owasp-top-10`), `db-reviewer`, `a11y-reviewer`, verifier ใน context ใหม่ | findings และผลรันจริง |
-| Deploy | `/int:pr` | `git push -u` branch งาน + `gh pr create` คนเป็นผู้ merge | PR |
+| Deploy | `/int:pr`, `/int:release` | `git push -u` branch งาน + `gh pr create` คนเป็นผู้ merge · release: version, `CHANGELOG.md`, e2e, tag | PR, tag `v<เลข>` |
 | Maintain | — | ไม่มี agent ประจำ งานใหม่เปิดเป็น task แล้วเริ่ม `/int:intent` | plan ใหม่ |
 
 ตามขนาดงาน: S ไม่มี PRD และไม่มีไฟล์ plan, M และ L เขียนไฟล์ plan, PRD ใช้เมื่องาน L หรือ requirement ยังกำกวม ไม่ใช้ skill ภายนอกที่แย่งขั้นของ INT: `using-git-worktrees`, `subagent-driven-development`, `dispatching-parallel-agents`, `requesting-code-review` (ขัดกับกฎคนเขียนทีละคน ห้ามสร้าง worktree เองนอก Orca และ review ผ่าน `/code-review`), `finishing-a-development-branch` (มีตัวเลือก merge เองและลบ worktree) และ `executing-plans` (ลบ workspace และ review ซ้ำกับ `/int:verify`)
@@ -98,6 +98,7 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 | `/int:converge` | M/L, story และ `T-M<n>` ของ milestone ติ๊กครบ | agent Plan เทียบ diff กับ story ต่อท้าย story ที่ขาด | ขาด → `/int:build`, ครบ → `/int:verify` |
 | `/int:verify` | build และ test เสร็จ (M/L: converge ครบ), `G2-M<n>` ยังไม่ติ๊ก | reviewer ตาม diff, แก้ Important, verifier รัน test ชุดเต็ม | **หยุด** Gate 2 |
 | `/int:pr` | PO บอกว่าผ่าน Gate 2 (ในแชทหรือผ่าน coordinator) | ติ๊ก `G2-M<n>` พร้อมบรรทัด `ผลจริง:` (งาน S ไม่มี ใส่คำตอบ PO และ `ผลจริง:` ใน PR body), push branch งาน (ไม่ push ถ้าโค้ดเปลี่ยนหลังรอบ test นั้น), เปิด PR, PR ของ milestone สุดท้าย merged แล้วแก้เป็น `done` | **หยุด** PO merge เอง |
+| `/int:release` | PO สั่ง release | PR ที่ merge ตั้งแต่ tag ก่อน → เสนอเลข, branch `release/v<เลข>`, manifest + `CHANGELOG.md`, Check/Build/Test/Gate 2/E2E, เปิด PR, tag หลัง merge | **หยุด** PO ยืนยันเลขและผล แล้ว PO merge |
 
 | command | S | M | L |
 | --- | --- | --- | --- |
@@ -169,6 +170,7 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 ### Deploy: คนกดเอง
 
 - ปิด branch ด้วย `/int:pr` เปิด PR แล้วคนเป็นผู้ merge
+- release เมื่อ Product Owner สั่งเท่านั้น (`/int:release`) รวมหลาย PR ที่ merge แล้วเป็นหนึ่ง version `MAJOR.MINOR.PATCH` บันทึก `CHANGELOG.md` รัน test เต็มชุดและ e2e ตอนนั้น Product Owner ยืนยันเลขและผล แล้ว merge เอง จึงติด tag `v<เลข>` บน commit ที่โค้ดตรงกับที่ test
 - คำสั่ง deploy production ถูก deny ไว้ใน `settings.json` Claude เตรียม release ได้ แต่ผู้รับผิดชอบ release เป็นคนอนุมัติและรันเอง
 - rollback ต้องเป็นคำสั่งเดียวที่ซ้อมบน staging แล้ว
 - หลัง release ทำเอกสารให้ตรงกับโค้ด อัปเดต Decision Log หรือ ADR และเปลี่ยนสถานะ plan เป็น done
@@ -591,3 +593,4 @@ repo ที่มีคนใช้ Antigravity ใช้ `/int:init tool=both` 
 - 0.13.0 (7 Dec 2026): init ไม่คัด `lefthook.yml` เมื่อมี `> override: lefthook`, กฎ stack ของ Better Auth ย้ายไป `nextjs.md`, doctor ไม่เตือน helper ที่ hook ที่ต่อแล้ว import, ข้อจำกัดของ deny กับ flag รวม
 - 0.17.0 (9 Dec 2026): กฎ base `data-protection.md` (ระดับข้อมูล 4 ระดับ, TLS, เข้ารหัสคอลัมน์อ่อนไหวในแอป, รหัสผ่าน/token, กุญแจ, ไฟล์และ export ตาม OWASP A04), TEMPLATE หัวข้อ `## ระดับข้อมูล`, review ส่งคอลัมน์อ่อนไหว/ความลับไป `/security-review` A04, ส่วน stack nextjs, supabase, wp-plugin
 - 0.9.0 (7 Dec 2026): หนึ่งขั้น SDLC ต่อหนึ่ง slash command (`/int:intent` … `/int:pr`, `/int:flow`), plan template ตายตัวพร้อม constitution check และ Complexity Tracking, clarify ไม่เกิน 5 ข้อ, ป้าย NEEDS CLARIFICATION, analyze ก่อน Gate 1, converge หลัง build
+- 0.35.0 (30 Dec 2026): เจ้าของอ่านโค้ดและลองบนเครื่องก่อนเขียน test (marker `T-M<n>`), ไม่รัน test ต่อ story และไม่รันใน pre-push, test ชุดเต็มรันใน `/int:verify`, e2e รันตอน release ด้วย `/int:release` ใหม่ (version `MAJOR.MINOR.PATCH`, `CHANGELOG.md`, tag), compose ทั้งระบบชุดเดียวต่อโปรเจกต์ เลิกใช้ลำดับ test ก่อนโค้ด

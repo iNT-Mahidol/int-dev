@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.35.0
+
+- ลำดับใหม่: `/int:build` เขียนโค้ดครบทุก story แล้วเปิดระบบบนเครื่อง ส่งข้อความสามบรรทัด (`เปลี่ยน:`, `ไฟล์:`, `ลองที่:`) และหยุดให้เจ้าของอ่านโค้ดกับลองก่อน เขียนและรัน test เมื่อเจ้าของสั่งเท่านั้น เลิกใช้ลำดับ test ก่อนโค้ด plan มีบรรทัดใหม่ `T-M<n>` ก่อน `G2-M<n>`
+- ไม่รัน test ต่อ story: story ติ๊กได้หลัง Check กับ Build ผ่าน test ชุดเต็มรันใน `/int:verify` `/int:pr` ไม่ push ถ้าโค้ดเปลี่ยนหลังรอบ test นั้น
+- `lefthook.yml`: pre-push ไม่รัน test แล้ว เหลือกัน push เข้า main, Check และ Build
+- e2e แยกเป็นบรรทัด `- E2E:` ของ `AGENTS.md` รันตอน release เท่านั้น เพิ่มบรรทัด `- Local:` (คำสั่งเปิดระบบ) stack WordPress เปลี่ยน Test เป็น `composer test` งาน JS และ flow ของ WordPress ที่มีแต่ e2e จึงไม่มี test อัตโนมัติก่อน push
+- command ใหม่ `/int:release`: version `MAJOR.MINOR.PATCH` จาก PR ที่ merge แล้ว, `CHANGELOG.md`, รัน test เต็มชุดและ e2e, เจ้าของยืนยันแล้ว merge เอง จึงติด tag `v<เลข>`
+- compose ทั้งระบบชุดเดียวต่อโปรเจกต์ (หัวข้อ "เปิดระบบบนเครื่อง" ใน `int.md`) `permissions.deny` กันคำสั่งลบ volume
+- repo ที่ init ไว้แล้ว:
+  1. รัน `/int:init` แล้วรับ `int.md`, `agents.md`, `TEMPLATE.md`, `CLAUDE.md`, rule ของ stack, `lefthook.yml` และ deny ใหม่ใน `settings.json`
+  2. เติมบรรทัด `- E2E:` และ `- Local:` ใน `AGENTS.md`
+  3. ย้าย e2e ออกจากบรรทัด Test, Gate 2 และ script `ci:local` (stack WordPress เพิ่ม script `composer test`)
+  4. เอา test ออกจาก pre-push ใน `lefthook.yml` ถ้าแก้ไฟล์นั้นเอง
+  5. ใส่ `name:` เป็นข้อความตายตัวใน compose ของโปรเจกต์
+- plan เดิมที่ยังไม่จบ: `/int:build` เติม `T-M<n>` ให้ และ story ที่ค้าง `รอ test` นับว่าโค้ดเสร็จ
+
 ## 0.34.1
 
 - `design-tokens.json`: คำอธิบาย `space-3` บอกว่าป้ายชื่อห่างช่องกรอก 6px (`gap-1.5` ใน `Field`) ให้ตรงกับโค้ดและ INT System Standard เดิมเขียนเหมือนใช้ 12px ค่า token และ component ไม่เปลี่ยน

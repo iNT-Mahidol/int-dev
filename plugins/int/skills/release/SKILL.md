@@ -1,0 +1,41 @@
+---
+description: ออก version ใหม่จาก PR ที่ merge แล้ว เสนอเลข แก้ manifest กับ CHANGELOG รัน test เต็มชุดและ e2e หยุดให้เจ้าของยืนยัน เปิด PR และติด tag หลังเจ้าของ merge เรียกเมื่อผู้ใช้หรือ coordinator สั่ง /int:release เท่านั้น
+argument-hint: "[เลข version เช่น 1.4.2]"
+---
+
+# /int:release
+
+อาร์กิวเมนต์: $ARGUMENTS
+
+หนึ่ง release รวมทุก PR ที่ merge แล้วตั้งแต่ version ก่อน เป็นที่เดียวของขั้นตอนปกติที่รัน e2e agent ไม่ merge และไม่ deploy `<base>` ตาม "Slash command ตามขั้น" ใน `.claude/rules/int.md`
+
+## เงื่อนไขก่อนเริ่ม
+
+- เจ้าของสั่ง release (ในแชทหรือผ่าน coordinator) ไม่แน่ใจให้ถาม ห้ามเดา
+- `git status --porcelain` ว่าง
+- `AGENTS.md` มีบรรทัด `- E2E:` (ค่า `ไม่มี` ได้) ไม่มีบรรทัดนี้ให้หยุดและให้เติมก่อน ห้ามข้าม e2e เงียบๆ
+- อยู่บน branch `release/v<เลข>` อยู่แล้ว = ทำต่อ: ยังไม่มี PR → ข้อ 4, PR merged แล้วยังไม่มี tag → "ติด tag", PR ยังเปิด → รอเจ้าของ merge
+
+## ขั้นตอน
+
+1. `git fetch --tags origin` หา tag ล่าสุด: `git tag --list 'v*' --sort=-v:refname --merged origin/<base>` ดูสิ่งที่ merge ตั้งแต่นั้น: `git log --first-parent --oneline <tag>..origin/<base>` ไม่มี tag ให้ใช้เลขใน manifest เป็น version ก่อน และดู PR ที่ merge แล้วจาก `gh pr list --state merged --base <base>` ไม่มีอะไรใหม่: บอกแล้วหยุด
+2. เสนอเลข `MAJOR.MINOR.PATCH` (อาร์กิวเมนต์มีเลขให้ใช้เลขนั้น): เปลี่ยนใหญ่หรือใช้ของเดิมไม่ได้ = MAJOR, เพิ่มความสามารถ = MINOR, แก้บั๊กอย่างเดียว = PATCH
+3. `git switch -c release/v<เลข> origin/<base>` แก้เลขใน manifest (`package.json`; WordPress แก้ `Version:` ใน `style.css` หรือไฟล์ PHP หลัก และ `Stable tag` ใน `readme.txt` ถ้ามี) เพิ่มหัวข้อ `## <เลข> - <วันที่>` บนสุดของ `CHANGELOG.md` (ไม่มีไฟล์ให้สร้าง) หนึ่งบรรทัดต่อ PR ด้วยภาษาที่ผู้ใช้อ่านรู้เรื่อง แล้ว commit (`chore(release): v<เลข>`)
+4. รันครบทุกคำสั่งจาก `AGENTS.md` บนโค้ดที่ commit แล้ว: Check, Build, Test, `- Gate 2:` และ `- E2E:` (ที่เป็น `ไม่มี` ข้ามและบอกในรายงาน) e2e ต้องมีระบบเปิดอยู่ให้เปิดด้วย `- Local:` ก่อน จด commit ที่รัน (`git rev-parse --short HEAD`) ล้มข้อใดข้อหนึ่ง: **หยุดรายงาน** ห้ามแก้โค้ดบน branch release และห้ามแก้ test ให้ผ่าน แก้เป็นงานแยก (`/int:intent`) merge แล้วเริ่ม release ใหม่
+5. **หยุดให้เจ้าของยืนยันเลขและผล** แสดง: เลขที่เสนอ, รายการ PR, ผลจริงของทุกคำสั่งพร้อม commit และไฟล์ที่แก้ ยังไม่ push เจ้าของเปลี่ยนเลข: แก้เลขใน manifest และ `CHANGELOG.md` แล้ว commit (ไฟล์อื่นเปลี่ยนต้องรันข้อ 4 ใหม่ทั้งหมด)
+6. เจ้าของยืนยันแล้ว: `git push -u origin release/v<เลข>` แล้ว `gh pr create --base <base>` body มีเลข version, รายการ PR และผลจริง **หยุด** เจ้าของเป็นคน merge ห้ามรัน `gh pr merge` หรือ merge เอง
+
+## ติด tag (หลังเจ้าของ merge)
+
+ยืนบน branch `release/v<เลข>` ต่อ (อยู่บน main hook `no-main` จะกัน)
+
+1. `git fetch origin` หา merge commit ของ PR นี้: `gh pr view --json state,mergeCommit` (`state` ต้องเป็น `MERGED`)
+2. tag ต้องชี้โค้ดที่ test แล้ว: `git diff --name-only <commit ที่รันในข้อ 4> <merge commit> -- . ':!.claude/plans'` ต้องมีแต่ manifest และ `CHANGELOG.md` มีไฟล์อื่น (PR อื่น merge แทรกเข้ามา) ห้ามติด tag บอกเจ้าของ แล้วรันคำสั่งทั้งชุดของขั้นตอนข้อ 4 ใหม่บน merge commit (`git switch --detach <merge commit>` เสร็จแล้ว `git switch release/v<เลข>`) ผ่านครบจึงติด tag และใส่ PR ที่แทรกใน `CHANGELOG.md` ของ release ถัดไป
+3. ดู `.github/workflows` ก่อน ถ้า push tag ทำให้ deploy ให้พิมพ์คำสั่งติด tag ของข้อถัดไปให้เจ้าของรันเอง ห้าม push tag เอง
+4. `git tag -a v<เลข> <merge commit> -m "v<เลข>"` แล้ว `git push origin v<เลข>`
+
+deploy production เป็นหน้าที่ของเจ้าของ ไม่สร้าง GitHub Release
+
+## จบ
+
+รายงานเลข version, commit ที่ติด tag และผลจริง งานใหม่หรือปัญหาหลัง release เริ่ม `/int:intent`

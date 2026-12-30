@@ -1,6 +1,6 @@
 # int-dev
 
-Claude Code plugin marketplace with one plugin, `int`. `/int:init` copies the INT standard files into a project, `/int:doctor` checks that the project still follows the standard, and one skill per SDLC step (`/int:intent`, `/int:clarify`, `/int:plan`, `/int:analyze`, `/int:build`, `/int:converge`, `/int:verify`, `/int:pr`, plus the read-only `/int:flow`, and the optional `/int:ui-brief` that collects UI requirements) walks a task through the INT process. The repo has no build or package manager. It is Markdown and JSON only.
+Claude Code plugin marketplace with one plugin, `int`. `/int:init` copies the INT standard files into a project, `/int:doctor` checks that the project still follows the standard, and one skill per SDLC step (`/int:intent`, `/int:clarify`, `/int:plan`, `/int:analyze`, `/int:build`, `/int:converge`, `/int:verify`, `/int:pr`, `/int:release` (versioned release, run only when the owner asks), plus the read-only `/int:flow`, and the optional `/int:ui-brief` that collects UI requirements) walks a task through the INT process. The repo has no build or package manager. It is Markdown and JSON only.
 
 ## Layout
 
