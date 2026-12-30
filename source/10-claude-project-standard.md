@@ -232,6 +232,7 @@ push เข้า main กันทั้งแบบ `git push origin main` แ
 - เปิดด้วย `docker compose up -d --build --wait --remove-orphans` (บรรทัด `- Local:` ของ `AGENTS.md`)
 - ข้อมูลอยู่ใน named volume และเป็นข้อมูลสมมติ port ผูก `127.0.0.1` ไม่ใส่ secret จริง บริการของ test อยู่ใน `profiles: [test]` ของไฟล์เดียวกัน
 - ปิดด้วย `docker compose --profile test down` หรือ `docker compose --profile test stop` ห้ามใส่ `-v` ต้องล้างข้อมูลให้ agent พิมพ์คำสั่งให้ เจ้าของรันเอง
+- ก่อนเปิดครั้งแรก agent อ่านไฟล์ compose (ไม่เปิด `.env` และไม่รัน `docker compose config` เพราะพิมพ์ค่าจาก `.env`): DB ที่แอปและ `migrate` ต่อต้องเป็นบริการในชุดเดียวกัน และ port ผูก `127.0.0.1` ค่ามาจาก `env_file` หรือตัวแปรที่ตรวจไม่ได้ให้ถามเจ้าของก่อนเปิด
 - เปิดไม่ขึ้นเพราะข้อมูลของงานก่อน (เช่น migration ต่างกัน) ให้หยุดถามเจ้าของ
 - Supabase ใช้ชุด `docker/supabase/` ที่มีชื่อตายตัวอยู่แล้ว ห้ามแก้
 
