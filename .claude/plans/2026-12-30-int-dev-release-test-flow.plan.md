@@ -95,6 +95,7 @@
   - ตรวจโดย: หม่อน 2026-12-30
   - ผลตรวจ: `bash plugins/int/skills/init/deny.test.sh` → ผ่าน 59 ล้ม 0 (b456de9)
 - [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง (รัน `deny.test.sh`, `doctor.test.sh`, `merge-settings.test.sh`, `antigravity.test.sh`, `int-checks.test.mjs` และ `diff` ทุกคู่ใน `CLAUDE.md`)
+  - ผลตรวจ: `claude plugin validate --strict` 2 คำสั่ง, `diff` 12 คู่, `int-checks.test.mjs` 13/0, `doctor.test.sh` 47/0, `deny.test.sh` 59/0, `merge-settings.test.sh` 53/0, `antigravity.test.sh` 20/0 → ผ่านครบ 19 คำสั่ง (8dc85df)
 
 ## Risks
 
