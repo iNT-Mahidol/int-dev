@@ -226,6 +226,15 @@ push เข้า main กันทั้งแบบ `git push origin main` แ
 
 ใส่ `"prepare": "lefthook install"` ใน `package.json` เพื่อให้ hook ติดตั้งเองตอน `pnpm install` ต้องเพิ่ม `lefthook` ใน devDependencies ก่อนหรือใน commit เดียวกัน ไม่อย่างนั้น `pnpm install --frozen-lockfile` (CI, Docker) จะพัง build ที่ไม่มี `.git` เช่น Docker ให้ใช้ `--ignore-scripts` หรือกัน script นี้ไว้ ข้อจำกัดคือคนยังพิมพ์ `--no-verify` ข้ามได้ แต่ Claude ถูก deny ไว้ เมื่อทีมโตขึ้นค่อยเพิ่ม CI บน GitHub โดยใช้คำสั่งชุดเดียวกัน
 
+### เปิดระบบบนเครื่อง
+
+- compose ทั้งระบบมีชุดเดียวต่อโปรเจกต์ `name:` เป็นข้อความตายตัว ไม่ใช้ตัวแปร และไม่ตั้ง `COMPOSE_PROJECT_NAME` ทุกงานและทุก worktree ใช้ container ชุดเดิม
+- เปิดด้วย `docker compose up -d --build --wait --remove-orphans` (บรรทัด `- Local:` ของ `AGENTS.md`)
+- ข้อมูลอยู่ใน named volume และเป็นข้อมูลสมมติ port ผูก `127.0.0.1` ไม่ใส่ secret จริง บริการของ test อยู่ใน `profiles: [test]` ของไฟล์เดียวกัน
+- ปิดด้วย `docker compose --profile test down` หรือ `docker compose --profile test stop` ห้ามใส่ `-v` ต้องล้างข้อมูลให้ agent พิมพ์คำสั่งให้ เจ้าของรันเอง
+- เปิดไม่ขึ้นเพราะข้อมูลของงานก่อน (เช่น migration ต่างกัน) ให้หยุดถามเจ้าของ
+- Supabase ใช้ชุด `docker/supabase/` ที่มีชื่อตายตัวอยู่แล้ว ห้ามแก้
+
 ## Override กฎ
 
 - ไฟล์ที่คัดจาก template (`.claude/rules/`, `.claude/agents/`, `.claude/plans/TEMPLATE.md`, `.claude/prds/TEMPLATE.md`) ไม่แก้ตรงๆ ถ้าโปรเจกต์ต้องทำต่างจากกฎข้อไหน ให้เพิ่มบรรทัด `> override: <ทำอะไรแทนและเพราะอะไร>` ใต้กฎข้อนั้น (คำว่า `override:` ตรงตัว blockquote อื่นนับเป็นการแก้ไฟล์) บรรทัดนี้ชนะกฎข้างบน `/int:doctor` เทียบไฟล์ด้วย `diff -I` ที่ข้ามบรรทัดแบบนี้ และ `/int:init` เตือนก่อนทับไฟล์ที่มีบรรทัดนี้
