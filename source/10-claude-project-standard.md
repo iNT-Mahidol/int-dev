@@ -198,6 +198,7 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 
 ```yaml
 # lefthook.yml: คำสั่งชุดเดียวกับใน AGENTS.md
+# pre-push ไม่รัน test: test รันใน /int:verify และ /int:release ส่วน /int:pr ไม่ push ถ้าโค้ดเปลี่ยนหลังรอบ test
 output: [summary, failure]   # คำสั่งที่ผ่านไม่พิมพ์ output
 pre-commit:
   parallel: true
@@ -213,8 +214,6 @@ pre-push:
       run: test "$(git rev-parse --abbrev-ref HEAD)" != "main"
     check:
       run: pnpm check:all
-    test:
-      run: pnpm test:coverage
     build:
       run: pnpm build
 ```
@@ -407,13 +406,15 @@ design: <design>
 
 ## Commands
 - Check: pnpm check:all (ต้องผ่านทุกตัว)
-- Test: pnpm test (เขียวทั้งหมด ห้ามข้ามหรือลบ test ที่ fail)
+- Test: pnpm test (เขียวทั้งหมด ห้ามข้ามหรือลบ test ที่ fail ไม่มี e2e)
 - Build: pnpm build
-- Gate 2: ไม่มี (คำสั่งตรวจก่อน Gate 2 เพิ่มจาก Check, Test, Build เช่น CI ในเครื่อง)
+- Gate 2: ไม่มี (คำสั่งตรวจก่อน Gate 2 เพิ่มจาก Check, Test, Build เช่น CI ในเครื่อง ไม่มี e2e)
+- E2E: pnpm test:e2e (รันเฉพาะตอน release ด้วย /int:release)
+- Local: docker compose up -d --build --wait --remove-orphans (เปิดระบบให้เจ้าของลองก่อนเขียน test)
 ## Verifying your work
-รันทั้งสามคำสั่งก่อนรายงานว่างานเสร็จ และแนบผลลัพธ์ ถ้า test fail ให้แก้โค้ด ไม่ใช่แก้ test
+ก่อนรายงานว่า story เสร็จ รัน Check กับ Build และแนบผลลัพธ์ ส่วน Test กับ Gate 2 รันใน /int:verify หลังเจ้าของตรวจโค้ดและสั่ง test ยังไม่ได้รันห้ามรายงานว่าผ่าน ถ้า test fail ให้แก้โค้ด ไม่ใช่แก้ test
 ## Workflow
-อ่าน .claude/plans/<YYYY-MM-DD>-<slug>.plan.md ก่อนเริ่ม ทำตาม 5 ขั้นใน .claude/rules/int.md commit ทีละ story แล้วติ๊ก story หลัง commit นั้น เดินตามขั้นด้วย /int:intent → /int:clarify → /int:plan → /int:analyze → /int:build → /int:converge → /int:verify → /int:pr ไม่รู้ว่าอยู่ขั้นไหนใช้ /int:flow
+อ่าน .claude/plans/<YYYY-MM-DD>-<slug>.plan.md ก่อนเริ่ม ทำตาม 5 ขั้นใน .claude/rules/int.md commit ทีละ story แล้วติ๊ก story หลัง commit นั้น โค้ดครบแล้วหยุดให้เจ้าของอ่านและลองก่อนเขียน test เดินตามขั้นด้วย /int:intent → /int:clarify → /int:plan → /int:analyze → /int:build → เจ้าของตรวจ → /int:build (รอบ test) → /int:converge → /int:verify → /int:pr ไม่รู้ว่าอยู่ขั้นไหนใช้ /int:flow
 ## Things Claude gets wrong
 - (เพิ่มตามกฎทำผิดสองครั้ง หลัง Product Owner ตอบโอเค)
 ```

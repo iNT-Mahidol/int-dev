@@ -2,6 +2,7 @@
   "layers": ["event-landing"],
   "check": "pnpm check",
   "test": "CI=true pnpm test",
+  "e2e": "ไม่มี",
   "build": "pnpm build",
   "lint": false,
   "allow": ["Bash(pnpm check)", "Bash(pnpm test)", "Bash(pnpm test *)", "Bash(pnpm build)", "Bash(pnpm export:wp)", "Bash(CI=true pnpm test*)"]
