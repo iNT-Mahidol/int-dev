@@ -190,10 +190,17 @@ Analyze: สะอาด 2026-12-30 (รอบหลังทำให้เบ�
 
 ## Converge 1 (M1)
 
-- [ ] **C1 แก้โค้ดหลังติ๊ก G2 ต้อง verify ใหม่ได้** (R1) ทดสอบแยก: ไล่เงื่อนไข pr, verify และ int.md จากสถานะ "G2 ติ๊กแล้ว มีโค้ดใหม่" ต้องกลับไปรันรอบเต็มได้ก่อน push
-- [ ] **C2 ด่านติด tag ดูรายบรรทัดใน manifest** (R1, R5) ทดสอบแยก: อ่าน "ติด tag" การเปลี่ยนใน manifest นอกจากเลข version ต้องบังคับรันชุดเต็มใหม่
-- [ ] **C3 release จด commit ที่ test และไม่รับโค้ดแก้บน branch release** (R1, R5) ทดสอบแยก: อ่าน skill ว่าโค้ดที่เปลี่ยนก่อน push ต้องรันใหม่ commit ที่ test อยู่ใน PR body ไม่รู้ commit ห้ามติด tag
-- [ ] **C4 `test:db` อยู่ในรอบเต็ม** (R1, R5) ทดสอบแยก: `grep -n 'Gate 2' plugins/int/skills/nextjs-prisma/SKILL.md` เจอคำสั่งให้ใส่ `pnpm test:db`
-- [ ] **C5 งาน S เข้ารอบโค้ดได้** (R2) ทดสอบแยก: ไล่ "เลือกรอบ" ด้วยงาน S ที่ยังไม่มี commit ต้องได้รอบโค้ด
-- [ ] **C6 scaffold ของ RBAC ไม่วางไฟล์ test ก่อนเจ้าของตรวจ** (R7) ทดสอบแยก: อ่าน `int:nextjs-rbac` ไฟล์ test คัดในรอบ test
-- [ ] **C7 มาตรฐานไม่เขียนให้รัน e2e ต่อ milestone** (R4) ทดสอบแยก: `grep -n 'e2e' source/10-claude-project-standard.md` ไม่เหลือข้อความให้รันต่อ milestone
+- [x] **C1 แก้โค้ดหลังติ๊ก G2 ต้อง verify ใหม่ได้** (R1) ทดสอบแยก: ไล่เงื่อนไข pr, verify และ int.md จากสถานะ "G2 ติ๊กแล้ว มีโค้ดใหม่" ต้องกลับไปรันรอบเต็มได้ก่อน push
+  - ผลตรวจ: `claude plugin validate --strict plugins/int` และ `.` → passed · diff 21-rules-nextjs → ว่าง · อ่าน/grep ข้อความตาม "ทดสอบแยก:" แล้ว (0a1d460)
+- [x] **C2 ด่านติด tag ดูรายบรรทัดใน manifest** (R1, R5) ทดสอบแยก: อ่าน "ติด tag" การเปลี่ยนใน manifest นอกจากเลข version ต้องบังคับรันชุดเต็มใหม่
+  - ผลตรวจ: `claude plugin validate --strict plugins/int` และ `.` → passed · diff 21-rules-nextjs → ว่าง · อ่าน/grep ข้อความตาม "ทดสอบแยก:" แล้ว (0a1d460)
+- [x] **C3 release จด commit ที่ test และไม่รับโค้ดแก้บน branch release** (R1, R5) ทดสอบแยก: อ่าน skill ว่าโค้ดที่เปลี่ยนก่อน push ต้องรันใหม่ commit ที่ test อยู่ใน PR body ไม่รู้ commit ห้ามติด tag
+  - ผลตรวจ: `claude plugin validate --strict plugins/int` และ `.` → passed · diff 21-rules-nextjs → ว่าง · อ่าน/grep ข้อความตาม "ทดสอบแยก:" แล้ว (0a1d460)
+- [x] **C4 `test:db` อยู่ในรอบเต็ม** (R1, R5) ทดสอบแยก: `grep -n 'Gate 2' plugins/int/skills/nextjs-prisma/SKILL.md` เจอคำสั่งให้ใส่ `pnpm test:db`
+  - ผลตรวจ: `claude plugin validate --strict plugins/int` และ `.` → passed · diff 21-rules-nextjs → ว่าง · อ่าน/grep ข้อความตาม "ทดสอบแยก:" แล้ว (0a1d460)
+- [x] **C5 งาน S เข้ารอบโค้ดได้** (R2) ทดสอบแยก: ไล่ "เลือกรอบ" ด้วยงาน S ที่ยังไม่มี commit ต้องได้รอบโค้ด
+  - ผลตรวจ: `claude plugin validate --strict plugins/int` และ `.` → passed · diff 21-rules-nextjs → ว่าง · อ่าน/grep ข้อความตาม "ทดสอบแยก:" แล้ว (0a1d460)
+- [x] **C6 scaffold ของ RBAC ไม่วางไฟล์ test ก่อนเจ้าของตรวจ** (R7) ทดสอบแยก: อ่าน `int:nextjs-rbac` ไฟล์ test คัดในรอบ test
+  - ผลตรวจ: `claude plugin validate --strict plugins/int` และ `.` → passed · diff 21-rules-nextjs → ว่าง · อ่าน/grep ข้อความตาม "ทดสอบแยก:" แล้ว (0a1d460)
+- [x] **C7 มาตรฐานไม่เขียนให้รัน e2e ต่อ milestone** (R4) ทดสอบแยก: `grep -n 'e2e' source/10-claude-project-standard.md` ไม่เหลือข้อความให้รันต่อ milestone
+  - ผลตรวจ: `claude plugin validate --strict plugins/int` และ `.` → passed · diff 21-rules-nextjs → ว่าง · อ่าน/grep ข้อความตาม "ทดสอบแยก:" แล้ว (0a1d460)
