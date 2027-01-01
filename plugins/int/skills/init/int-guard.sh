@@ -290,6 +290,9 @@ if [ "$TOOL_LOWER" != "run_command" ]; then
       allow
       ;;
     *)
+      if printf '%s' "$TOOL_LOWER" | grep -qE 'grep|^find|^codebase_search'; then
+        deny "int-guard: บล็อกเครื่องมือค้นไฟล์ $TOOL_NAME เพราะอาจอ่านโดน .env ให้ใช้ run_command กับ git grep แทน (--untracked ใช้ได้เพราะยังเคารพ .gitignore)"
+      fi
       if [ "$path_count" -gt 0 ]; then
         if [ "$BARE_READ" = "true" ]; then
           deny "int-guard: ถูกห้ามตามกฎ Read ใน .claude/settings.json"
@@ -596,12 +599,140 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
       end;
     loop([$initial]; 0; []);
 
+  # Check whether a command basename reads file contents (used for find -exec and xargs)
+  def is_file_reader:
+    test("^(grep|egrep|fgrep|rgrep|zgrep|bzgrep|xzgrep|lzgrep|rg|ack|ag|cat|tac|head|tail|less|more|sed|awk|gawk|mawk|nawk|nl|cut|sort|strings|xxd|od|base64|sh|bash|zsh|dash|ash|ksh|fish|csh|tcsh)$");
+
+  # Scan a grep/egrep/fgrep argv for -r, -R, -d, --recursive, --dereference-recursive, --directories
+  def grep_is_recursive($argv):
+    (reduce range(1; $argv | length) as $k ({skip: 0, stop: false, hit: false};
+      if .hit or .stop then .
+      elif .skip > 0 then .skip -= 1
+      elif $argv[$k] == "--" then .stop = true
+      elif ($argv[$k] | test("^--(recursive|dereference-recursive|directories)(=|$)")) then .hit = true
+      elif ($argv[$k] | test("^--(regexp|file|max-count|after-context|before-context|context|include|exclude|exclude-from|exclude-dir|label|color|colour|binary-files)$")) then .skip = 1
+      elif ($argv[$k] | startswith("--")) then .
+      elif ($argv[$k] | test("^-[a-zA-Z0-9]+$")) then
+        # Scan short flags until a value-taking flag (e, f, m, A, B, C) consumes the rest of the cluster
+        ($argv[$k][1:]) as $fl |
+        (reduce range(0; $fl | length) as $j ({endc: false, r: false};
+          if .endc or .r then .
+          else ($fl[$j:$j+1]) as $c |
+            if ($c == "r" or $c == "R" or $c == "d") then .r = true
+            elif ($c == "e" or $c == "f" or $c == "m" or $c == "A" or $c == "B" or $c == "C") then .endc = true
+            else . end
+          end)) as $res |
+        if $res.r then .hit = true
+        elif ($res.endc | not) and ($fl | test("[efmABC]$")) then .skip = 1
+        elif $res.endc and (($fl | test("^[a-zA-Z0-9]*[efmABC]$"))) then .skip = 1
+        else . end
+      else . end) | .hit);
+
+  # Scan an rg argv for -., -u, --hidden, --unrestricted, --no-ignore*
+  def rg_is_unrestricted($argv):
+    (reduce range(1; $argv | length) as $k ({skip: 0, stop: false, hit: false};
+      if .hit or .stop then .
+      elif .skip > 0 then .skip -= 1
+      elif $argv[$k] == "--" then .stop = true
+      elif ($argv[$k] | test("^--(hidden|unrestricted|no-ignore)")) then .hit = true
+      elif ($argv[$k] | test("^--(regexp|file|glob|iglob|type|type-not|type-add|type-clear|max-count|after-context|before-context|context|threads|max-columns|replace|color|colors|encoding|ignore-file|pre|pre-glob|sort|sortr|path-separator|field-match-separator|hostname-bin|dfa-size-limit|regex-size-limit)$")) then .skip = 1
+      elif ($argv[$k] | startswith("--")) then .
+      elif ($argv[$k] | test("^-[^. ]+$")) or ($argv[$k] | test("^-[a-zA-Z0-9.]*$")) then
+        if ($argv[$k] | startswith("-")) and ($argv[$k] != "-") then
+          ($argv[$k][1:]) as $fl |
+          (reduce range(0; $fl | length) as $j ({endc: false, bad: false};
+            if .endc or .bad then .
+            else ($fl[$j:$j+1]) as $c |
+              if ($c == "." or $c == "u") then .bad = true
+              elif ($c == "e" or $c == "f" or $c == "g" or $c == "t" or $c == "T" or $c == "m" or $c == "A" or $c == "B" or $c == "C" or $c == "j" or $c == "M" or $c == "r") then .endc = true
+              else . end
+            end)) as $res |
+          if $res.bad then .hit = true
+          elif ($fl | test("^[a-zA-Z0-9]*[efgtTmABCjMr]$")) and ($res.endc or ($fl | test("[efgtTmABCjMr]$"))) then .skip = 1
+          else . end
+        else . end
+      else . end) | .hit);
+
+  # Check find -exec/-execdir/-ok/-okdir invoking a file reader
+  def find_exec_reader($argv):
+    (reduce range(1; $argv | length) as $k ({hit: null};
+      if .hit != null then .
+      elif ($argv[$k] | test("^-(exec|execdir|ok|okdir)$")) then
+        (strip_prefixes($argv[$k+1:])) as $inner |
+        if ($inner | length) > 0 and ($inner[0] | base_name | is_file_reader) then
+          .hit = ($argv[$k] + " " + ($inner[0] | base_name))
+        else . end
+      else . end) | .hit);
+
+  # Check xargs invoking a file reader
+  def xargs_reader($argv):
+    (reduce range(1; $argv | length) as $k ({i: 1, done: false};
+      if .done then .
+      elif $k < .i then .
+      elif $argv[$k] == "--" then {i: ($k+1), done: true}
+      elif ($argv[$k] | test("^(-a|--arg-file|-d|--delimiter|-E|-e|-I|-L|-l|-n|--max-args|-P|--max-procs|-s|--max-chars|--process-slot-var)$")) then {i: ($k+2), done: false}
+      elif ($argv[$k] | startswith("-")) then {i: ($k+1), done: false}
+      else {i: $k, done: true} end) | .i) as $idx |
+    (strip_prefixes($argv[$idx:])) as $inner |
+    if ($inner | length) > 0 and ($inner[0] | base_name | is_file_reader) then
+      ($inner[0] | base_name)
+    else null end;
+
+  # Detect recursive searches / file-reader pipelines (deny reason must suggest git grep)
+  def search_block($sub):
+    if ($sub.argv | length) == 0 then null
+    else
+      $sub.base as $b |
+      if ($b == "rgrep" or $b == "ack" or $b == "ag") then
+        "คำสั่งค้นทั้งโฟลเดอร์ \($b)"
+      elif ($b == "grep" or $b == "egrep" or $b == "fgrep") and grep_is_recursive($sub.argv) then
+        "คำสั่งค้นทั้งโฟลเดอร์ \($b) แบบ recursive"
+      elif $b == "rg" and rg_is_unrestricted($sub.argv) then
+        "คำสั่ง rg ที่ไม่เคารพ .gitignore หรืออ่านไฟล์ซ่อน"
+      elif $b == "git" then
+        (strip_git_opts($sub.argv)) as $ga |
+        if ($ga | length) >= 2 and $ga[1] == "grep" and ($ga[2:] | any(. == "--no-index" or . == "--no-exclude-standard")) then
+          "คำสั่ง git grep --no-index/--no-exclude-standard"
+        else null end
+      elif $b == "find" then
+        (find_exec_reader($sub.argv)) as $fr |
+        if $fr != null then "คำสั่ง find \($fr)" else null end
+      elif $b == "xargs" then
+        (xargs_reader($sub.argv)) as $xr |
+        if $xr != null then "คำสั่ง xargs \($xr)" else null end
+      else null end
+    end;
+
+  # Safe-command exemption (disabled when xargs appears anywhere in CommandLine)
+  def is_safe_cmd($sub):
+    if ($sub.argv | length) == 0 then true
+    elif ($sub.base | test("^(ls|test|\\[|echo|printf|stat|touch|chmod)$")) then true
+    elif $sub.base == "git" then
+      (strip_git_opts($sub.argv)) as $ga |
+      ($ga | length) >= 2 and ($ga[1] | test("^(add|rm|check-ignore|commit|status|ls-files)$"))
+    else false end;
+
+  # Collect candidate path strings from non-exempt argv tokens (skipping --env-file values)
+  def token_candidates($argv):
+    (reduce range(1; $argv | length) as $k ({skip: false, toks: []};
+      if .skip then .skip = false
+      elif $argv[$k] == "--env-file" then .skip = true
+      elif ($argv[$k] | startswith("--env-file=")) then .
+      else .toks += [$argv[$k]] end) | .toks) as $toks |
+    [ $toks[] as $t |
+      $t,
+      (if ($t | contains("=")) then ($t | sub("^[^=]*="; "")) else empty end),
+      (if ($t | contains(":")) then ($t | sub("^[^:]*:"; "")), ($t | sub("^.*:"; "")) else empty end),
+      (if ($t | test("^-[a-zA-Z].+")) then $t[2:] else empty end)
+    ] | map(select(length > 0)) | unique;
+
   ($s[0].permissions.deny // []) | map(select(type == "string")) as $deny |
   ($deny | any(. == "Bash")) as $bare_bash |
   ($deny | any(. == "Edit" or . == "Write" or . == "MultiEdit")) as $bare_edit |
   ($deny | any(. == "Read")) as $bare_read |
   ($deny | map(select(test("^Bash\\(.*\\)$")) | {raw: .} + (sub("^Bash\\("; "") | sub("\\)$"; "") | bash_rule_to_re))) as $bash_rules |
   (collect_all_subcmds($cmd)) as $subs |
+  ($subs | any(.base == "xargs")) as $has_xargs |
   (reduce $subs[] as $sub (null;
     if . != null then .
     else
@@ -614,13 +745,21 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
       reduce $cands[] as $c (null;
         if . != null then . else matches_bash($c; $bash_rules) end)
     end)) as $bash_hit |
+  (reduce $subs[] as $sub (null;
+    if . != null then . else search_block($sub) end)) as $search_hit |
   {
     bare_bash: $bare_bash,
     bare_edit: $bare_edit,
     bare_read: $bare_read,
     bash_hit: $bash_hit,
+    search_hit: $search_hit,
     out_redirs: ($subs | map(.out_redirs[]) | unique),
-    in_redirs: ($subs | map(.in_redirs[]) | unique)
+    in_redirs: ($subs | map(.in_redirs[]) | unique),
+    read_cands: (
+      [ $subs[] as $sub |
+        if $has_xargs or (is_safe_cmd($sub) | not) then token_candidates($sub.argv)[] else empty end
+      ] | unique
+    )
   }
 ') || deny "int-guard: วิเคราะห์คำสั่ง run_command ไม่ได้"
 
@@ -633,6 +772,11 @@ if [ -n "$BASH_HIT" ]; then
   deny "int-guard: ถูกห้ามตามกฎ $BASH_HIT ใน .claude/settings.json"
 fi
 
+SEARCH_HIT=$(jq -r '.search_hit // empty' <<<"$analysis")
+if [ -n "$SEARCH_HIT" ]; then
+  deny "int-guard: บล็อก${SEARCH_HIT} เพราะอาจอ่านโดน .env ให้ใช้ git grep แทน (--untracked ใช้ได้เพราะยังเคารพ .gitignore)"
+fi
+
 # Check output redirection targets against Edit/Write/MultiEdit deny rules
 OUT_COUNT=$(jq '.out_redirs | length' <<<"$analysis")
 if [ "$OUT_COUNT" -gt 0 ]; then
@@ -643,6 +787,56 @@ if [ "$OUT_COUNT" -gt 0 ]; then
     [ -n "$target" ] || continue
     check_path_or_deny "edit" "$target"
   done < <(jq -r '.out_redirs[]' <<<"$analysis")
+fi
+
+# Helper: check a candidate path directly and (if it contains glob chars) via safe expansion in HOOK_CWD
+check_read_cand_or_deny() {
+  local cand=$1
+  check_path_or_deny "read" "$cand"
+  case "$cand" in
+    *'*'*|*'?'*|*'['*)
+      local expanded
+      expanded=$(
+        cd "$HOOK_CWD" 2>/dev/null || exit 0
+        shopt -s nullglob globstar 2>/dev/null || true
+        IFS=''
+        # shellcheck disable=SC2086  # intentional pathname expansion without eval or word splitting
+        for m in $cand; do
+          printf '%s\n' "$m"
+        done
+      )
+      if [ -n "$expanded" ]; then
+        while IFS= read -r m; do
+          [ -n "$m" ] || continue
+          check_path_or_deny "read" "$m"
+        done <<< "$expanded"
+      fi
+      ;;
+  esac
+}
+
+# Check input redirection targets (< always checked, never exempt)
+IN_COUNT=$(jq '.in_redirs | length' <<<"$analysis")
+if [ "$IN_COUNT" -gt 0 ]; then
+  if [ "$(jq -r '.bare_read' <<<"$analysis")" = "true" ]; then
+    deny "int-guard: ถูกห้ามตามกฎ Read ใน .claude/settings.json"
+  fi
+  while IFS= read -r target; do
+    [ -n "$target" ] || continue
+    check_read_cand_or_deny "$target"
+  done < <(jq -r '.in_redirs[]' <<<"$analysis")
+fi
+
+# Check shell command argument candidates against Read deny rules (with glob expansion)
+READ_CAND_COUNT=$(jq '.read_cands | length' <<<"$analysis")
+if [ "$READ_CAND_COUNT" -gt 0 ]; then
+  if [ "$(jq -r '.bare_read' <<<"$analysis")" = "true" ]; then
+    deny "int-guard: ถูกห้ามตามกฎ Read ใน .claude/settings.json"
+  fi
+  while IFS= read -r cand; do
+    [ -n "$cand" ] || continue
+    check_read_cand_or_deny "$cand"
+  done < <(jq -r '.read_cands[]' <<<"$analysis")
 fi
 
 allow

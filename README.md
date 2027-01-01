@@ -138,7 +138,13 @@ init ตรวจ `package.json` ที่ root, `apps/*` และ `packages/*`
 - `.agents/hooks.json` และ `.agents/scripts/int-guard.sh`: hook `PreToolUse` (`int-guard`) ที่อ่านรายการ `permissions.deny` จาก `.claude/settings.json` ของ repo และปฏิเสธพร้อมเหตุผลเมื่ออ่านรายการไม่ได้หรือสคริปต์ล้ม (fail-closed) รวมเฉพาะ key `int-guard` จึงไม่ลบ hook เดิมของโปรเจกต์
 
 ข้อจำกัด:
-- ตัวบล็อก `int-guard` รองรับ Linux, macOS และ WSL (ต้องมี `bash` และ `jq`) กฎ deny ที่แปลงไม่ได้ เช่น `WebFetch` หรือ `mcp__` จะขึ้น `WARN agy-deny-unmapped` ใน `/int:init` และ `/int:doctor` ข้อ 11 ส่วน gitleaks และ lefthook ยังกันได้เหมือนเดิม
+- ตัวบล็อก `int-guard` รองรับ Linux, macOS และ WSL (ต้องมี `bash` และ `jq`; Windows ที่ไม่มี bash ยังไม่ได้ลอง) กฎ deny ที่แปลงไม่ได้ เช่น `WebFetch` หรือ `mcp__` จะขึ้น `WARN agy-deny-unmapped` ใน `/int:init` และ `/int:doctor` ข้อ 11 ส่วน gitleaks และ lefthook ยังกันได้เหมือนเดิม
+- กันสคริปต์หรือโปรแกรมที่เปิด `.env` เองไม่ได้ (เช่น `python x.py`, `docker compose config`, container ที่ mount โฟลเดอร์)
+- ปล่อยผ่านเมื่อ hook ทำงานเกิน timeout (ตั้งไว้ 10 วินาที สคริปต์ใช้ราว 0.07 วินาที)
+- กันชื่อไฟล์ที่จงใจอำพรางไม่ได้ (เช่น `.{env,x}`, ตัวแปร, base64)
+- กัน `git push` เปล่าๆ ตอนอยู่บน main ไม่ได้เพราะรายการ deny เดิมอนุญาต (`lefthook` `no-main` กันให้)
+- agent ที่แก้ไฟล์ได้แก้ตัวบล็อกเองได้ (`/int:doctor` ข้อ 11 เห็นเป็น `DIFF`)
+- ข้อความ commit ที่มี `;` ตามด้วยคำสั่งต้องห้ามจะถูกบล็อกเกิน
 - agent ของ Antigravity จำกัดคำสั่งได้แค่ระดับ `run_command` ไม่ได้ล็อกเฉพาะ `git diff`/`git log` แบบ Claude Code
 - แก้ rule หรือ agent ที่ `.claude/` (หรืออัปเดต plugin ที่มีสคริปต์ใหม่) แล้วรัน `/int:init` ใหม่ `/int:doctor` ข้อ 11 เตือนเมื่อ `.agents/` ไม่ตรงกับ `.claude/` หรือสคริปต์ใน plugin
 
