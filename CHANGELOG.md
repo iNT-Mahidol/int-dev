@@ -2,7 +2,7 @@
 
 ## 0.37.0 - 2027-01-01
 
-- `/int:analyze` เร็วและประหยัดขึ้น (#39): เพิ่ม `plan-check.sh` ตรวจรูปแบบ plan (bash + awk ไม่พึ่ง dependency) รันก่อนและหลังแก้ และเรียก agent Plan ตรวจเนื้อหาเพียงรอบเดียว พร้อมตาราง `### สิ่งที่แก้หลัง analyze`
+- `/int:analyze` เรียก agent น้อยลง (#39): เพิ่ม `plan-check.sh` ตรวจรูปแบบ plan (bash + awk ไม่พึ่ง dependency) รันก่อนและหลังแก้ และเรียก agent Plan ตรวจเนื้อหาเพียงรอบเดียว พร้อมตาราง `### สิ่งที่แก้หลัง analyze`
 - รวมงานตรวจของขาดจาก `/int:converge` เข้า verifier ใน `/int:verify` (#39): เทียบทุก story และ `R#` เป็นตาราง `มี`/`ขาด` ก่อนรันชุดเต็ม ส่วน `/int:converge` เหลือเป็นป้ายบอกทางไป `/int:verify` ทั้ง `/int:analyze` และ `/int:verify` อ่าน brief จาก plugin เสมอพร้อมบรรทัด `> override:` ของ repo
 - Antigravity และ `/int:doctor` (#39): `antigravity.sh` คัด `plan-check.sh` ไป `.agents/scripts/plan-check.sh` เมื่อใช้ `tool=both` และ `/int:doctor` ข้อ 11 ตรวจโฟลเดอร์ `scripts/`
 - กฎขนาดงานและ worktree (#39): ไม่แน่ใจระหว่างสองขนาดให้ถามเจ้าของ 1 ข้อ (A/B) ก่อนเขียน plan แทนการเผื่อขนาดใหญ่ และอนุญาตคนเขียน 1 คนต่อ worktree (ห้ามแก้ไฟล์ซ้ำ แยก DB `<app>_<งาน>` และพอร์ต dev server ต่อ worktree, `db-test` รันทีละ worktree, DB ของ compose ขอคิวเมื่อมี migration ใหม่ และเปิดระบบให้เจ้าของลองทีละงาน) พร้อมเพิ่มวิธีใน `int:nextjs-prisma`
