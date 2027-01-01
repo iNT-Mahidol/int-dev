@@ -6,7 +6,7 @@
 
 ## Intent
 
-ปัญหา: ขั้นตรวจแผนและตรวจงานขาดใช้ agent มากกว่าจำนวนครั้งที่เรียกหลายเท่า (ค่าประมาณ 14 วัน นับจากคำใน prompt: `/int:analyze` 42 ครั้ง ใช้ agent ราว 191 ครั้ง, `/int:converge` 22 ครั้ง ใช้ agent ราว 74 ครั้ง) เพราะ `/int:analyze` สั่งให้ส่ง agent ตรวจใหม่จนไม่เหลือ CRITICAL/HIGH และหลายข้อที่ agent ตรวจเป็นเรื่องรูปแบบที่สคริปต์ตัดสินได้ ส่วน `/int:converge` เป็น agent อีกตัวที่อ่าน plan กับ diff ชุดเดียวกับ verifier
+ปัญหา: ขั้นตรวจใช้ agent มากกว่าจำนวนครั้งที่เรียกหลายเท่า (ค่าประมาณ 14 วัน: `/int:analyze` 42 ครั้ง ใช้ราว 191 ครั้ง, `/int:converge` 22 ครั้ง ใช้ราว 74 ครั้ง) เพราะ analyze ส่งตรวจใหม่จนสะอาด และ converge อ่าน plan กับ diff ชุดเดียวกับ verifier
 
 ผลที่ต้องการ (หม่อนยืนยันผ่านผู้ประสานงาน):
 
@@ -14,7 +14,7 @@
 - R2 agent ใน `/int:analyze` ตรวจเฉพาะเนื้อหาที่สคริปต์ตัดสินไม่ได้ และเรียกรอบเดียว ไม่วนส่งตรวจใหม่จนสะอาด
 - R3 งานของ `/int:converge` รวมเข้า verifier ใน `/int:verify` โดยยังจับงานที่ขาดก่อน Gate 2 ได้
 - R4 คงไว้: Gate 1, Gate 2, เจ้าของตรวจโค้ดก่อนสั่ง test, การตรวจใน context ใหม่, การแนบผลรันจริง
-- R5 (เพิ่ม 2027-01-01) กฎขนาดงานใน `int.md` ตรงกับ dev-process ของผู้ประสานงาน: ไม่แน่ใจให้ถาม ไม่เผื่อขนาดใหญ่ไว้ก่อน คงข้อ requirement กำกวมไม่ใช่ S ทิศทางนี้เป็นข้อเสนอของผู้ประสานงาน หม่อนยังไม่ได้ยืนยัน ถามที่ Gate 1
+- R5 (เพิ่ม 2027-01-01) กฎขนาดงานใน `int.md` ตรงกับ dev-process: ไม่แน่ใจให้ถาม ไม่เผื่อขนาดใหญ่ คงข้อ requirement กำกวมไม่ใช่ S (ข้อเสนอของผู้ประสานงาน ถามหม่อนที่ Gate 1)
 - R6 (เพิ่ม 2027-01-01) จำนวนคนเขียนใน `int.md` เป็น worktree ละหนึ่งคน ตามที่หม่อนอนุญาตเมื่อ 2026-12-09 เงื่อนไข: ใช้ worktree ที่ Orca สร้าง, ห้ามสองงานแก้ไฟล์เดียวกัน, DB กับพอร์ตสำหรับพัฒนาแยกกัน, migration ลง DB กลางทีละครั้งผ่านผู้ประสานงาน, เปิดระบบให้เจ้าของลองทีละงานด้วย compose ชุดเดิม, subagent ที่แก้ไฟล์ได้ยังทำทีละตัว
 
 ขอบเขต: skill `analyze`, `converge`, `verify`, `build`, `flow`, `doctor`, `init`, rule `int.md` กับ `agents.md`, template ของ plan กับ `AGENTS.md`, ไฟล์ Antigravity, `source/`, README, `CLAUDE.md` เฉพาะส่วนที่เกี่ยวกับ analyze, converge, กฎขนาดงาน และกฎจำนวนคนเขียน (skill `nextjs-prisma` ข้อ 9 รวมด้วยเฉพาะเมื่อ Gate 1 ข้อ 2 ได้ A)
@@ -133,7 +133,7 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
 
 ### วัดผลกับงานจริง 1 งาน
 
-ทำหลัง Gate 2 กับงานขนาด M งานถัดไปที่เจ้าของเลือก เปิดด้วย `claude --plugin-dir <repo int-dev>/plugins/int` จึงไม่ต้องรอ release ผ่านเมื่อ agent ต่อ `/int:analyze` เหลือ 1 (เดิมราว 4.7 บวก 1 ต่อครั้งที่เจ้าของเปลี่ยน requirement หรือ data model), agent ของ `/int:converge` เหลือ 0 (เดิมราว 3.0), verifier 1 ต่อรอบ และเจ้าของไม่เจองานขาดหรือข้อผิดใน plan เอง ข้อสุดท้ายไม่ผ่านให้ถือว่าไม่ผ่านแม้ agent ลดลง คำสั่งนับและที่มาของตัวเลข: `.claude/plans/completed/2027-01-01-int-dev-lean-analyze-converge-history.md`
+ทำหลัง Gate 2 กับงานขนาด M งานถัดไปที่เจ้าของเลือก เปิดด้วย `claude --plugin-dir <repo int-dev>/plugins/int` ไม่ต้องรอ release ผ่านเมื่อ agent ต่อ `/int:analyze` เหลือ 1 (เดิมราว 4.7), ของ `/int:converge` เหลือ 0 (เดิมราว 3.0) และเจ้าของไม่เจองานขาดหรือข้อผิดใน plan เอง รายละเอียดและคำสั่งนับ: `.claude/plans/completed/2027-01-01-int-dev-lean-analyze-converge-history.md`
 
 ## Milestone M1: analyze และ verify แบบใหม่ กับกฎสองข้อ
 
@@ -148,7 +148,7 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
   - ตาม: `allowed-tools` ของ `K/doctor/SKILL.md:3-4`
   - ไม่ทำ: เปลี่ยนระดับ CRITICAL/HIGH/MEDIUM ของข้อที่ agent ยังตรวจ
 - [ ] **S3 verifier ตรวจงานที่ขาด** (M) (R3, R4) ทดสอบแยก: `grep -rnE '/int:converge|brief converge|converge ครบ|เขียนว่า .ครบ.|^\| Converge' plugins/int/skills/{verify,build,flow} plugins/int/templates/base source/10-claude-project-standard.md` เหลือเฉพาะบรรทัดใน `flow` ที่แปลขั้น converge ของกฎเก่าเป็น verify และ `STD:98,106` (S4 แก้) และ `grep -c 'templates/base/.claude/rules/agents.md' plugins/int/skills/verify/SKILL.md` ได้มากกว่า 0 แล้วไล่ "รู้ขั้นจากไฟล์" กับ plan ตัวอย่าง 3 แบบ (ไม่มี `## Converge`, มี `ครบ`, มี `C<n>` ค้าง) ได้ verify, verify, build Done: อ่าน brief จาก plugin เสมอพร้อมบรรทัด `> override:` ของ repo และตรงหัวข้อ "ลำดับของ `/int:verify`" และตาราง plan เก่า
-  - ไฟล์: `K/verify/SKILL.md:18,35-46`, `K/build/SKILL.md:30,47,81`, `K/flow/SKILL.md:31-37`, `agents.md:15,18,26-27,30,32-33,38`, `int.md:14,26,28,46-47,60,63,66`, `T/base/AGENTS.md:15`, `STD:34-35,78,97,99,105,109,129,134,159,429,489,500-501,510`
+  - ไฟล์: `K/verify/SKILL.md:18,35-46`, `K/build/SKILL.md:30,47,81`, `K/flow/SKILL.md:31-37`, `agents.md:15,18,26-27,30,32-33,38`, `int.md:14,26,28,46-47,60,63,66`, `T/base/AGENTS.md:15`, `STD:34-35,78,97,99,105,109,129,134,159,429,489,500-501,508,510,522`
   - ตาม: วิธีต่อท้าย plan ใน `K/converge/SKILL.md:22-30`
   - ไม่ทำ: แก้กฎรอบเต็ม, จำนวน reviewer, ขั้นของงาน S
 - [ ] **S4 `/int:converge` เป็นป้ายบอกทาง** (S) (R3) ทดสอบแยก: `grep -c '/int:verify' plugins/int/skills/converge/SKILL.md` ได้มากกว่า 0, `grep -n 'agent Plan' plugins/int/skills/converge/SKILL.md` ไม่เจอ และเรียก `/int:converge` ใน session ที่เปิดด้วย `--plugin-dir` แล้วได้แค่ข้อความบอกทาง Done: ไม่เรียก agent ไม่แก้ไฟล์
