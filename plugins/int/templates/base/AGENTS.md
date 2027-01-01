@@ -12,6 +12,6 @@ design: {{DESIGN}}
 ## Verifying your work
 ก่อนรายงานว่า story เสร็จ รัน Check กับ Build และแนบผลลัพธ์ ส่วน Test กับ Gate 2 รันใน /int:verify หลังเจ้าของตรวจโค้ดและสั่ง test ยังไม่ได้รันห้ามรายงานว่าผ่าน ถ้า test fail ให้แก้โค้ด ไม่ใช่แก้ test
 ## Workflow
-อ่าน .claude/plans/<YYYY-MM-DD>-<slug>.plan.md ก่อนเริ่ม ทำตาม 5 ขั้นใน .claude/rules/int.md commit ทีละ story แล้วติ๊ก story หลัง commit นั้น โค้ดครบแล้วหยุดให้เจ้าของอ่านและลองก่อนเขียน test เดินตามขั้นด้วย /int:intent → /int:clarify → /int:plan → /int:analyze → /int:build → เจ้าของตรวจ → /int:build (รอบ test) → /int:converge → /int:verify → /int:pr ไม่รู้ว่าอยู่ขั้นไหนใช้ /int:flow
+อ่าน .claude/plans/<YYYY-MM-DD>-<slug>.plan.md ก่อนเริ่ม ทำตาม 5 ขั้นใน .claude/rules/int.md commit ทีละ story แล้วติ๊ก story หลัง commit นั้น โค้ดครบแล้วหยุดให้เจ้าของอ่านและลองก่อนเขียน test เดินตามขั้นด้วย /int:intent → /int:clarify → /int:plan → /int:analyze → /int:build → เจ้าของตรวจ → /int:build (รอบ test) → /int:verify → /int:pr ไม่รู้ว่าอยู่ขั้นไหนใช้ /int:flow
 ## Things Claude gets wrong
 - (เพิ่มตามกฎทำผิดสองครั้ง หลัง Product Owner ตอบโอเค)

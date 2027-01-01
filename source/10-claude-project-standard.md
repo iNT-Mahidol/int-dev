@@ -31,8 +31,8 @@
 | ขนาด | ตัวอย่าง | Plan | Review |
 | --- | --- | --- | --- |
 | S | แก้คำผิด, แก้ไฟล์เดียว, ปรับ style, อัปเกรดมาตรฐาน int-dev ที่คัด template ตรงตัว | ไม่มีไฟล์ plan ไม่มี Gate 1 | ไม่มี review ทำแค่ Verify |
-| M | ฟีเจอร์เล็กในโดเมนเดียว, อัปเกรดมาตรฐานที่ต้องตัดสิน dependency หรือ process | ไฟล์ plan + Gate 1 | review ครั้งเดียวตอนจบ |
-| L | ฟีเจอร์ข้ามโดเมน, migration, auth, หน้าจอใหม่, รับ INT ครั้งแรกในโปรเจกต์ที่มีกระบวนการเดิมอยู่แล้ว (แตะ CI, git hook และวิธีทำงานของทั้งทีม) | ไฟล์ plan แบ่งเป็น milestone + Gate 1 | 1 milestone = 1 session, review ครั้งเดียวต่อ milestone |
+| M | ฟีเจอร์เล็กในโดเมนเดียว, อัปเกรดมาตรฐานที่ต้องตัดสิน dependency หรือ process | ไฟล์ plan + Gate 1 | review ครั้งเดียวตอนจบ (มี `C<n>` เพิ่มหลัง review ให้ review เฉพาะส่วนที่เพิ่ม) |
+| L | ฟีเจอร์ข้ามโดเมน, migration, auth, หน้าจอใหม่, รับ INT ครั้งแรกในโปรเจกต์ที่มีกระบวนการเดิมอยู่แล้ว (แตะ CI, git hook และวิธีทำงานของทั้งทีม) | ไฟล์ plan แบ่งเป็น milestone + Gate 1 | 1 milestone = 1 session, review ครั้งเดียวต่อ milestone (มี `C<n>` เพิ่มหลัง review ให้ review เฉพาะส่วนที่เพิ่ม) |
 
 ตัดสินขนาดก่อนเริ่มทุกครั้ง ถ้าไม่แน่ใจระหว่างสองขนาด ให้เลือกขนาดที่ใหญ่กว่า แล้วเขียนเหตุผลหนึ่งบรรทัดใน plan ไม่ต้องถาม Product Owner
 
@@ -75,7 +75,7 @@ rule ของแต่ละ stack ปรับตารางนี้ให�
 | Requirement | `/int:intent`, `/int:clarify` | - | `.claude/prds/<name>.prd.md` ตาม `.claude/prds/TEMPLATE.md` หรือ `## Intent` ใน plan |
 | Design | `/int:plan` | ADR, agent Plan, `mockup-builder` และ `a11y-reviewer` เมื่อมีหน้าจอใหม่ | `docs/adr/NNNN-*.md` |
 | Plan (Gate 1) | `/int:plan`, `/int:analyze` | `.claude/plans/TEMPLATE.md`, agent Plan (analyze) | `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` พร้อมบรรทัดหัวของ INT |
-| Build | `/int:build`, `/int:converge` | `modern-web-guidance` (งาน HTML/CSS/JS ฝั่ง client), agent Plan (converge) | commit ทีละ story |
+| Build | `/int:build` | `modern-web-guidance` (งาน HTML/CSS/JS ฝั่ง client) | commit ทีละ story |
 | Test/Review (Gate 2) | `/int:verify` | `/code-review` (ข้อตรวจ = `rules/int.md`), `/security-review` (เกณฑ์ `int:owasp-top-10`), `db-reviewer`, `a11y-reviewer`, verifier ใน context ใหม่ | findings และผลรันจริง |
 | Deploy | `/int:pr`, `/int:release` | `git push -u` branch งาน + `gh pr create` คนเป็นผู้ merge · release: version, `CHANGELOG.md`, e2e, tag | PR, tag `v<เลข>` |
 | Maintain | — | ไม่มี agent ประจำ งานใหม่เปิดเป็น task แล้วเริ่ม `/int:intent` | plan ใหม่ |
@@ -94,9 +94,9 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 | `/int:clarify` | M/L, plan ยังไม่มี `## Clarify` หรือมีป้าย `[NEEDS CLARIFICATION: …]` ค้าง | ถามไม่เกิน 5 ข้อ ไม่มีจุดกำกวมเขียน "ไม่มี" แล้วทบทวนขนาดจากคำตอบ | **หยุด** รอคำตอบ → `/int:plan` |
 | `/int:plan` | M/L, Clarify ตอบครบ | plan ตาม `TEMPLATE.md` | → `/int:analyze` |
 | `/int:analyze` | M/L, `สถานะ: draft` | รัน `plan-check.sh` จนไม่มี `FAIL` แล้วเรียก agent Plan หนึ่งครั้งตรวจเนื้อหา แก้ CRITICAL/HIGH แล้วรันสคริปต์ซ้ำ (ไม่เรียก agent ซ้ำ) เขียน `Analyze: สะอาด <วันที่>` และตาราง `### สิ่งที่แก้หลัง analyze` ใต้ `## Gate 1 questions` | **หยุด** Gate 1 |
-| `/int:build` | S หรือ `approved` มี story ค้าง หรือเจ้าของสั่ง test (`T-M<n>` ค้าง) | รอบโค้ด: ทีละ story โค้ด, Check/Build, commit, ติ๊ก ครบแล้วเปิดระบบและส่งข้อความสามบรรทัด · รอบ test: เขียนและรัน test แล้วติ๊ก `T-M<n>` | รอบโค้ด: **หยุด** เจ้าของตรวจ · รอบ test: M/L → `/int:converge`, S → `/int:verify` |
+| `/int:build` | S หรือ `approved` มี story ค้าง หรือเจ้าของสั่ง test (`T-M<n>` ค้าง) | รอบโค้ด: ทีละ story โค้ด, Check/Build, commit, ติ๊ก ครบแล้วเปิดระบบและส่งข้อความสามบรรทัด · รอบ test: เขียนและรัน test แล้วติ๊ก `T-M<n>` | รอบโค้ด: **หยุด** เจ้าของตรวจ · รอบ test: → `/int:verify` |
 | `/int:converge` | M/L, story และ `T-M<n>` ของ milestone ติ๊กครบ | agent Plan เทียบ diff กับ story ต่อท้าย story ที่ขาด | ขาด → `/int:build`, ครบ → `/int:verify` |
-| `/int:verify` | build และ test เสร็จ (M/L: converge ครบ), `G2-M<n>` ยังไม่ติ๊ก | reviewer ตาม diff, แก้ Important, verifier รัน test ชุดเต็ม | **หยุด** Gate 2 |
+| `/int:verify` | build และ test เสร็จ (`T-M<n>` ติ๊กและไม่มี `C<n>` ค้าง), `G2-M<n>` ยังไม่ติ๊ก | reviewer ตาม diff (รอบหลังมี `C<n>` อ่านเฉพาะ `git diff <commit ใน review ถึง:>..HEAD`), แก้ Important, verifier เทียบทุก story และ R# ของ milestone ก่อนรันรอบเต็ม ขาดให้ต่อท้าย `## Converge` | ขาด → `/int:build`, ครบ → **หยุด** Gate 2 |
 | `/int:pr` | PO บอกว่าผ่าน Gate 2 (ในแชทหรือผ่าน coordinator) | ติ๊ก `G2-M<n>` พร้อมบรรทัด `ผลจริง:` (งาน S ไม่มี ใส่คำตอบ PO และ `ผลจริง:` ใน PR body), push branch งาน (ไม่ push ถ้าโค้ดเปลี่ยนหลังรอบ test นั้น), เปิด PR, PR ของ milestone สุดท้าย merged แล้วแก้เป็น `done` | **หยุด** PO merge เอง |
 | `/int:release` | PO สั่ง release | PR ที่ merge ตั้งแต่ tag ก่อน → เสนอเลข, branch `release/v<เลข>`, manifest + `CHANGELOG.md`, Check/Build/Test/Gate 2/E2E, เปิด PR, tag หลัง merge | **หยุด** PO ยืนยันเลขและผล แล้ว PO merge |
 
@@ -106,7 +106,7 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 | `/int:converge` | ข้าม | ตอนจบ | ทุก milestone |
 | `/int:verify` | แค่ Check/Test/Build | ตอนจบ | ทุก milestone |
 
-**รู้ขั้นจากไฟล์** (ตรวจบนลงล่าง ข้อแรกที่ตรงคือขั้นปัจจุบัน): อยู่บน main ไม่มี plan → intent · branch `release/*` → release · branch งานที่ไม่มี plan ของ branch นี้ แต่แก้ไฟล์ `.md` ที่ชื่อมี plan/spec/prd นอก `.claude/plans/` → เตือน ไม่เดา · branch งานที่ไม่มี plan ของ branch นี้ (งาน S): ยังไม่มี commit → build · มี commit แต่ไม่มี commit ที่ subject ขึ้นต้น `test:` → รอเจ้าของตรวจ (สั่ง test แล้ว → build, ตรวจแล้วและไม่มี test ให้เขียน → verify) · มี commit `test:` → verify แล้วรอ Gate 2 → pr · plan มีแค่ Intent หรือยังไม่มี Requirements แต่มีป้าย `[NEEDS CLARIFICATION: …]` ค้าง → clarify · มี `## Clarify` (คำถามที่ตอบแล้ว หรือ "ไม่มี") แต่ไม่มี Requirements → plan · `draft` ไม่มีบรรทัด `Analyze: สะอาด` → analyze · `draft` มีบรรทัดนั้น → รอ Gate 1 · `approved` + story (`S<n>`, `C<n>`) ค้าง `- [ ]` → build · story ค้างมีแต่ `- [!]` → รอเจ้าของปลด BLOCKED · story ของ milestone ครบ แต่ `T-M<n>` ไม่ติ๊กหรือยังไม่มี → รอเจ้าของตรวจ (สั่ง test แล้ว → build) · `T-M<n>` ติ๊ก ไม่มี `## Converge` ของ milestone ที่เขียนว่า `ครบ` → converge · converge ครบ `G2-M<n>` ไม่ติ๊ก → verify แล้วรอ Gate 2 · `G2-M<n>` ติ๊ก ยังไม่มี PR → pr · PR ที่มี milestone สุดท้าย merged → done
+**รู้ขั้นจากไฟล์** (ตรวจบนลงล่าง ข้อแรกที่ตรงคือขั้นปัจจุบัน): อยู่บน main ไม่มี plan → intent · branch `release/*` → release · branch งานที่ไม่มี plan ของ branch นี้ แต่แก้ไฟล์ `.md` ที่ชื่อมี plan/spec/prd นอก `.claude/plans/` → เตือน ไม่เดา · branch งานที่ไม่มี plan ของ branch นี้ (งาน S): ยังไม่มี commit → build · มี commit แต่ไม่มี commit ที่ subject ขึ้นต้น `test:` → รอเจ้าของตรวจ (สั่ง test แล้ว → build, ตรวจแล้วและไม่มี test ให้เขียน → verify) · มี commit `test:` → verify แล้วรอ Gate 2 → pr · plan มีแค่ Intent หรือยังไม่มี Requirements แต่มีป้าย `[NEEDS CLARIFICATION: …]` ค้าง → clarify · มี `## Clarify` (คำถามที่ตอบแล้ว หรือ "ไม่มี") แต่ไม่มี Requirements → plan · `draft` ไม่มีบรรทัด `Analyze: สะอาด` → analyze · `draft` มีบรรทัดนั้น → รอ Gate 1 · `approved` + story (`S<n>`, `C<n>`) ค้าง `- [ ]` → build · story ค้างมีแต่ `- [!]` → รอเจ้าของปลด BLOCKED · story ของ milestone ครบ แต่ `T-M<n>` ไม่ติ๊กหรือยังไม่มี → รอเจ้าของตรวจ (สั่ง test แล้ว → build) · `T-M<n>` ติ๊กและ `G2-M<n>` ไม่ติ๊ก (ไม่ว่ามี `## Converge` เดิมหรือไม่) → verify แล้วรอ Gate 2 · `G2-M<n>` ติ๊ก ยังไม่มี PR → pr · PR ที่มี milestone สุดท้าย merged → done
 
 งาน L: Gate 2 ทุก milestone PO เลือกว่า `/int:pr` จะ push และเปิด PR ทุก milestone หรือแค่ติ๊ก `G2-M<n>` แล้วทำ milestone ถัดไปบน branch เดิม (PR เดียวตอนจบ) `/int:pr` บันทึกที่เลือกเป็นบรรทัด `PR ของ L: ทุก milestone | ตอนจบ` ใต้ `### คำตอบ Gate 1` PR ทุก milestone: milestone ถัดไปแตก branch ใหม่จาก main หลัง PR ก่อนหน้า merge
 
@@ -126,12 +126,12 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 - ซักถาม plan: อะไรอาจพัง ขั้นไหนเสี่ยงที่สุด และทางเลือกที่ไม่เลือก วนจนคนที่ไม่เคยเห็นบทสนทนาลงมือตามได้
 - คำถามถึง Product Owner ใช้รูปแบบการถามใน `rules/int.md` หัวข้อ Gate 1 ของ plan ถามเฉพาะเรื่อง design ที่เกิดขึ้นตอนเขียน plan ไม่มีให้เขียน "ไม่มี" แล้วขออนุมัติอย่างเดียว
 - Product Owner ตอบในแชทหรือผ่าน coordinator แล้ว Claude แก้บรรทัดหัวเป็น `approved` ใส่ `อนุมัติโดย: <ชื่อ> <วันที่>` และบันทึกคำตอบใต้ `### คำตอบ Gate 1`
-- ผู้ขอยืนยัน Requirements แล้ว Product Owner อนุมัติ บันทึกเป็น `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` (ที่เดียว เครื่องมือไม่อ่าน plan ที่อื่น) พร้อมบรรทัดสถานะ (ขึ้นต้นด้วย `สถานะ:` ตรงตัว ห้ามใช้แบบอื่นเช่น `**Status**:` เพราะ `/int:doctor` อ่านบรรทัดนี้ marker ที่เครื่องมืออ่าน เช่น `สถานะ:`, `Analyze: สะอาด`, `ครบ`, `## Clarify`, `## Converge` คัดตรงตัว ห้ามแปลแม้ repo ใช้ภาษาอังกฤษ) แล้ว commit (Gate 1) ไม่มีโค้ดก่อน commit นี้
+- ผู้ขอยืนยัน Requirements แล้ว Product Owner อนุมัติ บันทึกเป็น `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` (ที่เดียว เครื่องมือไม่อ่าน plan ที่อื่น) พร้อมบรรทัดสถานะ (ขึ้นต้นด้วย `สถานะ:` ตรงตัว ห้ามใช้แบบอื่นเช่น `**Status**:` เพราะ `/int:doctor` อ่านบรรทัดนี้ marker ที่เครื่องมืออ่าน เช่น `สถานะ:`, `Analyze: สะอาด`, `## Clarify`, `## Converge` คัดตรงตัว ห้ามแปลแม้ repo ใช้ภาษาอังกฤษ) แล้ว commit (Gate 1) ไม่มีโค้ดก่อน commit นี้
 
 โครงเต็มอยู่ใน `.claude/plans/TEMPLATE.md` (แหล่งจริง `source/12-plan-template.md`): บรรทัดหัว, เหตุผลขนาด, Intent, Clarify, Constitution check, ผลกระทบต่อ data model, Requirements (R#), Milestone + story, Risks, ตัดสินใจเอง, Gate 1 questions
 
 - บรรทัด story เขียนเป็น `- [ ] **<ID> <ชื่อ>** (<ขนาด>) (R#) ทดสอบแยก: <...> Done: <...>` ใต้บรรทัดมีบรรทัดย่อย `ไฟล์:`, `ตาม:`, `ไม่ทำ:` (ไม่ใช่ checkbox, plan เก่าไม่มีก็ใช้ต่อได้) ติ๊กเป็น `- [x]` ได้หลัง commit ของ story และเมื่อมีบรรทัดย่อย `ผลตรวจ: <คำสั่ง Check, Build> → <ยอดรวมจากการรันจริง>` ของ story นั้น (คำว่า "เสร็จแล้ว" จาก agent หรือ worker ไม่นับ) ไม่รัน test ต่อ story ไม่ติ๊กก่อน ไม่รวมติ๊กตอนจบ ไปต่อไม่ได้: เปลี่ยนเป็น `- [!]` เพิ่มบรรทัดย่อย `BLOCKED: <เหตุผลบรรทัดเดียว และสิ่งที่ต้องได้เพื่อไปต่อ>` ปลดแล้วกลับเป็น `- [ ]` และลบบรรทัด BLOCKED `- [!]` นับเป็น story ค้าง (ยังไม่ครบ) story ที่ติ๊กไปแล้วไม่ต้องย้อนเติม
-- ท้ายทุก milestone มีสองบรรทัดตามลำดับ: `- [ ] **T-M<n>** เจ้าของตรวจแล้ว เขียน test` แล้ว `- [ ] **G2-M<n>** Gate 2` ติ๊ก `T-M<n>` เมื่อเจ้าของตรวจและสั่ง test แล้ว เขียน test ตาม "ทดสอบแยก:" ครบ และไฟล์ test ที่เขียนรันผ่าน (ไม่รวม e2e) มีบรรทัดย่อย `ตรวจโดย: <ชื่อ> <วันที่>` และ `ผลตรวจ:` ไม่มี test ให้เขียนใส่ `ผลตรวจ: ไม่ได้วัด (<เหตุผล>)` story `C<n>` จาก converge ที่ทำโค้ดแล้ว เปิด `T-M<n>` ของ milestone นั้นกลับเป็น `- [ ]`
+- ท้ายทุก milestone มีสองบรรทัดตามลำดับ: `- [ ] **T-M<n>** เจ้าของตรวจแล้ว เขียน test` แล้ว `- [ ] **G2-M<n>** Gate 2` ติ๊ก `T-M<n>` เมื่อเจ้าของตรวจและสั่ง test แล้ว เขียน test ตาม "ทดสอบแยก:" ครบ และไฟล์ test ที่เขียนรันผ่าน (ไม่รวม e2e) มีบรรทัดย่อย `ตรวจโดย: <ชื่อ> <วันที่>` และ `ผลตรวจ:` ไม่มี test ให้เขียนใส่ `ผลตรวจ: ไม่ได้วัด (<เหตุผล>)` story `C<n>` ใต้ `## Converge` ที่ทำโค้ดแล้ว เปิด `T-M<n>` ของ milestone นั้นกลับเป็น `- [ ]`
 - plan เก่า: ไม่มี `T-M<n>` ให้ `/int:build` เติมก่อน `G2-M<n>` story ที่ค้าง `ผลตรวจ: รอ test` นับว่าโค้ดเสร็จ รัน Check, Build แล้วติ๊ก
 - งาน L แบ่ง story เป็น milestone ที่จบได้ใน session เดียว
 - งาน L ที่มีมากกว่าหนึ่ง milestone: แบ่งเป็นส่วนที่ลองใช้ได้จริงต้นจนจบ ไม่แบ่งตามชั้น ใต้หัวข้อมี `จบแล้วลองได้:` (กฎเต็มใน `/int:plan`)
@@ -156,9 +156,8 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 
 - คำสั่ง Check, Test, Build ต้องรันได้ด้วยคำสั่งเดียวและคืนค่า non-zero เมื่อพัง (กำหนดใน AGENTS.md และแท็บ Profile)
 - Check ของทุก story และทุกข้อใน Success Criteria ต้องตรวจด้วยคำสั่งได้
-- Converge (M/L, ก่อน review): agent Plan (อ่านอย่างเดียว) เทียบ `git diff <base>...HEAD` กับ story และ R# ของ milestone ใน plan ตาม brief ใน `rules/agents.md` session หลักต่อท้าย plan ด้วยหัวข้อ `## Converge <n> (M<k>)` ทุกครั้ง ถ้าขาดใส่ story `- [ ] **C<n> <ชื่อ>** (R#) ทดสอบแยก: ...` ถ้าครบใส่บรรทัด `ครบ <วันที่>` ห้ามแก้หรือลบบรรทัดเดิม story ที่โยง R# เดิมทำต่อได้และแสดงที่ Gate 2 ถ้าต้องมี R# ใหม่ให้หยุดและขอ Gate 1 ใหม่
-- Review: `/code-review` ใน context ใหม่ ตรวจ `git diff <base>...HEAD` เทียบกับข้อตรวจใน `rules/int.md` แก้ Important ทั้งหมด ที่เหลือแจ้งที่ Gate 2 reviewer เฉพาะทางตาม diff: `/security-review` (auth, permission/authz, API, ข้อมูลส่วนบุคคล, secret, upload, input จากภายนอก, คอลัมน์ระดับอ่อนไหวหรือความลับ, crypto, key, export ข้อมูลส่วนบุคคล · ใช้ skill `int:owasp-top-10` หมวดที่ตรงกับ diff เป็นเกณฑ์ เรื่องข้อมูลและ crypto ใช้หมวด A04), `db-reviewer` (schema, migration, query: `prisma/`, db-functions, `supabase/migrations/`, SQL), `a11y-reviewer` (UI ที่โต้ตอบได้)
-- Verify: verifier ใน context ใหม่รัน Check, Test, Build และบรรทัด `- Gate 2:` ของ AGENTS.md (ถ้ามีและไม่ใช่ `ไม่มี`) จริง หลังแก้ Important ครบ (ไม่รัน test ต่อ story และไม่รัน e2e) ผลที่ใช้ที่ Gate 2 ต้องผ่านครบทุกคำสั่งบน commit เดียวกัน `/int:pr` ไม่ push ถ้าไฟล์นอก `.claude/plans/` เปลี่ยนหลัง commit นั้น ล้มให้แก้โค้ดแล้วรันเฉพาะตัวที่ล้ม แก้แตะไฟล์นอก `.claude/plans/` ต้องรันเต็มชุดอีกรอบบน commit สุดท้าย ดู coverage ตามเกณฑ์ และเทียบกับ prd/plan พร้อมหลักฐาน งานหน้าจอเทียบ screenshot ทุกธีมที่ระบบมี (light และ dark หรือ light อย่างเดียวตาม DESIGN.md ของระบบ) กับ mockup ผ่าน `int:screenshot-verdict`
+- Review: `/code-review` ใน context ใหม่ รอบแรกตรวจ `git diff <base>...HEAD` รอบหลังเติม `C<n>` ตรวจเฉพาะ `git diff <commit ใน review ถึง:>..HEAD` เทียบกับข้อตรวจใน `rules/int.md` แก้ Important ทั้งหมด ที่เหลือแจ้งที่ Gate 2 รวม findings ทุกรอบ reviewer เฉพาะทางตาม diff: `/security-review` (auth, permission/authz, API, ข้อมูลส่วนบุคคล, secret, upload, input จากภายนอก, คอลัมน์ระดับอ่อนไหวหรือความลับ, crypto, key, export ข้อมูลส่วนบุคคล · ใช้ skill `int:owasp-top-10` หมวดที่ตรงกับ diff เป็นเกณฑ์ เรื่องข้อมูลและ crypto ใช้หมวด A04), `db-reviewer` (schema, migration, query: `prisma/`, db-functions, `supabase/migrations/`, SQL), `a11y-reviewer` (UI ที่โต้ตอบได้)
+- Verify: verifier ใน context ใหม่เทียบทุก story และ R# ของ milestone กับ `git diff <base>...HEAD` เป็นตาราง `มี`/`ขาด` พร้อม `file:line` ก่อน (ตารางนี้ไม่อยู่ในเพดาน 10 ข้อ) มีข้อ `ขาด` ให้ส่งผลกลับทันทีโดยไม่รันคำสั่งตรวจ session หลักไม่แก้โค้ดในขั้นนี้: ต้องมี R# ใหม่ให้หยุดขอ Gate 1 ใหม่ นอกนั้นต่อท้าย plan ด้วย `## Converge <n> (M<k>)` ใส่ story `- [ ] **C<n> <ชื่อ>** (R#) ทดสอบแยก: ...` พร้อม `review ถึง: <commit>` และ `findings:` (Important ที่แก้แล้วพร้อมไฟล์ และ Nit ที่เหลือ) commit แล้วหยุดไป `/int:build` → เจ้าของตรวจและสั่ง test → `/int:verify` ใหม่ เมื่อครบแล้ว verifier จึงรัน Check, Test, Build และบรรทัด `- Gate 2:` ของ AGENTS.md (ถ้ามีและไม่ใช่ `ไม่มี`) จริง หลังแก้ Important ครบ (ไม่รัน test ต่อ story และไม่รัน e2e) ผลที่ใช้ที่ Gate 2 ต้องผ่านครบทุกคำสั่งบน commit เดียวกัน `/int:pr` ไม่ push ถ้าไฟล์นอก `.claude/plans/` เปลี่ยนหลัง commit นั้น ล้มให้แก้โค้ดแล้วรันเฉพาะตัวที่ล้ม แก้แตะไฟล์นอก `.claude/plans/` ต้องรันเต็มชุดอีกรอบบน commit สุดท้าย ดู coverage ตามเกณฑ์ งานหน้าจอเทียบ screenshot ทุกธีมที่ระบบมี (light และ dark หรือ light อย่างเดียวตาม DESIGN.md ของระบบ) กับ mockup ผ่าน `int:screenshot-verdict`
 - Gate 2: git hook ผ่าน และ Product Owner อ่าน findings กับผลรันจริง รายงานว่าเสร็จได้เมื่อแนบผลการรันจริงเท่านั้น
 
 ### 5. Commit: ทีละ story
@@ -426,7 +425,7 @@ design: <design>
 ## Verifying your work
 ก่อนรายงานว่า story เสร็จ รัน Check กับ Build และแนบผลลัพธ์ ส่วน Test กับ Gate 2 รันใน /int:verify หลังเจ้าของตรวจโค้ดและสั่ง test ยังไม่ได้รันห้ามรายงานว่าผ่าน ถ้า test fail ให้แก้โค้ด ไม่ใช่แก้ test
 ## Workflow
-อ่าน .claude/plans/<YYYY-MM-DD>-<slug>.plan.md ก่อนเริ่ม ทำตาม 5 ขั้นใน .claude/rules/int.md commit ทีละ story แล้วติ๊ก story หลัง commit นั้น โค้ดครบแล้วหยุดให้เจ้าของอ่านและลองก่อนเขียน test เดินตามขั้นด้วย /int:intent → /int:clarify → /int:plan → /int:analyze → /int:build → เจ้าของตรวจ → /int:build (รอบ test) → /int:converge → /int:verify → /int:pr ไม่รู้ว่าอยู่ขั้นไหนใช้ /int:flow
+อ่าน .claude/plans/<YYYY-MM-DD>-<slug>.plan.md ก่อนเริ่ม ทำตาม 5 ขั้นใน .claude/rules/int.md commit ทีละ story แล้วติ๊ก story หลัง commit นั้น โค้ดครบแล้วหยุดให้เจ้าของอ่านและลองก่อนเขียน test เดินตามขั้นด้วย /int:intent → /int:clarify → /int:plan → /int:analyze → /int:build → เจ้าของตรวจ → /int:build (รอบ test) → /int:verify → /int:pr ไม่รู้ว่าอยู่ขั้นไหนใช้ /int:flow
 ## Things Claude gets wrong
 - (เพิ่มตามกฎทำผิดสองครั้ง หลัง Product Owner ตอบโอเค)
 ```
@@ -486,10 +485,9 @@ repo ที่มีคนใช้ Antigravity ใช้ `/int:init tool=both` 
 | Analyze ก่อน Gate 1 | ทุกงาน M/L: รันสคริปต์ `plan-check.sh` ตรวจรูปแบบก่อน แล้วเรียก agent Plan (อ่านอย่างเดียว) หนึ่งครั้งตรวจเฉพาะเนื้อหา (ไม่เรียกซ้ำหลังแก้ เรียกซ้ำได้เฉพาะเมื่อเจ้าของเปลี่ยน requirement หรือ data model) |
 | ค้น codebase | ทุกขนาด: Explore เมื่ออ่านเยอะแต่ผลสั้น |
 | Build | ไม่ใช้ ยกเว้น build พัง ให้ general-purpose แก้ build ตาม brief |
-| Converge | ทุกงาน M/L (M ตอนจบ, L ทุก milestone): agent Plan (อ่านอย่างเดียว) เทียบ diff กับ story ใน plan |
 | Review | ทุกงาน M/L ด้วย `/code-review` ผู้รีวิวต้องไม่ใช่คนเขียน |
 | Reviewer เฉพาะทาง | ประเมินตาม diff: `/security-review` (auth, permission/authz, API, ข้อมูลส่วนบุคคล, secret, upload, input จากภายนอก, คอลัมน์ระดับอ่อนไหวหรือความลับ, crypto, key, export ข้อมูลส่วนบุคคล · ใช้ skill `int:owasp-top-10` หมวดที่ตรงกับ diff เป็นเกณฑ์ เรื่องข้อมูลและ crypto ใช้หมวด A04), `db-reviewer` (schema, migration, query: `prisma/`, db-functions, `supabase/migrations/`, SQL), `a11y-reviewer` (UI ที่โต้ตอบได้) |
-| Verify ก่อน Gate 2 | ทุกงาน M/L: verifier ใน context ใหม่ ตรวจเทียบ prd/plan พร้อมหลักฐาน (ใน Orca เป็น worker แยก) |
+| Verify ก่อน Gate 2 | ทุกงาน M/L: verifier ใน context ใหม่ เทียบทุก story และ R# ของ milestone ก่อนรันคำสั่งตรวจครบชุดพร้อมหลักฐาน (ใน Orca เป็น worker แยก) |
 | E2E | เฉพาะตอน release (`/int:release`): subagent รัน `- E2E:` แล้วกรอง log เหลือเฉพาะที่ fail |
 | Deploy, Docs | ไม่ใช้ |
 | Maintain | ประเมิน: วินิจฉัยแบบอ่านอย่างเดียว |
@@ -497,18 +495,17 @@ repo ที่มีคนใช้ Antigravity ใช้ `/int:init tool=both` 
 | ขนาด | subagent |
 | --- | --- |
 | S | ไม่มี (lefthook พอ หรือ git hook ที่บรรทัด `> override: lefthook` ใน `AGENTS.md` ระบุ) |
-| M | analyze + converge + reviewer + verifier (+ เฉพาะทางเมื่อเข้าเงื่อนไข) |
-| L | Explore + analyze + converge + reviewer + เฉพาะทาง + verifier |
+| M | analyze + reviewer + verifier (+ เฉพาะทางเมื่อเข้าเงื่อนไข) |
+| L | Explore + analyze + reviewer + เฉพาะทาง + verifier |
 
 - ห้ามส่งต่อเป็นทอด subagent ไม่เรียก subagent อื่น
 - brief ส่งแค่โค้ดกับ prd/plan ไม่ส่งข้อสรุปที่อยากให้ยืนยัน
 - reviewer ไม่เจอปัญหา ไม่ต้องเรียกตัวที่สองมาตรวจซ้ำ
 - agent ที่เขียนเองมีให้น้อยที่สุด: `db-reviewer`, `a11y-reviewer`, `mockup-builder` (ใน `.claude/agents/` ของ repo) และ `int:screenshot-verdict` (มากับ plugin เปิดภาพแทน session หลัก) นอกนั้นใช้ `/code-review`, `/security-review` และ agent ที่มากับ Claude Code (Explore, Plan, general-purpose)
 - session หลักไม่เปิดไฟล์ภาพ (`.png`) เอง เพราะภาพค้างอยู่ใน context จนจบ session
-- brief ตายตัว (ส่งพร้อม path ของ plan ทุกครั้ง ผลไม่เกิน 10 ข้อ ห้ามแก้ไฟล์):
+- brief ตายตัว (ส่งพร้อม path ของ plan ทุกครั้ง ผลไม่เกิน 10 ข้อ ยกเว้นตาราง story และ R# ของ verifier ห้ามแก้ไฟล์):
   - analyze (agent Plan): อ่าน prd (ถ้ามี), plan และ `int.md` ตาม path ที่ได้ (ปกติ `rules/int.md` ระหว่างรับ int ที่ `int-dev:` ไม่ตรงกับ plugin ใช้ `templates/base/.claude/rules/int.md` ของ plugin) สคริปต์ `plan-check.sh` ตรวจโครงสร้าง, รหัส, ป้ายค้าง และ story ขนาด L ไปแล้ว ตรวจเฉพาะเนื้อหา: ทุก AC# ของ prd มี R# ที่ตรงความหมาย, story ทำให้ R# ครบจริงไม่ใช่แค่อ้างรหัส, วิธีทดสอบแยกพิสูจน์ R# นั้นได้และรันได้โดยไม่รอ story อื่น, มีเรื่องกำกวมที่ไม่ได้ติดป้ายหรือไม่, เหตุผลของ ❌ ฟังขึ้นและ Constitution check ไม่ตกกฎที่เกี่ยว, milestone ของงาน L ไม่แบ่งตามชั้น, ไม่มีงานนอก Intent และไม่ขัดกับ PRD หรือกฎใน `int.md` ตอบเป็นตาราง ID, ระดับ, ตำแหน่ง, สรุป, วิธีแก้ ระดับ CRITICAL = ขัดกฎ `rules/int.md` หรือ story ไม่ทำให้ R# ครบจริง, HIGH = AC# ของ prd ไม่มี R# ที่ตรงความหมาย, วิธีทดสอบไม่พิสูจน์ R# หรือรอ story อื่น, ขัดกับ prd/Intent, มีเรื่องกำกวมที่ไม่ได้ติดป้าย หรือเหตุผลของ ❌ ไม่ฟังขึ้น, MEDIUM/LOW = ที่เหลือ
-  - converge (agent Plan): เทียบ `git diff <base>...HEAD` กับ story และ R# ของ milestone ใน plan เสนอ story ที่ขาดเป็น `C<n> <ชื่อ> (R#) ทดสอบแยก: ...` หรือตอบว่าครบ
-  - verifier (general-purpose ใน context ใหม่): อ่าน plan ส่วนของ milestone นี้และ `git diff <base>...HEAD` รัน Check, Test, Build และบรรทัด `- Gate 2:` ของ `AGENTS.md` (ถ้ามีและไม่ใช่ `ไม่มี`) ครบทุกคำสั่ง ไม่รัน `- E2E:` ยกผลจริงพร้อม commit ที่รัน (และบอกถ้ามีไฟล์ค้าง commit นอก `.claude/plans/`) ตรวจ Requirements ทีละข้อพร้อม file:line
+  - verifier (general-purpose ใน context ใหม่): อ่าน plan ส่วนของ milestone นี้และ `git diff <base>...HEAD` ก่อนรันคำสั่งตรวจให้ตอบตารางทุก story และ R# ของ milestone ว่า `มี` หรือ `ขาด` พร้อม `file:line` (ตารางนี้ไม่อยู่ในเพดาน 10 ข้อ) มีข้อ `ขาด` ให้เสนอ `C<n> <ชื่อ> (R#) ทดสอบแยก: ...` และส่งผลกลับทันทีโดยไม่รันคำสั่งตรวจ ครบแล้วจึงรัน Check, Test, Build และบรรทัด `- Gate 2:` ของ `AGENTS.md` (ถ้ามีและไม่ใช่ `ไม่มี`) ครบทุกคำสั่ง ไม่รัน `- E2E:` ยกผลจริงพร้อม commit ที่รัน (และบอกถ้ามีไฟล์ค้าง commit นอก `.claude/plans/`)
 - reviewer เฉพาะ stack (เช่น wp-reviewer) เป็นของแต่ละ repo อยู่ใน `.claude/agents/` และประกาศใน `rules/agents.md` ของ repo นั้น ห้ามเรียก subagent ที่ไม่อยู่ใน `rules/agents.md`
 
 **2. effort ของ session หลัก** (ฉบับเต็มใน `rules/agents.md`)
@@ -519,7 +516,7 @@ repo ที่มีคนใช้ Antigravity ใช้ `/int:init tool=both` 
 
 **3. subagent ส่งผลกลับสั้นเสมอ**
 
-- ตอบเป็นรายการปัญหา แต่ละข้อมี `file:line` ไม่เกิน 10 ข้อ แยก Important กับ Nit
+- ตอบเป็นรายการปัญหา แต่ละข้อมี `file:line` ไม่เกิน 10 ข้อ (ยกเว้นตาราง story และ R# ของ verifier) แยก Important กับ Nit
 - ห้ามแปะโค้ด log หรือเนื้อไฟล์กลับมา เพราะผลที่ส่งกลับเข้า context หลักทันที
 
 **4. กฎ token ที่ผูกกับไฟล์ใน repo** (plugin `int` ส่งให้ทุก repo)

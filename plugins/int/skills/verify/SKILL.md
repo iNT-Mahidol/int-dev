@@ -15,7 +15,7 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## เงื่อนไขก่อนเริ่ม
 
-- M/L: story และ `T-M<n>` ของ milestone ปัจจุบันติ๊กครบ (`- [!]` ยังไม่ครบ) มี `## Converge` ของ milestone ที่เขียนว่า `ครบ` และ `G2-M<n>` ยังไม่ติ๊ก
+- M/L: story (รวม `C<n>` ถ้ามี) และ `T-M<n>` ของ milestone ปัจจุบันติ๊กครบ (`- [!]` ยังไม่ครบ) และ `G2-M<n>` ยังไม่ติ๊ก (plan เก่าทั้งแบบไม่มี `## Converge` และแบบมีบรรทัด `ครบ` เดิมเข้าขั้นนี้ได้ทันทีโดยไม่ต้องแก้ย้อนหลัง)
 - `G2-M<n>` ติ๊กแล้วแต่โค้ดเปลี่ยนหลัง commit ใน `ผลตรวจ:` PR ยังไม่ merge และยังไม่เริ่ม milestone ถัดไป: กลับเป็น `- [ ]` ลบ `ผลตรวจ:` ใต้มัน แล้วทำต่อได้ (L แบบ PR ตอนจบ: milestone ก่อนหน้าคงติ๊กไว้ รอบเต็มของ milestone ล่าสุดครอบโค้ดทั้งหมด)
 - S: branch งานมี commit แล้ว และมี commit ที่ subject ขึ้นต้น `test:` หรือเจ้าของตรวจแล้วและไม่มี test ให้เขียน (ไม่แน่ใจให้ถาม)
 - นอกนั้นบอก command ที่ถูกตาม "รู้ขั้นจากไฟล์" ใน `.claude/rules/int.md` แล้วหยุด
@@ -34,16 +34,18 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## งาน M/L
 
-1. `/code-review` ใน context ใหม่ บน `git diff <base>...HEAD` ข้อตรวจตามหัวข้อ "ข้อตรวจตอน review" ใน `int.md`
-2. reviewer เฉพาะทางเมื่อ diff เข้าเงื่อนไขใน `.claude/rules/agents.md`: `/security-review` (บอกให้ใช้ skill `int:owasp-top-10` หมวดที่ตรงกับ diff เป็นเกณฑ์), `db-reviewer`, `a11y-reviewer` (เรียกพร้อมกันได้เพราะอ่านอย่างเดียว)
+1. `/code-review` ใน context ใหม่ รอบแรกตรวจ `git diff <base>...HEAD` รอบใหม่หลังเติม `C<n>` ตรวจเฉพาะ `git diff <commit ใน review ถึง:>..HEAD` ข้อตรวจตามหัวข้อ "ข้อตรวจตอน review" ใน `int.md`
+2. reviewer เฉพาะทางเมื่อ diff จากข้อ 1 เข้าเงื่อนไขใน `.claude/rules/agents.md`: `/security-review` (บอกให้ใช้ skill `int:owasp-top-10` หมวดที่ตรงกับ diff เป็นเกณฑ์), `db-reviewer`, `a11y-reviewer` (เรียกพร้อมกันได้เพราะอ่านอย่างเดียว)
 3. แก้ Important ทั้งหมด (commit ทีละเรื่อง) reviewer ไม่เจอปัญหาไม่ต้องเรียกตัวที่สอง
 4. session หลักรันแค่ Check กับ Build บน code ล่าสุดแล้วอ่านผลจริง ไม่รัน Test ตรงนี้ ห้ามอ้างผลจากความจำหรือจากการรันก่อนแก้
-5. verifier: general-purpose ใน context ใหม่ (ใน Orca เป็น worker แยก) ด้วย brief verifier ใน `agents.md` หัวข้อ "Brief ตายตัว" เรียกหลังแก้ Important ครบแล้ว เป็นผู้รันรอบเต็ม ต้องยกยอดจริงของทุกคำสั่งพร้อม commit (คำว่า "ผ่าน" เฉยๆ ไม่นับ) งานหน้าจอเทียบ screenshot ผ่าน `int:screenshot-verdict`
+5. verifier: general-purpose ใน context ใหม่ (ใน Orca เป็น worker แยก) อ่าน brief verifier จาก `${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/rules/agents.md` หัวข้อ "Brief ตายตัว" **เสมอ** (ไม่เทียบเลข version) แล้วส่งบรรทัด `> override:` ที่เกี่ยวกับ verifier ใน `.claude/rules/agents.md` ของ repo ไปด้วย เรียกหลังแก้ Important ครบแล้ว ให้เทียบ `git diff <base>...HEAD` ทั้ง milestone กับทุก story และ R# ของ milestone เป็นตาราง `มี` หรือ `ขาด` พร้อม `file:line` ก่อน (ตารางนี้ไม่อยู่ในเพดาน 10 ข้อ)
+   - **มีข้อ `ขาด`**: verifier ส่งผลกลับทันทีโดยไม่รันคำสั่งตรวจ session หลักไม่แก้โค้ดในขั้นนี้ ข้อที่ต้องมี R# ใหม่ให้หยุดแล้วบอกเจ้าของว่าต้องแก้ plan และขอ Gate 1 ใหม่ (`/int:analyze`) นอกนั้นต่อท้าย plan (ห้ามแก้หรือลบบรรทัดเดิม) ด้วยหัวข้อ `## Converge <n> (M<k>)`, story `- [ ] **C<n> <ชื่อ>** (R#) ทดสอบแยก: …` (เลข `C` ต่อจากเดิม), บรรทัด `review ถึง: <short commit>` และบรรทัด `findings:` (Important ที่แก้แล้วพร้อมไฟล์ และ Nit ที่เหลือของรอบนี้) แล้ว commit (`docs(plan): <slug> converge <n>`) และ**หยุด** ไป `/int:build` → เจ้าของตรวจเฉพาะส่วนนั้นและสั่ง test → `/int:verify` ใหม่
+   - **ครบทุก story และ R#**: verifier จึงรันรอบเต็ม ต้องยกยอดจริงของทุกคำสั่งพร้อม commit (คำว่า "ผ่าน" เฉยๆ ไม่นับ) งานหน้าจอเทียบ screenshot ผ่าน `int:screenshot-verdict`
 6. รอบเต็มผ่านแล้ว เขียน `ผลตรวจ: <คำสั่ง> → <ยอดรวม> (<commit>)` ใต้ `G2-M<n>` โดย**ไม่ติ๊ก** แล้ว commit (`docs(plan): <slug> verify M<n>`)
 
 ## Gate 2
 
-แสดง: ผลคำสั่งตรวจจริง (ยกผลรวมและสิ่งที่พัง) พร้อม commit ของรอบเต็ม, สิ่งที่แก้หลังเจ้าของตรวจโค้ด (สั้นๆ ไฟล์ไหน เพราะอะไร ไม่มีก็บอกว่าไม่มี), findings ของ reviewer และ verifier (Important ที่แก้แล้ว และ Nit ที่เหลือ), story `C<n>` ที่ converge เพิ่ม และสิ่งที่ทำต่างจาก plan ใน Orca ส่งผ่าน `orca orchestration send` ถึง coordinator
+แสดง: ผลคำสั่งตรวจจริง (ยกผลรวมและสิ่งที่พัง) พร้อม commit ของรอบเต็ม, สิ่งที่แก้หลังเจ้าของตรวจโค้ด (สั้นๆ ไฟล์ไหน เพราะอะไร ไม่มีก็บอกว่าไม่มี), findings ของ reviewer และ verifier ทุกรอบรวมกัน (รวม `findings:` ใต้ `## Converge` ของรอบก่อนหน้า: Important ที่แก้แล้ว และ Nit ที่เหลือ), story `C<n>` ที่เพิ่ม และสิ่งที่ทำต่างจาก plan ใน Orca ส่งผ่าน `orca orchestration send` ถึง coordinator
 
 **หยุดรอเจ้าของ** ห้าม push ห้ามติ๊ก `G2-M<n>` เอง
 
