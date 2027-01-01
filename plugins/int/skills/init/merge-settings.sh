@@ -2,6 +2,7 @@
 # Merge the staged INT settings.json into a project's existing one.
 # Usage: merge-settings.sh <project settings.json> <staged template settings.json> [other settings files...]
 # Other settings files (local, user, managed) are read only for deny rules that forbid writing the file; missing ones are skipped.
+# Also reads <project dir>/hooks/* for a guard hook that names settings.json outside a comment.
 # stdout: merged JSON. stderr: one "WARN <kind> ..." line per thing the human must know.
 # Project file missing -> the template is printed as is (plain copy).
 set -euo pipefail
@@ -77,3 +78,25 @@ out=$(jq -n --slurpfile p "$project" --slurpfile t "$template" --argjson other "
 
 jq '.settings' <<<"$out"
 jq -r '.warn[]' <<<"$out" >&2
+
+# hook file without its comments: # for shell and the rest, // and /* */ for JS/TS; when unsure, keep the text
+code_of() {
+  local js=0
+  case $1 in *.js|*.mjs|*.cjs|*.jsx|*.ts|*.mts|*.cts|*.tsx) js=1 ;; esac
+  awk -v js="$js" '
+    block { if (i = index($0, "*/")) { block = 0; $0 = substr($0, i + 2) } else { held = held $0 "\n"; next } }
+    js && /^[[:space:]]*\/\*/ { rest = substr($0, index($0, "/*") + 2)
+      if (i = index(rest, "*/")) $0 = substr(rest, i + 2); else { block = 1; held = $0 "\n"; next } }
+    js ? /^[[:space:]]*\/\// : /^[[:space:]]*#/ { next }
+    # a trailing comment is cut only after a space and when no quote follows (a marker inside a string stays)
+    { if (js) sub(/[[:space:]]\/\/[^"\047`]*$/, ""); else sub(/[[:space:]]#[^"\047`]*$/, ""); print }
+    END { if (block) printf "%s", held }  # never closed: it was not a comment
+  ' "$1"
+}
+for h in "$(dirname "$project")"/hooks/*; do
+  [ -f "$h" ] || continue
+  # grep reads to the end (no -q): an early exit would break the pipe under pipefail and hide the match
+  if code_of "$h" | grep -E 'settings[^[:space:]]{0,20}json' >/dev/null; then
+    echo "WARN write-denied hook [$h]: อาจห้าม Claude เขียน .claude/settings.json ให้แสดง JSON ที่รวมแล้วให้ผู้ใช้วางเอง" >&2
+  fi
+done

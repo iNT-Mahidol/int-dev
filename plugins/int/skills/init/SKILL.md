@@ -228,14 +228,13 @@ done
 
 โปรเจกต์มี `.claude/settings.json` อยู่แล้ว ทับจะลบ hook และ allow ของโปรเจกต์ ข้ามจะทำให้ allow ของ stack ไม่เข้า จึงรวมด้วย script เดียวนี้ ห้ามเขียน `jq` รวมเอง
 
-ไฟล์ที่สามเป็นต้นไปคือ settings อื่นที่ script อ่านเฉพาะ `deny` เพื่อดูว่าห้าม Claude เขียนไฟล์นี้หรือไม่ ไฟล์ที่ไม่มีจะข้ามไป
+ไฟล์ที่สามเป็นต้นไปคือ settings อื่นที่ script อ่านเฉพาะ `deny` เพื่อดูว่าห้าม Claude เขียนไฟล์นี้หรือไม่ ไฟล์ที่ไม่มีจะข้ามไป script ยังอ่าน `.claude/hooks/*` หา hook ที่อ้าง `settings.json` นอกคอมเมนต์ แล้วพิมพ์ `WARN write-denied` พร้อมชื่อไฟล์ ไม่ต้อง grep เอง
 
 ```bash
 STAGE='...' && cd "ROOT" && bash "${CLAUDE_PLUGIN_ROOT}/skills/init/merge-settings.sh" .claude/settings.json "$STAGE/.claude/settings.json" \
   .claude/settings.local.json "$HOME/.claude/settings.json" /etc/claude-code/managed-settings.json \
   > "$STAGE/settings.merged.json" 2> "$STAGE/settings.warn"; echo "rc=$?"
 cat "$STAGE/settings.warn"
-grep -lE 'settings[^[:space:]]{0,20}json' .claude/hooks/* 2>/dev/null
 ```
 
 ถ้า `rc` เป็น 0 จึงดู diff:
@@ -252,7 +251,7 @@ script รวมแบบนี้: `permissions.allow` และ `deny` เอ�
 | --- | --- |
 | `rc` ไม่ใช่ 0 | หยุดและรายงานข้อความ error (ไฟล์ settings ไม่ใช่ JSON object หรือ `allow`/`deny` ไม่ใช่ array) ไม่ดู diff |
 | diff ว่าง | ไม่แตะ ลงตารางเป็นข้าม (มีครบแล้ว) |
-| ถูกห้ามเขียน: `settings.warn` มี `WARN write-denied`, `grep` เจอ hook ที่อ้าง `settings.json`, หรือรู้ว่ามี deny หรือ guard ใดกันไฟล์นี้ | ไม่เขียน ไม่ถาม และห้ามหาทางเขียนด้วยวิธีอื่น (`cp`, `tee`, `jq`, Edit, Write ฯลฯ) แสดง `$STAGE/settings.merged.json` ทั้งไฟล์ใน code block พร้อม diff และ `WARN` ทุกบรรทัด บอกให้ผู้ใช้วางเอง ลงตารางเป็นข้าม (ผู้ใช้วางเอง) |
+| ถูกห้ามเขียน: `settings.warn` มี `WARN write-denied` (จาก deny หรือ hook), หรือรู้ว่ามี deny หรือ guard ใดกันไฟล์นี้ | ไม่เขียน ไม่ถาม และห้ามหาทางเขียนด้วยวิธีอื่น (`cp`, `tee`, `jq`, Edit, Write ฯลฯ) แสดง `$STAGE/settings.merged.json` ทั้งไฟล์ใน code block พร้อม diff และ `WARN` ทุกบรรทัด บอกให้ผู้ใช้วางเอง ลงตารางเป็นข้าม (ผู้ใช้วางเอง) |
 | อื่นๆ | ถามตามกติกาการถามไฟล์ `DIFF` ตัวเลือกแรกคือ "รวม (แนะนำ)" preview เป็นบรรทัด `WARN` แล้วตามด้วย diff ข้างบน ตัวเลือกที่สองคือ "ข้าม" (ไม่มี "ทับ" เพราะจะลบ hook และกฎของโปรเจกต์) |
 
 ถ้าผู้ใช้เลือก "รวม" สำรองไฟล์เดิมก่อนแล้วจึงวาง ถ้า `cp` ถูกปฏิเสธให้ทำตามแถว "ถูกห้ามเขียน" แทน:
