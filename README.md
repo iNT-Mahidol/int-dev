@@ -58,14 +58,13 @@ claude plugin install int@int-dev --scope project
 ```mermaid
 flowchart LR
     intent["/int:intent"] --> clarify["/int:clarify"] --> plan["/int:plan"] --> analyze["/int:analyze<br/>Gate 1"]
-    analyze --> build["/int:build"] --> converge["/int:converge"] --> verify["/int:verify<br/>Gate 2"] --> pr["/int:pr"]
+    analyze --> build["/int:build"] --> verify["/int:verify<br/>Gate 2"] --> pr["/int:pr"]
     intent -. "งาน S" .-> build
-    build -. "งาน S" .-> verify
     pr -. "เจ้าของสั่ง release" .-> release["/int:release"]
 ```
 
 - **งาน M และ L** เดินครบทุกขั้น
-- **งาน S** เดินแค่ `/int:intent` → `/int:build` → `/int:verify` → `/int:pr` ไม่มี plan, clarify, analyze และ converge
+- **งาน S** เดินแค่ `/int:intent` → `/int:build` → `/int:verify` → `/int:pr` ไม่มี plan, clarify และ analyze
 - **เจ้าของตรวจก่อนเขียน test**: `/int:build` เขียนโค้ดครบแล้วเปิดระบบ บอกสั้นๆ ว่าเปลี่ยนอะไร แล้วหยุด เจ้าของอ่านโค้ด ลองระบบ และสั่ง test จึงเรียก `/int:build` อีกรอบ test ชุดเต็มรันใน `/int:verify` ส่วน e2e รันตอน release
 - **คนเป็นคนเรียกทีละขั้น** worker ใน Orca เรียกผ่าน Skill tool ได้ แต่ Claude ไม่เรียก command เองถ้าไม่ได้ถูกสั่ง และไม่เรียก command ถัดไปต่อเอง
 - **agent ไม่ merge และไม่ deploy production**
@@ -76,10 +75,10 @@ flowchart LR
 | `/int:intent <งาน>` | ประเมินขนาด S/M/L, เช็ก repo, แตก branch, ร่าง PRD หรือหัว plan | | |
 | `/int:clarify` | ถามไม่เกิน 5 ข้อแบบ A/B/C จากจุดกำกวมและป้าย `[NEEDS CLARIFICATION: …]` | | รอคำตอบ |
 | `/int:plan` | เขียน plan ตาม `TEMPLATE.md`: constitution check (`rules/int.md`), Complexity Tracking, data model, R# ที่โยงกับ story | Explore (งาน L), agent Plan, `mockup-builder`, `a11y-reviewer` | |
-| `/int:analyze` | ตรวจว่า PRD, plan และ story สอดคล้องกัน ข้อ CRITICAL และ HIGH ต้องแก้ก่อน | agent Plan (อ่านอย่างเดียว) | **Gate 1** |
+| `/int:analyze` | รันสคริปต์ `plan-check.sh` ตรวจรูปแบบ แล้วให้ agent ตรวจเนื้อหาหนึ่งรอบ แก้ CRITICAL/HIGH และรันสคริปต์ซ้ำ | `plan-check.sh`, agent Plan (อ่านอย่างเดียว) | **Gate 1** |
 | `/int:build` | รอบโค้ด: ทีละ story โค้ด, Check/Build, commit, ติ๊ก แล้วเปิดระบบ · รอบ test: เขียนและรัน test เมื่อเจ้าของสั่ง | | **เจ้าของตรวจ** |
-| `/int:converge` | เทียบ diff กับ story แล้วต่อท้าย story ที่ขาดใน plan | agent Plan (อ่านอย่างเดียว) | |
-| `/int:verify` | review ตาม diff, แก้ข้อ Important, ให้ verifier ตรวจใน context ใหม่ | `/code-review`, `/security-review`, `db-reviewer`, `a11y-reviewer` | **Gate 2** |
+| `/int:converge` | ป้ายบอกทางไป `/int:verify` (การตรวจงานที่ขาดย้ายเข้า verifier ใน `/int:verify` แล้ว) | | |
+| `/int:verify` | review ตาม diff, แก้ข้อ Important, ให้ verifier เทียบทุก story และ R# ก่อนรันคำสั่งตรวจครบชุดใน context ใหม่ | `/code-review`, `/security-review`, `db-reviewer`, `a11y-reviewer`, verifier | **Gate 2** |
 | `/int:pr` | ติ๊ก `G2-M<n>`, push branch งาน, เปิด PR | `git`, `gh` | คน merge เอง |
 | `/int:release` | เสนอเลข version, แก้ manifest และ `CHANGELOG.md`, รัน test เต็มชุดและ e2e, เปิด PR, ติด tag หลัง merge | `git`, `gh` | เจ้าของยืนยันเลขและผล แล้ว merge เอง |
 | `/int:flow` | บอกขั้นปัจจุบันและ command ถัดไป | | |
@@ -135,11 +134,12 @@ init ตรวจ `package.json` ที่ root, `apps/*` และ `packages/*`
 - `GEMINI.md`: เรื่องเฉพาะ Antigravity (เทียบกับ `CLAUDE.md`) ไม่มีคำสั่ง `/int:*` จึงให้ทำ 5 ขั้นใน `int.md` เอง และหยุดที่ Gate 1, Gate 2
 - `.agents/rules/<ชื่อ>.md`: ไฟล์ละหนึ่ง rule มีแค่ frontmatter (`paths:` เป็น `trigger: glob`, ไม่มี `paths:` เป็น `trigger: always_on`) และบรรทัด `@[ชื่อ](../../.claude/rules/<path>)` ที่ดึงเนื้อจากต้นฉบับ rule ใน `stack/` เป็นชื่อแบน เช่น `stack-authz.md` เพราะ Antigravity อ่าน `.agents/rules/` ชั้นเดียว
 - `.agents/agents/db-reviewer.md`, `a11y-reviewer.md`, `mockup-builder.md`: เนื้อเดียวกับ `.claude/agents/` เปลี่ยน frontmatter เป็นของ Antigravity (`tools: [read_file, run_command]`, `model: flash`, `subagent: true`)
+- `.agents/scripts/plan-check.sh`: สคริปต์ตรวจรูปแบบ plan ที่คัดจาก plugin (คำสั่ง `bash .agents/scripts/plan-check.sh <plan>` อยู่ใน `agents.md`)
 
 ข้อจำกัด:
 - Antigravity ไม่อ่าน `.claude/settings.json` และไม่มีไฟล์ permission ระดับ repo deny ของ INT จึงเป็นแค่คำสั่งใน `GEMINI.md` แต่ละคนต้องตั้ง permission ใน Antigravity ของตัวเอง ส่วน gitleaks และ lefthook ยังกันได้เหมือนเดิม
 - agent ของ Antigravity จำกัดคำสั่งได้แค่ระดับ `run_command` ไม่ได้ล็อกเฉพาะ `git diff`/`git log` แบบ Claude Code
-- แก้ rule หรือ agent ที่ `.claude/` แล้วรัน `/int:init` ใหม่ `/int:doctor` ข้อ 11 เตือนเมื่อ `.agents/` ไม่ตรงกับ `.claude/`
+- แก้ rule หรือ agent ที่ `.claude/` (หรืออัปเดต plugin ที่มีสคริปต์ใหม่) แล้วรัน `/int:init` ใหม่ `/int:doctor` ข้อ 11 เตือนเมื่อ `.agents/` ไม่ตรงกับ `.claude/` หรือสคริปต์ใน plugin
 
 ### ไฟล์ที่มีอยู่แล้ว
 
@@ -242,7 +242,7 @@ skill ออกแบบหน้าจอ ใช้ได้ทุก stack ไ
 
 > [!WARNING]
 > - hook หรือ guard เดิมที่ต่อกลับใน M1 อาจกันคำสั่งที่กระบวนการใหม่ใช้ เช่น คำสั่งที่เขียน `.env.e2e` ก่อนรันเทสต์ ก่อนปิด M1 ให้รันคำสั่ง Check, Test, Build และ `- Gate 2:` ของ `AGENTS.md` ผ่าน guard จริง ถ้าติดให้แก้ guard ของโปรเจกต์พร้อมเทสต์ของ guard
-> - ระหว่างรับ int ไฟล์ `.claude/rules/int.md` ของ repo ยังเป็นรุ่นเก่า `/int:analyze` จึงใช้ `int.md` ของ plugin แทนเมื่อ `int-dev:` ใน `AGENTS.md` ไม่ตรงกับ version ของ plugin
+> - ระหว่างรับ int ไฟล์ `.claude/rules/int.md` ของ repo ยังเป็นรุ่นเก่า `/int:analyze` จึงใช้ `int.md` ของ plugin แทนเมื่อ `int-dev:` ใน `AGENTS.md` ไม่ตรงกับ version ของ plugin ส่วน brief ของ `/int:analyze` และ `/int:verify` อ่านจาก `agents.md` ของ plugin เสมอพร้อมบรรทัด `> override:` ของ repo
 
 ## สำหรับผู้ดูแล plugin: ออกเวอร์ชันใหม่
 
@@ -266,7 +266,9 @@ skill ออกแบบหน้าจอ ใช้ได้ทุก stack ไ
    diff -r source/24-rules-wp-theme plugins/int/templates/stacks/wp-theme/.claude/rules/stack
    diff -r source/25-rules-wp-plugin plugins/int/templates/stacks/wp-plugin/.claude/rules/stack
    diff -r source/26-rules-event-landing plugins/int/templates/stacks/event-landing/.claude/rules/stack
+   bash plugins/int/skills/analyze/plan-check.test.sh
    bash plugins/int/skills/doctor/doctor.test.sh
+   bash plugins/int/skills/init/antigravity.test.sh
    bash plugins/int/skills/init/deny.test.sh
    ```
 

@@ -39,6 +39,8 @@ for a in db-reviewer a11y-reviewer; do
 done
 check "mockup-builder can write" 'grep -qx "tools: \[read_file, write_file, edit_file\]" "$A/mockup-builder.md"'
 check "mockup-builder model mapped" 'grep -qx "model: flash" "$A/mockup-builder.md"'
+check "plan-check.sh copied to .agents/scripts" '[ -f "$tmp/.agents/scripts/plan-check.sh" ]'
+check "plan-check.sh matches plugin copy" 'cmp -s "$here/../analyze/plan-check.sh" "$tmp/.agents/scripts/plan-check.sh"'
 
 # deterministic: a second run into another dir gives the same files
 bash "$gen" "$tmp" "$tmp/again"

@@ -152,17 +152,21 @@ grep -lE '^[[:space:]*#/]*Theme Name:' style.css 2>/dev/null | sed 's/^/wp-theme
 grep -lE '^[[:space:]*#/]*Plugin Name:' ./*.php 2>/dev/null | sed 's/^/wp-plugin /'
 ls astro.config.* 2>/dev/null | sed 's/^/event-landing /'
 echo "== 11 antigravity (only when GEMINI.md or .agents/ exists)"
-if [ -f GEMINI.md ] || [ -d .agents/rules ] || [ -d .agents/agents ]; then
+if [ -f GEMINI.md ] || [ -d .agents/rules ] || [ -d .agents/agents ] || [ -d .agents/scripts ]; then
   [ -f GEMINI.md ] || echo "MISSING GEMINI.md"
   T=$(mktemp -d)
   if bash "$PLUGIN/skills/init/antigravity.sh" . "$T" 2>&1; then
-    for d in rules agents; do
-      [ -d "$T/.agents/$d" ] || continue
-      for f in "$T/.agents/$d"/*.md; do
-        t=".agents/$d/$(basename "$f")"
-        if [ ! -f "$t" ]; then echo "MISSING $t"; elif ! cmp -s "$f" "$t"; then echo "DIFF $t"; fi
-      done
-      for t in .agents/"$d"/*.md; do [ -f "$t" ] && [ ! -f "$T/$t" ] && echo "EXTRA $t"; done
+    for d in rules agents scripts; do
+      if [ -d "$T/.agents/$d" ]; then
+        for f in "$T/.agents/$d"/*; do
+          [ -f "$f" ] || continue
+          t=".agents/$d/$(basename "$f")"
+          if [ ! -f "$t" ]; then echo "MISSING $t"; elif ! cmp -s "$f" "$t"; then echo "DIFF $t"; fi
+        done
+      fi
+      if [ -d ".agents/$d" ]; then
+        for t in .agents/"$d"/*; do [ -f "$t" ] && [ ! -f "$T/$t" ] && echo "EXTRA $t"; done
+      fi
     done
   fi
   rm -rf "$T"

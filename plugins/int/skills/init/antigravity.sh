@@ -2,8 +2,9 @@
 # Build Google Antigravity files from the Claude Code files of a project, so both tools read one set of rules.
 #   .claude/rules/**/*.md -> .agents/rules/<path with / as ->.md : frontmatter + @include of the original
 #   .claude/agents/*.md   -> .agents/agents/<name>.md            : same body, Antigravity frontmatter
+#   ../analyze/plan-check.sh -> .agents/scripts/plan-check.sh    : plugin script Antigravity runs directly
 # Usage: bash antigravity.sh <src-root> [out-root]   (out-root defaults to src-root)
-# Writes only under <out-root>/.agents/rules and <out-root>/.agents/agents. Output is deterministic,
+# Writes only under <out-root>/.agents/rules, <out-root>/.agents/agents and <out-root>/.agents/scripts. Output is deterministic,
 # so /int:init can compare it with the project and /int:doctor can rebuild it into a temp dir and diff.
 set -euo pipefail
 SRC=${1:?usage: antigravity.sh <src-root> [out-root]}
@@ -69,4 +70,11 @@ if [ -d "$SRC/.claude/agents" ]; then
       {print}
     ' "$f" > "$OUT/.agents/agents/$(basename "$f")"
   done
+fi
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PLAN_CHECK="$SCRIPT_DIR/../analyze/plan-check.sh"
+if [ -f "$PLAN_CHECK" ]; then
+  mkdir -p "$OUT/.agents/scripts"
+  cp "$PLAN_CHECK" "$OUT/.agents/scripts/plan-check.sh"
 fi

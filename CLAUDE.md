@@ -1,6 +1,6 @@
 # int-dev
 
-Claude Code plugin marketplace with one plugin, `int`. `/int:init` copies the INT standard files into a project, `/int:doctor` checks that the project still follows the standard, and one skill per SDLC step (`/int:intent`, `/int:clarify`, `/int:plan`, `/int:analyze`, `/int:build`, `/int:converge`, `/int:verify`, `/int:pr`, `/int:release` (versioned release, run only when the owner asks), plus the read-only `/int:flow`, and the optional `/int:ui-brief` that collects UI requirements) walks a task through the INT process. The repo has no build or package manager. It is Markdown and JSON only.
+Claude Code plugin marketplace with one plugin, `int`. `/int:init` copies the INT standard files into a project, `/int:doctor` checks that the project still follows the standard, and one skill per SDLC step (`/int:intent`, `/int:clarify`, `/int:plan`, `/int:analyze`, `/int:build`, `/int:verify`, `/int:pr`, `/int:release` (versioned release, run only when the owner asks), plus the read-only `/int:flow`, the signpost `/int:converge` → `/int:verify`, and the optional `/int:ui-brief` that collects UI requirements) walks a task through the INT process. The repo has no build or package manager. It is Markdown and JSON only.
 
 ## Layout
 
@@ -31,7 +31,9 @@ diff -r source/25-rules-wp-plugin plugins/int/templates/stacks/wp-plugin/.claude
 diff -r source/26-rules-event-landing plugins/int/templates/stacks/event-landing/.claude/rules/stack
 diff -r source/27-checks-nextjs plugins/int/templates/stacks/nextjs/files
 node --test plugins/int/skills/init/int-checks.test.mjs
+bash plugins/int/skills/analyze/plan-check.test.sh
 bash plugins/int/skills/doctor/doctor.test.sh
+bash plugins/int/skills/init/antigravity.test.sh
 bash plugins/int/skills/init/deny.test.sh
 ```
 

@@ -145,4 +145,22 @@ has   "C13 old agent reported" "CHANGED .claude/agents/mockup-builder.md (overri
 hasnt "C13 missing file left to check 1" "CHANGED .claude/rules/ux-writing.md"
 has   "C13 missing file in check 1" "MISSING .claude/rules/ux-writing.md"
 
+# --- case 8: antigravity scripts (check 11)
+sed -n '/== 11 /,/== 12 /p' "$tmp/out" > "$tmp/c11"
+grep -qx "not used" "$tmp/c11" && ok "C11 claude-only repo: not used" || bad "C11 claude-only repo: not used"
+hasnt "C11 claude-only repo: no script warning" "MISSING .agents/scripts/plan-check.sh"
+cp "$plugin/templates/antigravity/GEMINI.md" .
+bash "$plugin/skills/init/antigravity.sh" .
+run
+sed -n '/== 11 /,/== 12 /p' "$tmp/out" > "$tmp/c11"
+if grep -qE '^(MISSING|DIFF|EXTRA)' "$tmp/c11"; then bad "C11 fresh antigravity copy clean"; cat "$tmp/c11"; else ok "C11 fresh antigravity copy clean"; fi
+echo '# local edit' >> .agents/scripts/plan-check.sh
+echo '# extra' > .agents/scripts/custom.sh
+run
+has   "C11 edited plan-check.sh reported as DIFF" "DIFF .agents/scripts/plan-check.sh"
+has   "C11 extra script reported as EXTRA" "EXTRA .agents/scripts/custom.sh"
+rm .agents/scripts/plan-check.sh .agents/scripts/custom.sh
+run
+has   "C11 missing plan-check.sh reported as MISSING" "MISSING .agents/scripts/plan-check.sh"
+
 exit $fail
