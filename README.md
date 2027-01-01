@@ -119,6 +119,8 @@ flowchart LR
 
 `stack: nextjs+supabase` ในหัว `AGENTS.md` มีความหมายเท่ากับ `stack=nextjs addon=supabase` คือ stack หลักต่อด้วย `+` และชื่อ addon
 
+stack `nextjs` วางสคริปต์ check ชุดกลาง `scripts/int-checks/` ที่อิงโครง `domains` repo ที่ไม่ใช้โครงนี้ยกเว้นทั้งชุดด้วยบรรทัด `> override: int-checks <ใช้อะไรแทนและเพราะอะไร>` ใน `AGENTS.md`: `/int:init` ไม่วางสคริปต์และ `int-checks.config.mjs` ไม่เพิ่ม `check:*` แล้วถามคำสั่ง Check ของโปรเจกต์ และ `/int:doctor` ข้อ 12 แสดง ⏭️ พร้อมเหตุผล
+
 <details>
 <summary><b>Monorepo</b></summary>
 

@@ -242,6 +242,7 @@ push เข้า main กันทั้งแบบ `git push origin main` แ
 - บรรทัด override ใช้เพิ่มกฎได้ด้วย เช่น ไฟล์ constitution ของโปรเจกต์ที่ analyze ต้องตรวจเพิ่ม หรือ agent ของโปรเจกต์ที่ไม่ใช่ reviewer
 - รูปแบบเก่าของ 0.10.0 (`> <ชื่อโปรเจกต์>: …`) `/int:doctor` รายงานเป็น ⚠️ ให้เปลี่ยนเป็น `> override: …`
 - โปรเจกต์ที่ไม่ใช้ lefthook เขียน `> override: lefthook <ใช้อะไรแทนและเพราะอะไร>` ใน `AGENTS.md` แล้วไม่ต้องมี `lefthook.yml` `/int:doctor` ข้ามข้อ lefthook และแสดงเหตุผล
+- โปรเจกต์ที่ไม่ใช้โครง `domains` เขียน `> override: int-checks <ใช้อะไรแทนและเพราะอะไร>` ใน `AGENTS.md` เพื่อยกเว้น `scripts/int-checks/` ทั้งชุด `/int:init` ไม่วางสคริปต์กับ `int-checks.config.mjs` ไม่เพิ่ม `check:*` และถามคำสั่ง Check ของโปรเจกต์เอง ส่วน `/int:doctor` ข้ามข้อสคริปต์ check ชุดกลางและแสดงเหตุผล
 
 ## Corporate Identity
 

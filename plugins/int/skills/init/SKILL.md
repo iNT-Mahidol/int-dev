@@ -86,6 +86,8 @@ ls astro.config.*
 
 ถามผู้ใช้ทั้งสามคำสั่ง ค่าเริ่มต้นที่เสนอคือ `.check`, `.test`, `.build` ใน `${CLAUDE_PLUGIN_ROOT}/templates/stacks/<STACK_DIR>/stack.json` (`stack=none` ไม่มีค่าเริ่มต้น) และถามในการเรียกเดียวกันว่ามีคำสั่งตรวจก่อน Gate 2 เพิ่มไหม (เช่น `pnpm ci:local`) ค่าเริ่มต้นคือ `ไม่มี` ค่านี้เป็น `GATE2_CMD`
 
+ถ้า `AGENTS.md` ของโปรเจกต์มีบรรทัด `> override: int-checks` อย่าเสนอ `.check` ของ stack (เช่น `pnpm check:all` ซึ่งมาจากชุด check กลาง) ให้ถามคำสั่ง Check ของโปรเจกต์ โดยใช้ค่าใน `AGENTS.md` เป็นค่าเริ่มต้นถ้ามี
+
 ถามอีกสองคำสั่งในรอบเดียวกัน: E2E (`E2E_CMD`, ค่าเริ่มต้นคือ `.e2e` ใน stack.json เดียวกัน `stack=none` คือ `ไม่มี` รันเฉพาะใน `/int:release`) และ Local (`LOCAL_CMD`, คำสั่งเปิดระบบให้เจ้าของลอง ค่าเริ่มต้นคือ `docker compose up -d --build --wait --remove-orphans` งานที่ไม่มีระบบให้เปิดตอบ `ไม่มี`) Test และ Gate 2 ต้องไม่มี e2e
 
 แต่ละค่าต้องไม่ว่าง เป็นบรรทัดเดียว ไม่มี `'`, `: ` หรือ ` #` และไม่ขึ้นต้นด้วยอักขระพิเศษของ YAML (`{ [ & * ! | > " % @` และ backtick) เพราะค่าจะถูกใส่ในคำสั่ง shell แบบ single quote และวางลงใน `lefthook.yml` ถ้าไม่ผ่านให้ขอให้ห่อเป็น script ใน `package.json` แล้วถามใหม่
@@ -196,6 +198,12 @@ STAGE='...' && cd "ROOT" && grep -qm1 '^> override: lefthook' AGENTS.md 2>/dev/n
 STAGE='...' && cd "ROOT" && [ -f int-checks.config.mjs ] && rm -f "$STAGE/int-checks.config.mjs" && echo "KEEP-CHECKS-CONFIG" || true
 ```
 
+ถ้า `AGENTS.md` ของโปรเจกต์มีบรรทัด `> override: int-checks` (โปรเจกต์ตัดสินแล้วว่าไม่ใช้ชุด check กลาง ตาม `doctor` ข้อ 12) ให้เอา `scripts/int-checks/` และ `int-checks.config.mjs` ออกจาก staging ก่อนเทียบ ลงตารางเป็น "ข้าม (override: int-checks)" และข้ามหัวข้อ "เพิ่ม check:* ใน package.json" ไฟล์ที่โปรเจกต์มีอยู่แล้วไม่ลบ
+
+```bash
+STAGE='...' && cd "ROOT" && grep -qm1 -E '^> override: int-checks([[:space:]]|$)' AGENTS.md 2>/dev/null && rm -rf "$STAGE/scripts/int-checks" "$STAGE/int-checks.config.mjs" && echo "INT-CHECKS-OVERRIDE" || true
+```
+
 ### เทียบกับโปรเจกต์
 
 ```bash
@@ -297,7 +305,7 @@ diff -u package.json "$STAGE/package.json.new"
 
 ### เพิ่ม check:* ใน package.json
 
-ทำเมื่อมี `ROOT/package.json` และ stack.json มี `.scripts` เท่านั้น ตรวจ `jq -e 'type == "object"' package.json` ก่อนเหมือนหัวข้อบน เพิ่มเฉพาะชื่อที่โปรเจกต์ยังไม่มี ไม่ทับของเดิม:
+ทำเมื่อมี `ROOT/package.json`, stack.json มี `.scripts` และขั้นก่อนหน้าไม่พิมพ์ `INT-CHECKS-OVERRIDE` เท่านั้น ตรวจ `jq -e 'type == "object"' package.json` ก่อนเหมือนหัวข้อบน เพิ่มเฉพาะชื่อที่โปรเจกต์ยังไม่มี ไม่ทับของเดิม:
 
 ```bash
 STAGE='...' && cd "ROOT" && SJ="${CLAUDE_PLUGIN_ROOT}/templates/stacks/<STACK_DIR>/stack.json" && jq --slurpfile s "$SJ" '(.scripts // {}) as $p | .scripts = ($p + (($s[0].scripts // {}) | with_entries(select($p[.key] == null))))' package.json > "$STAGE/package.json.checks" && diff -u package.json "$STAGE/package.json.checks"

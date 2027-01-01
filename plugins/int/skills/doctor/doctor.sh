@@ -14,6 +14,7 @@ echo "== 0 AGENTS.md head"
 if [ -f AGENTS.md ]; then grep -m3 -E '^(int-dev|stack|design):' AGENTS.md; else echo "MISSING AGENTS.md"; fi
 VER=$(grep -m1 '^int-dev:' AGENTS.md 2>/dev/null | sed 's/^int-dev:[[:space:]]*//; s/[[:space:]\r]*$//')
 LEFTHOOK_OFF=$(grep -m1 '^> override: lefthook' AGENTS.md 2>/dev/null | sed 's/[[:space:]\r]*$//')
+CHECKS_OFF=$(grep -m1 -E '^> override: int-checks([[:space:]]|$)' AGENTS.md 2>/dev/null | sed 's/[[:space:]\r]*$//')
 STACK=$(grep -m1 '^stack:' AGENTS.md 2>/dev/null | sed 's/^stack:[[:space:]]*//; s/[[:space:]\r]*$//')
 command -v jq >/dev/null || echo "NO-JQ (checks 2, 3, 4, 6, 10, 12 need jq: read the files instead)"
 
@@ -197,7 +198,11 @@ else
 fi
 echo "== 12 int-checks (stack layers that ship files/)"
 CHK=0
-if [ -n "$STACK" ] && [ "$STACK" != none ] && [ -f "$PLUGIN/templates/stacks/${STACK%%+*}/stack.json" ]; then
+if [ "$CHECKS_OFF" = "> override: int-checks" ]; then
+  CHK=1; echo "INT-CHECKS-OVERRIDE-NO-REASON"
+elif [ -n "$CHECKS_OFF" ]; then
+  CHK=1; echo "int-checks=override${CHECKS_OFF#> override: int-checks}"
+elif [ -n "$STACK" ] && [ "$STACK" != none ] && [ -f "$PLUGIN/templates/stacks/${STACK%%+*}/stack.json" ]; then
   for L in $(jq -r '.layers[]' "$PLUGIN/templates/stacks/${STACK%%+*}/stack.json") $( [ "$STACK" != "${STACK%%+*}" ] && echo "${STACK#*+}" | tr '+' ' '); do
     base="$PLUGIN/templates/stacks/$L/files"
     [ -d "$base/scripts/int-checks" ] || continue

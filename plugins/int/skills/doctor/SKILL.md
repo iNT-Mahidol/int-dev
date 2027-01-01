@@ -217,6 +217,8 @@ ls astro.config.*
 
 ### 12. สคริปต์ check ชุดกลาง
 
+`AGENTS.md` มีบรรทัด `> override: int-checks <เหตุผล>` (`doctor.sh` พิมพ์ `int-checks=override <เหตุผล>`) คือโปรเจกต์ตัดสินแล้วว่าไม่ใช้ชุดนี้ทั้งชุด แสดง ⏭️ พร้อมเหตุผล ถ้าบรรทัดไม่มีเหตุผล (`INT-CHECKS-OVERRIDE-NO-REASON`) เป็น ⚠️ ให้เขียนว่าใช้อะไรแทนและเพราะอะไร ไม่มีบรรทัดนี้ให้ตรวจตามนี้
+
 ตรวจเมื่อ stack ของโปรเจกต์มีสคริปต์ check ใน `${CLAUDE_PLUGIN_ROOT}/templates/stacks/<layer>/files/scripts/int-checks/` เท่านั้น สคริปต์พิมพ์ `not used` ให้แสดง ✅ พร้อมรายละเอียด "stack นี้ไม่มีสคริปต์ check ชุดกลาง"
 
 ไฟล์ใน `scripts/int-checks/` เป็นของ plugin ทุกโปรเจกต์ต้องเหมือนกัน ค่าที่ต่างกันตามโปรเจกต์อยู่ใน `int-checks.config.mjs` ซึ่งเป็นของโปรเจกต์

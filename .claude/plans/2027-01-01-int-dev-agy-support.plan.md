@@ -154,10 +154,11 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
   - ตาม: `K/init/merge-settings.sh` (รับไฟล์เป็นอาร์กิวเมนต์ พิมพ์ JSON ออก stdout)
   - ไม่ทำ: ลบ allow ของ e2e ที่ repo มีอยู่แล้ว, กรองคำสั่งอื่นที่ไม่ใช่ e2e
   - ผลตรวจ: validate 2/2, diff 12/12; stack `nextjs` และ `wp-theme`: มี script ได้ allow ของ e2e, ไม่มี script/ไม่มีไฟล์/ไฟล์เสียไม่ได้, allow อื่นและรายการเดิมครบทุกแบบ; เพิ่มวงเล็บหนึ่งข้อใน `STD` ให้ตรงพฤติกรรม
-- [ ] **S9 ยกเว้นสคริปต์ check ชุดกลางทั้งชุด** (S) (R6) ทดสอบแยก: โปรเจกต์ตัวอย่าง `stack: nextjs` ที่ไม่มี `scripts/int-checks/` รัน `doctor.sh` ด้วย `AGENTS.md` 3 แบบ: มี `> override: int-checks <เหตุผล>`, มีแต่ไม่มีเหตุผล, ไม่มีบรรทัด และรันคำสั่งเตรียม staging ของ init กับแบบแรก Done: แบบแรกพิมพ์ `int-checks=override <เหตุผล>` อย่างเดียว แบบที่สองพิมพ์ `INT-CHECKS-OVERRIDE-NO-REASON` แบบที่สามเหมือนเดิม และ staging ไม่มี `scripts/int-checks/` กับ `int-checks.config.mjs`
+- [x] **S9 ยกเว้นสคริปต์ check ชุดกลางทั้งชุด** (S) (R6) ทดสอบแยก: โปรเจกต์ตัวอย่าง `stack: nextjs` ที่ไม่มี `scripts/int-checks/` รัน `doctor.sh` ด้วย `AGENTS.md` 3 แบบ: มี `> override: int-checks <เหตุผล>`, มีแต่ไม่มีเหตุผล, ไม่มีบรรทัด และรันคำสั่งเตรียม staging ของ init กับแบบแรก Done: แบบแรกพิมพ์ `int-checks=override <เหตุผล>` อย่างเดียว แบบที่สองพิมพ์ `INT-CHECKS-OVERRIDE-NO-REASON` แบบที่สามเหมือนเดิม และ staging ไม่มี `scripts/int-checks/` กับ `int-checks.config.mjs`
   - ไฟล์: `K/doctor/doctor.sh` ข้อ 12, `K/doctor/SKILL.md` ข้อ 12 (⏭️ พร้อมเหตุผล), `K/init/SKILL.md:116,187-196,298` (เอาออกจาก staging, ไม่เพิ่ม `check:*`, ให้ถามคำสั่ง Check ของโปรเจกต์แทนค่าเริ่มต้น `pnpm check:all`), `STD:244`, README ส่วนที่อธิบาย `scripts/int-checks/`
   - ตาม: `> override: lefthook` ที่ `K/doctor/doctor.sh` ข้อ 5 และ `K/init/SKILL.md:187-190`
   - ไม่ทำ: เลือกยกเว้นทีละ check, เพิ่มข้อความใน `T/base/.claude/rules/int.md` (โหลดทุก session)
+  - ผลตรวจ: validate 2/2, diff 12/12; `doctor.sh` ข้อ 12 กับ `AGENTS.md` 3 แบบ: มีเหตุผลพิมพ์ `int-checks=override …` อย่างเดียว, ไม่มีเหตุผลพิมพ์ `INT-CHECKS-OVERRIDE-NO-REASON`, ไม่มีบรรทัดพิมพ์ `MISSING` เหมือนเดิม; คำสั่ง staging ของ init พิมพ์ `INT-CHECKS-OVERRIDE` และเหลือ 0 ไฟล์
 - [ ] **T-M1** เจ้าของตรวจแล้ว เขียน test: `K/init/int-guard.test.sh` (ใหม่ ใช้กรณีของ `deny.test.sh` ร่วม), เพิ่มกรณีใน `antigravity.test.sh`, `merge-settings.test.sh` (รวม `stack-allow.sh`), `doctor.test.sh` และเพิ่ม `int-guard.test.sh` กับ `merge-settings.test.sh` ในหัวข้อ Verify ของ `CLAUDE.md`
 - [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
 
