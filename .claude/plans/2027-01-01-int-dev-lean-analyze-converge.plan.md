@@ -76,7 +76,7 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
 | R3 | `K/verify/SKILL.md`, `K/converge/SKILL.md`, `agents.md` brief verifier | verifier เทียบ diff กับทุก story และ R# ของ milestone ก่อนรันคำสั่งตรวจ story ที่ขาดถูกต่อท้าย plan ก่อน Gate 2 |
 | R4 | ทุกไฟล์ที่แก้ | คง Gate 1, Gate 2, เจ้าของตรวจโค้ดก่อนสั่ง test, ตรวจใน context ใหม่ และการแนบผลรันจริง |
 | R5 | `int.md:41,72`, `K/intent/SKILL.md:25`, `STD:37,440,445` | กฎเมื่อไม่แน่ใจขนาดงานเป็นไปตามคำตอบ Gate 1 ข้อ 1 คงข้อ requirement กำกวมไม่ใช่ S |
-| R6 | `int.md:77-79,102-107`, `STD:231-236,448,557` | เขียนโค้ดได้ worktree ละหนึ่งคน พร้อมเงื่อนไข 6 ข้อใน Intent ส่วน DB และพอร์ตเป็นไปตามคำตอบ Gate 1 ข้อ 2 และ 3 |
+| R6 | `int.md:77-79,102-107`, `STD:231-236,448,557` | เขียนโค้ดได้ worktree ละหนึ่งคน พร้อมเงื่อนไขใน Intent ส่วน DB และพอร์ตเป็นไปตามคำตอบ Gate 1 ข้อ 2 และ 3 |
 
 ## วิธีทำงานใหม่
 
@@ -92,7 +92,7 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
 | ทุก milestone มี `T-M<n>` แล้ว `G2-M<n>` งาน L หลาย milestone มี `จบแล้วลองได้:` (`ไม่มี` ต้องมีวงเล็บเหตุผล) | milestone ไม่แบ่งตามชั้น |
 | ไม่มีบรรทัด `<!--` ของ template ค้าง, story ขนาด L เป็น `WARN` | ไม่มีงานนอก Intent ไม่ขัดกับ PRD หรือกฎใน `int.md` |
 
-ผลพิมพ์บรรทัดละข้อ `FAIL <ไฟล์>:<บรรทัด> <ข้อที่ผิด>` ปิดท้ายด้วยยอดรวม exit 0 = ไม่มี FAIL, 1 = มี FAIL, 2 = อ่านไฟล์ไม่ได้ สคริปต์อ่านอย่างเดียว
+ผลพิมพ์บรรทัดละข้อ `FAIL <ไฟล์>:<บรรทัด> <ข้อที่ผิด>` ปิดท้ายด้วยยอดรวม exit 0 = ไม่มี FAIL, 1 = มี FAIL, 2 = อ่านไฟล์ไม่ได้ สคริปต์อ่านอย่างเดียว รายชื่อหัวข้ออยู่ในสคริปต์ที่เดียว (ไม่อ่าน `TEMPLATE.md` ของ repo ที่อาจเก่า) และ test เทียบกับ `T/base/.claude/plans/TEMPLATE.md` เพื่อไม่ให้หลุดจากกัน
 
 ### ลำดับของ `/int:analyze`
 
@@ -108,8 +108,8 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
 
 1. `/code-review`, reviewer เฉพาะทาง, แก้ Important, Check กับ Build เหมือนเดิม
 2. verifier ใน context ใหม่ตอบตาราง story และ R# ของ milestone ว่า `มี` หรือ `ขาด` พร้อม `file:line` ก่อน มีข้อ `ขาด` ให้ส่งผลกลับทันทีโดยไม่รันคำสั่งตรวจ ครบแล้วจึงรันรอบเต็ม
-3. มีข้อขาด: session หลักไม่แก้ในขั้นนี้ ต่อท้าย `## Converge <n> (M<k>)` ด้วย story `C<n>` รูปแบบเดิม และบรรทัด `review ถึง: <commit>` แล้วหยุด ไป **`/int:build`** → เจ้าของตรวจเฉพาะส่วนนั้นและสั่ง test → `/int:verify` ใหม่
-4. รอบใหม่: reviewer อ่านเฉพาะ `git diff <commit ใน review ถึง:>..HEAD` แต่ verifier เทียบทั้ง milestone และรันรอบเต็มใหม่
+3. มีข้อขาด: session หลักไม่แก้ในขั้นนี้ ต่อท้าย `## Converge <n> (M<k>)` ด้วย story `C<n>` รูปแบบเดิม บรรทัด `review ถึง: <commit>` และบรรทัด `findings:` (Important ที่แก้แล้วพร้อมไฟล์ และ Nit ที่เหลือ) แล้ว commit และหยุด ไป **`/int:build`** → เจ้าของตรวจเฉพาะส่วนนั้นและสั่ง test → `/int:verify` ใหม่
+4. รอบใหม่: reviewer อ่านเฉพาะ `git diff <commit ใน review ถึง:>..HEAD` แต่ verifier เทียบทั้ง milestone และรันรอบเต็มใหม่ Gate 2 แสดง findings ของทุกรอบรวมกัน
 5. ข้อที่ขาดต้องมี R# ใหม่: ไม่ต่อท้าย หยุดขอ Gate 1 ใหม่ (เหมือนเดิม)
 
 ### plan เก่าและ repo ที่ยังใช้กฎเก่า
@@ -122,7 +122,7 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
 | `T-M<n>` ติ๊กแล้ว ไม่มี `## Converge` | `/int:verify` ได้เลย |
 | มี `## Converge` ที่เขียนว่า `ครบ` | `/int:verify` ได้เลย บรรทัด `ครบ` ไม่มีผลแล้ว ไม่ต้องลบ |
 | story ที่ย้ายไป history (`- [x] **S1 …** → history`) | สคริปต์ข้ามการตรวจ R# และวิธีทดสอบของ story นั้น และ R# ที่หา story ไม่เจอเป็น `WARN` |
-| repo ที่ plugin ใหม่ แต่ `int.md`/`agents.md` เก่า | `analyze`, `verify` และ `flow` ใช้ `int.md` กับ `agents.md` ใน `${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/rules/` เมื่อ `int-dev:` ไม่ตรงกับ plugin (ขยายวิธีที่ `K/analyze/SKILL.md:23` ใช้อยู่) บรรทัด `> override:` ใน repo ยังมีผล |
+| repo ที่ plugin ใหม่ แต่ `int.md`/`agents.md` เก่า | `analyze` และ `verify` อ่าน brief จาก `${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/rules/agents.md` **เสมอ** ไม่เทียบเลข version เพราะเลขเท่ากันแต่เนื้อหาต่างกันได้ (เช่นตอนวัดผลก่อนออก version) แล้วส่งบรรทัด `> override:` ใน `agents.md` ของ repo ไปด้วย ส่วน `int.md` ที่ใช้เป็น constitution เลือกแบบเดิม (`K/analyze/SKILL.md:23`) `flow` ที่อ่าน `int.md` เก่าแล้วได้ขั้น converge ให้ตอบ `/int:verify` |
 | repo ที่กฎใหม่ แต่เครื่องยังเป็น plugin เก่า | `/int:verify` เก่าส่งไป `/int:converge` เก่าซึ่งยังทำงานครบ ไม่ติดค้าง |
 
 คำสั่ง `/int:converge` เดิมเหลือเป็นป้ายบอกทาง: บอกว่าการตรวจงานที่ขาดย้ายไปอยู่ใน `/int:verify` แล้วหยุด ไม่อ่าน plan ไม่เรียก agent ไม่แก้ไฟล์ และไม่เรียก command ถัดไปเอง
@@ -160,7 +160,7 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
   - ไฟล์: `K/analyze/SKILL.md` (เพิ่ม `allowed-tools` ของสคริปต์), `agents.md:12,31`, `int.md:31,58`, `STD:96,119,125,486,509`
   - ตาม: `allowed-tools` ของ `K/doctor/SKILL.md:3-4`
   - ไม่ทำ: เปลี่ยนระดับ CRITICAL/HIGH/MEDIUM ของข้อที่ agent ยังตรวจ
-- [ ] **S3 verifier ตรวจงานที่ขาด** (M) (R3, R4) ทดสอบแยก: `grep -rnE 'เขียนว่า .ครบ.|→ converge|converge ครบ' plugins/int/skills/{verify,build,flow} plugins/int/templates/base source/10-claude-project-standard.md` ไม่เจอ แล้วไล่ "รู้ขั้นจากไฟล์" กับ plan ตัวอย่าง 3 แบบ (ไม่มี `## Converge`, มี `ครบ`, มี `C<n>` ค้าง) ได้ verify, verify, build Done: ตรงหัวข้อ "ลำดับของ `/int:verify`" และตาราง plan เก่า
+- [ ] **S3 verifier ตรวจงานที่ขาด** (M) (R3, R4) ทดสอบแยก: `grep -rnE '/int:converge|brief converge|converge ครบ|เขียนว่า .ครบ.|^\| Converge' plugins/int/skills/{verify,build,flow} plugins/int/templates/base source/10-claude-project-standard.md` เหลือเฉพาะบรรทัดใน `flow` ที่แปลขั้น converge ของกฎเก่าเป็น verify และ `STD:98,106` (S4 แก้) แล้วไล่ "รู้ขั้นจากไฟล์" กับ plan ตัวอย่าง 3 แบบ (ไม่มี `## Converge`, มี `ครบ`, มี `C<n>` ค้าง) ได้ verify, verify, build Done: ตรงหัวข้อ "ลำดับของ `/int:verify`" และตาราง plan เก่า
   - ไฟล์: `K/verify/SKILL.md:18,35-46`, `K/build/SKILL.md:30,47,81`, `K/flow/SKILL.md:31-37`, `agents.md:15,18,26-27,32-33`, `int.md:14,26,28,60,63,66`, `T/base/AGENTS.md:15`, `STD:78,97,99,105,109,129,134,159,429,489,500-501,510`
   - ตาม: วิธีต่อท้าย plan ใน `K/converge/SKILL.md:22-30`
   - ไม่ทำ: แก้กฎรอบเต็ม, จำนวน reviewer, ขั้นของงาน S
@@ -175,12 +175,12 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
 - [ ] **S6 กฎขนาดงานเมื่อไม่แน่ใจ** (S) (R5) ทดสอบแยก: `grep -rn 'เลือกขนาดที่ใหญ่กว่า' plugins source` ไม่เจอ (ถ้า Gate 1 ข้อ 1 ได้ A) และข้อ "requirement กำกวม" ใน `int.md:49` กับ `K/intent/SKILL.md:25` ยังอยู่ Done: ทุกที่พูดตรงกัน
   - ไฟล์: `int.md:41,72`, `K/intent/SKILL.md:25`, `STD:37,440,445`
   - ตาม: รูปแบบการถาม A/B/C ใน `int.md:69-74`
-  - ไม่ทำ: ตารางขนาด S/M/L, กฎทบทวนขนาดหลัง clarify (`int.md:50`) Gate 1 ข้อ 1 ได้ B ให้ตัด story นี้
+  - ไม่ทำ: ตารางขนาด S/M/L, กฎทบทวนขนาดหลัง clarify (`int.md:50`) Gate 1 ข้อ 1 ได้ B ให้ตัด R5 และ story นี้ออกจาก plan พร้อมกันก่อนเริ่ม build
   - รอ: Gate 1 ข้อ 1
-- [ ] **S7 คนเขียนหนึ่งคนต่อ worktree** (S) (R6) ทดสอบแยก: `grep -rnE 'นับรวมทุก worktree|นับรวม Orca workspace' plugins source` ไม่เจอ และอ่าน `int.md` หัวข้อ "คนเขียนทีละคน" กับ "เปิดระบบบนเครื่อง" แล้วเงื่อนไข 6 ข้อครบและไม่ขัดกัน Done: ทุกที่พูดตรงกัน
-  - ไฟล์: `int.md:77-79,102-107`, `STD:231-236,448,557`, `K/nextjs-prisma/SKILL.md:199-224` เฉพาะถ้า Gate 1 ข้อ 2 ได้ A
+- [ ] **S7 คนเขียนหนึ่งคนต่อ worktree** (S) (R6) ทดสอบแยก: `grep -rnE 'นับรวมทุก worktree|นับรวม Orca workspace' plugins source` ไม่เจอ และอ่าน `int.md` หัวข้อ "คนเขียนทีละคน" กับ "เปิดระบบบนเครื่อง" แล้วเงื่อนไขของ R6 ครบตามคำตอบ Gate 1 ข้อ 2 และ 3 และไม่ขัดกัน Done: ทุกที่พูดตรงกัน
+  - ไฟล์: `int.md:77-79,102-107`, `STD:231-236,448,557`, ถ้า Gate 1 ข้อ 2 ได้ A เพิ่มวิธีสร้าง DB ต่อ worktree และคิวของ `db-test` ใน `K/nextjs-prisma/SKILL.md` ข้อ 9
   - ตาม: ข้อความเดิมของ `int.md:78-79` ซึ่งคงไว้
-  - ไม่ทำ: เปลี่ยนชื่อหัวข้อ "คนเขียนทีละคน" (TEMPLATE, `K/plan/SKILL.md:31` และ `STD:120` อ้างชื่อนี้), แก้ชุด `docker/supabase/`
+  - ไม่ทำ: เปลี่ยนชื่อหัวข้อ "คนเขียนทีละคน" (TEMPLATE, `K/plan/SKILL.md:31` และ `STD:120` อ้างชื่อนี้), แก้ชุด `docker/supabase/`, `.env.test`, ด่านกันของ `test:db` และ `stack/data.md`
   - รอ: Gate 1 ข้อ 2, 3
 - [ ] **S8 README และ CLAUDE.md** (S) (R1, R3) ทดสอบแยก: `grep -n 'converge' README.md CLAUDE.md` เหลือเฉพาะข้อความที่บอกว่าเป็นป้ายบอกทางไป `/int:verify` และรายการ Verify มี `plan-check.test.sh` กับ `antigravity.test.sh` Done: ผังขั้นตอนใน README ไม่มีขั้น converge
   - ไฟล์: `README.md:34,60-61,68,79-82,245,255-271`, `CLAUDE.md:3` และหัวข้อ Verify
@@ -217,14 +217,21 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
 
 **ข้อ 2 (R6) DB และพอร์ตที่แยกต่อ worktree อยู่ที่ไหน** เงื่อนไข "แยกกัน" ขัดกับ `int.md:102` ที่ให้ทุก worktree ใช้ container ชุดเดิม และ `int.md:108` ที่ชุด Supabase มีชื่อตายตัว
 
-- A (แนะนำ): container ชุดเดิม แต่แต่ละ worktree ใช้ชื่อ DB ของตัวเองใน Postgres ตัวเดียวกัน (DB ทดสอบลงท้าย `_test` เหมือนเดิม) และพอร์ตของ dev server ต่างกัน ไม่มี container เพิ่ม แต่เจ้าของต้องตั้งค่า `.env` ครั้งหนึ่งต่อ worktree งาน Supabase ที่แตะ DB ต้องรอคิว
-- B: compose แยกชุดต่อ worktree แยกขาดจากกัน แต่ container เพิ่มตามจำนวนงาน ซึ่งสวนกับที่หม่อนสั่งเมื่อ 2026-12-30
-- C: ไม่แยก งานที่แตะ DB ทำทีละงาน งานที่ไม่แตะ DB ทำพร้อมกันได้ ง่ายที่สุด แต่ตัดเงื่อนไข "แยกกัน" ออก
+- A (แนะนำ): container ชุดเดิม แยกเฉพาะ DB ที่ใช้ตอนเขียนโค้ด แต่ละ worktree สร้าง DB ชื่อ `<app>_<งาน>` ใน Postgres ตัวเดิม (`docker compose exec db createdb`) และใช้พอร์ต dev server ของตัวเอง เจ้าของตั้ง `DATABASE_URL` กับพอร์ตใน `.env` ครั้งหนึ่งต่อ worktree และเป็นคนรัน migration เหมือนเดิม ไม่ต้องแก้ compose, `.env.test` หรือด่านกันของ `pnpm test:db` ส่วน DB ทดสอบยังใช้ร่วมกัน จึงรัน test ที่แตะ DB ทีละ worktree และเริ่ม `db-test` ใหม่ก่อนรัน repo ที่แยก DB แบบนี้ไม่ได้ (Supabase, WordPress) งานที่แตะ DB รอคิว
+- B: compose แยกชุดต่อ worktree แยกขาดทั้ง DB และ test แต่ container เพิ่มตามจำนวนงาน สวนกับที่หม่อนสั่งเมื่อ 2026-12-30 ต้องตัดเงื่อนไข "compose ชุดเดิม" ออกจาก R6 และ S7 แก้กฎชื่อ compose ที่ `int.md:102` กับ `STD:231` เพิ่ม
+- C: ไม่แยก งานที่แตะ DB ทำทีละงาน งานที่ไม่แตะ DB ทำพร้อมกันได้ ง่ายที่สุด แต่ต้องตัดเงื่อนไข "แยกกัน" ออกจาก R6 และ S7 เหลือ 5 เงื่อนไข
 
 **ข้อ 3 (R6) DB ของ compose ที่เปิดให้เจ้าของลอง นับเป็น "DB กลาง" ไหม** compose รัน migration ให้เองทุกครั้งที่เปิด (`K/nextjs-prisma/SKILL.md:210-213`) งานที่ยังไม่ merge จึงเปลี่ยนโครง DB ที่งานอื่นใช้ลองต่อได้
 
 - A (แนะนำ): นับ งานที่มี migration ใหม่ต้องขอคิวจากผู้ประสานงานก่อนเปิดระบบ เปิดงานถัดไปแล้วเจอ migration ที่ branch นั้นไม่มีให้หยุดถามเหมือน `int.md:107` เจ้าของอาจต้องล้างข้อมูลทดลองเองระหว่างงาน
 - B: ไม่นับ "DB กลาง" หมายถึง DB ที่ใช้ร่วมกันนอกเครื่องเท่านั้น เปิดระบบได้โดยไม่ขอคิว แต่เจอ DB ค้าง migration ของงานอื่นบ่อยขึ้น
+
+### สิ่งที่แก้หลัง analyze
+
+| เจออะไร | แก้เป็นอะไร | อยู่ตรงไหน |
+| --- | --- | --- |
+| HIGH: skill ใหม่อ่าน brief เก่าของ repo เมื่อเลข version เท่ากัน ช่วงวัดผลจึงไม่มีใครตรวจงานที่ขาด | `analyze` และ `verify` อ่าน brief จาก plugin เสมอ | ตาราง "plan เก่าและ repo ที่ยังใช้กฎเก่า" |
+| HIGH: ทางเลือก A ของ Gate 1 ข้อ 2 ไม่ได้บอกวิธีแยก DB ที่ทำได้จริง | แยกเฉพาะ DB ตอนเขียนโค้ดใน Postgres ตัวเดิม DB ทดสอบใช้ร่วมกันและรันทีละ worktree | Gate 1 ข้อ 2, S7 |
 
 ### คำตอบ Gate 1
 
