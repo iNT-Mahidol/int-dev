@@ -107,11 +107,11 @@ echo "$STAGE"
 ```bash
 SJ="${CLAUDE_PLUGIN_ROOT}/templates/stacks/<STACK_DIR>/stack.json"
 for l in $(jq -r '.layers[]' "$SJ"); do cp -R "${CLAUDE_PLUGIN_ROOT}/templates/stacks/$l/.claude" "$STAGE/"; done
-jq --slurpfile s "$SJ" '.permissions.allow += ($s[0].allow - .permissions.allow)' "$STAGE/.claude/settings.json" > "$STAGE/settings.json.new"
+bash "${CLAUDE_PLUGIN_ROOT}/skills/init/stack-allow.sh" "$STAGE/.claude/settings.json" "$SJ" "ROOT/package.json" > "$STAGE/settings.json.new"
 jq -e . "$STAGE/settings.json.new" > /dev/null && mv "$STAGE/settings.json.new" "$STAGE/.claude/settings.json"
 ```
 
-ถ้า `jq -e` ไม่ผ่านให้หยุดและรายงาน
+script ไม่เพิ่ม allow ของ e2e เมื่อ `ROOT/package.json` ไม่มี script นั้น (หรือไม่มีไฟล์) allow ที่โปรเจกต์มีอยู่แล้วไม่ถูกลบ ถ้า `jq -e` ไม่ผ่านให้หยุดและรายงาน
 
 ชั้นที่มีโฟลเดอร์ `files/` (ตอนนี้มีแค่ `nextjs`: script ตรวจ `scripts/int-checks/` และ `int-checks.config.mjs`) ให้คัดเข้าราก staging ด้วย ไฟล์เหล่านี้เทียบและวางตามข้อ 6 เหมือนไฟล์อื่น
 

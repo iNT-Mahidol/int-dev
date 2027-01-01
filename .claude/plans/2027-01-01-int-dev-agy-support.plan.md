@@ -149,10 +149,11 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
   - ตาม: บรรทัด `WARN write-denied` เดิมใน `merge-settings.sh` คอมเมนต์ท้ายบรรทัดตัดเฉพาะเมื่อส่วนที่ตัดไม่มีเครื่องหมายคำพูด ไม่แน่ใจให้ถือว่าเป็นโค้ด
   - ไม่ทำ: วิเคราะห์ว่า hook บล็อกจริงหรือไม่ hook ที่มีชื่อไฟล์ในโค้ดยังถือว่าห้ามเพราะผิดทางนี้ปลอดภัยกว่า
   - ผลตรวจ: validate 2/2, diff 12/12; hook ตัวอย่าง 20 แบบ: คอมเมนต์ 8 แบบไม่เตือน, โค้ดจริง 12 แบบได้ `WARN write-denied` พร้อมชื่อไฟล์ (`//` และ `/* */` ตัดเฉพาะไฟล์ JS/TS, `#` เฉพาะไฟล์อื่น)
-- [ ] **S8 ไม่เพิ่ม allow ของ e2e ที่ไม่มี script** (S) (R7) ทดสอบแยก: รันสคริปต์กับ stack `nextjs` และ `wp-theme` โดย `package.json` มี script e2e, ไม่มี, และไม่มีไฟล์ Done: allow ของ e2e เข้าเฉพาะแบบแรก allow อื่นเข้าครบทุกแบบ และรายการเดิมของโปรเจกต์ไม่หาย
+- [x] **S8 ไม่เพิ่ม allow ของ e2e ที่ไม่มี script** (S) (R7) ทดสอบแยก: รันสคริปต์กับ stack `nextjs` และ `wp-theme` โดย `package.json` มี script e2e, ไม่มี, และไม่มีไฟล์ Done: allow ของ e2e เข้าเฉพาะแบบแรก allow อื่นเข้าครบทุกแบบ และรายการเดิมของโปรเจกต์ไม่หาย
   - ไฟล์: `K/init/stack-allow.sh` (ใหม่ แทน `jq` สองบรรทัดที่ `K/init/SKILL.md:110-111`), `K/init/SKILL.md:104-113`
   - ตาม: `K/init/merge-settings.sh` (รับไฟล์เป็นอาร์กิวเมนต์ พิมพ์ JSON ออก stdout)
   - ไม่ทำ: ลบ allow ของ e2e ที่ repo มีอยู่แล้ว, กรองคำสั่งอื่นที่ไม่ใช่ e2e
+  - ผลตรวจ: validate 2/2, diff 12/12; stack `nextjs` และ `wp-theme`: มี script ได้ allow ของ e2e, ไม่มี script/ไม่มีไฟล์/ไฟล์เสียไม่ได้, allow อื่นและรายการเดิมครบทุกแบบ; เพิ่มวงเล็บหนึ่งข้อใน `STD` ให้ตรงพฤติกรรม
 - [ ] **S9 ยกเว้นสคริปต์ check ชุดกลางทั้งชุด** (S) (R6) ทดสอบแยก: โปรเจกต์ตัวอย่าง `stack: nextjs` ที่ไม่มี `scripts/int-checks/` รัน `doctor.sh` ด้วย `AGENTS.md` 3 แบบ: มี `> override: int-checks <เหตุผล>`, มีแต่ไม่มีเหตุผล, ไม่มีบรรทัด และรันคำสั่งเตรียม staging ของ init กับแบบแรก Done: แบบแรกพิมพ์ `int-checks=override <เหตุผล>` อย่างเดียว แบบที่สองพิมพ์ `INT-CHECKS-OVERRIDE-NO-REASON` แบบที่สามเหมือนเดิม และ staging ไม่มี `scripts/int-checks/` กับ `int-checks.config.mjs`
   - ไฟล์: `K/doctor/doctor.sh` ข้อ 12, `K/doctor/SKILL.md` ข้อ 12 (⏭️ พร้อมเหตุผล), `K/init/SKILL.md:116,187-196,298` (เอาออกจาก staging, ไม่เพิ่ม `check:*`, ให้ถามคำสั่ง Check ของโปรเจกต์แทนค่าเริ่มต้น `pnpm check:all`), `STD:244`, README ส่วนที่อธิบาย `scripts/int-checks/`
   - ตาม: `> override: lefthook` ที่ `K/doctor/doctor.sh` ข้อ 5 และ `K/init/SKILL.md:187-190`
