@@ -115,16 +115,39 @@
 | 9 test | 4,281 | ย่อเล็กน้อย | 3,450 | คงทุกกรณีที่ต้องทดสอบ ตัดโค้ดตัวอย่างหนึ่งชุดที่ bullet บอกครบแล้ว |
 | Checklist โปรเจกต์เดิม | 2,451 | ย้ายไฟล์ | 130 | ย้ายไป `checklist.md` เนื้อเดิม เพราะมีข้อความปลอดภัย |
 
-### shadcn (`SKILL.md` 22,307 bytes ไฟล์ประกอบโหลดเมื่อเปิดอ่าน)
+### เอา shadcn ออก
 
-| หัวข้อ | bytes | ถ้าย่อเอง (ทางเลือก C) | เพราะอะไร |
-| --- | --- | --- | --- |
-| Project Context, Key Fields | 1,812 | คง | ต้องรู้ base, alias และ icon ก่อนเขียน |
-| Principles, Critical Rules | 5,366 | ย่อ | คง `Field`, `data-icon`, `data-invalid`, Title ของ Dialog ที่พลาดบ่อย ตัดกฎ Tailwind ทั่วไป และ chat |
-| Key Patterns, Component Selection | 3,263 | ตัด | ซ้ำกับ Critical Rules และ model เลือก component เองได้ |
-| Docs, Workflow, Updating Components | 5,252 | ย่อ | คงเปิด docs ก่อนใช้, ห้าม `--overwrite` โดยไม่ถาม, ห้ามเดา registry ตัดเรื่อง preset |
-| Design Systems from DESIGN.md, Quick Reference, Detailed References | 5,481 | ตัด | INT มี `DESIGN.md` ของตัวเอง ที่เหลือเปิด `--help` และ docs ได้ |
+เจ้าของเลือกให้ใช้ของต้นทาง เนื้อใน plugin ตรงกับต้นทางล่าสุดทุกไฟล์ (เทียบเมื่อ 2027-01-01 ต่างแค่ `ATTRIBUTION.md` ที่ INT เพิ่ม) จึงไม่มีเนื้อของ INT หาย
 
-ข้อเท็จจริงสำหรับเลือก: สำเนาใน plugin ตรงกับต้นทางล่าสุด (ไม่มีไฟล์ใน `skills/shadcn` เปลี่ยนหลัง commit ที่คัดมา) ต้นทางแก้โฟลเดอร์นี้ 12 commit ตั้งแต่ 2026-04-21 ถึง 2026-12-07 และหลายครั้งเป็นของใหม่ที่ model ไม่รู้ (Trace, UI SDK, preset) ต้นทางมีวิธีติดตั้งเองคือ `npx skills add shadcn/ui` ([docs](https://ui.shadcn.com/docs/skills)) ซึ่งวางไฟล์ในแต่ละ repo กฎ shadcn ของ INT อยู่ใน `DESIGN.md` และ `components.md` แล้ว
+| ที่ | ทำอะไร |
+| --- | --- |
+| `K/shadcn/` | ลบทั้งโฟลเดอร์ 23 ไฟล์ รวม `ATTRIBUTION.md` (ข้อความ MIT ต้องอยู่เฉพาะเมื่อแจกสำเนา) |
+| `README.md:174-180` | เปลี่ยนหัวข้อเป็น `web-design-guidelines` อย่างเดียว แก้ "อีกสองตัว" เป็นหนึ่งตัว ลบบรรทัด `int:shadcn` แล้วเพิ่มหัวข้อ "shadcn (ติดตั้งเองในแต่ละ repo)" มีคำสั่งด้านล่าง และย้ายข้อความเรื่องความเสี่ยงของ `npx shadcn@latest` มาไว้ที่นี่ เพราะ skill ของต้นทางยังทำแบบเดิม |
+| `README.md:277` | ตัด `shadcn` ออกจากขั้นอัปเดต เหลือ `web-design-guidelines` |
+| `CLAUDE.md:12` | ตัด `plugins/int/skills/shadcn/` กับ `shadcn-ui/ui` ออก เหลือ `web-design-guidelines` |
+| `CHANGELOG.md` | ไม่แก้รายการเก่า (`:155-158`) เพิ่มข้อความใหม่ตอน release (ด้านล่าง) |
 
-ไฟล์ที่แก้ใน S5 ตามคำตอบ: **A** ไม่แก้ไฟล์ · **B** ลบ `K/shadcn/`, แก้ `README.md:174-180,277`, `CLAUDE.md:12` และบอกวิธีติดตั้งของต้นทางใน README · **C** เขียน `K/shadcn/SKILL.md` ใหม่ตามตาราง ลบไฟล์ประกอบที่ไม่อ้างแล้ว แก้ `ATTRIBUTION.md` เป็น "ดัดแปลง" โดยคงข้อความ MIT และแก้ `README.md:176-180,277`, `CLAUDE.md:12`
+ตรวจแล้วไม่มีที่อ้าง skill นี้: `/int:init`, `/int:doctor`, `plugin.json`, `marketplace.json`, `T/`, `source/10-claude-project-standard.md`, agents และ `OPEN-QUESTIONS.md` (ข้อ 25 พูดถึงโฟลเดอร์ component ไม่ใช่ skill) `DESIGN.md` และกฎ `stack/components.md` พูดถึง shadcn/ui กับ CLI ไม่ใช่ skill จึงไม่แก้ หลัง rebase ให้รัน `git grep -nE 'int:shadcn|skills/shadcn'` ซ้ำ
+
+คำสั่งติดตั้ง ใช้คำสั่งทางการ `npx skills add shadcn/ui` ([shadcn docs](https://ui.shadcn.com/docs/skills)) เพิ่มตัวเลือกจาก [เอกสารของ skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) เพราะต้นทางมี 2 skill (`shadcn` และ `migrate-radix-to-base`):
+
+```bash
+npx skills add shadcn/ui --skill shadcn -a claude-code antigravity   # ใช้แค่ Claude Code ให้ตัด antigravity
+npx skills update shadcn                                             # อัปเดตภายหลัง
+```
+
+ลองติดตั้งจริงใน repo เปล่าแล้วเมื่อ 2027-01-01 (`skills` 1.13.1): ได้ไฟล์จริงใน `.agents/skills/shadcn/`, symlink `.claude/skills/shadcn` และ `skills-lock.json` ที่จด commit ของต้นทาง ให้ commit ทั้งสามอย่าง สิ่งที่ README ต้องบอกเพิ่ม:
+
+- รันที่ราก repo ที่มี `components.json` เท่านั้น ชื่อ skill เปลี่ยนจาก `int:shadcn` เป็น `shadcn`
+- `.agents/skills/` เป็นของ skills CLI ไม่ใช่ไฟล์ที่ `/int:init tool=both` สร้าง
+- CLI ส่งข้อมูลการใช้งานแบบไม่ระบุตัวตน ปิดด้วย `DISABLE_TELEMETRY=1`
+- อ่านไฟล์ที่ได้ก่อน commit เพราะ skill ทำงานด้วยสิทธิ์ของ agent
+
+ยังไม่ได้ลอง ให้ลองใน S5: การโหลด skill จริงใน Claude Code กับ `agy`, lint ตอน commit กับไฟล์ `.tsx` ใน `.agents/skills/shadcn/assets/` (ถ้าล้มให้ README บอกให้ ESLint ข้าม `.agents/`) และ symlink บน Windows (CLI มี `--copy`)
+
+ข้อความที่ต้องใส่ใน `CHANGELOG.md` ตอน release:
+
+```
+- **เอา skill `int:shadcn` ออกจาก plugin**: ใช้ของต้นทางแทน เพื่อให้ได้รุ่นล่าสุดและ plugin เล็กลงราว 175 KB
+- repo ที่ init ไว้แล้ว และมี `components.json`: หลังอัปเดต plugin จะไม่มี skill นี้จนกว่าจะติดตั้งเอง รัน `npx skills add shadcn/ui --skill shadcn -a claude-code` (ใช้ Antigravity ด้วยให้ต่อท้าย `antigravity`) แล้ว commit `.agents/skills/shadcn/`, `.claude/skills/shadcn` และ `skills-lock.json` component ในโปรเจกต์ไม่ต้องแก้
+```
