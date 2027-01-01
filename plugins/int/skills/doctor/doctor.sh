@@ -152,7 +152,7 @@ grep -lE '^[[:space:]*#/]*Theme Name:' style.css 2>/dev/null | sed 's/^/wp-theme
 grep -lE '^[[:space:]*#/]*Plugin Name:' ./*.php 2>/dev/null | sed 's/^/wp-plugin /'
 ls astro.config.* 2>/dev/null | sed 's/^/event-landing /'
 echo "== 11 antigravity (only when GEMINI.md or .agents/ exists)"
-if [ -f GEMINI.md ] || [ -d .agents/rules ] || [ -d .agents/agents ] || [ -d .agents/scripts ]; then
+if [ -f GEMINI.md ] || [ -d .agents/rules ] || [ -d .agents/agents ] || [ -d .agents/scripts ] || [ -f .agents/hooks.json ]; then
   [ -f GEMINI.md ] || echo "MISSING GEMINI.md"
   T=$(mktemp -d)
   if bash "$PLUGIN/skills/init/antigravity.sh" . "$T" 2>&1; then
@@ -175,6 +175,13 @@ if [ -f GEMINI.md ] || [ -d .agents/rules ] || [ -d .agents/agents ] || [ -d .ag
         done
       fi
     done
+    if [ ! -f .agents/hooks.json ]; then
+      echo "MISSING .agents/hooks.json"
+    elif [ -f "$T/.agents/hooks.json" ] && command -v jq >/dev/null 2>&1; then
+      if [ "$(jq -c . .agents/hooks.json 2>/dev/null)" != "$(jq -c . "$T/.agents/hooks.json" 2>/dev/null)" ]; then
+        echo "DIFF .agents/hooks.json"
+      fi
+    fi
   fi
   rm -rf "$T"
 else

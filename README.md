@@ -135,9 +135,10 @@ init ตรวจ `package.json` ที่ root, `apps/*` และ `packages/*`
 - `.agents/rules/<ชื่อ>.md`: ไฟล์ละหนึ่ง rule มีแค่ frontmatter (`paths:` เป็น `trigger: glob`, ไม่มี `paths:` เป็น `trigger: always_on`) และบรรทัด `@[ชื่อ](../../.claude/rules/<path>)` ที่ดึงเนื้อจากต้นฉบับ (ไฟล์ที่เกิน 24,000 bytes หลังขยาย include จะถูกแบ่งตามหัวข้อ `## ` เป็น `<ชื่อ>.md`, `<ชื่อ>-2.md`, … และ `/int:doctor` ข้อ 11 เตือนเมื่อหัวข้อเดียวเกิน 24,000 bytes หรือกฎ `always_on` รวมเกิน 60,000 bytes) rule ใน `stack/` เป็นชื่อแบน เช่น `stack-authz.md` เพราะ Antigravity อ่าน `.agents/rules/` ชั้นเดียว
 - `.agents/agents/db-reviewer.md`, `a11y-reviewer.md`, `mockup-builder.md`: เนื้อเดียวกับ `.claude/agents/` เปลี่ยน frontmatter เป็นของ Antigravity (`tools: [read_file, run_command]`, `model: flash`, `subagent: true`)
 - `.agents/scripts/plan-check.sh`: สคริปต์ตรวจรูปแบบ plan ที่คัดจาก plugin (คำสั่ง `bash .agents/scripts/plan-check.sh <plan>` อยู่ใน `agents.md`)
+- `.agents/hooks.json` และ `.agents/scripts/int-guard.sh`: hook `PreToolUse` (`int-guard`) ที่อ่านรายการ `permissions.deny` จาก `.claude/settings.json` ของ repo และปฏิเสธพร้อมเหตุผลเมื่ออ่านรายการไม่ได้หรือสคริปต์ล้ม (fail-closed) รวมเฉพาะ key `int-guard` จึงไม่ลบ hook เดิมของโปรเจกต์
 
 ข้อจำกัด:
-- Antigravity ไม่อ่าน `.claude/settings.json` และไม่มีไฟล์ permission ระดับ repo deny ของ INT จึงเป็นแค่คำสั่งใน `GEMINI.md` แต่ละคนต้องตั้ง permission ใน Antigravity ของตัวเอง ส่วน gitleaks และ lefthook ยังกันได้เหมือนเดิม
+- ตัวบล็อก `int-guard` รองรับ Linux, macOS และ WSL (ต้องมี `bash` และ `jq`) กฎ deny ที่แปลงไม่ได้ เช่น `WebFetch` หรือ `mcp__` จะขึ้น `WARN agy-deny-unmapped` ใน `/int:init` และ `/int:doctor` ข้อ 11 ส่วน gitleaks และ lefthook ยังกันได้เหมือนเดิม
 - agent ของ Antigravity จำกัดคำสั่งได้แค่ระดับ `run_command` ไม่ได้ล็อกเฉพาะ `git diff`/`git log` แบบ Claude Code
 - แก้ rule หรือ agent ที่ `.claude/` (หรืออัปเดต plugin ที่มีสคริปต์ใหม่) แล้วรัน `/int:init` ใหม่ `/int:doctor` ข้อ 11 เตือนเมื่อ `.agents/` ไม่ตรงกับ `.claude/` หรือสคริปต์ใน plugin
 

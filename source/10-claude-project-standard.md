@@ -279,9 +279,10 @@ push เข้า main กันทั้งแบบ `git push origin main` แ
 │   └── plans/                # 🤖 1 change = 1 ไฟล์, TEMPLATE.md = โครง plan (⚙️ จาก plugin)
 │       └── completed/        # 🤖 เนื้อ story ที่เสร็จแล้ว (<plan>-history.md)
 ├── .agents/                  # ⚙️ เฉพาะ `tool=both` สร้างจาก `.claude/` และ plugin ห้ามแก้ตรง
-│   ├── rules/                # ตัวชี้ไป `.claude/rules/` ไฟล์ละหนึ่ง rule (trigger + @include)
+│   ├── hooks.json            # int-guard (PreToolUse) บังคับ permissions.deny ของ repo ใน agy
+│   ├── rules/                # ตัวชี้ไป `.claude/rules/` ไฟล์ละหนึ่ง rule (trigger + @include หรือแบ่งตาม ## )
 │   ├── agents/               # db-reviewer.md, a11y-reviewer.md, mockup-builder.md แบบ Antigravity
-│   └── scripts/              # สคริปต์จาก plugin ที่ Antigravity เรียกใช้เอง (plan-check.sh)
+│   └── scripts/              # สคริปต์จาก plugin ที่ Antigravity เรียกใช้ (plan-check.sh, int-guard.sh)
 └── docs/
     ├── adr/                  # การตัดสินใจที่อยู่ยาว
     └── lessons/              # บทเรียนหลังเกิดเหตุ
@@ -299,7 +300,7 @@ push เข้า main กันทั้งแบบ `git push origin main` แ
 | 5 ขั้น, gate และข้อตรวจตอน review | `.claude/rules/int.md` | ไม่ |
 | subagent ไหนใช้เมื่อไร, model และ effort | `.claude/rules/agents.md` | ไม่ |
 | subagent ที่ทุก repo ใช้ร่วม | `.claude/agents/` (จาก `/int:init`), plugin `int` | ไม่ |
-| ห้าม Claude รันคำสั่งหรืออ่านไฟล์ | `settings.json` → `permissions.deny` | ใช่ (เฉพาะ Claude) |
+| ห้าม Claude/Antigravity รันคำสั่งหรืออ่านไฟล์ | `settings.json` → `permissions.deny` (agy อ่านผ่าน `.agents/hooks.json`) | ใช่ (Claude และ agy ผ่าน `int-guard`) |
 | check ที่ต้องผ่านก่อน commit และ push | `lefthook.yml` | ใช่ (ทุกคน) |
 
 ไฟล์ใน `~/.claude/` ของแต่ละคนเป็นของส่วนตัว ห้ามใส่กฎที่ทีมต้องใช้ร่วมไว้ที่นั่น
@@ -452,7 +453,7 @@ design: <design>
 
 repo ที่มีคนใช้ Antigravity ใช้ `/int:init tool=both` กฎยังอยู่ที่ `.claude/rules/` ที่เดียว Antigravity อ่าน `AGENTS.md` และ `GEMINI.md` เอง ส่วน `.agents/rules/` เป็นตัวชี้ที่ดึงเนื้อจาก `.claude/rules/` ด้วย `@[ชื่อ](path)` (ไฟล์ที่เกิน 24,000 bytes หลังขยาย include จะถูกแบ่งตามหัวข้อ `## ` เป็น `<ชื่อ>.md`, `<ชื่อ>-2.md`, … โดยใช้ frontmatter เดียวกัน และ `/int:doctor` เตือนเมื่อหัวข้อเดียวเกิน 24,000 bytes ด้วย `WARN agy-rule-too-large` หรือกฎ `always_on` รวมเกิน 60,000 bytes ด้วย `WARN agy-rules-total`), `.agents/agents/` เป็น reviewer เนื้อเดียวกับ `.claude/agents/` และ `.agents/scripts/` เก็บสคริปต์ที่คัดจาก plugin เช่น `plan-check.sh` (ที่มา: antigravity.google/docs หน้า Customization discovery, Rules, Custom subagents, Migrating from Claude Code อ่านเมื่อ 20 Dec 2026)
 
-- Antigravity ไม่อ่าน `.claude/settings.json` และไม่มีไฟล์ permission ระดับ repo deny จึงเป็นคำแนะนำใน `GEMINI.md` สิ่งที่บังคับทุกคนได้จริงยังเป็น lefthook และ gitleaks
+- `.agents/hooks.json` (`int-guard` แบบ `PreToolUse`) เรียก `.agents/scripts/int-guard.sh` อ่านรายการ `permissions.deny` เดิมจาก `.claude/settings.json` ของ repo และปฏิเสธพร้อมเหตุผลเมื่ออ่านรายการไม่ได้หรือสคริปต์ล้ม (fail-closed, รองรับ Linux/macOS/WSL ต้องมี `bash` และ `jq`) กฎที่แปลงไม่ได้ เช่น `WebFetch` หรือ `mcp__` พิมพ์ `WARN agy-deny-unmapped` ให้เห็นใน init และ doctor ข้อ 11 ส่วน lefthook และ gitleaks ยังเป็นด่านหลังเหมือนเดิม
 - ไม่มีคำสั่ง `/int:*` ใน Antigravity ทำ 5 ขั้นตาม `rules/int.md` และหยุดรอที่ Gate 1, Gate 2 เหมือนเดิม งาน L เปิด conversation ใหม่ก่อนลงมือทุก milestone (บอกไว้ใน `GEMINI.md` แทนบรรทัดที่ `/int:analyze` และ `/int:pr` บอกใน Claude Code)
 - `/int:doctor` ข้อ 11 สร้าง `.agents/` ใหม่จาก `.claude/` และสคริปต์ใน plugin แล้วเทียบ เตือนเมื่อไม่ตรง
 

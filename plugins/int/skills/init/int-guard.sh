@@ -1,0 +1,648 @@
+#!/usr/bin/env bash
+# Antigravity PreToolUse guard driven by the project's .claude/settings.json permissions.deny.
+# Installed to <repo>/.agents/scripts/int-guard.sh and invoked from <repo>/.agents/hooks.json.
+# Fail-closed: any missing dependency, unreadable settings, empty deny list, or malformed payload denies.
+# Reads only toolCall and cwd from the hook payload (ignores lastUserInput and other fields).
+set -euo pipefail
+
+json_escape_bash() {
+  local s=$1
+  s=${s//\\/\\\\}
+  s=${s//\"/\\\"}
+  s=${s//$'\n'/\\n}
+  s=${s//$'\r'/\\r}
+  s=${s//$'\t'/\\t}
+  printf '%s' "$s"
+}
+
+deny() {
+  local msg=$1
+  if command -v jq >/dev/null 2>&1; then
+    jq -nc --arg r "$msg" '{decision: "deny", reason: $r}'
+  else
+    printf '{"decision":"deny","reason":"%s"}\n' "$(json_escape_bash "$msg")"
+  fi
+  exit 0
+}
+
+allow() {
+  printf '{"decision":"allow"}\n'
+  exit 0
+}
+
+if ! command -v jq >/dev/null 2>&1; then
+  deny "int-guard: ไม่พบ jq กรุณาติดตั้ง jq เพื่อให้ตัวบล็อกอ่าน .claude/settings.json ได้"
+fi
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+SETTINGS="$REPO_ROOT/.claude/settings.json"
+
+if [ ! -r "$SETTINGS" ]; then
+  deny "int-guard: ไม่พบหรืออ่าน .claude/settings.json ไม่ได้ (รัน /int:init หรือตรวจสิทธิ์ไฟล์)"
+fi
+
+if ! jq -e 'type == "object" and (.permissions | type == "object") and (.permissions.deny | type == "array") and ((.permissions.deny | length) > 0)' "$SETTINGS" >/dev/null 2>&1; then
+  deny "int-guard: .claude/settings.json ไม่มีรายการ permissions.deny หรืออ่าน JSON ไม่ได้ (รัน /int:init)"
+fi
+
+payload=$(cat || true)
+if [ -z "$payload" ]; then
+  deny "int-guard: ไม่ได้รับ payload จาก agy"
+fi
+
+if ! jq -e 'type == "object"' <<<"$payload" >/dev/null 2>&1; then
+  deny "int-guard: payload จาก agy ไม่ใช่ JSON object"
+fi
+
+# Extract only toolCall and cwd (ignore lastUserInput and all other fields)
+parsed_meta=$(jq -c '
+  if (.toolCall | type) != "object" or (.toolCall.name | type) != "string" or .toolCall.name == "" then
+    {err: "payload ไม่มี toolCall.name"}
+  elif (.toolCall.args != null) and (.toolCall.args | type) != "object" then
+    {err: "payload มี toolCall.args ที่ไม่ใช่ object"}
+  else
+    {
+      name: .toolCall.name,
+      args: (.toolCall.args // {}),
+      cwd: (if (.cwd | type) == "string" and .cwd != "" then .cwd else "" end)
+    }
+  end
+' <<<"$payload" 2>/dev/null) || deny "int-guard: อ่าน toolCall จาก payload ไม่ได้"
+
+meta_err=$(jq -r '.err // empty' <<<"$parsed_meta")
+if [ -n "$meta_err" ]; then
+  deny "int-guard: $meta_err"
+fi
+
+TOOL_NAME=$(jq -r '.name' <<<"$parsed_meta")
+TOOL_LOWER=$(printf '%s' "$TOOL_NAME" | tr '[:upper:]' '[:lower:]')
+HOOK_CWD=$(jq -r '.cwd' <<<"$parsed_meta")
+[ -n "$HOOK_CWD" ] || HOOK_CWD="$REPO_ROOT"
+
+if [ "$TOOL_LOWER" = "run_command" ]; then
+  CMD_LINE=$(jq -r 'if (.args.CommandLine | type) == "string" then .args.CommandLine else "" end' <<<"$parsed_meta")
+  if [ -z "$CMD_LINE" ]; then
+    deny "int-guard: payload ของ run_command ไม่มี CommandLine"
+  fi
+fi
+
+# Normalize a path logically (collapsing . and .. without following symlinks)
+norm_logical() {
+  local p=$1
+  awk -v p="$p" 'BEGIN {
+    abs = (substr(p, 1, 1) == "/")
+    n = split(p, parts, "/")
+    depth = 0
+    for (i = 1; i <= n; i++) {
+      seg = parts[i]
+      if (seg == "" || seg == ".") continue
+      if (seg == "..") {
+        if (depth > 0 && stack[depth] != "..") depth--
+        else if (!abs) stack[++depth] = ".."
+      } else {
+        stack[++depth] = seg
+      }
+    }
+    out = abs ? "/" : ""
+    for (i = 1; i <= depth; i++) {
+      out = out (i > 1 ? "/" : "") stack[i]
+    }
+    if (out == "") out = abs ? "/" : "."
+    print out
+  }'
+}
+
+# Resolve physical path (following symlinks even when the final target does not exist)
+norm_physical() {
+  local p=$1
+  if command -v realpath >/dev/null 2>&1; then
+    realpath -m -- "$p" 2>/dev/null && return 0
+  fi
+  local cur="$p" suffix=""
+  while [ ! -e "$cur" ] && [ "$cur" != "/" ] && [ "$cur" != "." ]; do
+    suffix="/$(basename -- "$cur")$suffix"
+    cur="$(dirname -- "$cur")"
+  done
+  local base="$cur"
+  if [ -d "$cur" ]; then
+    base=$(cd "$cur" 2>/dev/null && pwd -P || printf '%s' "$cur")
+  elif [ -e "$cur" ]; then
+    local d b
+    d=$(dirname -- "$cur")
+    b=$(basename -- "$cur")
+    base="$(cd "$d" 2>/dev/null && pwd -P || printf '%s' "$d")/$b"
+  fi
+  base=${base%/}
+  [ -n "$base" ] || base="/"
+  norm_logical "${base}${suffix}"
+}
+
+REPO_LOG=$(norm_logical "$REPO_ROOT")
+REPO_PHYS=$(norm_physical "$REPO_ROOT")
+REPO_LOG=${REPO_LOG%/}
+REPO_PHYS=${REPO_PHYS%/}
+
+# Emit unique normalized candidate strings (one per line) for a target path
+path_variants_json() {
+  local raw=$1
+  local lines=""
+  if [ -z "$raw" ]; then
+    printf '[]'
+    return 0
+  fi
+  local p="$raw"
+  case "$p" in
+    "~") p="$HOME" ;;
+    "~/"*) p="$HOME/${p#\~/}" ;;
+  esac
+  local full="$p"
+  case "$full" in
+    /*) ;;
+    *) full="$HOOK_CWD/$full" ;;
+  esac
+  local plog pphys
+  plog=$(norm_logical "$full")
+  pphys=$(norm_physical "$full")
+  local stripped="$raw"
+  stripped=${stripped#./}
+  stripped=${stripped%/}
+  lines+="${stripped}"$'\n'
+  lines+="${plog}"$'\n'
+  lines+="${pphys}"$'\n'
+  if [ -n "$REPO_LOG" ] && [[ "$plog" == "$REPO_LOG/"* ]]; then
+    lines+="${plog#$REPO_LOG/}"$'\n'
+  elif [ "$plog" = "$REPO_LOG" ]; then
+    lines+="."$'\n'
+  fi
+  if [ -n "$REPO_PHYS" ] && [[ "$pphys" == "$REPO_PHYS/"* ]]; then
+    lines+="${pphys#$REPO_PHYS/}"$'\n'
+  elif [ "$pphys" = "$REPO_PHYS" ]; then
+    lines+="."$'\n'
+  fi
+  printf '%s' "$lines" | awk 'NF && !seen[$0]++' | jq -Rsc 'split("\n") | map(select(length > 0))'
+}
+
+# Match a path against Read or Edit/Write/MultiEdit deny rules in SETTINGS.
+# Prints the matched rule string on stdout if denied, nothing otherwise.
+match_path_rule() {
+  local kind=$1  # "read" or "edit"
+  local raw_path=$2
+  local variants
+  variants=$(path_variants_json "$raw_path")
+  jq -r --arg kind "$kind" --argjson vars "$variants" '
+    def esc: gsub("(?<c>[\\\\.+()\\[\\]{}^$|])"; "\\\(.c)");
+    def glob_to_re:
+      sub("^\\./"; "")
+      | sub("^/"; "")
+      | . as $s
+      | ($s | length) as $len
+      | reduce range(0; $len) as $i ({out: "", skip: 0};
+          if .skip > 0 then .skip -= 1
+          else
+            ($s[$i:]) as $rest |
+            if ($rest | startswith("**/")) then {out: (.out + "(?:.*/)?"), skip: 2}
+            elif ($rest == "/**") then {out: (.out + "(?:/.*)?"), skip: 2}
+            elif ($rest | startswith("/**")) and ($rest[3:4] == "/") then {out: (.out + "/(?:.*/)?"), skip: 3}
+            elif ($rest | startswith("**")) then {out: (.out + ".*"), skip: 1}
+            elif ($rest | startswith("*")) then {out: (.out + "[^/]*"), skip: 0}
+            elif ($rest | startswith("?")) then {out: (.out + "[^/]"), skip: 0}
+            else {out: (.out + ($s[$i:$i+1] | esc)), skip: 0}
+            end
+          end)
+      | "^" + .out + "$";
+    (.permissions.deny // [])
+    | map(select(type == "string"))
+    | (if $kind == "read" then
+         map(select(test("^Read\\(.*\\)$")) | {rule: ., pat: sub("^Read\\("; "") | sub("\\)$"; "")})
+       else
+         map(select(test("^(Edit|Write|MultiEdit)\\(.*\\)$")) | {rule: ., pat: sub("^(Edit|Write|MultiEdit)\\("; "") | sub("\\)$"; "")})
+       end)
+    | map(select(.pat | glob_to_re as $re | any($vars[]; test($re))))
+    | (.[0].rule // empty)
+  ' "$SETTINGS"
+}
+
+check_path_or_deny() {
+  local kind=$1
+  local raw_path=$2
+  local matched
+  matched=$(match_path_rule "$kind" "$raw_path")
+  if [ -n "$matched" ]; then
+    deny "int-guard: ถูกห้ามตามกฎ $matched ใน .claude/settings.json (path: $raw_path)"
+  fi
+}
+
+# Handle non-run_command tools
+if [ "$TOOL_LOWER" != "run_command" ]; then
+  bare_flags=$(jq -c '
+    (.permissions.deny // []) | map(select(type == "string")) | {
+      bare_read: any(.[]; . == "Read"),
+      bare_edit: any(.[]; . == "Edit" or . == "Write" or . == "MultiEdit")
+    }
+  ' "$SETTINGS")
+  BARE_READ=$(jq -r '.bare_read' <<<"$bare_flags")
+  BARE_EDIT=$(jq -r '.bare_edit' <<<"$bare_flags")
+
+  paths_json=$(jq -c '
+    def collect_paths:
+      if type == "object" then
+        [to_entries[] |
+          if (.key | ascii_downcase | test("path|file|dir|uri")) then
+            (.value | if type == "string" then [.] elif type == "array" then map(select(type == "string")) else [] end)
+          elif (.value | type) == "object" or (.value | type) == "array" then
+            (.value | collect_paths)
+          else [] end
+        ] | add // []
+      elif type == "array" then
+        map(collect_paths) | add // []
+      else [] end;
+    .args | collect_paths | map(select(length > 0)) | unique
+  ' <<<"$parsed_meta")
+
+  path_count=$(jq 'length' <<<"$paths_json")
+
+  case "$TOOL_LOWER" in
+    write_file|edit_file|multi_edit|replace_file_content|multi_replace_file_content|write_to_file|*write*|*edit*|*replace*)
+      if [ "$BARE_EDIT" = "true" ]; then
+        deny "int-guard: ถูกห้ามตามกฎ Edit/Write ใน .claude/settings.json"
+      fi
+      if { [ "$TOOL_LOWER" = "write_file" ] || [ "$TOOL_LOWER" = "edit_file" ]; } && [ "$path_count" -eq 0 ]; then
+        deny "int-guard: payload ของ $TOOL_NAME ไม่มีอาร์กิวเมนต์ path/file"
+      fi
+      while IFS= read -r p; do
+        [ -n "$p" ] || continue
+        check_path_or_deny "edit" "$p"
+      done < <(jq -r '.[]' <<<"$paths_json")
+      allow
+      ;;
+    read_file|view_file|view_file_outline|view_code_item|*read*|*view*)
+      if [ "$BARE_READ" = "true" ]; then
+        deny "int-guard: ถูกห้ามตามกฎ Read ใน .claude/settings.json"
+      fi
+      if [ "$TOOL_LOWER" = "read_file" ] && [ "$path_count" -eq 0 ]; then
+        deny "int-guard: payload ของ $TOOL_NAME ไม่มีอาร์กิวเมนต์ path/file"
+      fi
+      while IFS= read -r p; do
+        [ -n "$p" ] || continue
+        check_path_or_deny "read" "$p"
+      done < <(jq -r '.[]' <<<"$paths_json")
+      allow
+      ;;
+    *)
+      if [ "$path_count" -gt 0 ]; then
+        if [ "$BARE_READ" = "true" ]; then
+          deny "int-guard: ถูกห้ามตามกฎ Read ใน .claude/settings.json"
+        fi
+        if [ "$BARE_EDIT" = "true" ]; then
+          deny "int-guard: ถูกห้ามตามกฎ Edit/Write ใน .claude/settings.json"
+        fi
+        while IFS= read -r p; do
+          [ -n "$p" ] || continue
+          check_path_or_deny "read" "$p"
+          check_path_or_deny "edit" "$p"
+        done < <(jq -r '.[]' <<<"$paths_json")
+      fi
+      allow
+      ;;
+  esac
+fi
+
+# run_command analysis in jq:
+# - splits subcommands on ; & | ( ) ` \n (including $(...) and `...` inside double quotes)
+# - extracts output redirection targets (> >> >| &> &>>) for edit rule checks
+# - strips shell keywords, command prefixes, and unwraps bash/sh/zsh/dash -c and eval
+# - strips git global options before git subcommand
+# - matches raw, prefix-stripped, and git-option-stripped forms against Bash(...) deny rules
+analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
+  def esc: gsub("(?<c>[\\\\.+()\\[\\]{}^$|])"; "\\\(.c)");
+  def bash_rule_to_re:
+    (if endswith(":*") then sub(":\\*$"; " *") else . end) as $p
+    | ($p | split("*") | map(esc) | join(".*")) as $re
+    | {
+        pat: $p,
+        re: ("^" + $re + "$"),
+        bare: (if ($p | endswith(" *")) and (($p[0:($p|length)-2] | contains("*")) | not)
+               then $p[0:($p|length)-2] else null end)
+      };
+  def matches_bash($cand; $rules):
+    reduce $rules[] as $r (null;
+      if . != null then .
+      elif ($cand | test($r.re)) or ($r.bare != null and $cand == $r.bare) then $r.raw
+      else null end);
+
+  # Tokenize a shell command into an array of subcommands; each subcommand is an array of {v, op} objects.
+  # Also collects inner command strings from $(...) and `...` inside double quotes.
+  def split_cmds($str):
+    ($str | length) as $len |
+    reduce range(0; $len) as $i (
+      {cmds: [], cur: [], tok: "", has_tok: false, q: null, esc: false, skip: 0, extras: [], dquote_depth: 0};
+      if .skip > 0 then .skip -= 1
+      else
+        ($str[$i:$i+1]) as $ch |
+        ($str[$i+1:$i+2]) as $nx |
+        if .q == "\u0027" then
+          if $ch == "\u0027" then .q = null
+          else .tok += $ch | .has_tok = true end
+        elif .q == "\"" then
+          if .esc then .tok += $ch | .has_tok = true | .esc = false
+          elif $ch == "\\" then
+            if ($nx == "\"" or $nx == "\\" or $nx == "$" or $nx == "`") then .esc = true
+            elif $nx == "\n" then .skip = 1
+            else .tok += $ch | .has_tok = true end
+          elif $ch == "\"" then .q = null
+          elif $ch == "$" and $nx == "(" then
+            # Capture balanced $(...) inside double quotes as an extra command
+            .extras += [
+              ((reduce range($i+2; $len) as $j ({d: 1, s: "", done: false};
+                if .done then .
+                else ($str[$j:$j+1]) as $c2 |
+                  if $c2 == "(" then {d: (.d+1), s: (.s+$c2), done: false}
+                  elif $c2 == ")" then (if .d == 1 then {d: 0, s: .s, done: true} else {d: (.d-1), s: (.s+$c2), done: false} end)
+                  else {d: .d, s: (.s+$c2), done: false} end
+                end)) | .s)
+            ] | .tok += $ch | .has_tok = true
+          elif $ch == "`" then
+            .extras += [
+              ((reduce range($i+1; $len) as $j ({s: "", done: false};
+                if .done then .
+                else ($str[$j:$j+1]) as $c2 |
+                  if $c2 == "`" then {s: .s, done: true}
+                  else {s: (.s+$c2), done: false} end
+                end)) | .s)
+            ] | .tok += $ch | .has_tok = true
+          else .tok += $ch | .has_tok = true end
+        else
+          # Unquoted
+          if .esc then
+            if $ch == "\n" then .esc = false
+            else .tok += $ch | .has_tok = true | .esc = false end
+          elif $ch == "\\" then .esc = true
+          elif $ch == "\u0027" or $ch == "\"" then .q = $ch | .has_tok = true
+          elif ($ch == ";" or $ch == "|" or $ch == "(" or $ch == ")" or $ch == "`" or $ch == "\n") then
+            (if .has_tok then .cur += [{v: .tok, op: false}] | .tok = "" | .has_tok = false else . end)
+            | (if (.cur | length) > 0 then .cmds += [.cur] | .cur = [] else . end)
+            | (if ($ch == "|" and $nx == "|") or ($ch == "|" and $nx == "&") or ($ch == ";" and $nx == ";") then .skip = 1 else . end)
+          elif $ch == "&" then
+            if $nx == "&" then
+              (if .has_tok then .cur += [{v: .tok, op: false}] | .tok = "" | .has_tok = false else . end)
+              | (if (.cur | length) > 0 then .cmds += [.cur] | .cur = [] else . end)
+              | .skip = 1
+            elif $nx == ">" then
+              (if .has_tok then .cur += [{v: .tok, op: false}] | .tok = "" | .has_tok = false else . end)
+              | (if $str[$i+2:$i+3] == ">" then .cur += [{v: "&>>", op: true}] | .skip = 2
+                 else .cur += [{v: "&>", op: true}] | .skip = 1 end)
+            else
+              (if .has_tok then .cur += [{v: .tok, op: false}] | .tok = "" | .has_tok = false else . end)
+              | (if (.cur | length) > 0 then .cmds += [.cur] | .cur = [] else . end)
+            end
+          elif $ch == ">" then
+            (if (.has_tok and (.tok | test("^[0-9]+$"))) then
+               .cur += [{v: (.tok + ">" + (if ($nx == ">" or $nx == "|" or $nx == "&") then $nx else "" end)), op: true}]
+               | .tok = "" | .has_tok = false
+               | (if ($nx == ">" or $nx == "|" or $nx == "&") then .skip = 1 else . end)
+             else
+               (if .has_tok then .cur += [{v: .tok, op: false}] | .tok = "" | .has_tok = false else . end)
+               | .cur += [{v: (">" + (if ($nx == ">" or $nx == "|" or $nx == "&") then $nx else "" end)), op: true}]
+               | (if ($nx == ">" or $nx == "|" or $nx == "&") then .skip = 1 else . end)
+             end)
+          elif $ch == "<" then
+            (if $nx == "<" then
+               (if .has_tok then .cur += [{v: .tok, op: false}] | .tok = "" | .has_tok = false else . end)
+               | (if $str[$i+2:$i+3] == "<" then .cur += [{v: "<<<", op: true}] | .skip = 2
+                  else .cur += [{v: "<<", op: true}] | .skip = 1 end)
+             elif (.has_tok and (.tok | test("^[0-9]+$"))) then
+               .cur += [{v: (.tok + "<" + (if $nx == "&" then "&" else "" end)), op: true}]
+               | .tok = "" | .has_tok = false
+               | (if $nx == "&" then .skip = 1 else . end)
+             else
+               (if .has_tok then .cur += [{v: .tok, op: false}] | .tok = "" | .has_tok = false else . end)
+               | .cur += [{v: ("<" + (if $nx == "&" then "&" else "" end)), op: true}]
+               | (if $nx == "&" then .skip = 1 else . end)
+             end)
+          elif ($ch == " " or $ch == "\t" or $ch == "\r") then
+            (if .has_tok then .cur += [{v: .tok, op: false}] | .tok = "" | .has_tok = false else . end)
+          else
+            .tok += $ch | .has_tok = true
+          end
+        end
+      end
+    )
+    | (if .has_tok then .cur += [{v: .tok, op: false}] else . end)
+    | (if (.cur | length) > 0 then .cmds += [.cur] else . end)
+    | {cmds: .cmds, extras: .extras};
+
+  # Strip redirections out of a token list, returning {argv, out_redirs, in_redirs}
+  def extract_redirs($toks):
+    reduce $toks[] as $t ({argv: [], out_redirs: [], in_redirs: [], wait: null};
+      if .wait == "out" then
+        (if $t.op | not then .out_redirs += [$t.v] else . end) | .wait = null
+      elif .wait == "in" then
+        (if $t.op | not then .in_redirs += [$t.v] else . end) | .wait = null
+      elif $t.op then
+        if ($t.v | test(">")) and (($t.v | endswith(">&")) | not) then .wait = "out"
+        elif ($t.v | test("^([0-9]*<)$")) then .wait = "in"
+        else . end
+      else
+        .argv += [$t.v]
+      end);
+
+  def base_name: sub("^.*/"; "");
+
+  # Strip shell keywords, VAR=val, sudo, env, time, nohup, nice, timeout, command, exec, stdbuf
+  def strip_prefixes($argv):
+    def step($a):
+      if ($a | length) == 0 then []
+      else
+        $a[0] as $c | ($c | base_name) as $b |
+        if ($c | test("^[A-Za-z_][A-Za-z0-9_]*=")) then step($a[1:])
+        elif ($c == "if" or $c == "then" or $c == "else" or $c == "elif" or $c == "do" or $c == "while" or $c == "until" or $c == "!" or $c == "{" or $c == "}" or $c == "builtin" or $c == "nohup") then step($a[1:])
+        elif $b == "sudo" then
+          (reduce range(1; $a | length) as $k ({i: 1, done: false};
+            if .done then .
+            elif $k < .i then .
+            elif $a[$k] == "--" then {i: ($k+1), done: true}
+            elif ($a[$k] | test("^-[ughprtUCDR]$")) then {i: ($k+2), done: false}
+            elif ($a[$k] | test("^[A-Za-z_][A-Za-z0-9_]*=")) then {i: ($k+1), done: false}
+            elif ($a[$k] | startswith("-")) then {i: ($k+1), done: false}
+            else {i: $k, done: true} end) | .i) as $idx |
+          if $idx >= ($a | length) then [] else step($a[$idx:]) end
+        elif $b == "env" then
+          (reduce range(1; $a | length) as $k ({i: 1, done: false};
+            if .done then .
+            elif $k < .i then .
+            elif $a[$k] == "--" then {i: ($k+1), done: true}
+            elif ($a[$k] | test("^-[uCS]$")) then {i: ($k+2), done: false}
+            elif ($a[$k] | test("^-(u|C|S).+")) or ($a[$k] | startswith("-")) then {i: ($k+1), done: false}
+            elif ($a[$k] | test("^[A-Za-z_][A-Za-z0-9_]*=")) then {i: ($k+1), done: false}
+            else {i: $k, done: true} end) | .i) as $idx |
+          if $idx >= ($a | length) then [] else step($a[$idx:]) end
+        elif $b == "time" then
+          (reduce range(1; $a | length) as $k ({i: 1, done: false};
+            if .done then .
+            elif $k < .i then .
+            elif $a[$k] == "--" then {i: ($k+1), done: true}
+            elif ($a[$k] | test("^-[fo]$")) then {i: ($k+2), done: false}
+            elif ($a[$k] | startswith("-")) then {i: ($k+1), done: false}
+            else {i: $k, done: true} end) | .i) as $idx |
+          if $idx >= ($a | length) then [] else step($a[$idx:]) end
+        elif $b == "nice" then
+          (reduce range(1; $a | length) as $k ({i: 1, done: false};
+            if .done then .
+            elif $k < .i then .
+            elif $a[$k] == "--" then {i: ($k+1), done: true}
+            elif $a[$k] == "-n" or $a[$k] == "--adjustment" then {i: ($k+2), done: false}
+            elif ($a[$k] | startswith("-")) then {i: ($k+1), done: false}
+            else {i: $k, done: true} end) | .i) as $idx |
+          if $idx >= ($a | length) then [] else step($a[$idx:]) end
+        elif $b == "timeout" then
+          (reduce range(1; $a | length) as $k ({i: 1, done: false};
+            if .done then .
+            elif $k < .i then .
+            elif $a[$k] == "--" then {i: ($k+2), done: true}
+            elif ($a[$k] | test("^-[ks]$")) or $a[$k] == "--kill-after" or $a[$k] == "--signal" then {i: ($k+2), done: false}
+            elif ($a[$k] | startswith("-")) then {i: ($k+1), done: false}
+            else {i: ($k+1), done: true} end) | .i) as $idx |
+          if $idx >= ($a | length) then [] else step($a[$idx:]) end
+        elif $b == "command" then
+          (reduce range(1; $a | length) as $k ({i: 1, done: false};
+            if .done then .
+            elif $a[$k] == "--" then {i: ($k+1), done: true}
+            elif ($a[$k] | test("^-[pvV]+$")) then {i: ($k+1), done: false}
+            else {i: $k, done: true} end) | .i) as $idx |
+          if $idx >= ($a | length) then [] else step($a[$idx:]) end
+        elif $b == "exec" then
+          (reduce range(1; $a | length) as $k ({i: 1, done: false};
+            if .done then .
+            elif $k < .i then .
+            elif $a[$k] == "--" then {i: ($k+1), done: true}
+            elif $a[$k] == "-a" then {i: ($k+2), done: false}
+            elif ($a[$k] | startswith("-")) then {i: ($k+1), done: false}
+            else {i: $k, done: true} end) | .i) as $idx |
+          if $idx >= ($a | length) then [] else step($a[$idx:]) end
+        elif $b == "stdbuf" then
+          (reduce range(1; $a | length) as $k ({i: 1, done: false};
+            if .done then .
+            elif $k < .i then .
+            elif $a[$k] == "--" then {i: ($k+1), done: true}
+            elif ($a[$k] | test("^-[ioe]$")) then {i: ($k+2), done: false}
+            elif ($a[$k] | startswith("-")) then {i: ($k+1), done: false}
+            else {i: $k, done: true} end) | .i) as $idx |
+          if $idx >= ($a | length) then [] else step($a[$idx:]) end
+        else $a end
+      end;
+    step($argv);
+
+  # Strip global git options before the git subcommand
+  def strip_git_opts($argv):
+    if ($argv | length) == 0 then []
+    else
+      (reduce range(1; $argv | length) as $k ({i: 1, done: false};
+        if .done then .
+        elif $k < .i then .
+        elif ($argv[$k] | test("^(-C|-c|--git-dir|--work-tree|--namespace|--super-prefix|--config-env|--exec-path|--attr-source)$")) then {i: ($k+2), done: false}
+        elif ($argv[$k] | test("^(-C.+|-c.+|--git-dir=|--work-tree=|--namespace=|--super-prefix=|--config-env=|--exec-path=|--attr-source=|-p$|-P$|--paginate$|--no-pager$|--no-replace-objects$|--bare$|--no-optional-locks$|--literal-pathspecs$|--glob-pathspecs$|--noglob-pathspecs$|--icase-pathspecs$)")) then {i: ($k+1), done: false}
+        elif $argv[$k] == "--" then {i: ($k+1), done: true}
+        elif ($argv[$k] | startswith("-")) then {i: ($k+1), done: false}
+        else {i: $k, done: true} end) | .i) as $idx |
+      ["git"] + $argv[$idx:]
+    end;
+
+  # Unwrap bash/sh/zsh/dash -c and eval into extra command strings
+  def unwrap_shell($argv):
+    if ($argv | length) == 0 then []
+    else
+      ($argv[0] | base_name) as $b |
+      if $b == "eval" and ($argv | length) > 1 then
+        [$argv[1:] | join(" ")]
+      elif ($b | test("^(bash|sh|zsh|dash|ash|ksh)$")) then
+        (reduce range(1; $argv | length) as $k ({skip: 0, found: null, done: false};
+          if .done then .
+          elif .skip > 0 then .skip -= 1
+          elif $argv[$k] == "--" then .done = true
+          elif $argv[$k] == "-o" or $argv[$k] == "+o" then .skip = 1
+          elif ($argv[$k] | test("^-[a-zA-Z]*c[a-zA-Z]*$")) then
+            if ($k + 1) < ($argv | length) then {skip: 0, found: $argv[$k+1], done: true}
+            else .done = true end
+          elif ($argv[$k] | startswith("-")) or ($argv[$k] | startswith("+")) then .
+          else .done = true end) | .found) as $inner |
+        if $inner != null then [$inner] else [] end
+      else [] end
+    end;
+
+  # Expand queue of command strings up to depth 5
+  def collect_all_subcmds($initial):
+    def loop($queue; $depth; $acc):
+      if ($queue | length) == 0 or $depth > 5 then $acc
+      else
+        reduce $queue[] as $qstr ({next: [], acc: $acc};
+          (split_cmds($qstr)) as $sp |
+          .next += $sp.extras |
+          reduce $sp.cmds[] as $toks (.;
+            (extract_redirs($toks)) as $er |
+            (strip_prefixes($er.argv)) as $argv |
+            (unwrap_shell($argv)) as $inner |
+            .next += $inner |
+            .acc += [{
+              raw: ($toks | map(.v) | join(" ")),
+              argv: $argv,
+              base: (if ($argv | length) > 0 then ($argv[0] | base_name) else "" end),
+              out_redirs: $er.out_redirs,
+              in_redirs: $er.in_redirs
+            }]
+          )
+        ) as $step |
+        loop($step.next; $depth + 1; $step.acc)
+      end;
+    loop([$initial]; 0; []);
+
+  ($s[0].permissions.deny // []) | map(select(type == "string")) as $deny |
+  ($deny | any(. == "Bash")) as $bare_bash |
+  ($deny | any(. == "Edit" or . == "Write" or . == "MultiEdit")) as $bare_edit |
+  ($deny | any(. == "Read")) as $bare_read |
+  ($deny | map(select(test("^Bash\\(.*\\)$")) | {raw: .} + (sub("^Bash\\("; "") | sub("\\)$"; "") | bash_rule_to_re))) as $bash_rules |
+  (collect_all_subcmds($cmd)) as $subs |
+  (reduce $subs[] as $sub (null;
+    if . != null then .
+    else
+      ([$sub.raw] +
+       (if ($sub.argv | length) > 0 then
+          [($sub.argv | join(" ")),
+           (([$sub.base] + $sub.argv[1:]) | join(" "))] +
+          (if $sub.base == "git" then [(strip_git_opts($sub.argv) | join(" "))] else [] end)
+        else [] end)) | unique as $cands |
+      reduce $cands[] as $c (null;
+        if . != null then . else matches_bash($c; $bash_rules) end)
+    end)) as $bash_hit |
+  {
+    bare_bash: $bare_bash,
+    bare_edit: $bare_edit,
+    bare_read: $bare_read,
+    bash_hit: $bash_hit,
+    out_redirs: ($subs | map(.out_redirs[]) | unique),
+    in_redirs: ($subs | map(.in_redirs[]) | unique)
+  }
+') || deny "int-guard: วิเคราะห์คำสั่ง run_command ไม่ได้"
+
+if [ "$(jq -r '.bare_bash' <<<"$analysis")" = "true" ]; then
+  deny "int-guard: ถูกห้ามตามกฎ Bash ใน .claude/settings.json"
+fi
+
+BASH_HIT=$(jq -r '.bash_hit // empty' <<<"$analysis")
+if [ -n "$BASH_HIT" ]; then
+  deny "int-guard: ถูกห้ามตามกฎ $BASH_HIT ใน .claude/settings.json"
+fi
+
+# Check output redirection targets against Edit/Write/MultiEdit deny rules
+OUT_COUNT=$(jq '.out_redirs | length' <<<"$analysis")
+if [ "$OUT_COUNT" -gt 0 ]; then
+  if [ "$(jq -r '.bare_edit' <<<"$analysis")" = "true" ]; then
+    deny "int-guard: ถูกห้ามตามกฎ Edit/Write ใน .claude/settings.json"
+  fi
+  while IFS= read -r target; do
+    [ -n "$target" ] || continue
+    check_path_or_deny "edit" "$target"
+  done < <(jq -r '.out_redirs[]' <<<"$analysis")
+fi
+
+allow

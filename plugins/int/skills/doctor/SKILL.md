@@ -189,9 +189,9 @@ ls astro.config.*
 
 ### 11. Antigravity
 
-ตรวจเมื่อโปรเจกต์มี `GEMINI.md`, `.agents/rules/`, `.agents/agents/` หรือ `.agents/scripts/` เท่านั้น สคริปต์พิมพ์ `not used` ให้แสดง ✅ พร้อมรายละเอียด "ไม่ได้ใช้ Antigravity"
+ตรวจเมื่อโปรเจกต์มี `GEMINI.md`, `.agents/rules/`, `.agents/agents/`, `.agents/scripts/` หรือ `.agents/hooks.json` เท่านั้น สคริปต์พิมพ์ `not used` ให้แสดง ✅ พร้อมรายละเอียด "ไม่ได้ใช้ Antigravity"
 
-สคริปต์สร้าง `.agents/` ใหม่จาก `.claude/rules/`, `.claude/agents/` ของโปรเจกต์ และสคริปต์ใน plugin (`plan-check.sh`) ลงโฟลเดอร์ชั่วคราวด้วย `${CLAUDE_PLUGIN_ROOT}/skills/init/antigravity.sh` แล้วเทียบกับของโปรเจกต์
+สคริปต์สร้าง `.agents/` ใหม่จาก `.claude/rules/`, `.claude/agents/`, `.agents/hooks.json` (เฉพาะรวม key `int-guard`) ของโปรเจกต์ และสคริปต์ใน plugin (`plan-check.sh`, `int-guard.sh`) ลงโฟลเดอร์ชั่วคราวด้วย `${CLAUDE_PLUGIN_ROOT}/skills/init/antigravity.sh` แล้วเทียบกับของโปรเจกต์ (`DIFF .agents/hooks.json` ขึ้นเฉพาะเมื่อ key `int-guard` ต่างหรือ JSON เสีย ไม่เตือน hook อื่นของโปรเจกต์)
 
 | บรรทัด | ผล | วิธีแก้ |
 | --- | --- | --- |
@@ -201,6 +201,7 @@ ls astro.config.*
 | `EXTRA .agents/...` | ⚠️ | ไฟล์ที่ไม่มีต้นฉบับใน `.claude/` หรือ plugin แจ้งให้ผู้ใช้ย้ายกฎไป `.claude/rules/` หรือลบเอง |
 | `WARN agy-rule-too-large .agents/rules/...` | ⚠️ | หัวข้อ `## ` เดียวในไฟล์กฎใหญ่เกิน 24,000 bytes (นับรวม frontmatter) ให้แบ่งหัวข้อ `## ` ในไฟล์ต้นฉบับ `.claude/rules/` |
 | `WARN agy-rules-total (...)` | ⚠️ | กฎ `always_on` รวมกันเกิน 60,000 bytes ให้ย่อกฎหรือเพิ่ม `paths:` ในไฟล์ต้นฉบับ `.claude/rules/` |
+| `WARN agy-deny-unmapped <กฎ>` | ⚠️ | กฎ deny ใน `.claude/settings.json` แปลงเป็น hook ของ Antigravity ไม่ได้ (เช่น `WebFetch`, `mcp__`, `Agent`, `Skill`) ให้ป้องกันด้วยวิธีอื่นหรือรับรู้เป็นข้อจำกัด |
 
 ไม่มีบรรทัดข้างบนแสดง ✅
 

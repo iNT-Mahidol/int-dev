@@ -21,12 +21,12 @@ argument-hint: "[migrate | overwrite=unchanged] [stack=nextjs|wp-theme|wp-plugin
 - ก่อนเริ่ม: `git status --porcelain` ต้องว่าง และ `AGENTS.md` ต้องมีบรรทัด `int-dev:`, `stack:`, `design:`, `- Check:`, `- Test:`, `- Build:` ที่ไม่ใช่ `{{...}}` ไม่ผ่านให้บอกเหตุผลแล้วหยุด
 - ข้อ 2 และ 3: ใช้ค่า `stack`, `design` และคำสั่ง Check/Test/Build จาก `AGENTS.md` (ตัดหมายเหตุในวงเล็บท้ายบรรทัดออก) บรรทัด `- E2E:` และ `- Local:` ใช้จาก `AGENTS.md` ถ้ามี ไม่มีใช้ค่าเริ่มต้นของข้อ 3 ไม่ตรวจชนิดโปรเจกต์ ไม่ถาม `tool` เป็น `both` เมื่อโปรเจกต์มี `GEMINI.md` นอกนั้นเป็น `claude`
 - หา `BASE` = commit ล่าสุดที่เปลี่ยนบรรทัด `int-dev:` ด้วย `git log -1 --format=%H -G '^int-dev:' -- AGENTS.md` ไม่เจอให้หยุด
-- ไฟล์ `DIFF` (ยกเว้น `.claude/settings.json`, `AGENTS.md`, `.claude/design/DESIGN.md`) ทับด้วย `cp` เมื่อผ่านทั้งสามข้อ ลงตารางเป็นทับ นอกนั้นไม่แตะ ลงตารางเป็น "ข้าม (<ข้อที่ไม่ผ่าน>)"
+- ไฟล์ `DIFF` (ยกเว้น `.claude/settings.json`, `.agents/hooks.json`, `AGENTS.md`, `.claude/design/DESIGN.md`) ทับด้วย `cp` เมื่อผ่านทั้งสามข้อ ลงตารางเป็นทับ นอกนั้นไม่แตะ ลงตารางเป็น "ข้าม (<ข้อที่ไม่ผ่าน>)"
   1. commit `BASE` วางไฟล์นี้เอง: `git diff-tree --root -r --name-only BASE -- <ไฟล์>` พิมพ์ชื่อไฟล์ (ไฟล์ที่ init ครั้งก่อนข้ามไว้จะไม่อยู่ใน BASE จึงไม่ถูกทับ)
   2. โปรเจกต์ไม่ได้แก้หลังจากนั้น: `git diff --quiet BASE -- <ไฟล์>` คืน 0
   3. ไม่มีบรรทัด override: `grep -qE '^> [^:]+:' <ไฟล์>` ไม่เจอ (จับทั้ง `> override:` และรูปแบบเก่า `> <ชื่อโปรเจกต์>:` เพื่อไม่ทับ override ที่ยังไม่ได้แปลง)
 - `AGENTS.md` และ `.claude/design/DESIGN.md` ไม่ทับในโหมดนี้เสมอ (มีเนื้อหาของโปรเจกต์ เช่น บรรทัด `- Gate 2:` และแบรนด์ลูกค้า) ลงตารางเป็นข้าม และเขียนในสรุปว่า `AGENTS.md` ต้องรวมเองรวมถึงบรรทัด `int-dev:` และถ้ายังไม่มีบรรทัด `- E2E:` กับ `- Local:` ให้พิมพ์สองบรรทัดที่ต้องเติมพร้อมค่าที่เสนอ
-- `.claude/settings.json`: รวมโดยไม่ถามเมื่อ `rc` เป็น 0 และไม่ถูกห้ามเขียน (การรวมไม่ลบของโปรเจกต์) บรรทัด `WARN` ไปอยู่ในสรุป
+- `.claude/settings.json` และ `.agents/hooks.json` (เมื่อ `tool=both`): รวมโดยไม่ถามเมื่อ `rc` เป็น 0 และไม่ถูกห้ามเขียน (การรวมไม่ลบของโปรเจกต์; `.agents/hooks.json` อัปเดตเฉพาะ key `int-guard`) บรรทัด `WARN` ไปอยู่ในสรุป
 - `package.json` ที่ `prepare` เป็นค่าอื่น หรือ diff เปลี่ยนบรรทัดอื่นด้วย: ข้าม
 - สรุป: ตารางข้อ 7 และ `diff -u` ของทุกไฟล์ที่ข้าม (ไฟล์ละไม่เกิน 40 บรรทัด บอกจำนวนบรรทัดทั้งหมด) ในข้อความเดียว ใน Orca ส่งผ่าน `orca orchestration send` ถึง coordinator ให้ตัดสินไฟล์ที่ข้ามครั้งเดียว
 
@@ -131,13 +131,13 @@ cp -R "${CLAUDE_PLUGIN_ROOT}/templates/stacks/supabase/.claude" "$STAGE/"
 perl -0pi -e 's/^    lint:\n(      .*\n)+//m' "$STAGE/lefthook.yml"
 ```
 
-ถ้า `tool=both` ให้ทำหลังคัด stack และ addon ครบแล้ว เพราะ script สร้างไฟล์ของ Antigravity จาก `.claude/rules/` และ `.claude/agents/` ที่อยู่ใน staging ตอนนั้น:
+ถ้า `tool=both` ให้ทำหลังคัด stack และ addon ครบแล้ว เพราะ script สร้างไฟล์ของ Antigravity จาก `.claude/rules/` และ `.claude/agents/` ที่อยู่ใน staging ตอนนั้น (คัด `.agents/hooks.json` เดิมของโปรเจกต์เข้า staging ก่อนเพื่อรวมเฉพาะ key `int-guard`):
 
 ```bash
-STAGE='...' && cp -R "${CLAUDE_PLUGIN_ROOT}/templates/antigravity/." "$STAGE/" && bash "${CLAUDE_PLUGIN_ROOT}/skills/init/antigravity.sh" "$STAGE"
+STAGE='...' && cp -R "${CLAUDE_PLUGIN_ROOT}/templates/antigravity/." "$STAGE/" && { [ -f "ROOT/.agents/hooks.json" ] && mkdir -p "$STAGE/.agents" && cp "ROOT/.agents/hooks.json" "$STAGE/.agents/hooks.json" || true; } && bash "${CLAUDE_PLUGIN_ROOT}/skills/init/antigravity.sh" "$STAGE"
 ```
 
-script แปลงทุกไฟล์ใน `.claude/rules/` (รวม `stack/` และ `stack/supabase/`) เป็น `.agents/rules/<path ที่ / เป็น ->.md` ที่มีแค่ frontmatter (`paths:` เป็น `trigger: glob` + `globs:`, ไม่มี `paths:` เป็น `trigger: always_on`) และบรรทัด `@[ชื่อ](../../.claude/rules/<path>)` ที่ดึงเนื้อจากไฟล์ต้นฉบับ กฎจึงมีที่เดียว (ไฟล์ที่เกิน 24,000 bytes หลังขยาย include จะแบ่งตามหัวข้อ `## ` เป็น `<ชื่อ>.md`, `<ชื่อ>-2.md`, … ใช้ frontmatter เดียวกัน และเตือนเมื่อหัวข้อเดียวเกิน 24,000 bytes หรือกฎ `always_on` รวมเกิน 60,000 bytes), แปลง `.claude/agents/*.md` เป็น `.agents/agents/` เนื้อเดิม frontmatter ของ Antigravity และคัด `plan-check.sh` จาก plugin ไปที่ `.agents/scripts/plan-check.sh` ไฟล์ทั้งหมดเทียบและวางตามข้อ 6 เหมือนไฟล์อื่น `antigravity.test.sh` ข้าง script เป็น self-check ตอนแก้ script ใน int-dev ไม่ต้องรันตอน init
+script แปลงทุกไฟล์ใน `.claude/rules/` (รวม `stack/` และ `stack/supabase/`) เป็น `.agents/rules/<path ที่ / เป็น ->.md` ที่มีแค่ frontmatter (`paths:` เป็น `trigger: glob` + `globs:`, ไม่มี `paths:` เป็น `trigger: always_on`) และบรรทัด `@[ชื่อ](../../.claude/rules/<path>)` ที่ดึงเนื้อจากไฟล์ต้นฉบับ กฎจึงมีที่เดียว (ไฟล์ที่เกิน 24,000 bytes หลังขยาย include จะแบ่งตามหัวข้อ `## ` เป็น `<ชื่อ>.md`, `<ชื่อ>-2.md`, … ใช้ frontmatter เดียวกัน และเตือนเมื่อหัวข้อเดียวเกิน 24,000 bytes หรือกฎ `always_on` รวมเกิน 60,000 bytes), แปลง `.claude/agents/*.md` เป็น `.agents/agents/` เนื้อเดิม frontmatter ของ Antigravity, คัด `plan-check.sh` และ `int-guard.sh` จาก plugin ไปที่ `.agents/scripts/` และรวม key `int-guard` เข้า `.agents/hooks.json` (กฎ deny ที่แปลงไม่ได้พิมพ์ `WARN agy-deny-unmapped`) ไฟล์ทั้งหมดเทียบและวางตามข้อ 6 เหมือนไฟล์อื่น (`.agents/hooks.json` รวมเหมือน `settings.json` ไม่ทับ) `antigravity.test.sh` ข้าง script เป็น self-check ตอนแก้ script ใน int-dev ไม่ต้องรันตอน init
 
 ## 5. Design
 
@@ -211,6 +211,7 @@ done
 | `SAME` | ไม่แตะ | ข้าม (เหมือนเดิม) |
 | `OVERRIDE` (ต่างแค่บรรทัด override ตามหัวข้อ "Override กฎ" ใน `int.md`) | ไม่แตะ | ข้าม (เหมือนเดิม + override) |
 | `DIFF` ของ `.claude/settings.json` | รวมตามหัวข้อ "รวม settings.json" ห้ามทับ | รวม หรือ ข้าม (ผู้ใช้เลือก) |
+| `DIFF` ของ `.agents/hooks.json` | `antigravity.sh` รวมเฉพาะ key `int-guard` แล้ว เทียบ `diff -u <(jq . .agents/hooks.json) <(jq . "$STAGE/.agents/hooks.json")` diff ว่างคือข้าม (มีครบแล้ว) ต่างให้ถาม "รวม (แนะนำ)" หรือ "ข้าม" ห้ามทับ hook อื่นของโปรเจกต์ | รวม หรือ ข้าม (ผู้ใช้เลือก) |
 | `DIFF` ไฟล์อื่น | รัน `diff -u <ไฟล์เดิม> <ไฟล์ใหม่>` แล้วถาม "ทับ" หรือ "ข้าม" ตามกติกาด้านล่าง | ทับ หรือ ข้าม (ผู้ใช้เลือก) |
 
 กติกาการถามไฟล์ `DIFF` (ผู้ใช้ไม่เห็นผลของ tool และไม่เห็นข้อความก่อนหน้าขณะ dialog เปิด):
@@ -317,4 +318,4 @@ jq -r --slurpfile s "$SJ" '($s[0].scripts // {}) as $t | .scripts // {} | to_ent
 3. `pnpm install`
 4. ปรับ `pnpm deploy:prod` ใน `.claude/settings.json` ให้ตรงคำสั่ง deploy จริงของระบบ
 5. `/int:doctor`
-6. ถ้า `tool=both`: ตั้ง permission ของ Antigravity ในเครื่องเอง (ห้ามอ่าน `.env`, ห้าม force push) เพราะ Antigravity ไม่อ่าน `.claude/settings.json` และไม่มีไฟล์ permission ระดับ repo และเมื่อแก้ `.claude/rules/` หรือ `.claude/agents/` ให้รัน `/int:init` ใหม่เพื่อสร้าง `.agents/` ให้ตรง
+6. ถ้า `tool=both`: `.agents/hooks.json` (`int-guard`) จะบังคับรายการ `permissions.deny` จาก `.claude/settings.json` ใน Antigravity ให้อัตโนมัติ (รองรับ Linux, macOS, WSL ต้องมี `bash` และ `jq` ตรวจบรรทัด `WARN agy-deny-unmapped` ถ้ามี) และเมื่อแก้ `.claude/rules/` หรือ `.claude/agents/` ให้รัน `/int:init` ใหม่เพื่อสร้าง `.agents/` ให้ตรง
