@@ -165,7 +165,14 @@ if [ -f GEMINI.md ] || [ -d .agents/rules ] || [ -d .agents/agents ] || [ -d .ag
         done
       fi
       if [ -d ".agents/$d" ]; then
-        for t in .agents/"$d"/*; do [ -f "$t" ] && [ ! -f "$T/$t" ] && echo "EXTRA $t"; done
+        for t in .agents/"$d"/*; do
+          [ -f "$t" ] && [ ! -f "$T/$t" ] || continue
+          if [ "$d" = rules ] && grep -qF 'สร้างจาก .claude/rules/' "$t"; then
+            echo "EXTRA $t (generated)"
+          else
+            echo "EXTRA $t"
+          fi
+        done
       fi
     done
   fi

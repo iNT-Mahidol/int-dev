@@ -197,7 +197,10 @@ ls astro.config.*
 | --- | --- | --- |
 | `MISSING GEMINI.md` หรือ `MISSING .agents/...` | ⚠️ | รัน `/int:init tool=both` (rule ใหม่ใน `.claude/rules/` หรือสคริปต์จาก plugin ยังไม่ถูกวาง) |
 | `DIFF .agents/...` | ⚠️ | ห้ามแก้ไฟล์ใน `.agents/` ตรง แก้ที่ `.claude/` (หรืออัปเดต plugin สำหรับ `.agents/scripts/`) แล้วรัน `/int:init tool=both` |
+| `EXTRA .agents/... (generated)` | ⚠️ | ไฟล์แบ่งที่สคริปต์สร้างไว้ (มีคำว่า `สร้างจาก .claude/rules/` ใน description) เช่น หลังไฟล์ต้นฉบับสั้นลง ลบได้เอง |
 | `EXTRA .agents/...` | ⚠️ | ไฟล์ที่ไม่มีต้นฉบับใน `.claude/` หรือ plugin แจ้งให้ผู้ใช้ย้ายกฎไป `.claude/rules/` หรือลบเอง |
+| `WARN agy-rule-too-large .agents/rules/...` | ⚠️ | หัวข้อ `## ` เดียวในไฟล์กฎใหญ่เกิน 24,000 bytes (นับรวม frontmatter) ให้แบ่งหัวข้อ `## ` ในไฟล์ต้นฉบับ `.claude/rules/` |
+| `WARN agy-rules-total (...)` | ⚠️ | กฎ `always_on` รวมกันเกิน 60,000 bytes ให้ย่อกฎหรือเพิ่ม `paths:` ในไฟล์ต้นฉบับ `.claude/rules/` |
 
 ไม่มีบรรทัดข้างบนแสดง ✅
 
