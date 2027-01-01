@@ -145,7 +145,10 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
 - [x] **T-M1** เจ้าของตรวจแล้ว เขียน test
   - ตรวจโดย: หม่อน 2027-01-01
   - ผลตรวจ: `plan-check.test.sh` (48/0), `antigravity.test.sh` (22/0), `doctor.test.sh` (53/0) ผ่านครบ (cc7fe1a); ไล่รู้ขั้นจากไฟล์ 3 แบบได้ verify/verify/build
-- [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
+- [x] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
+  - ผลตรวจ: validate 2/2, diff 12/12, int-checks 13/0, plan-check 61/0, doctor 53/0, antigravity 22/0, deny 59/0, merge-settings 53/0 (6486f95)
+  - Gate 2: ผ่าน (หม่อน 2027-01-01)
+  - ผลจริง: ขนาด M→M · story 8 · commit 23 · clarify 1 รอบ
 
 ## Risks
 
