@@ -34,6 +34,14 @@ if [[ $cur =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   newest=$(ls -1 "$(dirname "$PLUGIN")" | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
   [ "$newest" != "$cur" ] && echo "NEWER-INSTALLED $newest (this session runs $cur: open a new session)"
 fi
+# this folder's project/local entry can stay old: in a worktree `claude plugin update` may move another folder's entry
+# shortcut: matches projectPath as text, says nothing when Claude Code records another spelling (Windows backslashes)
+REG=${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/installed_plugins.json
+[ -f "$REG" ] && jq -r --arg here "$ROOT" --arg v "$(jq -r .version "$PLUGIN/.claude-plugin/plugin.json")" '
+  def sv: (. // "0") | split(".") | map(tonumber? // 0);
+  (.plugins["int@int-dev"] // []) as $e | ([$v, $e[].version] | max_by(sv)) as $new
+  | $e[] | select(.scope != "user" and .projectPath == $here and (.version | sv) < ($new | sv))
+  | "ENTRY-BEHIND \(.scope) \(.version)"' "$REG"
 
 echo "== 3 leftovers"
 for d in .claude/rules/ecc .claude/ecc .claude/ck; do [ -d "$d" ] && echo "DIR $d"; done

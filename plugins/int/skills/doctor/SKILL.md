@@ -42,10 +42,20 @@ allowed-tools:
 | --- | --- | --- |
 | เท่ากัน | ✅ | |
 | ใน AGENTS.md เก่ากว่า | ⚠️ | รัน `/int:init` ซ้ำ |
-| ใน AGENTS.md ใหม่กว่า | ⚠️ | อัปเดต plugin ด้วย `claude plugin update int@int-dev` |
+| ใน AGENTS.md ใหม่กว่า | ⚠️ | อัปเดต plugin: scope `user` ใช้ `claude plugin update int@int-dev`, scope `project` หรือ `local` ใช้ขั้นของ `ENTRY-BEHIND` ด้านล่าง |
 | ไม่มี หรือยังเป็น `{{VERSION}}` | ❌ | รัน `/int:init` |
 
 `doctor.sh` พิมพ์ `NEWER-INSTALLED <v>` เมื่อ cache ของ plugin มี version ใหม่กว่าที่ session นี้โหลด เป็น ⚠️ เพราะ session ที่เปิดอยู่ใช้ skill รุ่นเก่าจนกว่าจะเปิดใหม่ วิธีแก้: ปิด session แล้วเปิดใหม่ แล้วรัน `/int:doctor` ซ้ำ
+
+`doctor.sh` พิมพ์ `ENTRY-BEHIND <scope> <version>` เมื่อ entry ของโฟลเดอร์นี้ใน `installed_plugins.json` เก่ากว่ารุ่นใหม่สุดที่ติดตั้งในเครื่อง เป็น ⚠️ ห้ามแนะนำ `claude plugin update --scope <scope>` เพราะอาจไปอัปเดต entry ของโฟลเดอร์อื่น วิธีแก้ (ให้ผู้ใช้รันในโฟลเดอร์นี้ doctor ไม่รันเอง):
+
+```bash
+claude plugin marketplace update int-dev
+claude plugin uninstall int@int-dev --scope <scope> --keep-data
+claude plugin install int@int-dev --scope <scope>
+```
+
+จากนั้นตรวจ `git diff .claude/settings.json` แล้วเปิด session ใหม่
 
 ### 3. ของเหลือจาก ECC และเวอร์ชันก่อน
 

@@ -310,30 +310,35 @@ skill ออกแบบหน้าจอ ใช้ได้ทุก stack ไ
 
 ### ผู้ใช้อัปเดตอย่างไร
 
-1. `claude plugin update int@int-dev`
+1. อัปเดต plugin ตาม scope ที่ติดตั้ง (ดูด้วย `claude plugin list`)
+   - scope `user`: `claude plugin update int@int-dev`
+   - scope `project` หรือ `local`: รัน 3 คำสั่งนี้ในโฟลเดอร์ของโปรเจกต์ (หรือ worktree) ที่จะอัปเดต
+
+     ```bash
+     claude plugin marketplace update int-dev
+     claude plugin uninstall int@int-dev --scope project --keep-data   # หรือ --scope local
+     claude plugin install int@int-dev --scope project
+     git diff .claude/settings.json
+     ```
+
+     ถ้า `uninstall` ตอบว่าไม่ได้ติดตั้ง แปลว่าโฟลเดอร์นี้ยังไม่มี entry ของตัวเอง ให้ข้ามไป `install`
 2. ปิด session ที่เปิดอยู่แล้วเปิดใหม่ เพราะ session ที่เปิดก่อน update ยังใช้ skill รุ่นเดิม (`/int:doctor` เตือนด้วย `NEWER-INSTALLED`)
 3. รัน `/int:init` ซ้ำในแต่ละโปรเจกต์ ส่วนโปรเจกต์ที่ยังเก่า `/int:doctor` จะเตือนเอง
 
 <details>
 <summary><b>ติดตั้งระดับ project ไว้หลายโปรเจกต์</b></summary>
 
-`claude plugin update` อัปเดตทีละ scope ให้ดูรายการด้วย `claude plugin list` แล้วเข้าไปในแต่ละโปรเจกต์ รัน `claude plugin update int@int-dev --scope project` (หรือ `--scope local`)
-
-entry เก่าของโปรเจกต์ที่ไม่ใช้แล้ว ลบด้วย `claude plugin uninstall int@int-dev --scope project` ในโปรเจกต์นั้น
+ทำขั้นที่ 1 ในแต่ละโปรเจกต์ entry เก่าของโปรเจกต์ที่ไม่ใช้แล้ว ลบด้วย `claude plugin uninstall int@int-dev --scope project` ในโปรเจกต์นั้น
 
 </details>
 
 <details>
 <summary><b>ใช้ git worktree</b></summary>
 
-ใน git worktree คำสั่ง `claude plugin update --scope project` อาจไปอัปเดต entry ของ worktree อื่น (เจอใน INT-Flow และ songnoi) เป็นพฤติกรรมของ Claude Code ไม่ใช่ของ int
-
-หลัง update ให้ตรวจว่า `projectPath` ของ worktree ที่ใช้อยู่ได้รุ่นใหม่
+อย่าใช้ `claude plugin update --scope project` (หรือ `local`) ใน Claude Code 2.1.357 คำสั่งนี้เลือก entry แรกของ repo เดียวกัน ไม่ใช่ entry ของโฟลเดอร์ที่รัน และถ้า repo นั้นไม่มี entry จะไปอัปเดต entry ของ repo อื่น ใช้ 3 คำสั่งในขั้นที่ 1 แทน แล้วตรวจว่า `projectPath` ของ worktree ที่ใช้อยู่ได้รุ่นใหม่ (`/int:doctor` พิมพ์ `ENTRY-BEHIND` เมื่อยังเก่า)
 
 ```bash
 jq '.plugins["int@int-dev"][] | {scope, projectPath, version}' ~/.claude/plugins/installed_plugins.json
 ```
-
-ถ้าไม่ได้ ให้รัน update จาก path หลักของ repo (ไม่ใช่ worktree) หรือติดตั้งใน worktree นั้นด้วย `claude plugin install int@int-dev --scope local` แล้วปิดและเปิด session ใหม่
 
 </details>

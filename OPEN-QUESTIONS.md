@@ -39,3 +39,4 @@
 | 12 | สถานะ `approved` กับ "อนุมัติ" | doctor ตรวจทั้งสองคำ |
 | 13 | ไฟล์ของ ck ใน gitignore | 0.4.0 เอา ck ออกทั้งหมด |
 | 18 | deny `Read(./.env.*)` ชนะ allow `Read(./.env.example)` | S21: เปลี่ยนเป็นรายการ deny แยกชื่อ (`**/.env`, `**/.env.local*`, `**/.env.prod*` ฯลฯ) ทดสอบด้วย `claude -p` แล้ว อ่าน `.env.example` ได้ ไฟล์อื่นถูกกัน |
+| 27 | `claude plugin update --scope project` (และ `local`) เลือก entry แรกของ repo เดียวกันใน `installed_plugins.json` ไม่ใช่ entry ของโฟลเดอร์ที่รัน ถ้า repo นั้นไม่มี entry จะไปอัปเดต entry ของ repo อื่น | Claude Code 2.1.357 | README ให้ `uninstall --keep-data` แล้ว `install` ในโฟลเดอร์นั้น และ doctor ข้อ 2 พิมพ์ `ENTRY-BEHIND` ตรวจซ้ำเมื่อ Claude Code ออกรุ่นใหม่ |
