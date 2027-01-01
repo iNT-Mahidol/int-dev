@@ -225,7 +225,9 @@ volumes:
 ```
 
 - บริการแอปตั้ง `depends_on: { migrate: { condition: service_completed_successfully } }` `up --wait` จะล้มเมื่อ migration ล้ม
-- DB ของชุดนี้อาจค้าง migration ของงานก่อน ตรวจด้วย `docker compose run --rm --build migrate pnpm exec prisma migrate status` (ต้องมี `--build` ไม่อย่างนั้นได้ image ของงานก่อน และตรวจก่อน `up`) มี migration ใน DB ที่ branch นี้ไม่มีให้หยุดถามเจ้าของ ห้าม reset หรือลบ volume เอง
+- แยก DB ตอนเขียนโค้ดต่อ worktree ใน Postgres ตัวเดิม: สร้างด้วย `docker compose exec db createdb -U app <app>_<งาน>` เจ้าของตั้ง `DATABASE_URL` และพอร์ต dev server ใน `.env` ครั้งหนึ่งต่อ worktree แล้วเป็นคนรัน `prisma migrate dev` (ไม่แก้ `compose.yaml`, `.env.test` หรือด่านกันของ `pnpm test:db`)
+- DB ของ compose ที่เปิดให้เจ้าของลองนับเป็น DB กลาง: งานที่มี migration ใหม่ต้องขอคิวจากผู้ประสานงานก่อนเปิดระบบ และยังต้องตรวจด้วย `docker compose run --rm --build migrate pnpm exec prisma migrate status` ก่อน `up` (ต้องมี `--build` ไม่อย่างนั้นได้ image ของงานก่อน) มี migration ใน DB ที่ branch นี้ไม่มีให้หยุดถามเจ้าของ ห้าม reset หรือลบ volume เอง
+- คิวของ `db-test`: DB ทดสอบใช้ร่วมกันทุก worktree จึงรัน `pnpm test:db` ทีละ worktree และเริ่มใหม่ให้สะอาดก่อนรัน (`docker compose --profile test up -d --force-recreate --wait db-test`) เพื่อไม่ให้ migration จากงานก่อนค้างใน tmpfs
 
 `.env.test` (commit ได้เพราะเป็นค่าของ DB ทดสอบในเครื่อง ไม่ใช่ secret): `DATABASE_URL=postgresql://app:app@localhost:55432/app_test`
 

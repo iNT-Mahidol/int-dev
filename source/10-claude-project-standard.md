@@ -227,12 +227,13 @@ push เข้า main กันทั้งแบบ `git push origin main` แ
 
 ### เปิดระบบบนเครื่อง
 
-- compose ทั้งระบบมีชุดเดียวต่อโปรเจกต์ `name:` เป็นข้อความตายตัว ไม่ใช้ตัวแปร และไม่ตั้ง `COMPOSE_PROJECT_NAME` ทุกงานและทุก worktree ใช้ container ชุดเดิม
+- compose ทั้งระบบมีชุดเดียวต่อโปรเจกต์ `name:` เป็นข้อความตายตัว ไม่ใช้ตัวแปร และไม่ตั้ง `COMPOSE_PROJECT_NAME` ทุกงานและทุก worktree ใช้ container ชุดเดิม เปิดระบบให้เจ้าของลองทีละงาน
+- ทำงานขนานหลาย worktree: แยกเฉพาะ DB ตอนเขียนโค้ดชื่อ `<app>_<งาน>` ใน Postgres ตัวเดิม (`docker compose exec db createdb`) และแยกพอร์ต dev server ต่อ worktree เจ้าของตั้ง `DATABASE_URL` กับพอร์ตใน `.env` ครั้งหนึ่งต่อ worktree และเป็นคนรัน migration ส่วน `db-test` ใช้ร่วมกัน จึงรัน test ที่แตะ DB ทีละ worktree และเริ่ม `db-test` ใหม่ก่อนรัน repo ที่แยก DB แบบนี้ไม่ได้ (Supabase, WordPress) งานที่แตะ DB รอคิว
 - เปิดด้วย `docker compose up -d --build --wait --remove-orphans` (บรรทัด `- Local:` ของ `AGENTS.md`)
 - ข้อมูลอยู่ใน named volume และเป็นข้อมูลสมมติ port ผูก `127.0.0.1` ไม่ใส่ secret จริง บริการของ test อยู่ใน `profiles: [test]` ของไฟล์เดียวกัน
 - ปิดด้วย `docker compose --profile test down` หรือ `docker compose --profile test stop` ห้ามใส่ `-v` ต้องล้างข้อมูลให้ agent พิมพ์คำสั่งให้ เจ้าของรันเอง
 - ก่อนเปิดครั้งแรก agent อ่านไฟล์ compose (ไม่เปิด `.env` และไม่รัน `docker compose config` เพราะพิมพ์ค่าจาก `.env`): DB ที่แอปและ `migrate` ต่อต้องเป็นบริการในชุดเดียวกัน และ port ผูก `127.0.0.1` ค่ามาจาก `env_file` หรือตัวแปรที่ตรวจไม่ได้ให้ถามเจ้าของก่อนเปิด
-- เปิดไม่ขึ้นเพราะข้อมูลของงานก่อน (เช่น migration ต่างกัน) ให้หยุดถามเจ้าของ
+- DB ของ compose ที่เปิดให้เจ้าของลองนับเป็น DB กลาง: งานที่มี migration ใหม่ต้องขอคิวจากผู้ประสานงานก่อนเปิดระบบ เปิดไม่ขึ้นหรือเจอ migration ของงานอื่นที่ branch นี้ไม่มีให้หยุดถามเจ้าของ
 - Supabase ใช้ชุด `docker/supabase/` ที่มีชื่อตายตัวอยู่แล้ว ห้ามแก้
 
 ## Override กฎ
@@ -445,7 +446,7 @@ design: <design>
 - รูปแบบการถามที่ Gate: ข้อเท็จจริงให้ AI เปิดไฟล์ หรือรันคำสั่งหาเอง ถามคนเฉพาะ design, scope, data model, content และขนาดงาน (เมื่อไม่แน่ใจ) ทุกข้อมีคำตอบที่แนะนำพร้อมเหตุผลสั้น ผลที่ตามมาเป็นภาษาคน และทางเลือกให้เลือก ห้ามถามปลายเปิดเชิงเทคนิค
 - plan ตาม `.claude/plans/TEMPLATE.md`: constitution check, ผลกระทบต่อ data model, R# โยง story, วิธีทดสอบแยก, `G2-M<n>` ท้ายทุก milestone, clarify ไม่เกิน 5 ข้อก่อนเขียน plan, คำถาม Gate 1 เฉพาะ design ที่เกิดตอนเขียน plan
 - slash command ตามขั้น (`/int:intent` … `/int:pr`) และ "รู้ขั้นจากไฟล์"
-- คนเขียนทีละคน: 1 repo มี session หรือ worker ที่เขียนโค้ดได้ทีละหนึ่ง (นับรวม Orca workspace) และ subagent ที่แก้ไฟล์ได้ทำทีละตัว (หัวข้อ "ทำงานคู่ขนาน")
+- คนเขียนทีละคน: เขียนโค้ดได้ worktree ละหนึ่งคน (ใช้ worktree ที่ Orca สร้าง, ห้ามสองงานแก้ไฟล์เดียวกัน, แยก DB ตอนเขียนโค้ดและพอร์ตต่อ worktree, migration ลง DB กลางรวม DB ของ compose และเปิดระบบให้เจ้าของลองทีละครั้งผ่านผู้ประสานงาน) และ subagent ที่แก้ไฟล์ได้ทำทีละตัว (หัวข้อ "ทำงานคู่ขนาน")
 
 ### Google Antigravity
 
@@ -552,7 +553,7 @@ e2e รันตอน release (`/int:release`) ไม่รันต่อ stor
 
 ### ทำงานคู่ขนาน
 
-- 1 repo มี session หรือ worker ที่เขียนโค้ดได้ทีละหนึ่งเท่านั้น นับรวมทุก worktree ของ repo นั้น ทำบน branch ในโฟลเดอร์ของโปรเจกต์ หรือใน Orca workspace (git worktree ที่ Orca สร้าง) งานอื่นในเรื่องเดียวกันรอคิว worker ที่อ่านอย่างเดียว (ค้น, รีวิว) ทำพร้อมกันได้
+- เขียนโค้ดได้ worktree ละหนึ่ง session หรือ worker เท่านั้น ใช้ worktree ที่ Orca สร้าง (หรือ branch ในโฟลเดอร์หลักของโปรเจกต์) เงื่อนไขเมื่อทำพร้อมกันหลาย worktree: ห้ามสองงานแก้ไฟล์เดียวกัน (ผู้ประสานงานเทียบบรรทัด `ไฟล์:` ของ plan หรือคำสั่งงาน S ซ้ำกันให้รอคิว), แยก DB ตอนเขียนโค้ด (`<app>_<งาน>` ใน Postgres ตัวเดิม) และพอร์ต dev server ต่อ worktree โดย `db-test` ใช้ร่วมกันและรันทีละ worktree (Supabase/WordPress รอคิว), DB ของ compose นับเป็น DB กลาง งานที่มี migration ใหม่ขอคิวจากผู้ประสานงานก่อนเปิดระบบ, เปิดระบบให้เจ้าของลองทีละงานด้วย compose ชุดเดิม worker ที่อ่านอย่างเดียว (ค้น, รีวิว) ทำพร้อมกันได้
 - ห้ามสร้าง git worktree เองนอก Orca (`git worktree add`, skill `using-git-worktrees`, `EnterWorktree`)
 - ใน session เดียว subagent ที่แก้ไฟล์ได้ทำงานทีละตัว ส่วน subagent ที่อ่านอย่างเดียว (ค้น, รีวิว) ทำพร้อมกันได้ เพราะคนเขียนหลายคนพร้อมกันจะตัดสินใจขัดกันเอง
 - รูปแบบ Writer/Reviewer: session หนึ่งเขียน แล้ว `/code-review` ที่ context สะอาดอ่าน diff หลังเขียนเสร็จ

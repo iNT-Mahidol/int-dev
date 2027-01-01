@@ -166,11 +166,12 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
   - ไม่ทำ: ตารางขนาด S/M/L, กฎทบทวนขนาดหลัง clarify (`int.md:50`) Gate 1 ข้อ 1 ได้ B ให้ตัด R5 และ story นี้ออกจาก plan พร้อมกันก่อนเริ่ม build
   - รอ: Gate 1 ข้อ 1
   - ผลตรวจ: validate 2/2, diff 12/12; grep old=0, กำกวม=2
-- [ ] **S7 คนเขียนหนึ่งคนต่อ worktree** (S) (R6) ทดสอบแยก: `grep -rnE 'นับรวมทุก worktree|นับรวม Orca workspace' plugins source` ไม่เจอ และอ่าน `int.md` หัวข้อ "คนเขียนทีละคน" กับ "เปิดระบบบนเครื่อง" แล้วเงื่อนไขของ R6 ครบตามคำตอบ Gate 1 ข้อ 2 และ 3 และไม่ขัดกัน Done: ทุกที่พูดตรงกัน
+- [x] **S7 คนเขียนหนึ่งคนต่อ worktree** (S) (R6) ทดสอบแยก: `grep -rnE 'นับรวมทุก worktree|นับรวม Orca workspace' plugins source` ไม่เจอ และอ่าน `int.md` หัวข้อ "คนเขียนทีละคน" กับ "เปิดระบบบนเครื่อง" แล้วเงื่อนไขของ R6 ครบตามคำตอบ Gate 1 ข้อ 2 และ 3 และไม่ขัดกัน Done: ทุกที่พูดตรงกัน
   - ไฟล์: `int.md:77-79,102-107`, `STD:231-236,448,557`, ถ้า Gate 1 ข้อ 2 ได้ A เพิ่มวิธีสร้าง DB ต่อ worktree และคิวของ `db-test` ใน `K/nextjs-prisma/SKILL.md` ข้อ 9
   - ตาม: ข้อความเดิมของ `int.md:78-79` ซึ่งคงไว้
   - ไม่ทำ: เปลี่ยนชื่อหัวข้อ "คนเขียนทีละคน" (TEMPLATE, `K/plan/SKILL.md:31` และ `STD:120` อ้างชื่อนี้), แก้ชุด `docker/supabase/`, `.env.test`, ด่านกันของ `test:db` และ `stack/data.md`
   - รอ: Gate 1 ข้อ 2, 3
+  - ผลตรวจ: validate 2/2, diff 12/12; grep worktree/Orca=0, หัวข้อเดิมอยู่
 - [ ] **S8 README และ CLAUDE.md** (S) (R1, R3) ทดสอบแยก: `grep -n 'converge' README.md CLAUDE.md` เหลือเฉพาะข้อความที่บอกว่าเป็นป้ายบอกทางไป `/int:verify` กับ `README.md:34` (เรื่องชื่อ skill ซ้ำ ยังถูก) และรายการ Verify มี `plan-check.test.sh` กับ `antigravity.test.sh` Done: ผังขั้นตอนใน README ไม่มีขั้น converge
   - ไฟล์: `README.md:60-61,68,79-82,245,255-271`, `CLAUDE.md:3` และหัวข้อ Verify
   - ตาม: ตารางคำสั่งเดิมใน `README.md:74-86`

@@ -74,7 +74,7 @@ Plan (story + Check, รอ Gate 1) → Build (โค้ด, Check, Build, commi
 - ผู้ใช้ตอบ "ตามที่แนะนำ" คือยืนยันคำตอบที่แนะนำทั้งชุด บันทึกใน plan ว่าใครตัดสิน
 
 ## คนเขียนทีละคน
-- 1 repo มี session หรือ worker ที่เขียนโค้ดได้ทีละหนึ่ง นับรวมทุก worktree ทำบน branch ในโฟลเดอร์ของโปรเจกต์ หรือใน Orca workspace (git worktree ที่ Orca สร้าง) worker ที่อ่านอย่างเดียว (ค้น, รีวิว) ทำพร้อมกันได้
+- เขียนโค้ดได้ worktree ละหนึ่ง session หรือ worker เท่านั้น ใช้ worktree ที่ Orca สร้าง (หรือ branch ในโฟลเดอร์หลักของโปรเจกต์) เงื่อนไขเมื่อทำพร้อมกันหลาย worktree: ห้ามสองงานแก้ไฟล์เดียวกัน (ผู้ประสานงานเทียบบรรทัด `ไฟล์:` ของ plan หรือคำสั่งงาน S ซ้ำกันให้รอคิว), แยก DB ตอนเขียนโค้ดและพอร์ต dev server ต่อ worktree ตามหัวข้อ "เปิดระบบบนเครื่อง", migration ลง DB กลาง (รวม DB ของ compose ที่เปิดให้เจ้าของลอง) ทีละครั้งโดยขอคิวจากผู้ประสานงานก่อน, เปิดระบบให้เจ้าของลองทีละงานด้วย compose ชุดเดิม worker ที่อ่านอย่างเดียว (ค้น, รีวิว) ทำพร้อมกันได้
 - ห้ามสร้าง git worktree เองนอก Orca (`git worktree add`, skill `using-git-worktrees`, `EnterWorktree`)
 - subagent ที่แก้ไฟล์ได้ทำงานทีละตัว subagent ที่อ่านอย่างเดียว (ค้น, รีวิว) ทำพร้อมกันได้
 
@@ -99,12 +99,13 @@ Plan (story + Check, รอ Gate 1) → Build (โค้ด, Check, Build, commi
 - โปรเจกต์ที่ไม่ใช้ lefthook: เขียน `> override: lefthook <ใช้อะไรแทนและเพราะอะไร>` ใน `AGENTS.md` แล้วไม่ต้องมี `lefthook.yml` (`/int:doctor` ข้ามข้อ lefthook)
 
 ## เปิดระบบบนเครื่อง
-- compose ทั้งระบบมีชุดเดียวต่อโปรเจกต์ `name:` เป็นข้อความตายตัว ไม่ใช้ตัวแปร และไม่ตั้ง `COMPOSE_PROJECT_NAME` ทุกงานและทุก worktree ใช้ container ชุดเดิม
+- compose ทั้งระบบมีชุดเดียวต่อโปรเจกต์ `name:` เป็นข้อความตายตัว ไม่ใช้ตัวแปร และไม่ตั้ง `COMPOSE_PROJECT_NAME` ทุกงานและทุก worktree ใช้ container ชุดเดิม เปิดระบบให้เจ้าของลองทีละงาน
+- ทำงานขนานหลาย worktree: แยกเฉพาะ DB ตอนเขียนโค้ดชื่อ `<app>_<งาน>` ใน Postgres ตัวเดิม (`docker compose exec db createdb`) และแยกพอร์ต dev server ต่อ worktree เจ้าของตั้ง `DATABASE_URL` กับพอร์ตใน `.env` ครั้งหนึ่งต่อ worktree และเป็นคนรัน migration ส่วน `db-test` ใช้ร่วมกัน จึงรัน test ที่แตะ DB ทีละ worktree และเริ่ม `db-test` ใหม่ก่อนรัน repo ที่แยก DB แบบนี้ไม่ได้ (Supabase, WordPress) งานที่แตะ DB รอคิว
 - เปิดด้วย `docker compose up -d --build --wait --remove-orphans` (บรรทัด `- Local:` ของ `AGENTS.md`)
 - ข้อมูลอยู่ใน named volume และเป็นข้อมูลสมมติ port ผูก `127.0.0.1` ไม่ใส่ secret จริง บริการของ test อยู่ใน `profiles: [test]` ของไฟล์เดียวกัน
 - ปิดด้วย `docker compose --profile test down` หรือ `docker compose --profile test stop` ห้ามใส่ `-v` ต้องล้างข้อมูลให้ agent พิมพ์คำสั่งให้ เจ้าของรันเอง
 - ก่อนเปิดครั้งแรก agent อ่านไฟล์ compose (ไม่เปิด `.env` และไม่รัน `docker compose config` เพราะพิมพ์ค่าจาก `.env`): DB ที่แอปและ `migrate` ต่อต้องเป็นบริการในชุดเดียวกัน และ port ผูก `127.0.0.1` ค่ามาจาก `env_file` หรือตัวแปรที่ตรวจไม่ได้ให้ถามเจ้าของก่อนเปิด
-- เปิดไม่ขึ้นเพราะข้อมูลของงานก่อน (เช่น migration ต่างกัน) ให้หยุดถามเจ้าของ
+- DB ของ compose ที่เปิดให้เจ้าของลองนับเป็น DB กลาง: งานที่มี migration ใหม่ต้องขอคิวจากผู้ประสานงานก่อนเปิดระบบ เปิดไม่ขึ้นหรือเจอ migration ของงานอื่นที่ branch นี้ไม่มีให้หยุดถามเจ้าของ
 - Supabase ใช้ชุด `docker/supabase/` ที่มีชื่อตายตัวอยู่แล้ว ห้ามแก้
 
 ## ผิดซ้ำสองครั้ง
