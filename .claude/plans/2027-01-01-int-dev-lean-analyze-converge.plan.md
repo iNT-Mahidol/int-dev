@@ -27,11 +27,11 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
 
 ## Clarify
 
-ถามข้อ 1 แล้ว (2027-01-01) ผู้ประสานงานหยุดไปก่อนตอบ ทั้งสามข้อจึงยังค้าง ห้ามถือว่าข้อที่แนะนำคือคำตอบ
+หม่อนตอบผ่านผู้ประสานงาน 2027-01-01
 
-- Q1: agent เจอ CRITICAL/HIGH แล้ว session หลักแก้ plan ใครยืนยันว่าแก้ถูก → [NEEDS CLARIFICATION: A (แนะนำ) สคริปต์ตรวจรูปแบบซ้ำ แล้วเจ้าของดูตาราง "เจออะไร แก้เป็นอะไร ตรงไหน" ที่ Gate 1 · B สคริปต์อย่างเดียว บอกแค่จำนวนข้อ ถ้าแก้เนื้อหาผิดจะไม่มีใครเห็นก่อนเขียนโค้ด · C แบบ A แต่ข้อ CRITICAL ให้ agent ดูเฉพาะจุดที่แก้อีก 1 ครั้ง เป็นข้อยกเว้นของ R2]
-- Q2: เจ้าของขอแก้ plan หลัง analyze แล้วตรวจใหม่แค่ไหน → [NEEDS CLARIFICATION: A (แนะนำ) สคริปต์ทุกครั้ง เรียก agent อีก 1 ครั้งเฉพาะเมื่อ Intent, AC#, R# หรือ data model เปลี่ยน · B สคริปต์อย่างเดียวทุกกรณี ประหยัดสุด แต่ requirement ใหม่ไม่มีใครเทียบกับ story · C ตรวจเต็มทุกครั้งเหมือนตอนนี้]
-- Q3: คำสั่ง `/int:converge` เดิม → [NEEDS CLARIFICATION: A (แนะนำ) เก็บชื่อไว้เป็นป้ายบอกทางไป `/int:verify` ไม่เรียก agent คนและ repo ที่ยังใช้กฎเก่าไม่เจอคำสั่งหาย · B ลบทันที repo ที่ยังไม่ได้ `/int:init` จะถูกกฎเก่าส่งไปหาคำสั่งที่ไม่มี · C เก็บให้ตรวจงานขาดแยกได้เหมือนเดิม แต่ไม่บังคับ มีโอกาสตรวจซ้ำสองรอบ]
+- Q: agent เจอ CRITICAL/HIGH แล้ว session หลักแก้ plan ใครยืนยันว่าแก้ถูก → A: สคริปต์ตรวจรูปแบบซ้ำ แล้วเจ้าของดูตารางสั้นๆ "เจออะไร แก้เป็นอะไร อยู่ตรงไหน" ที่ Gate 1 ไม่เรียก agent ซ้ำ (หม่อน 2027-01-01)
+- Q: เจ้าของขอแก้ plan หลัง analyze แล้วตรวจใหม่แค่ไหน → A: รันสคริปต์ทุกครั้ง เรียก agent เฉพาะเมื่อ requirement หรือ data model เปลี่ยน (หม่อน 2027-01-01)
+- Q: คำสั่ง `/int:converge` เดิม → A: เก็บชื่อไว้เป็นป้ายบอกทางไป `/int:verify` (หม่อน 2027-01-01)
 
 ## Constitution check
 
@@ -39,7 +39,7 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
 | --- | --- |
 | Gate 1, Gate 2, merge, release เป็นของคน | ✅ คงเดิม งานนี้ไม่ออก version |
 | ไม่มีโค้ดก่อน Gate 1 | ✅ มีแต่ไฟล์ plan |
-| ขอ Gate 1 ได้เมื่อไม่มี CRITICAL/HIGH | ❌ ยังขอไม่ได้ เพราะป้าย Clarify ค้าง 3 จุด ได้คำตอบแล้วรัน `/int:analyze` |
+| ขอ Gate 1 ได้เมื่อไม่มี CRITICAL/HIGH | ✅ งานนี้เองใช้ `/int:analyze` แบบปัจจุบัน (0.36.0) |
 | เจ้าของตรวจโค้ดก่อนสั่ง test | ✅ story ที่ verifier พบว่าขาดกลับไป `/int:build` ให้เจ้าของตรวจเหมือนเดิม |
 | ผลของ Gate 2 มาจากรอบเต็มบน commit เดียว | ✅ ไม่แตะกฎนี้ |
 | ขนาดงาน | ✅ M แม้เพิ่ม R5 กับ R6 เพราะยังเป็นกติกาชุดเดียวใน PR เดียว |
@@ -72,7 +72,7 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
 | # | ที่ | เปลี่ยน |
 | --- | --- | --- |
 | R1 | `K/analyze/plan-check.sh` (ใหม่), `K/analyze/SKILL.md`, `K/init/antigravity.sh` | สคริปต์ตรวจรูปแบบของ plan ตามตาราง "แบ่งงานสคริปต์กับ agent" ใช้ได้ทั้ง Claude Code และ Antigravity |
-| R2 | `K/analyze/SKILL.md`, `agents.md` brief analyze | agent ตรวจเฉพาะเนื้อหา เรียกครั้งเดียวต่อ plan ไม่ส่งตรวจใหม่หลังแก้ (กรณีเจ้าของขอแก้เป็นไปตาม Clarify Q2) |
+| R2 | `K/analyze/SKILL.md`, `agents.md` brief analyze | agent ตรวจเฉพาะเนื้อหา เรียกครั้งเดียวต่อ plan ไม่ส่งตรวจใหม่หลังแก้ เรียกอีกครั้งได้เฉพาะเมื่อเจ้าของขอแก้แล้ว requirement หรือ data model เปลี่ยน |
 | R3 | `K/verify/SKILL.md`, `K/converge/SKILL.md`, `agents.md` brief verifier | verifier เทียบ diff กับทุก story และ R# ของ milestone ก่อนรันคำสั่งตรวจ story ที่ขาดถูกต่อท้าย plan ก่อน Gate 2 |
 | R4 | ทุกไฟล์ที่แก้ | คง Gate 1, Gate 2, เจ้าของตรวจโค้ดก่อนสั่ง test, ตรวจใน context ใหม่ และการแนบผลรันจริง |
 | R5 | `int.md:41,72`, `K/intent/SKILL.md:25`, `STD:37,440,445` | กฎเมื่อไม่แน่ใจขนาดงานเป็นไปตามคำตอบ Gate 1 ข้อ 1 คงข้อ requirement กำกวมไม่ใช่ S |
@@ -98,8 +98,11 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
 
 1. รันสคริปต์ มี `FAIL` ให้ session หลักแก้แล้วรันซ้ำจนผ่าน (ไม่ใช้ agent) ป้ายค้างหรือการแก้ที่เปลี่ยน scope หรือ requirement ต้องถามเจ้าของก่อน
 2. เรียก agent Plan หนึ่งครั้งด้วย brief เฉพาะเนื้อหา
-3. แก้ CRITICAL/HIGH ทุกข้อ แล้วรันสคริปต์ซ้ำ ไม่เรียก agent ใหม่ ผู้ยืนยันการแก้: ตาม Clarify Q1
-4. เขียน `Analyze: สะอาด <วันที่>` แล้วขอ Gate 1 เจ้าของขอแก้: ตาม Clarify Q2
+3. แก้ CRITICAL/HIGH ทุกข้อ แล้วรันสคริปต์ซ้ำจนไม่มี `FAIL` ไม่เรียก agent ใหม่
+4. เขียนใต้ `## Gate 1 questions`: บรรทัด `Analyze: สะอาด <วันที่>` และตาราง `### สิ่งที่แก้หลัง analyze` หนึ่งแถวต่อข้อ CRITICAL/HIGH ที่ agent เจอ มีช่อง `เจออะไร | แก้เป็นอะไร | อยู่ตรงไหน` ไม่มีข้อให้แก้เขียน "ไม่มี" ข้อที่สคริปต์เจอไม่ต้องลงตาราง เพราะสคริปต์ยืนยันเองแล้ว
+5. ขอ Gate 1 พร้อมตารางนี้ การอนุมัติของเจ้าของคือการยืนยันว่าแก้ถูก
+
+เจ้าของขอแก้ plan หลังจากนั้น: ลบบรรทัด `Analyze: สะอาด` แก้ แล้วรันสคริปต์ทุกครั้ง เรียก agent อีกหนึ่งครั้งเฉพาะเมื่อ Intent, AC# ของ PRD, ตาราง Requirements หรือ "ผลกระทบต่อ data model" กับ "ระดับข้อมูล" เปลี่ยน (ดูจาก `git diff` ของ plan และ PRD) ผ่านแล้วเขียนบรรทัดใหม่ เพิ่มแถวในตาราง และแสดง Gate 1 ใหม่ plan ที่ `approved` แล้วต้องมี R# ใหม่เข้ากรณีนี้ด้วย โดยกลับเป็น `draft` ก่อน ส่วนคำติที่เป็นหน้าตา mockup อย่างเดียวทำเหมือนเดิม
 
 ### ลำดับของ `/int:verify` (M/L)
 
@@ -122,7 +125,7 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
 | repo ที่ plugin ใหม่ แต่ `int.md`/`agents.md` เก่า | `analyze`, `verify` และ `flow` ใช้ `int.md` กับ `agents.md` ใน `${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/rules/` เมื่อ `int-dev:` ไม่ตรงกับ plugin (ขยายวิธีที่ `K/analyze/SKILL.md:23` ใช้อยู่) บรรทัด `> override:` ใน repo ยังมีผล |
 | repo ที่กฎใหม่ แต่เครื่องยังเป็น plugin เก่า | `/int:verify` เก่าส่งไป `/int:converge` เก่าซึ่งยังทำงานครบ ไม่ติดค้าง |
 
-คำสั่ง `/int:converge`: ตาม Clarify Q3
+คำสั่ง `/int:converge` เดิมเหลือเป็นป้ายบอกทาง: บอกว่าการตรวจงานที่ขาดย้ายไปอยู่ใน `/int:verify` แล้วหยุด ไม่อ่าน plan ไม่เรียก agent ไม่แก้ไฟล์ และไม่เรียก command ถัดไปเอง
 
 ### Antigravity
 
@@ -138,7 +141,7 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
 
 | วัด | ก่อน (transcript ในเครื่องนี้ที่แก้ภายใน 21 วัน นับ 2027-01-01) | ผ่านเมื่อ |
 | --- | --- | --- |
-| agent ต่อ `/int:analyze` | 344 ÷ 73 ≈ 4.7 | 1 (2 ถ้าเจ้าของเปลี่ยน requirement และ Clarify Q2 ได้ A) |
+| agent ต่อ `/int:analyze` | 344 ÷ 73 ≈ 4.7 | 1 (บวก 1 ต่อครั้งที่เจ้าของเปลี่ยน requirement หรือ data model) |
 | agent ของ `/int:converge` | 145 ÷ 49 ≈ 3.0 | 0 |
 | verifier ต่อ `/int:verify` | ไม่ได้แยกนับ | 1 ต่อรอบ |
 | งานขาดหรือข้อผิดใน plan ที่เจ้าของเจอเอง | ไม่ได้วัด | 0 ข้อ |
@@ -153,20 +156,18 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
   - ไฟล์: `K/analyze/plan-check.sh` (ใหม่)
   - ตาม: หัวไฟล์และวิธีพิมพ์ผลของ `K/doctor/doctor.sh:1-20`, รูปแบบ test ของ `K/init/antigravity.test.sh`
   - ไม่ทำ: ตรวจความหมาย, แก้ไฟล์ plan, ตรวจขนาดไฟล์ (`/int:doctor` ข้อ 8 ทำแล้ว)
-- [ ] **S2 `/int:analyze` ใช้สคริปต์และ agent ครั้งเดียว** (S) (R1, R2, R4) ทดสอบแยก: `grep -c 'plan-check.sh' plugins/int/skills/analyze/SKILL.md` ได้มากกว่า 0 และ `grep -rn 'ส่ง agent Plan ตรวจใหม่' plugins source` ไม่เจอ แล้วอ่าน skill เทียบหัวข้อ "ลำดับของ `/int:analyze`" Done: brief analyze เหลือเฉพาะช่องขวาของตาราง
+- [ ] **S2 `/int:analyze` ใช้สคริปต์และ agent ครั้งเดียว** (S) (R1, R2, R4) ทดสอบแยก: `grep -c 'plan-check.sh' plugins/int/skills/analyze/SKILL.md` ได้มากกว่า 0 และ `grep -rn 'ส่ง agent Plan ตรวจใหม่' plugins source` ไม่เจอ แล้วอ่าน skill เทียบหัวข้อ "ลำดับของ `/int:analyze`" Done: brief analyze เหลือเฉพาะช่องขวาของตาราง และ skill มีตาราง "สิ่งที่แก้หลัง analyze" กับเงื่อนไขเรียก agent ซ้ำ
   - ไฟล์: `K/analyze/SKILL.md` (เพิ่ม `allowed-tools` ของสคริปต์), `agents.md:12,31`, `int.md:31,58`, `STD:96,119,125,486,509`
   - ตาม: `allowed-tools` ของ `K/doctor/SKILL.md:3-4`
   - ไม่ทำ: เปลี่ยนระดับ CRITICAL/HIGH/MEDIUM ของข้อที่ agent ยังตรวจ
-  - รอ: Clarify Q1, Q2
 - [ ] **S3 verifier ตรวจงานที่ขาด** (M) (R3, R4) ทดสอบแยก: `grep -rnE 'เขียนว่า .ครบ.|→ converge|converge ครบ' plugins/int/skills/{verify,build,flow} plugins/int/templates/base source/10-claude-project-standard.md` ไม่เจอ แล้วไล่ "รู้ขั้นจากไฟล์" กับ plan ตัวอย่าง 3 แบบ (ไม่มี `## Converge`, มี `ครบ`, มี `C<n>` ค้าง) ได้ verify, verify, build Done: ตรงหัวข้อ "ลำดับของ `/int:verify`" และตาราง plan เก่า
-  - ไฟล์: `K/verify/SKILL.md:18,35-46`, `K/build/SKILL.md:30,47,81`, `K/flow/SKILL.md:31-37`, `agents.md:15,18,26-27,32-33`, `int.md:14,26,28,60,63,66`, `T/base/AGENTS.md:15`, `STD:78,97-99,105-106,109,129,134,159,429,489,500-501,510`
+  - ไฟล์: `K/verify/SKILL.md:18,35-46`, `K/build/SKILL.md:30,47,81`, `K/flow/SKILL.md:31-37`, `agents.md:15,18,26-27,32-33`, `int.md:14,26,28,60,63,66`, `T/base/AGENTS.md:15`, `STD:78,97,99,105,109,129,134,159,429,489,500-501,510`
   - ตาม: วิธีต่อท้าย plan ใน `K/converge/SKILL.md:22-30`
   - ไม่ทำ: แก้กฎรอบเต็ม, จำนวน reviewer, ขั้นของงาน S
-- [ ] **S4 คำสั่ง `/int:converge` เดิม** (S) (R3) ทดสอบแยก: เรียก `/int:converge` ใน session ที่เปิดด้วย `--plugin-dir` แล้วผลตรงคำตอบ Q3 และไม่เรียก agent ถ้าได้ A Done: ไม่มีทางที่ plan ค้างเพราะคำสั่งนี้
-  - ไฟล์: `K/converge/SKILL.md`, `T/base/.claude/rules/int.md` เฉพาะถ้า Q3 ได้ C
+- [ ] **S4 `/int:converge` เป็นป้ายบอกทาง** (S) (R3) ทดสอบแยก: `grep -c '/int:verify' plugins/int/skills/converge/SKILL.md` ได้มากกว่า 0, `grep -n 'agent Plan' plugins/int/skills/converge/SKILL.md` ไม่เจอ และเรียก `/int:converge` ใน session ที่เปิดด้วย `--plugin-dir` แล้วได้แค่ข้อความบอกทาง Done: ไม่เรียก agent ไม่แก้ไฟล์
+  - ไฟล์: `K/converge/SKILL.md` (รวม `description` ที่ยังลงท้ายตามกฎของ `CLAUDE.md`), `STD:98,106`
   - ตาม: วิธีบอกคำสั่งที่ถูกแล้วหยุดใน `K/verify/SKILL.md:21`
   - ไม่ทำ: ลบหรือเปลี่ยนชื่อ marker `## Converge` เพราะ plan เก่าและ `/int:build` ใช้อยู่
-  - รอ: Clarify Q3
 - [ ] **S5 สคริปต์ใน Antigravity** (S) (R1) ทดสอบแยก: `bash plugins/int/skills/init/antigravity.test.sh` และ `bash plugins/int/skills/doctor/doctor.test.sh` (เพิ่มกรณีในรอบ test) Done: `tool=both` ได้ `.agents/scripts/plan-check.sh` ตรงกับ plugin และ doctor ข้อ 11 แสดง `MISSING` หรือ `DIFF` เมื่อไฟล์หายหรือถูกแก้
   - ไฟล์: `K/init/antigravity.sh`, `K/doctor/doctor.sh` ข้อ 11 (วนโฟลเดอร์ `scripts` และไฟล์ที่ไม่ใช่ `.md`), `K/init/SKILL.md:81,140`, `K/doctor/SKILL.md` ข้อ 11, `agents.md` (คำสั่ง Antigravity), `STD:281-283,452`, `README.md:130-142`
   - ตาม: ส่วนคัด agent ใน `K/init/antigravity.sh:32-72`
@@ -181,7 +182,7 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
   - ตาม: ข้อความเดิมของ `int.md:78-79` ซึ่งคงไว้
   - ไม่ทำ: เปลี่ยนชื่อหัวข้อ "คนเขียนทีละคน" (TEMPLATE, `K/plan/SKILL.md:31` และ `STD:120` อ้างชื่อนี้), แก้ชุด `docker/supabase/`
   - รอ: Gate 1 ข้อ 2, 3
-- [ ] **S8 README และ CLAUDE.md** (S) (R1, R3) ทดสอบแยก: `grep -n 'converge' README.md CLAUDE.md` เหลือเฉพาะข้อความที่ตรงคำตอบ Q3 และรายการ Verify มี `plan-check.test.sh` กับ `antigravity.test.sh` Done: ผังขั้นตอนใน README ไม่มีขั้น converge
+- [ ] **S8 README และ CLAUDE.md** (S) (R1, R3) ทดสอบแยก: `grep -n 'converge' README.md CLAUDE.md` เหลือเฉพาะข้อความที่บอกว่าเป็นป้ายบอกทางไป `/int:verify` และรายการ Verify มี `plan-check.test.sh` กับ `antigravity.test.sh` Done: ผังขั้นตอนใน README ไม่มีขั้น converge
   - ไฟล์: `README.md:34,60-61,68,79-82,245,255-271`, `CLAUDE.md:3` และหัวข้อ Verify
   - ตาม: ตารางคำสั่งเดิมใน `README.md:74-86`
   - ไม่ทำ: `CHANGELOG.md` และเลข version (ทำใน `/int:release`)
@@ -190,7 +191,7 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
 
 ## Risks
 
-- แก้ CRITICAL/HIGH ผิดโดยไม่มี agent ตรวจซ้ำ → ผู้ยืนยันตาม Clarify Q1 และเจ้าของยังอ่าน plan ที่ Gate 1
+- แก้ CRITICAL/HIGH ผิดโดยไม่มี agent ตรวจซ้ำ → สคริปต์ตรวจรูปแบบซ้ำ และเจ้าของอ่านตาราง "สิ่งที่แก้หลัง analyze" ที่ Gate 1
 - งานขาดถูกพบช้ากว่าเดิม เพราะ converge เดิมอยู่ก่อน review → verifier ตรวจงานขาดก่อนรันคำสั่ง และรอบใหม่ review เฉพาะส่วนที่เพิ่ม ต้นทุนที่เพิ่มคือ review อีกหนึ่งรอบเล็กเมื่อมีงานขาด
 - สคริปต์เตือนผิดเพราะ plan เขียนต่างรูปแบบ → รันกับ plan เดิมใน `.claude/plans/` ตอนทำ S1 และแก้ข้อที่เตือนผิดก่อน commit
 - awk ต่างรุ่นอ่านภาษาไทยต่างกัน → จับคำไทยแบบตรงตัว ไม่ใช้ช่วงตัวอักษร และ test ทั้ง mawk และ gawk
@@ -207,7 +208,7 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
 
 ## Gate 1 questions
 
-ตอบหลัง Clarify Q1 ถึง Q3 ข้อ 2 และ 3 เป็นเงื่อนไขของ R6 ที่ขัดกับหัวข้อ "เปิดระบบบนเครื่อง" ใน `int.md`
+ข้อ 2 และ 3 เป็นเงื่อนไขของ R6 ที่ขัดกับหัวข้อ "เปิดระบบบนเครื่อง" ใน `int.md`
 
 **ข้อ 1 (R5) ไม่แน่ใจขนาดงานแล้วทำอย่างไร** ตอนนี้ `int.md:41` ให้เลือกใหญ่กว่า และ `K/intent/SKILL.md:25` กับ `STD:37` เขียนว่าไม่ต้องถาม ส่วน `int.md:72` ไม่มีขนาดงานในรายการเรื่องที่ถามคนได้
 
