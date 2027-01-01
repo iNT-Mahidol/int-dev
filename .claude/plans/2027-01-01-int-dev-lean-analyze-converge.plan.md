@@ -17,7 +17,7 @@
 - R5 (เพิ่ม 2027-01-01) กฎขนาดงานใน `int.md` ตรงกับ dev-process ของผู้ประสานงาน: ไม่แน่ใจให้ถาม ไม่เผื่อขนาดใหญ่ไว้ก่อน คงข้อ requirement กำกวมไม่ใช่ S ทิศทางนี้เป็นข้อเสนอของผู้ประสานงาน หม่อนยังไม่ได้ยืนยัน ถามที่ Gate 1
 - R6 (เพิ่ม 2027-01-01) จำนวนคนเขียนใน `int.md` เป็น worktree ละหนึ่งคน ตามที่หม่อนอนุญาตเมื่อ 2026-12-09 เงื่อนไข: ใช้ worktree ที่ Orca สร้าง, ห้ามสองงานแก้ไฟล์เดียวกัน, DB กับพอร์ตสำหรับพัฒนาแยกกัน, migration ลง DB กลางทีละครั้งผ่านผู้ประสานงาน, เปิดระบบให้เจ้าของลองทีละงานด้วย compose ชุดเดิม, subagent ที่แก้ไฟล์ได้ยังทำทีละตัว
 
-ขอบเขต: skill `analyze`, `converge`, `verify`, `build`, `flow`, `doctor`, `init`, rule `int.md` กับ `agents.md`, template ของ plan กับ `AGENTS.md`, ไฟล์ Antigravity, `source/`, README, `CLAUDE.md` เฉพาะส่วนที่เกี่ยวกับ analyze, converge, กฎขนาดงาน และกฎจำนวนคนเขียน
+ขอบเขต: skill `analyze`, `converge`, `verify`, `build`, `flow`, `doctor`, `init`, rule `int.md` กับ `agents.md`, template ของ plan กับ `AGENTS.md`, ไฟล์ Antigravity, `source/`, README, `CLAUDE.md` เฉพาะส่วนที่เกี่ยวกับ analyze, converge, กฎขนาดงาน และกฎจำนวนคนเขียน (skill `nextjs-prisma` ข้อ 9 รวมด้วยเฉพาะเมื่อ Gate 1 ข้อ 2 ได้ A)
 
 ไม่รวม: รวม intent/clarify/plan เป็นคำสั่งเดียว, ลด Constitution check, ย้ายวิธีแยกขั้นงานออกจาก `int.md`, ลด OWASP, ออก version ใหม่, แก้ repo อื่น
 
@@ -107,9 +107,9 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
 ### ลำดับของ `/int:verify` (M/L)
 
 1. `/code-review`, reviewer เฉพาะทาง, แก้ Important, Check กับ Build เหมือนเดิม
-2. verifier ใน context ใหม่ตอบตาราง story และ R# ของ milestone ว่า `มี` หรือ `ขาด` พร้อม `file:line` ก่อน มีข้อ `ขาด` ให้ส่งผลกลับทันทีโดยไม่รันคำสั่งตรวจ ครบแล้วจึงรันรอบเต็ม
+2. verifier ใน context ใหม่ตอบตาราง story และ R# ของ milestone ว่า `มี` หรือ `ขาด` พร้อม `file:line` ก่อน ตารางนี้ไม่อยู่ในเพดาน 10 ข้อของ `agents.md:30,38` ต้องมีครบทุก story และ R# มีข้อ `ขาด` ให้ส่งผลกลับทันทีโดยไม่รันคำสั่งตรวจ ครบแล้วจึงรันรอบเต็ม
 3. มีข้อขาด: session หลักไม่แก้ในขั้นนี้ ต่อท้าย `## Converge <n> (M<k>)` ด้วย story `C<n>` รูปแบบเดิม บรรทัด `review ถึง: <commit>` และบรรทัด `findings:` (Important ที่แก้แล้วพร้อมไฟล์ และ Nit ที่เหลือ) แล้ว commit และหยุด ไป **`/int:build`** → เจ้าของตรวจเฉพาะส่วนนั้นและสั่ง test → `/int:verify` ใหม่
-4. รอบใหม่: reviewer อ่านเฉพาะ `git diff <commit ใน review ถึง:>..HEAD` แต่ verifier เทียบทั้ง milestone และรันรอบเต็มใหม่ Gate 2 แสดง findings ของทุกรอบรวมกัน
+4. รอบใหม่: reviewer อ่านเฉพาะ `git diff <commit ใน review ถึง:>..HEAD` แต่ verifier เทียบทั้ง milestone และรันรอบเต็มใหม่ กฎ "review ครั้งเดียว" ใน `int.md:46-47` และ `STD:34-35` เติมว่า "มี `C<n>` เพิ่มหลัง review ให้ review เฉพาะส่วนที่เพิ่ม" Gate 2 แสดง findings ของทุกรอบรวมกัน
 5. ข้อที่ขาดต้องมี R# ใหม่: ไม่ต่อท้าย หยุดขอ Gate 1 ใหม่ (เหมือนเดิม)
 
 ### plan เก่าและ repo ที่ยังใช้กฎเก่า
@@ -143,12 +143,12 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
   - ไฟล์: `K/analyze/plan-check.sh` (ใหม่)
   - ตาม: หัวไฟล์และวิธีพิมพ์ผลของ `K/doctor/doctor.sh:1-20`, รูปแบบ test ของ `K/init/antigravity.test.sh`
   - ไม่ทำ: ตรวจความหมาย, แก้ไฟล์ plan, ตรวจขนาดไฟล์ (`/int:doctor` ข้อ 8 ทำแล้ว)
-- [ ] **S2 `/int:analyze` ใช้สคริปต์และ agent ครั้งเดียว** (S) (R1, R2, R4) ทดสอบแยก: `grep -c 'plan-check.sh' plugins/int/skills/analyze/SKILL.md` ได้มากกว่า 0 และ `grep -rn 'ส่ง agent Plan ตรวจใหม่' plugins source` ไม่เจอ แล้วอ่าน skill เทียบหัวข้อ "ลำดับของ `/int:analyze`" Done: brief analyze เหลือเฉพาะช่องขวาของตาราง และ skill มีตาราง "สิ่งที่แก้หลัง analyze" กับเงื่อนไขเรียก agent ซ้ำ
+- [ ] **S2 `/int:analyze` ใช้สคริปต์และ agent ครั้งเดียว** (S) (R1, R2, R4) ทดสอบแยก: `grep -c 'plan-check.sh' plugins/int/skills/analyze/SKILL.md` ได้มากกว่า 0 และ `grep -rn 'ส่ง agent Plan ตรวจใหม่' plugins source` ไม่เจอ และ `grep -c 'templates/base/.claude/rules/agents.md' plugins/int/skills/analyze/SKILL.md` ได้มากกว่า 0 แล้วอ่าน skill เทียบหัวข้อ "ลำดับของ `/int:analyze`" Done: อ่าน brief จาก plugin เสมอพร้อมบรรทัด `> override:` ของ repo, brief analyze เหลือเฉพาะช่องขวาของตาราง และ skill มีตาราง "สิ่งที่แก้หลัง analyze" กับเงื่อนไขเรียก agent ซ้ำ
   - ไฟล์: `K/analyze/SKILL.md` (เพิ่ม `allowed-tools` ของสคริปต์), `agents.md:12,31`, `int.md:31,58`, `STD:96,119,125,486,509`
   - ตาม: `allowed-tools` ของ `K/doctor/SKILL.md:3-4`
   - ไม่ทำ: เปลี่ยนระดับ CRITICAL/HIGH/MEDIUM ของข้อที่ agent ยังตรวจ
-- [ ] **S3 verifier ตรวจงานที่ขาด** (M) (R3, R4) ทดสอบแยก: `grep -rnE '/int:converge|brief converge|converge ครบ|เขียนว่า .ครบ.|^\| Converge' plugins/int/skills/{verify,build,flow} plugins/int/templates/base source/10-claude-project-standard.md` เหลือเฉพาะบรรทัดใน `flow` ที่แปลขั้น converge ของกฎเก่าเป็น verify และ `STD:98,106` (S4 แก้) แล้วไล่ "รู้ขั้นจากไฟล์" กับ plan ตัวอย่าง 3 แบบ (ไม่มี `## Converge`, มี `ครบ`, มี `C<n>` ค้าง) ได้ verify, verify, build Done: ตรงหัวข้อ "ลำดับของ `/int:verify`" และตาราง plan เก่า
-  - ไฟล์: `K/verify/SKILL.md:18,35-46`, `K/build/SKILL.md:30,47,81`, `K/flow/SKILL.md:31-37`, `agents.md:15,18,26-27,32-33`, `int.md:14,26,28,60,63,66`, `T/base/AGENTS.md:15`, `STD:78,97,99,105,109,129,134,159,429,489,500-501,510`
+- [ ] **S3 verifier ตรวจงานที่ขาด** (M) (R3, R4) ทดสอบแยก: `grep -rnE '/int:converge|brief converge|converge ครบ|เขียนว่า .ครบ.|^\| Converge' plugins/int/skills/{verify,build,flow} plugins/int/templates/base source/10-claude-project-standard.md` เหลือเฉพาะบรรทัดใน `flow` ที่แปลขั้น converge ของกฎเก่าเป็น verify และ `STD:98,106` (S4 แก้) และ `grep -c 'templates/base/.claude/rules/agents.md' plugins/int/skills/verify/SKILL.md` ได้มากกว่า 0 แล้วไล่ "รู้ขั้นจากไฟล์" กับ plan ตัวอย่าง 3 แบบ (ไม่มี `## Converge`, มี `ครบ`, มี `C<n>` ค้าง) ได้ verify, verify, build Done: อ่าน brief จาก plugin เสมอพร้อมบรรทัด `> override:` ของ repo และตรงหัวข้อ "ลำดับของ `/int:verify`" และตาราง plan เก่า
+  - ไฟล์: `K/verify/SKILL.md:18,35-46`, `K/build/SKILL.md:30,47,81`, `K/flow/SKILL.md:31-37`, `agents.md:15,18,26-27,30,32-33,38`, `int.md:14,26,28,46-47,60,63,66`, `T/base/AGENTS.md:15`, `STD:34-35,78,97,99,105,109,129,134,159,429,489,500-501,510`
   - ตาม: วิธีต่อท้าย plan ใน `K/converge/SKILL.md:22-30`
   - ไม่ทำ: แก้กฎรอบเต็ม, จำนวน reviewer, ขั้นของงาน S
 - [ ] **S4 `/int:converge` เป็นป้ายบอกทาง** (S) (R3) ทดสอบแยก: `grep -c '/int:verify' plugins/int/skills/converge/SKILL.md` ได้มากกว่า 0, `grep -n 'agent Plan' plugins/int/skills/converge/SKILL.md` ไม่เจอ และเรียก `/int:converge` ใน session ที่เปิดด้วย `--plugin-dir` แล้วได้แค่ข้อความบอกทาง Done: ไม่เรียก agent ไม่แก้ไฟล์
@@ -156,8 +156,9 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
   - ตาม: วิธีบอกคำสั่งที่ถูกแล้วหยุดใน `K/verify/SKILL.md:21`
   - ไม่ทำ: ลบหรือเปลี่ยนชื่อ marker `## Converge` เพราะ plan เก่าและ `/int:build` ใช้อยู่
 - [ ] **S5 สคริปต์ใน Antigravity** (S) (R1) ทดสอบแยก: `bash plugins/int/skills/init/antigravity.test.sh` และ `bash plugins/int/skills/doctor/doctor.test.sh` (เพิ่มกรณีในรอบ test) Done: `tool=both` ได้ `.agents/scripts/plan-check.sh` ตรงกับ plugin และ doctor ข้อ 11 แสดง `MISSING` หรือ `DIFF` เมื่อไฟล์หายหรือถูกแก้
-  - ไฟล์: `K/init/antigravity.sh`, `K/doctor/doctor.sh` ข้อ 11 (วนโฟลเดอร์ `scripts` และไฟล์ที่ไม่ใช่ `.md`), `K/init/SKILL.md:81,140`, `K/doctor/SKILL.md` ข้อ 11, `agents.md` (คำสั่ง Antigravity), `STD:281-283,452`, `README.md:130-142`
+  - ไฟล์: `K/init/antigravity.sh`, `K/doctor/doctor.sh` ข้อ 11 (วนโฟลเดอร์ `scripts` และไฟล์ที่ไม่ใช่ `.md`), `K/init/SKILL.md:81,140`, `K/doctor/SKILL.md` ข้อ 11, `agents.md` (คำสั่ง Antigravity), `STD:281-283,452,509`, `README.md:130-142`
   - ตาม: ส่วนคัด agent ใน `K/init/antigravity.sh:32-72`
+  - ลำดับ: ทำหลัง S1 เพราะคัดไฟล์ของ S1
   - ไม่ทำ: แก้ `GEMINI.md`, วางสคริปต์ใน repo ที่ใช้แค่ Claude Code
 - [ ] **S6 กฎขนาดงานเมื่อไม่แน่ใจ** (S) (R5) ทดสอบแยก: `grep -rn 'เลือกขนาดที่ใหญ่กว่า' plugins source` ไม่เจอ (ถ้า Gate 1 ข้อ 1 ได้ A) และข้อ "requirement กำกวม" ใน `int.md:49` กับ `K/intent/SKILL.md:25` ยังอยู่ Done: ทุกที่พูดตรงกัน
   - ไฟล์: `int.md:41,72`, `K/intent/SKILL.md:25`, `STD:37,440,445`
@@ -169,8 +170,8 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
   - ตาม: ข้อความเดิมของ `int.md:78-79` ซึ่งคงไว้
   - ไม่ทำ: เปลี่ยนชื่อหัวข้อ "คนเขียนทีละคน" (TEMPLATE, `K/plan/SKILL.md:31` และ `STD:120` อ้างชื่อนี้), แก้ชุด `docker/supabase/`, `.env.test`, ด่านกันของ `test:db` และ `stack/data.md`
   - รอ: Gate 1 ข้อ 2, 3
-- [ ] **S8 README และ CLAUDE.md** (S) (R1, R3) ทดสอบแยก: `grep -n 'converge' README.md CLAUDE.md` เหลือเฉพาะข้อความที่บอกว่าเป็นป้ายบอกทางไป `/int:verify` และรายการ Verify มี `plan-check.test.sh` กับ `antigravity.test.sh` Done: ผังขั้นตอนใน README ไม่มีขั้น converge
-  - ไฟล์: `README.md:34,60-61,68,79-82,245,255-271`, `CLAUDE.md:3` และหัวข้อ Verify
+- [ ] **S8 README และ CLAUDE.md** (S) (R1, R3) ทดสอบแยก: `grep -n 'converge' README.md CLAUDE.md` เหลือเฉพาะข้อความที่บอกว่าเป็นป้ายบอกทางไป `/int:verify` กับ `README.md:34` (เรื่องชื่อ skill ซ้ำ ยังถูก) และรายการ Verify มี `plan-check.test.sh` กับ `antigravity.test.sh` Done: ผังขั้นตอนใน README ไม่มีขั้น converge
+  - ไฟล์: `README.md:60-61,68,79-82,245,255-271`, `CLAUDE.md:3` และหัวข้อ Verify
   - ตาม: ตารางคำสั่งเดิมใน `README.md:74-86`
   - ไม่ทำ: `CHANGELOG.md` และเลข version (ทำใน `/int:release`)
 - [ ] **T-M1** เจ้าของตรวจแล้ว เขียน test
@@ -219,6 +220,8 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
 | --- | --- | --- |
 | HIGH: skill ใหม่อ่าน brief เก่าของ repo เมื่อเลข version เท่ากัน ช่วงวัดผลจึงไม่มีใครตรวจงานที่ขาด | `analyze` และ `verify` อ่าน brief จาก plugin เสมอ | ตาราง "plan เก่าและ repo ที่ยังใช้กฎเก่า" |
 | HIGH: ทางเลือก A ของ Gate 1 ข้อ 2 ไม่ได้บอกวิธีแยก DB ที่ทำได้จริง | แยกเฉพาะ DB ตอนเขียนโค้ดใน Postgres ตัวเดิม DB ทดสอบใช้ร่วมกันและรันทีละ worktree | Gate 1 ข้อ 2, S7 |
+| CRITICAL: review รอบเล็กหลังเติม `C<n>` ขัดกับกฎ "review ครั้งเดียว" ในตารางขนาดงาน | เติมข้อยกเว้นในตารางว่า review เฉพาะส่วนที่เพิ่ม | "ลำดับของ `/int:verify`" ข้อ 4, S3 |
+| HIGH: S7 แก้ skill `nextjs-prisma` ที่ไม่อยู่ในขอบเขต | เพิ่มในขอบเขตแบบมีเงื่อนไขตามคำตอบ Gate 1 ข้อ 2 | Intent |
 
 ### คำตอบ Gate 1
 
