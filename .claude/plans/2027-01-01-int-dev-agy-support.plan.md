@@ -133,7 +133,7 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
 - [ ] **S5 ลองทุกคำสั่งในลำดับงานใน agy** (M) (R2) ทดสอบแยก: คัด `plugins/int` ไปที่ `.agents/plugins/int` ของโปรเจกต์ตัวอย่างที่มี remote เป็น bare repo ในเครื่อง แล้วรันงานตัวอย่างขนาด M หนึ่งงานใน agy ตามลำดับ `intent`, `clarify`, `plan`, `analyze`, `build`, `verify`, `pr` และรัน `flow`, `init tool=both`, `doctor`, `converge`, `ui-brief`, `release` อย่างละครั้ง และ `diff -r` โฟลเดอร์ที่ใช้ลองกับผลของ `agy plugin install <โฟลเดอร์ plugin ของ branch>` ใน `HOME` ชั่วคราว (`pr` กับ `release` หยุดตรงที่ต้องใช้ GitHub) ตรวจจาก log ของ agy ว่า `analyze` กับ `verify` เรียก subagent จริงและได้ผลกลับ Done: README มีตารางครบ 13 คำสั่ง แต่ละแถวเป็น ใช้ได้, ใช้ได้บางส่วน (ขาดอะไร) หรือ ใช้ไม่ได้ (เพราะอะไร ทำอย่างไรแทน) พร้อมรุ่นของ agy วันที่ และวิธีที่ใช้ลอง (`HOME` ชั่วคราวไม่ได้ login จึงรันคำสั่งจากที่ติดตั้งจริงไม่ได้) และเนื้อ skill จากสองทางตรงกัน
   - ไฟล์: README หัวข้อ Antigravity, `T/antigravity/GEMINI.md` (เมื่อแก้ได้ด้วยบรรทัดแปลค่า หรือเพื่อระบุคำสั่งที่ใช้ไม่ได้), `STD` หัวข้อ Google Antigravity
   - ตาม: ผลลองในหัวข้อ "ผลยืนยันก่อนเขียน plan"
-  - ไม่ทำ: เขียนว่าใช้ได้ทั้งหมดโดยไม่มีผลลอง, push หรือเปิด PR จริง, ลองใน Antigravity IDE
+  - ไม่ทำ: รันชุด test, เขียนว่าใช้ได้โดยไม่มีผลลอง, push หรือเปิด PR จริง, ลองใน Antigravity IDE
 - [ ] **S6 ขั้นอัปเดต plugin ใน worktree** (M) (R4) ทดสอบแยก: ใน `HOME` ชั่วคราวที่มี marketplace ตัวอย่างและ 2 repo repo ละ 2 worktree ทำตามขั้นใน README แล้วดู `installed_plugins.json` และรัน `doctor.sh` กับไฟล์ `installed_plugins.json` ตัวอย่าง 3 แบบ (entry ของโฟลเดอร์นี้เก่ากว่า, เท่ากัน, ไม่มี) ผ่าน `CLAUDE_CONFIG_DIR` Done: เปลี่ยนเฉพาะ entry ของโฟลเดอร์ที่ทำ และ doctor พิมพ์ `ENTRY-BEHIND <scope> <version>` เฉพาะแบบแรก worktree ที่ไม่มี entry ของตัวเองไม่ทำให้ entry ของที่อื่นหายหรือเปลี่ยนรุ่น
   - ไฟล์: README หัวข้อ "ผู้ใช้อัปเดตอย่างไร" (`:280-308`), `K/doctor/doctor.sh` ข้อ 2, `K/doctor/SKILL.md:37-48`, `OPEN-QUESTIONS.md` (ข้อจำกัดของ Claude Code 2.1.357)
   - ตาม: `K/doctor/doctor.sh` ส่วน `NEWER-INSTALLED` ขั้นที่แนะนำสำหรับ scope `project` และ `local`: `claude plugin marketplace update int-dev`, `claude plugin uninstall int@int-dev --scope <scope> --keep-data`, `claude plugin install int@int-dev --scope <scope>` ในโฟลเดอร์นั้น (`uninstall` ตอบว่าไม่ได้ติดตั้งแปลว่าโฟลเดอร์นี้ไม่มี entry ให้ข้ามไป `install` ลองแล้วว่าไม่กระทบ entry ของที่อื่น) ตรวจ `git diff .claude/settings.json` แล้วเปิด session ใหม่ scope `user` ใช้ `claude plugin update` ได้ตามเดิม
@@ -168,7 +168,6 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
 - R3 วางตัวบล็อกใน repo ไม่วางใน plugin: มีผลกับทุกคนที่เปิด repo และ Claude Code ไม่โหลดไปด้วย
 - วิธีแปลค่าใน agy อยู่ใน `GEMINI.md` ไม่แก้ skill เพราะ skill เป็น context ของ Claude Code
 - ไม่เพิ่มหัวข้อใน `CHANGELOG.md` เพราะ repo นี้เขียนตอนขึ้น version และงานนี้ไม่ออก version
-- S5 เป็นการลองใช้ ไม่ใช่ชุด test จึงทำก่อนเจ้าของตรวจได้
 
 ## Gate 1 questions
 
