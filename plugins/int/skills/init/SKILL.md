@@ -318,4 +318,4 @@ jq -r --slurpfile s "$SJ" '($s[0].scripts // {}) as $t | .scripts // {} | to_ent
 3. `pnpm install`
 4. ปรับ `pnpm deploy:prod` ใน `.claude/settings.json` ให้ตรงคำสั่ง deploy จริงของระบบ
 5. `/int:doctor`
-6. ถ้า `tool=both`: `.agents/hooks.json` (`int-guard`) จะบังคับรายการ `permissions.deny` จาก `.claude/settings.json` ใน Antigravity ให้อัตโนมัติ (รองรับ Linux, macOS, WSL ต้องมี `bash` และ `jq` ตรวจบรรทัด `WARN agy-deny-unmapped` ถ้ามี) และเมื่อแก้ `.claude/rules/` หรือ `.claude/agents/` ให้รัน `/int:init` ใหม่เพื่อสร้าง `.agents/` ให้ตรง
+6. ถ้า `tool=both`: ติดตั้งหรืออัปเดต plugin ใน Antigravity CLI ด้วย `agy plugin install https://github.com/iNT-Mahidol/int-dev` (รันซ้ำเพื่อแทนที่ชุดเดิม) `.agents/hooks.json` (`int-guard`) จะบังคับรายการ `permissions.deny` จาก `.claude/settings.json` ใน Antigravity ให้อัตโนมัติ (รองรับ Linux, macOS, WSL ต้องมี `bash` และ `jq` ตรวจบรรทัด `WARN agy-deny-unmapped` ถ้ามี) และเมื่อแก้ `.claude/rules/` หรือ `.claude/agents/` ให้รัน `/int:init` ใหม่เพื่อสร้าง `.agents/` ให้ตรง

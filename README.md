@@ -128,10 +128,14 @@ init ตรวจ `package.json` ที่ root, `apps/*` และ `packages/*`
 
 ### Antigravity
 
-`/int:init tool=both` ทำให้คนที่เปิด repo ด้วย Google Antigravity ได้กฎชุดเดียวกับ Claude Code โดยกฎยังมีที่เดียวคือ `.claude/rules/`
+`/int:init tool=both` ทำให้คนที่เปิด repo ด้วย Google Antigravity ได้กฎชุดเดียวกับ Claude Code โดยกฎยังมีที่เดียวคือ `.claude/rules/` ติดตั้งและอัปเดต plugin ใน `agy` ด้วยคำสั่งเดิม (รันซ้ำเพื่อแทนที่ชุดเดิม):
+
+```bash
+agy plugin install https://github.com/iNT-Mahidol/int-dev
+```
 
 - `AGENTS.md`: Antigravity อ่านเองอยู่แล้ว ไม่ต้องทำอะไร
-- `GEMINI.md`: เรื่องเฉพาะ Antigravity (เทียบกับ `CLAUDE.md`) ไม่มีคำสั่ง `/int:*` จึงให้ทำ 5 ขั้นใน `int.md` เอง และหยุดที่ Gate 1, Gate 2
+- `GEMINI.md`: เรื่องเฉพาะ Antigravity (เทียบกับ `CLAUDE.md`) และวิธีแปลค่าคำสั่ง `/int:*` (`${CLAUDE_PLUGIN_ROOT}`, `$ARGUMENTS`, subagent และคำสั่ง review) พร้อมหยุดรอที่ Gate 1, Gate 2
 - `.agents/rules/<ชื่อ>.md`: ไฟล์ละหนึ่ง rule มีแค่ frontmatter (`paths:` เป็น `trigger: glob`, ไม่มี `paths:` เป็น `trigger: always_on`) และบรรทัด `@[ชื่อ](../../.claude/rules/<path>)` ที่ดึงเนื้อจากต้นฉบับ (ไฟล์ที่เกิน 24,000 bytes หลังขยาย include จะถูกแบ่งตามหัวข้อ `## ` เป็น `<ชื่อ>.md`, `<ชื่อ>-2.md`, … และ `/int:doctor` ข้อ 11 เตือนเมื่อหัวข้อเดียวเกิน 24,000 bytes หรือกฎ `always_on` รวมเกิน 60,000 bytes) rule ใน `stack/` เป็นชื่อแบน เช่น `stack-authz.md` เพราะ Antigravity อ่าน `.agents/rules/` ชั้นเดียว
 - `.agents/agents/db-reviewer.md`, `a11y-reviewer.md`, `mockup-builder.md`: เนื้อเดียวกับ `.claude/agents/` เปลี่ยน frontmatter เป็นของ Antigravity (`tools: [read_file, run_command]`, `model: flash`, `subagent: true`)
 - `.agents/scripts/plan-check.sh`: สคริปต์ตรวจรูปแบบ plan ที่คัดจาก plugin (คำสั่ง `bash .agents/scripts/plan-check.sh <plan>` อยู่ใน `agents.md`)
