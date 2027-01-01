@@ -1,6 +1,6 @@
 # ตารางเทียบกฎของ int.md
 
-ใช้กับ `2027-01-01-int-dev-slim-int-md.plan.md` บรรทัดเดิมอ้าง `plugins/int/templates/base/.claude/rules/int.md` ที่ tag `v0.37.0` (131 แถว: คงไว้ 78, ย่อ 17, ย้าย 30, ตัด 6)
+ใช้กับ `2027-01-01-int-dev-slim-int-md.plan.md` บรรทัดเดิมอ้าง `plugins/int/templates/base/.claude/rules/int.md` ที่ tag `v0.37.0` (132 แถว: คงไว้ 82, ย่อ 16, ย้าย 28, ตัด 6)
 
 - คงไว้: กฎยังอยู่ใน `int.md` ใจความครบ คำอาจสั้นลง
 - ย่อ: รวมกับกฎที่พูดเรื่องเดียวกัน หรือเหลือเฉพาะตัวกฎ
@@ -23,7 +23,7 @@
 | G10 | 14 | Build: เจ้าของตรวจก่อนเขียน test | ย่อ | int.md | ห้ามเขียน test จนกว่าเจ้าของอ่านโค้ด |
 | G11 | 14 | Build: `modern-web-guidance` กับงาน HTML/CSS/JS ฝั่ง client | คงไว้ | int.md | งาน HTML/CSS/JS ฝั่ง client ใช้ skill `modern-web-guidance` |
 | G12 | 15 | Review, Verify: เครื่องมือและ reviewer ที่ใช้ | ย่อ | agents.md | `/security-review` (auth, permission/authz |
-| G13 | 16 | Deploy: `git push -u` branch งาน + `gh pr create` คนเป็นผู้ merge | คงไว้ | int.md | `git push -u` branch งานและ `gh pr create` |
+| G13 | 16 | Deploy: `git push -u` branch งาน + `gh pr create` คนเป็นผู้ merge | คงไว้ | int.md | `git push -u` branch งานและ `gh pr create` คนเป็นผู้ merge |
 | G14 | 16 | release: version, `CHANGELOG.md`, e2e, tag | ย่อ | int.md | บันทึกใน `CHANGELOG.md` tag `v<เลข>` |
 | G15 | 18 | `modern-web-guidance` ทำตาม SKILL.md ของ skill | คงไว้ | int.md | ตาม SKILL.md ของ skill |
 | G16 | 18 | ไม่มีเน็ตหรือ Node ต่ำกว่า 22 ทำต่อโดยไม่ใช้ guide และบอกในสรุป | คงไว้ | int.md | Node ต่ำกว่า 22 ให้ทำงานต่อโดยไม่ใช้ guide |
@@ -36,7 +36,7 @@
 | G23 | 22 | ตัวอย่างโปรเจกต์หลาย release line (`self-host`) | ตัด | - | เป็นตัวอย่างการใช้ `git config` กฎครบโดยไม่ต้องมีตัวอย่าง |
 | G24 | 24 | คนหรือ coordinator สั่งทีละขั้น worker เรียกผ่าน Skill tool ได้ | คงไว้ | int.md | คนหรือ coordinator ใน Orca สั่งทีละขั้น |
 | G25 | 24 | Claude ไม่เรียก skill ของขั้นเอง และไม่เรียก command ถัดไปต่อเอง | ย่อ | int.md | Claude ไม่เรียก skill ของขั้นหรือ command ถัดไปเอง |
-| G26 | 24 | skill how-to และ skill ออกแบบเรียกเองได้เมื่องานตรง description | ย่อ | int.md | skill how-to ของ stack (`int:nextjs-*`) และ skill ออกแบบ |
+| G26 | 24 | skill how-to และ skill ออกแบบเรียกเองได้เมื่องานตรง description | ย่อ | int.md | ที่เรียกเองได้เมื่องานตรงกับ description |
 | G27 | 24 | ทุก command ตรวจเงื่อนไขก่อนเริ่ม ไม่ผ่านบอก command ที่ถูกแล้วหยุด | คงไว้ | int.md | ไม่ผ่านให้บอก command ที่ควรเรียกแทนแล้วหยุด |
 | G28 | 24 | `/int:flow` บอกขั้นแบบอ่านอย่างเดียว | คงไว้ | int.md | `/int:flow` บอกขั้นปัจจุบันแบบอ่านอย่างเดียว |
 | G29 | 24 | `/int:ui-brief` ไม่บังคับ เก็บที่ `docs/mockups/<slug>/brief.md` | ย่อ | int.md | `/int:ui-brief` ก่อนหรือหลัง intent ได้ |
@@ -48,7 +48,7 @@
 | G35 | 27 | release: PO สั่ง → ยืนยันเลข → PO merge → tag | คงไว้ | int.md | PO ยืนยันเลขและผล → PO merge → ติด tag |
 | G36 | 28 | รู้ขั้นจากไฟล์ (16 ข้อ ตามลำดับเดิม ข้อความเดิม) | ย้าย | int-plan.md | ## รู้ขั้นจากไฟล์ |
 | G37 | 31 | Gate 1: PO อนุมัติ plan ไม่มีโค้ดก่อน Gate 1 (ยกเว้น S) | คงไว้ | int.md | ไม่มีโค้ดก่อน Gate 1 (ยกเว้นงาน S) |
-| G38 | 31 | ขอ Gate 1 ได้เมื่อสคริปต์ไม่มี `FAIL` และแก้ CRITICAL/HIGH แล้ว | ย่อ | int.md | แก้ข้อ CRITICAL/HIGH จาก analyze agent ครบแล้ว |
+| G38 | 31 | ขอ Gate 1 ได้เมื่อแก้ CRITICAL/HIGH รันสคริปต์ซ้ำผ่าน และมีบันทึกผล | คงไว้ | int.md | รัน `plan-check.sh` ซ้ำไม่มี `FAIL` และ plan มีบันทึกผล analyze |
 | G39 | 31 | บรรทัด `Analyze: สะอาด` และตาราง `### สิ่งที่แก้หลัง analyze` | ย้าย | int-plan.md | `Analyze: สะอาด <วันที่>` และตาราง `### สิ่งที่แก้หลัง analyze` |
 | G40 | 31 | PO ตอบแล้วแก้หัวเป็น `approved` ใส่ชื่อและวันที่ | ย้าย | int-plan.md | แก้หัวเป็น `approved` ใส่ `อนุมัติโดย: <ชื่อ> <วันที่>` |
 | G41 | 32 | โค้ดครบแล้วเปิดระบบ ส่งสามบรรทัด แล้วหยุด | คงไว้ | int.md | ส่งข้อความสามบรรทัด `เปลี่ยน:` |
@@ -81,7 +81,7 @@
 | G68 | 51 | บันทึก `ผลจริง:` ตอนเปิด PR | ย้าย | int-plan.md | `ผลจริง: ขนาด <ตอน intent>→<ตอนนี้> |
 | G69 | 54 | plan อยู่ที่ `.claude/plans/` ที่เดียว 1 change = 1 ไฟล์ ครบทุกหัวข้อ | คงไว้ | int.md | ที่เดียว 1 change = 1 ไฟล์ |
 | G70 | 54 | เครื่องมือไม่อ่าน plan ที่อื่น โฟลเดอร์ spec เดิมให้เขียนใหม่ที่นี่ | ย้าย | int-plan.md | โปรเจกต์ที่มีโฟลเดอร์ spec เดิมให้เขียน plan ใหม่ |
-| G71 | 55 | Clarify ไม่เกิน 5 ข้อ บันทึกใต้ `## Clarify` | ย่อ | int.md | ไม่เกิน 5 ข้อ เรื่อง scope, requirement, data model บันทึกใต้ `## Clarify` |
+| G71 | 55 | Clarify ไม่เกิน 5 ข้อ บันทึกใต้ `## Clarify` | ย่อ | int.md | ไม่เกิน 5 ข้อ เรื่อง scope, requirement, data model บันทึกใต้ `## Clarify` ไม่มีจุดกำกวมเขียน "ไม่มี" |
 | G72 | 56 | Constitution check: ไฟล์นี้คือ constitution และรายชื่อหัวข้อที่นับ | คงไว้ | int.md | ไฟล์นี้คือ constitution หนึ่งบรรทัดต่อกฎ |
 | G73 | 57 | Complexity Tracking 3 ข้อ และตารางเหตุผล | คงไว้ | int.md | ทดสอบแบบ integration ก่อน |
 | G74 | 58 | ไม่แน่ใจใส่ป้ายแทนการเดา ป้ายค้างต้องถามเจ้าของ | คงไว้ | int.md | แทนการเดา ป้ายค้างตอน analyze ต้องถามเจ้าของก่อนแก้ |
@@ -90,7 +90,7 @@
 | G77 | 59 | story ใหญ่เกินหนึ่ง commit ให้หั่น | ย่อ | int.md | ใหญ่เกินหนึ่ง commit ให้หั่นเป็นชิ้นที่ทดสอบได้เอง |
 | G78 | 59 | PRD เฉพาะ L หรือกำกวม M ใช้ `## Intent` | คงไว้ | int.md | เฉพาะงาน L หรือกำกวม งาน M ใช้ `## Intent` |
 | G79 | 60 | รูปแบบบรรทัดหัวและ marker ที่ห้ามแปล | ย้าย | int-plan.md | ให้คัดตรงตัว ห้ามแปลแม้ repo ใช้ภาษาอังกฤษ |
-| G80 | 61 | ผลกระทบต่อ data model มีทุก plan เขียนก่อน migration | คงไว้ | int.md | ผลกระทบต่อ data model: มีทุก plan |
+| G80 | 61 | ผลกระทบต่อ data model มีทุก plan เขียนก่อน migration | คงไว้ | int.md | (หรือ ADR เมื่อเป็นการตัดสินใจเชิงโครงสร้าง) ก่อนเขียน migration |
 | G81 | 62 | ติ๊ก story ได้หลัง commit และมีผลรันจริง ไม่รวมติ๊กตอนจบ | คงไว้ | int.md | ไม่ติ๊กก่อน ไม่รวมติ๊กตอนจบ |
 | G82 | 62 | ไม่รัน test ต่อ story | คงไว้ | int.md | ไม่รัน test ต่อ story |
 | G83 | 62 | รูปแบบบรรทัด story และบรรทัดย่อย | ย้าย | int-plan.md | `- [ ] **S1 <ชื่อ>** (R1) ทดสอบแยก: <...>` |
@@ -123,22 +123,23 @@
 | G110 | 98 | ไฟล์จาก template แก้ตรงๆ ไม่ได้ ใช้ `> override:` ใต้กฎ และชนะกฎข้างบน | คงไว้ | int.md | บรรทัดนี้ชนะกฎข้างบน |
 | G111 | 98 | วิธีเขียน override, รูปแบบเก่า, ผลกับ doctor และ init, ใช้เพิ่มกฎ | ย้าย | int-override.md | เขียนคำว่า `override:` ตรงตัว |
 | G112 | 99 | `> override: lefthook` ใน `AGENTS.md` | ย้าย | int-override.md | `> override: lefthook <ใช้อะไรแทนและเพราะอะไร>` |
-| G113 | 102 | compose ชุดเดียวต่อโปรเจกต์ เปิดทีละงาน | คงไว้ | int.md | ใช้ compose ชุดเดียวของโปรเจกต์ |
+| G113 | 102 | compose ชุดเดียวต่อโปรเจกต์ ทุก worktree ใช้ชุดเดิม เปิดทีละงาน | คงไว้ | int.md | compose มีชุดเดียวต่อโปรเจกต์ ทุกงานและทุก worktree ใช้ชุดเดิม |
 | G114 | 102 | `name:` ตายตัว ไม่ตั้ง `COMPOSE_PROJECT_NAME` | ย้าย | int-local.md | ไม่ตั้ง `COMPOSE_PROJECT_NAME` |
 | G115 | 103 | วิธีแยก DB กับพอร์ตต่อ worktree และการใช้ `db-test` | ย้าย | int-local.md | เริ่ม `db-test` ใหม่ก่อนรัน |
 | G116 | 104 | คำสั่งเปิดระบบ | ย้าย | int-local.md | docker compose up -d --build --wait --remove-orphans |
 | G117 | 105 | ไม่ใส่ secret จริงใน compose | คงไว้ | int.md | ไม่ใส่ secret จริงใน compose |
-| G118 | 105 | named volume ข้อมูลสมมติ และ `profiles: [test]` | ย้าย | int-local.md | อยู่ใน `profiles: [test]` |
-| G119 | 105 | port ผูก `127.0.0.1` | ย้าย | int-local.md | port ผูก `127.0.0.1` |
-| G120 | 106 | ปิดห้ามใส่ `-v` ล้างข้อมูลให้เจ้าของรันเอง | คงไว้ | int.md | ปิดระบบห้ามใส่ `-v` |
-| G121 | 106 | คำสั่งปิดระบบ | ย้าย | int-local.md | docker compose --profile test down |
-| G122 | 107 | ห้ามรัน `docker compose config` เพราะพิมพ์ค่าจาก `.env` | คงไว้ | int.md | ห้ามรัน `docker compose config` |
-| G123 | 107 | ก่อนเปิดครั้งแรกตรวจว่า DB อยู่ในชุดเดียวกัน ตรวจไม่ได้ให้ถาม | ย้าย | int-local.md | ต้องเป็นบริการในชุดเดียวกัน |
-| G124 | 108 | DB ของ compose เป็น DB กลาง ขอคิวก่อนเมื่อมี migration เปิดไม่ขึ้นให้หยุดถาม | ย้าย | int-local.md | นับเป็น DB กลาง |
-| G125 | 109 | Supabase ใช้ชุด `docker/supabase/` ห้ามแก้ | ย้าย | int-local.md | `docker/supabase/` |
-| G126 | 112 | ผิดซ้ำสองครั้งให้เสนอกฎ เพิ่มหลัง PO ตอบโอเค | คงไว้ | int.md | ทำผิดเรื่องเดียวกันครั้งที่สอง |
-| G127 | 115 | ห้าม push main, force push, `--no-verify` | คงไว้ | int.md | ห้าม push เข้า main ห้าม force push และห้ามข้าม git hook ด้วย `--no-verify` |
-| G128 | 116 | ห้ามอ่านหรือแก้ `.env` และ secret | คงไว้ | int.md | ห้ามอ่านหรือแก้ `.env` และ secret |
-| G129 | 117 | ห้ามลดความเข้มของ check | คงไว้ | int.md | ห้ามลดความเข้มของ lint, tsconfig, coverage threshold หรือ check |
-| G130 | 118 | อ้าง commit จาก `git log` ที่รันจริง | คงไว้ | int.md | อ้าง commit จากผล `git log --oneline` ที่รันจริงเท่านั้น |
-| G131 | 119 | คำสั่งถูก deny ให้เขียน BLOCKED แล้วหยุด | คงไว้ | int.md | คำสั่งถูก deny ให้เขียน `BLOCKED: <เหตุผล>` แล้วหยุด ห้ามลองซ้ำ |
+| G118 | 105 | ใช้ข้อมูลสมมติ | คงไว้ | int.md | ใช้ข้อมูลสมมติ |
+| G119 | 105 | named volume และ `profiles: [test]` | ย้าย | int-local.md | อยู่ใน `profiles: [test]` |
+| G120 | 105 | port ผูก `127.0.0.1` | คงไว้ | int.md | port ผูก `127.0.0.1` |
+| G121 | 106 | ปิดห้ามใส่ `-v` ล้างข้อมูลให้เจ้าของรันเอง | คงไว้ | int.md | ปิดระบบห้ามใส่ `-v` |
+| G122 | 106 | คำสั่งปิดระบบ | ย้าย | int-local.md | docker compose --profile test down |
+| G123 | 107 | ห้ามรัน `docker compose config` เพราะพิมพ์ค่าจาก `.env` | คงไว้ | int.md | ห้ามรัน `docker compose config` |
+| G124 | 107 | ก่อนเปิดครั้งแรกตรวจว่า DB อยู่ในชุดเดียวกัน ตรวจไม่ได้ให้ถาม | คงไว้ | int.md | ต้องเป็นบริการในชุดเดียวกัน |
+| G125 | 108 | DB ของ compose เป็น DB กลาง ขอคิวก่อนเมื่อมี migration เปิดไม่ขึ้นให้หยุดถาม | ย้าย | int-local.md | นับเป็น DB กลาง |
+| G126 | 109 | Supabase ใช้ชุด `docker/supabase/` ห้ามแก้ | ย้าย | int-local.md | `docker/supabase/` |
+| G127 | 112 | ผิดซ้ำสองครั้งให้เสนอกฎ เพิ่มหลัง PO ตอบโอเค | คงไว้ | int.md | ทำผิดเรื่องเดียวกันครั้งที่สอง |
+| G128 | 115 | ห้าม push main, force push, `--no-verify` | คงไว้ | int.md | ห้าม push เข้า main ห้าม force push และห้ามข้าม git hook ด้วย `--no-verify` |
+| G129 | 116 | ห้ามอ่านหรือแก้ `.env` และ secret | คงไว้ | int.md | ห้ามอ่านหรือแก้ `.env` และ secret |
+| G130 | 117 | ห้ามลดความเข้มของ check | คงไว้ | int.md | ห้ามลดความเข้มของ lint, tsconfig, coverage threshold หรือ check |
+| G131 | 118 | อ้าง commit จาก `git log` ที่รันจริง | คงไว้ | int.md | อ้าง commit จากผล `git log --oneline` ที่รันจริงเท่านั้น |
+| G132 | 119 | คำสั่งถูก deny ให้เขียน BLOCKED แล้วหยุด | คงไว้ | int.md | คำสั่งถูก deny ให้เขียน `BLOCKED: <เหตุผล>` แล้วหยุด ห้ามลองซ้ำ |
