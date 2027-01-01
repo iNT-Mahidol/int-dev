@@ -172,10 +172,11 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
   - ไม่ทำ: เปลี่ยนชื่อหัวข้อ "คนเขียนทีละคน" (TEMPLATE, `K/plan/SKILL.md:31` และ `STD:120` อ้างชื่อนี้), แก้ชุด `docker/supabase/`, `.env.test`, ด่านกันของ `test:db` และ `stack/data.md`
   - รอ: Gate 1 ข้อ 2, 3
   - ผลตรวจ: validate 2/2, diff 12/12; grep worktree/Orca=0, หัวข้อเดิมอยู่
-- [ ] **S8 README และ CLAUDE.md** (S) (R1, R3) ทดสอบแยก: `grep -n 'converge' README.md CLAUDE.md` เหลือเฉพาะข้อความที่บอกว่าเป็นป้ายบอกทางไป `/int:verify` กับ `README.md:34` (เรื่องชื่อ skill ซ้ำ ยังถูก) และรายการ Verify มี `plan-check.test.sh` กับ `antigravity.test.sh` Done: ผังขั้นตอนใน README ไม่มีขั้น converge
+- [x] **S8 README และ CLAUDE.md** (S) (R1, R3) ทดสอบแยก: `grep -n 'converge' README.md CLAUDE.md` เหลือเฉพาะข้อความที่บอกว่าเป็นป้ายบอกทางไป `/int:verify` กับ `README.md:34` (เรื่องชื่อ skill ซ้ำ ยังถูก) และรายการ Verify มี `plan-check.test.sh` กับ `antigravity.test.sh` Done: ผังขั้นตอนใน README ไม่มีขั้น converge
   - ไฟล์: `README.md:60-61,68,79-82,245,255-271`, `CLAUDE.md:3` และหัวข้อ Verify
   - ตาม: ตารางคำสั่งเดิมใน `README.md:74-86`
   - ไม่ทำ: `CHANGELOG.md` และเลข version (ทำใน `/int:release`)
+  - ผลตรวจ: validate 2/2, diff 12/12; grep converge/Verify OK
 - [ ] **T-M1** เจ้าของตรวจแล้ว เขียน test
 - [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
 
