@@ -152,6 +152,26 @@ agy plugin install https://github.com/iNT-Mahidol/int-dev
 - agent ของ Antigravity จำกัดคำสั่งได้แค่ระดับ `run_command` ไม่ได้ล็อกเฉพาะ `git diff`/`git log` แบบ Claude Code
 - แก้ rule หรือ agent ที่ `.claude/` (หรืออัปเดต plugin ที่มีสคริปต์ใหม่) แล้วรัน `/int:init` ใหม่ `/int:doctor` ข้อ 11 เตือนเมื่อ `.agents/` ไม่ตรงกับ `.claude/` หรือสคริปต์ใน plugin
 
+#### ผลลองรายคำสั่ง
+
+ลองเมื่อ 2027-01-01 ด้วย `agy` 1.6.5 model Gemini Carbon (Medium) งานตัวอย่างขนาด M หนึ่งงาน วิธีที่ใช้ลอง: คัด `plugins/int` ไปที่ `.agents/plugins/int` ของโปรเจกต์ตัวอย่างชั่วคราว (`HOME` ชั่วคราวไม่ได้ login จึงรันคำสั่งจากที่ `agy plugin install` ติดตั้งจริงไม่ได้ แต่เนื้อ skill จากสองทางตรงกันทุกไฟล์) สั่งแบบ `agy -p` ไม่โต้ตอบ ข้ามการขออนุญาต เปิดตัวบล็อก `int-guard` และใช้ bare repo ในเครื่องเป็น remote ยังไม่ได้ลองใน TUI แบบโต้ตอบและใน Antigravity IDE
+
+| คำสั่ง | ผล | รายละเอียด |
+| --- | --- | --- |
+| `/int:flow` | ใช้ได้ | บอกขั้นและคำสั่งถัดไปถูก สถานะ PR ตรวจไม่ได้เพราะไม่มี remote ของ GitHub |
+| `/int:init tool=both` | ใช้ได้บางส่วน: ลองเฉพาะ repo เปล่า ยังไม่ได้ลองการถามก่อนทับไฟล์เดิม | ก่อน init ยังไม่มี `GEMINI.md` agy ต้องหา path ของ plugin เอง รอบแรกเกิน 3 นาทีที่ตั้งไว้ สั่งต่อแล้ววางไฟล์ครบ |
+| `/int:doctor` | ใช้ได้ | รัน `doctor.sh` และรายงานครบ 13 ข้อ |
+| `/int:ui-brief` | ใช้ได้ | ถาม 5 ข้อเป็นข้อความ ตอบแล้วเขียน `brief.md` ยังไม่ได้ลองส่งภาพหน้าจอหรือลิงก์ |
+| `/int:intent` | ใช้ได้ | ประเมินขนาด แตก branch เขียนหัว plan และ commit |
+| `/int:clarify` | ใช้ได้ | ถาม 4 ข้อเป็นข้อความ ตอบแล้วบันทึกลง plan และ commit |
+| `/int:plan` | ใช้ได้ | เขียน plan รัน `plan-check.sh` และ commit งานตัวอย่างไม่มีหน้าจอและไม่แตะฐานข้อมูล จึงยังไม่ได้ลอง `mockup-builder`, `db-reviewer` |
+| `/int:analyze` | ใช้ได้ | เรียก subagent `research` และได้ผลกลับ เกิน 5 นาทีที่ตั้งไว้ ต้องสั่งต่อจึงบันทึกผลและขอ Gate 1 |
+| `/int:build` | ใช้ได้ | ทั้งรอบโค้ด (หยุดรอเจ้าของ) และรอบ test |
+| `/int:verify` | ใช้ได้บางส่วน: ยังไม่เห็นข้อความขอ Gate 2 | ใช้ subagent แทน `/code-review`, `/security-review` และ verifier ทั้งสามตัวได้ผลกลับ บันทึกผลตรวจลง plan และ commit แล้วเกิน 6 นาทีที่ตั้งไว้ ต้องสั่งต่อ (ไม่ได้สั่งต่อในการลองนี้) |
+| `/int:pr` | ใช้ได้บางส่วน: ยังไม่ได้ลองเปิด PR บน GitHub | ติ๊ก G2 และ push ไป remote ในเครื่อง แล้วหยุดที่ `gh pr create` เพราะ remote ไม่ใช่ GitHub |
+| `/int:converge` | ใช้ได้ | บอกให้ใช้ `/int:verify` |
+| `/int:release` | ยังไม่ได้ลองจนจบ | โควตาหมดหลังแตก branch release แก้ `package.json` และเขียน `CHANGELOG.md` ยังไม่ถึง test, ขั้นยืนยัน, PR และ tag (ลองซ้ำด้วย model Claude ของ `agy` ติดโควตาตั้งแต่เริ่ม) |
+
 ### ไฟล์ที่มีอยู่แล้ว
 
 - ไฟล์ที่เหมือนเดิมทุกไบต์ init ไม่แตะ
