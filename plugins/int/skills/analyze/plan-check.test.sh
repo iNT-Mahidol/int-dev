@@ -382,11 +382,66 @@ reg_cc_bad="$tmp/.claude/plans/reg-cc-bad.plan.md"
 sed 's/| ข้อ 1 | ✅ ครบ |/| กฎ | ✅ \/ ❌ <เหตุผล> |/' "$valid_m" > "$reg_cc_bad"
 expect_fail "regression bug 2: untouched ✅ / ❌ row fails" "$reg_cc_bad" "ยังไม่ได้เลือก ✅ หรือ ❌"
 
-# --- 7. Identical output and exit code across mawk and gawk
+# --- 8. Nit 1-4 edge cases
+# Nit 1: ก่อนออกแบบ table after intervening prose or directly adjacent to first table
+nit1a="$tmp/.claude/plans/nit1a-prose.plan.md"
+awk '/^\| ก่อนออกแบบ \|/{print "หมายเหตุระหว่างตาราง"} /^\| layer \|/{next} {print}' "$valid_m" \
+  | awk 'NF==0 && prev=="| ข้อ 2 | ❌ ยกเว้นชั่วคราว |"{prev=$0; next} {prev=$0; print}' > "$nit1a"
+expect_fail "nit 1a: ก่อนออกแบบ after intervening text still counts ❌" "$nit1a" "Complexity Tracking"
+
+nit1b="$tmp/.claude/plans/nit1b-adjacent.plan.md"
+awk '/^\| layer \|/{next} NF==0 && prev=="| ข้อ 2 | ❌ ยกเว้นชั่วคราว |"{prev=$0; next} {prev=$0; print}' "$valid_m" > "$nit1b"
+expect_fail "nit 1b: ก่อนออกแบบ adjacent to first table still counts ❌" "$nit1b" "Complexity Tracking"
+
+nit1c="$tmp/.claude/plans/nit1c-rule-name.plan.md"
+sed 's/| ข้อ 2 | ❌ ยกเว้นชั่วคราว |/| กฎก่อนออกแบบ | ❌ ยกเว้นชั่วคราว |/' "$valid_m" > "$nit1c"
+expect_ok "nit 1c: rule row mentioning ก่อนออกแบบ in first table not miscounted" "$nit1c" "SUMMARY fail=0 warn=0"
+
+# Nit 2: nested parentheses in R# groups
+nit2a="$tmp/.claude/plans/nit2a-nested-ok.plan.md"
+awk '/\*\*S2 story two\*\*/{next} {sub(/\(S\) \(R1\)/, "(S) (R1 (บางส่วน), R2)"); print}' "$valid_m" > "$nit2a"
+expect_ok "nit 2a: nested parens (R1 (บางส่วน), R2) covers R1 and R2" "$nit2a" "SUMMARY fail=0 warn=0"
+
+nit2b="$tmp/.claude/plans/nit2b-nested-bad.plan.md"
+sed 's/(S) (R1)/(S) (R1 (x), R99)/' "$valid_m" > "$nit2b"
+expect_fail "nit 2b: nested parens (R1 (x), R99) catches unknown R99" "$nit2b" "R99"
+
+# Nit 3: bold **ทดสอบแยก:** with no text after it
+nit3a="$tmp/.claude/plans/nit3a-bold-empty.plan.md"
+sed 's/ทดสอบแยก: `echo ok2` Done: ผ่าน/**ทดสอบแยก:** Done: ผ่าน/' "$valid_m" > "$nit3a"
+expect_fail "nit 3a: bold **ทดสอบแยก:** followed by Done: fails" "$nit3a" "ไม่มีข้อความตามหลัง"
+
+nit3b="$tmp/.claude/plans/nit3b-bold-eol.plan.md"
+sed 's/ทดสอบแยก: `echo ok2` Done: ผ่าน/**ทดสอบแยก:**/' "$valid_m" > "$nit3b"
+expect_fail "nit 3b: bold **ทดสอบแยก:** at end of line fails" "$nit3b" "ไม่มีข้อความตามหลัง"
+
+nit3c="$tmp/.claude/plans/nit3c-bold-with-text.plan.md"
+sed 's/ทดสอบแยก: `echo ok2` Done: ผ่าน/**ทดสอบแยก:** `echo ok2` Done: ผ่าน/' "$valid_m" > "$nit3c"
+expect_ok "nit 3c: bold **ทดสอบแยก:** with text passes" "$nit3c" "SUMMARY fail=0 warn=0"
+
+# Nit 4: prose PRD path outside ## Intent ignored, real link in ## Intent still checked
+nit4a="$tmp/.claude/plans/nit4a-prose-prd.plan.md"
+awk '{print} /^## Risks$/{print "- ตัวอย่าง `.claude/prds/sample.prd.md` ในความเสี่ยง"}' "$valid_m" > "$nit4a"
+expect_ok "nit 4a: example PRD path in Risks does not fail" "$nit4a" "SUMMARY fail=0 warn=0"
+
+nit4b="$tmp/.claude/plans/nit4b-intent-missing-prd.plan.md"
+sed 's/ok\.prd\.md/missing.prd.md/' "$valid_m" > "$nit4b"
+expect_fail "nit 4b: missing PRD link in ## Intent still fails" "$nit4b" "missing.prd.md"
+
+# --- 9. Identical output and exit code across mawk and gawk
 if command -v mawk >/dev/null 2>&1 && command -v gawk >/dev/null 2>&1; then
   multi_bad="$tmp/.claude/plans/multi-bad.plan.md"
   sed -e 's/ขนาด: M/ขนาด: S/' -e 's/(R2)/(R99)/' -e 's/❌ ยกเว้นชั่วคราว/❌/' "$valid_m" > "$multi_bad"
-  for label_path in "valid-m:$valid_m" "valid-l:$valid_l" "multi-bad:$multi_bad" "history:$hist"; do
+  nit_parity="$tmp/.claude/plans/nit-parity.plan.md"
+  awk '
+    /\*\*S2 story two\*\*/ { print "- [ ] **S2 story two** (S) (R2) **ทดสอบแยก:** Done: ผ่าน"; next }
+    { sub(/\(S\) \(R1\)/, "(S) (R1 (บางส่วน), R99)") }
+    /^\| layer \|/ { next }
+    NF==0 && prev=="| ข้อ 2 | ❌ ยกเว้นชั่วคราว |" { prev=$0; next }
+    { prev=$0; print }
+    /^## Risks$/ { print "- ตัวอย่าง `.claude/prds/sample.prd.md`" }
+  ' "$valid_m" > "$nit_parity"
+  for label_path in "valid-m:$valid_m" "valid-l:$valid_l" "multi-bad:$multi_bad" "history:$hist" "nit1a:$nit1a" "nit2a:$nit2a" "nit-parity:$nit_parity"; do
     lbl=${label_path%%:*}
     p=${label_path#*:}
     run_check "$p" mawk; out_m=$last_out; rc_m=$last_rc
