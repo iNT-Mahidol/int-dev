@@ -1,6 +1,6 @@
 # int-dev: ใช้กับ Antigravity CLI (agy) ได้ครบ และแก้ปัญหาที่เจอตอนอัปเดต 0.37.0
 
-สถานะ: draft · ขนาด: M · อนุมัติโดย: - · ผู้ขอยืนยัน: หม่อน · Task: Item 413
+สถานะ: approved · ขนาด: M · อนุมัติโดย: หม่อน 2027-01-01 · ผู้ขอยืนยัน: หม่อน · Task: Item 413
 
 ตรงกับแถว M "อัปเกรดมาตรฐานที่ต้องตัดสิน dependency หรือ process": แก้กฎ template สคริปต์ และคู่มือของ plugin เดียวใน PR เดียว ไม่มี migration, auth หรือหน้าจอ effort ของ session: high
 
@@ -188,4 +188,4 @@ Analyze: สะอาด 2027-01-01 (agent Plan 1 ครั้ง, `plan-check.s
 
 ### คำตอบ Gate 1
 
-(รอ PO)
+หม่อน (2027-01-01): ข้อ 1=A (เพิ่มข้อยกเว้นใน CLAUDE.md เฉพาะไฟล์ hook .agents/hooks.json ที่ /int:init tool=both วางสำหรับ agy กฎห้ามเพิ่ม hook ของ plugin เดิมยังอยู่)
