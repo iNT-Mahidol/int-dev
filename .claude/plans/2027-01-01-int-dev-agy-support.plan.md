@@ -18,19 +18,19 @@
 - R6 `/int:doctor` ข้อ 12 ใส่ข้อยกเว้นได้สำหรับ repo ที่ไม่ใช้โครง domains
 - R7 การรวม `settings.json` ไม่เพิ่มการอนุญาตคำสั่ง e2e ใน repo ที่ไม่มี script นี้
 
-ขอบเขต: skill `init` กับ `doctor`, `T/antigravity/`, `T/base/.claude/rules/int.md` เท่าที่ R6 ต้องใช้, `source/10-claude-project-standard.md`, README, `CLAUDE.md`, `OPEN-QUESTIONS.md`, `CHANGELOG.md`
+ขอบเขต: skill `init` กับ `doctor`, `T/antigravity/`, `source/10-claude-project-standard.md`, README, `CLAUDE.md`, `OPEN-QUESTIONS.md`
 
 ไม่รวม: ออก version, แก้ repo อื่น, แก้ตัว Claude Code หรือ agy, เปลี่ยนพฤติกรรมของ Claude Code, เพิ่ม context ที่ Claude Code โหลดทุก session
 
 repo นี้เป็นต้นทางของมาตรฐาน จึงไม่มี `AGENTS.md` และ `.claude/rules/` ของตัวเอง ใช้กฎจาก `plugins/int/templates/base/.claude/rules/` เหมือน plan ก่อนหน้า
 
-ตัวย่อ: `T/` = `plugins/int/templates/`, `K/` = `plugins/int/skills/`
+ตัวย่อ: `T/` = `plugins/int/templates/`, `K/` = `plugins/int/skills/`, `STD` = `source/10-claude-project-standard.md` เลขบรรทัดอ้าง commit `cf25eee`
 
 ### ผลยืนยันก่อนเขียน plan (2027-01-01, agy 1.6.5, Claude Code 2.1.357, ทดลองในโฟลเดอร์ชั่วคราว)
 
-- R1 จริง: ไฟล์กฎถูกตัดที่ 24,000 bytes แบ่งเป็นสองไฟล์แล้วหัวข้อ "ห้าม" โหลดครบ กฎ always_on รวมราว 58 KB ยังโหลดเต็ม ราว 66 KB มีไฟล์เหลือแค่ path
+- R1 จริง: ไฟล์กฎถูกตัดที่ 24,000 bytes แบ่งเป็นสองไฟล์แล้วหัวข้อ "ห้าม" โหลดครบ กฎ always_on รวมราว 60,000 bytes ยังโหลดเต็ม ราว 70,000 bytes มีไฟล์เหลือแค่ path
 - R2 จริง: agy ไม่แทนค่า `${CLAUDE_PLUGIN_ROOT}` และ `$ARGUMENTS` แต่เห็น path ของ SKILL.md กับข้อความหลังคำสั่ง เมื่อ `GEMINI.md` บอกวิธีแปลค่า `/int:doctor` รันจบได้ และ `/int:analyze` รันสคริปต์กับส่งงานให้ subagent `research` ได้ (หยุดก่อนได้ผลตรวจเพราะหมดเวลาที่ตั้งไว้) `agy plugin install https://github.com/iNT-Mahidol/int-dev` ติดตั้งได้ และรันซ้ำจาก URL ของโฟลเดอร์ plugin แล้วแทนที่ชุดเดิม การชี้ด้วย `plugins.json` ใช้ไม่ได้
-- R3 ทำได้: `.agents/hooks.json` แบบ `PreToolUse` บล็อก `read_file` และ `run_command` ได้จริง แม้ใช้ `--dangerously-skip-permissions`, เปิดจากโฟลเดอร์ย่อย หรือเรียกผ่าน subagent hook ต้องดูเฉพาะ `toolCall.args` เพราะ payload มีข้อความของผู้ใช้ปนมาด้วย และ hook ที่พังจะปล่อยผ่าน (fail open) ตามคู่มือ
+- R3 ทำได้: `.agents/hooks.json` แบบ `PreToolUse` บล็อก `read_file` และ `run_command` ได้จริง แม้ใช้ `--dangerously-skip-permissions`, เปิดจากโฟลเดอร์ย่อย หรือเรียกผ่าน subagent hook ต้องดูเฉพาะ `toolCall.args` เพราะ payload มีข้อความของผู้ใช้ปนมาด้วย และ hook ที่พังจะปล่อยผ่าน (fail open) ตามคู่มือ ต้นแบบสคริปต์ที่อ่าน deny จาก `settings.json` ตัดสินถูก 96 กรณี (รวมทุกกรณีของ `deny.test.sh`) ใช้ 0.06 วินาทีต่อครั้ง และใน agy จริงบล็อก `grep -rn`, `git reset --hard`, `docker volume rm`, `git push origin main` กับกรณีไฟล์สคริปต์หาย ส่วน `git grep` กับ `cat .env.example` ผ่าน agy ไม่มีเครื่องมือค้นไฟล์ในตัว (เครื่องมือที่แตะไฟล์คือ `read_file`, `write_file`, `edit_file`, `run_command`)
 - R4 จริง สาเหตุอยู่ใน Claude Code: `claude plugin update --scope project` (และ `local`) เลือก entry แรกของ repo เดียวกันใน `installed_plugins.json` ไม่ใช่ entry ของโฟลเดอร์ที่รัน ถ้า repo นั้นไม่มี entry จะไปอัปเดต entry ของ repo อื่น คำแนะนำเดิมใน README ให้รันจาก path หลักใช้ไม่ได้ และ `install` ซ้ำไม่เปลี่ยนรุ่น วิธีที่ได้ผลคือ `uninstall` แล้ว `install` ในโฟลเดอร์นั้น
 - R5 จริง: hook ที่มีแค่บรรทัดคอมเมนต์ `# wired from .claude/settings.json` ถูกนับเป็น "ถูกห้ามเขียน"
 - R6 จริง: repo nextjs ที่ไม่ใช้ชุด check ได้ `MISSING` 9 บรรทัดและ `SCRIPT-MISSING` 7 บรรทัด และบรรทัด override ใน `AGENTS.md` ไม่มีผล
@@ -43,3 +43,140 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
 - Q: (R3) ตัวบล็อกใน agy ห้ามอะไรบ้าง → A: ใช้รายการ deny เดิมใน `.claude/settings.json` ของแต่ละ repo ไม่ทำรายการชุดที่สอง (หม่อน 2027-01-01)
 - Q: (R3) คำสั่งค้นทั้งโฟลเดอร์ที่อ่านโดน `.env` เช่น `grep -r` → A: กันด้วย แล้วบอกให้ใช้ `git grep` แทน (หม่อน 2027-01-01)
 - Q: (R6) repo ที่ไม่ใช้โครง domains ยกเว้น doctor ข้อ 12 แบบไหน → A: ยกเว้นทั้งชุดด้วยบรรทัดเดียวใน `AGENTS.md` พร้อมเหตุผล และ `/int:init` ไม่วางสคริปต์ชุดนี้ให้ (หม่อน 2027-01-01)
+
+## Constitution check
+
+| กฎ (`int.md`) | ผล |
+| --- | --- |
+| Gate 1, Gate 2, merge, release เป็นของคน | ✅ คงเดิม งานนี้ไม่ออก version |
+| ไม่มีโค้ดก่อน Gate 1 | ✅ มีแต่ไฟล์ plan ต้นแบบอยู่นอก repo |
+| เจ้าของตรวจโค้ดก่อนสั่ง test | ✅ ไฟล์ test เขียนใน T-M1 เท่านั้น |
+| ขนาดงาน | ✅ M: plugin เดียว PR เดียว ไม่มี migration, auth หรือหน้าจอ |
+| โครง plan, ทุก R# มี story, ไม่เกิน 40 KB | ✅ |
+| คนเขียนทีละคน | ✅ session เดียว ทำ story ตามลำดับ |
+| ข้อตรวจตอน review | ✅ ไม่มี secret หรือข้อมูลส่วนบุคคล repo เป็น public จึงลบชื่อ repo อื่นที่ค้างใน README ใน S6 |
+| Corporate Identity | ✅ ไม่มีหน้าจอ |
+| ห้าม push main, force push, `--no-verify` | ✅ |
+| กฎของ repo: "Do not add hooks or commands" (`CLAUDE.md`) | ✅ plugin ไม่มี hook เพิ่ม ไฟล์ `.agents/hooks.json` วางใน repo ปลายทางสำหรับ agy เท่านั้น ให้เจ้าของยืนยันที่ Gate 1 ข้อ 1 |
+| ไม่เพิ่ม context ที่ Claude Code โหลดทุก session | ✅ ไม่แก้ `T/base/.claude/rules/` และ `T/base/CLAUDE.md`, `T/base/AGENTS.md` |
+
+| ก่อนออกแบบ | ผล |
+| --- | --- |
+| ไม่เพิ่ม abstraction, layer หรือ dependency ที่ไม่จำเป็น | ✅ bash + jq ที่ init ใช้อยู่แล้ว |
+| ไม่เพิ่มตารางเกินจำเป็นตาม `.claude/rules/data-design.md` | ✅ ไม่มีตาราง |
+| ทดสอบแบบ integration ก่อน | ✅ รันสคริปต์จริงกับโปรเจกต์ตัวอย่างในโฟลเดอร์ชั่วคราว และลองใน agy จริง |
+
+### Complexity Tracking
+
+ไม่มี
+
+## ผลกระทบต่อ data model
+
+ไม่มี
+
+## ระดับข้อมูล
+
+ไม่มี
+
+## Requirements
+
+| # | ที่ | เปลี่ยน |
+| --- | --- | --- |
+| R1 | `K/init/antigravity.sh`, doctor ข้อ 11 | ทุกไฟล์ใน `.agents/rules/` ไม่เกิน 24,000 bytes หลังขยาย include และ doctor เตือนเมื่อแบ่งไม่ได้หรือกฎ always_on รวมเกิน 60,000 bytes |
+| R2 | `T/antigravity/GEMINI.md`, README, `STD` | บอกวิธีใช้ ติดตั้ง และอัปเดต plugin ใน agy พร้อมผลลองจริงรายคำสั่ง |
+| R3 | `.agents/hooks.json`, `.agents/scripts/int-guard.sh` ของ repo ปลายทาง | บล็อกตาม `permissions.deny` ของ repo นั้น อ่านรายการไม่ได้หรือสคริปต์ล้มให้ปฏิเสธพร้อมเหตุผล |
+| R4 | README, doctor ข้อ 2 | ขั้นอัปเดตที่ได้ผลใน worktree และ doctor ตรวจรุ่นของ entry ของโฟลเดอร์นี้ |
+| R5 | `K/init/merge-settings.sh` | ไม่นับคอมเมนต์ใน hook |
+| R6 | init, doctor ข้อ 12 | `> override: int-checks <เหตุผล>` ใน `AGENTS.md` ยกเว้นทั้งชุด |
+| R7 | init ข้อ 4 | ไม่เพิ่ม allow ของ e2e เมื่อ `package.json` ไม่มี script นั้น |
+
+## ตัวบล็อกใน agy (R3)
+
+`.agents/hooks.json` มี key `int-guard` แบบ `PreToolUse` matcher `*` เรียก `.agents/scripts/int-guard.sh` สคริปต์อ่านเฉพาะ `toolCall` กับ `cwd` จาก payload
+
+| กฎใน `permissions.deny` | แปลงเป็น |
+| --- | --- |
+| `Bash(...)`, `Bash(x:*)`, `Bash` | เทียบ `CommandLine` ของ `run_command` ทีละคำสั่งย่อย (แยกที่ `;`, `&`, `\|`, วงเล็บ, backtick, ขึ้นบรรทัด) หลังตัดเครื่องหมายคำพูด ตัวนำหน้า เช่น `sudo`, `env`, `bash -c` และ option ของ git ก่อนคำสั่งย่อย เช่น `git -C x` |
+| `Read(...)`, `Read` | `read_file` และชื่อไฟล์ใน `run_command` |
+| `Edit(...)`, `Write(...)`, `MultiEdit(...)` | `write_file`, `edit_file` และปลายทางของ `>` |
+| แบบอื่น เช่น `WebFetch(...)`, `mcp__...`, `Agent(...)`, `Skill(...)` | แปลงไม่ได้ `antigravity.sh` พิมพ์ `WARN agy-deny-unmapped <กฎ>` ให้เห็นทั้งใน init และ doctor ข้อ 11 |
+
+**เมื่อล้ม** ปฏิเสธทุกเครื่องมือพร้อมเหตุผลที่บอกวิธีแก้: ไม่มี `jq`, ไม่มีหรืออ่าน `.claude/settings.json` ไม่ได้, ไม่มีรายการ deny, payload ไม่มีชื่อเครื่องมือหรือ `CommandLine` ส่วนกรณีไม่มี bash ไม่มีไฟล์สคริปต์ หรือสคริปต์จบด้วย error คำสั่งใน `hooks.json` ต่อ `|| echo '{"decision":"deny",...}'` ไว้ กรณีเดียวที่ปล่อยผ่านคือ hook ทำงานเกิน `timeout` เพราะ agy ปล่อยเอง สคริปต์ใช้ราว 0.06 วินาที ตั้ง timeout 10 วินาที
+
+**อ่าน `.env` ผ่าน shell**: ทุกคำในคำสั่งที่ตรงกฎ `Read` ถูกบล็อก ยกเว้นคำสั่งที่ไม่พิมพ์เนื้อไฟล์ (`docker`, `docker-compose`, `git`, `ls`, `test`, `echo`, `printf`, `stat`, `touch`, `chmod`) และค่าของ `--env-file` ต้นทางของ `<` ตรวจเสมอ คำสั่งที่มี `xargs` ไม่ใช้ข้อยกเว้นนี้ wildcard เช่น `.e*` ให้ขยายจริงใน `cwd` แล้วเทียบ
+
+**ค้นทั้งโฟลเดอร์**: บล็อก `grep`/`egrep`/`fgrep` ที่มี `-r`, `-R`, `--recursive`, `--dereference-recursive`, `-d`, `--directories` (รวมแบบย่อและแบบติดกัน เช่น `-rn`), `rgrep`, `ack`, `ag`, `rg` ที่มี `-.`, `--hidden`, `-u`, `--unrestricted`, `--no-ignore*` และ `git grep` ที่มี `--no-index` หรือ `--no-exclude-standard` เหตุผลที่ตอบบอกให้ใช้ `git grep` (`--untracked` อย่างเดียวใช้ได้เพราะยังเคารพ `.gitignore`) เครื่องมือชื่อ `*grep*`, `find*`, `codebase_search*` ที่ agy อาจเพิ่มภายหลังถูกบล็อกด้วย
+
+**ข้อจำกัดที่เขียนในเอกสารตรงๆ**: กันสคริปต์หรือโปรแกรมที่เปิด `.env` เองไม่ได้ (เช่น `python x.py`, `docker compose config`, container ที่ mount โฟลเดอร์), กันชื่อไฟล์ที่จงใจอำพราง (เช่น `.{env,x}`, ตัวแปร, base64) ไม่ได้, กัน `git push` เปล่าๆ ตอนอยู่บน main ไม่ได้เพราะรายการ deny เดิมอนุญาต (lefthook `no-main` กันให้), agent ที่แก้ไฟล์ได้แก้ตัวบล็อกเองได้ (doctor ข้อ 11 เห็นเป็น `DIFF`) และข้อความ commit ที่มี `;` ตามด้วยคำสั่งต้องห้ามจะถูกบล็อกเกิน
+
+## Milestone M1: agy ใช้ได้ครบ และขั้นอัปเดตถูกต้อง
+
+Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, `claude plugin validate --strict .` และ `diff` ทุกบรรทัดในหัวข้อ Verify ของ `CLAUDE.md` ไม่มี Build แก้ `STD` ก่อนไฟล์ใน `T/` ใน commit เดียวกัน "โปรเจกต์ตัวอย่าง" = โฟลเดอร์ชั่วคราวนอก repo ที่ `git init` แล้วคัด `T/base/` ลงไป agy ใช้ `HOME` ชั่วคราวเมื่อ `agy plugin install`
+
+- [ ] **S1 แบ่งไฟล์กฎที่เกินเพดานของ agy** (M) (R1) ทดสอบแยก: รัน `antigravity.sh` กับโปรเจกต์ตัวอย่าง แล้ว (ก) `wc -c .agents/rules/*` นับรวมไฟล์ที่ include (ข) ต่อเนื้อ `int.md` กับ `int-2.md` แล้ว `diff` กับ `.claude/rules/int.md` (ค) ถาม agy ว่าเห็นบรรทัดสุดท้ายของหัวข้อ "ห้าม" ไหม (ง) ทำไฟล์กฎที่หัวข้อเดียวยาว 25,000 bytes กับกฎ always_on รวม 61,000 bytes แล้วรัน `doctor.sh` Done: (ก) ไม่มีไฟล์เกิน 24,000 (ข) เนื้อครบไม่ซ้ำ (ค) เห็น และไม่มีไฟล์ `TRUNCATED` (ง) ได้ `WARN agy-rule-too-large` และ `WARN agy-rules-total`
+  - ไฟล์: `K/init/antigravity.sh`, `K/doctor/SKILL.md` (ตารางข้อ 11), `K/init/SKILL.md:140`, `STD:453`, README หัวข้อ Antigravity
+  - ตาม: `K/init/antigravity.sh:27-42` ไฟล์ที่ไม่เกินยังใช้ `@[ชื่อ](path)` แบบเดิม ไฟล์ที่เกินตัดตามหัวข้อ `## ` เป็น `<ชื่อ>.md`, `<ชื่อ>-2.md`, … เนื้อคัดลอก frontmatter เดียวกัน นับ byte ด้วย `LC_ALL=C` ชื่อไฟล์แรกคงเดิมจึงไม่มีไฟล์เก่าค้าง
+  - ไม่ทำ: แบ่ง `.claude/rules/int.md` ต้นฉบับ หรือแก้ที่อ้าง path นี้
+- [ ] **S2 ตัวบล็อกใน agy ตามรายการ deny ของ repo** (M) (R3) ทดสอบแยก: ในโปรเจกต์ตัวอย่าง ส่ง payload เข้าคำสั่งใน `hooks.json` ด้วยทุกกรณี `block`/`allow` ของ `K/init/deny.test.sh`, อ่านและแก้ `.env`, `secrets/k.txt`, `.env.example`, กรณีล้มทุกข้อในหัวข้อ "เมื่อล้ม", และ deny `WebFetch(domain:x)` แล้วลองใน agy จริง 6 เรื่องของ R3 กับกรณีไฟล์สคริปต์หาย และรัน `antigravity.sh` กับ repo ที่มี `.agents/hooks.json` ของตัวเอง Done: ผลตรงทุกกรณี, ทุกกรณีล้มได้ `deny` พร้อมเหตุผล, เห็น `WARN agy-deny-unmapped`, hook เดิมของ repo ยังอยู่
+  - ไฟล์: `K/init/int-guard.sh` (ใหม่), `K/init/antigravity.sh` (คัดสคริปต์ และรวม key `int-guard` เข้า `.agents/hooks.json` ด้วย jq), `K/init/SKILL.md:134-140` (คัด `.agents/hooks.json` ของโปรเจกต์เข้า staging ก่อนรัน) และ `:320`, `K/doctor/doctor.sh` ข้อ 11 (เทียบ `hooks.json`), `K/doctor/SKILL.md` ข้อ 11, `STD:283-284,455`, README ข้อจำกัดของ Antigravity, `CLAUDE.md` (Layout และกฎ hooks ตาม Gate 1 ข้อ 1)
+  - ตาม: `K/init/antigravity.sh` ส่วนที่คัด `plan-check.sh`, การเทียบ pattern ใน `K/init/deny.test.sh:15-23`
+  - ไม่ทำ: การค้นทั้งโฟลเดอร์และชื่อไฟล์ใน shell (S3), อ่าน `settings.local.json`
+- [ ] **S3 กันอ่าน `.env` ผ่าน shell และการค้นทั้งโฟลเดอร์** (M) (R3) ทดสอบแยก: ส่ง payload ตามหัวข้อ "อ่าน `.env` ผ่าน shell" และ "ค้นทั้งโฟลเดอร์" ครบทุกรูปแบบ รวม `echo $(<.env)`, `echo .env | xargs cat`, `docker run -i alpine cat < .env`, `cat .e*` และฝั่งที่ต้องผ่าน (`git grep`, `git grep --untracked`, `rg x src`, `cat .env.example`, `docker compose --env-file .env up -d`, `echo .env >> .gitignore`) แล้วลอง `grep -rn`, `cat .env` ใน agy จริง Done: ผลตรงทุกกรณี และเหตุผลที่ agy เห็นมีคำว่า `git grep`
+  - ไฟล์: `K/init/int-guard.sh`, README ข้อจำกัดของ Antigravity (คัดข้อจำกัดจากหัวข้อ "ตัวบล็อกใน agy" ครบทุกข้อ)
+  - ตาม: ฟังก์ชันเทียบ path ของ S2
+  - ไม่ทำ: ตรวจเนื้อในสคริปต์ที่ถูกเรียก
+- [ ] **S4 `GEMINI.md` และวิธีติดตั้ง plugin ใน agy** (S) (R2) ทดสอบแยก: `wc -c T/antigravity/GEMINI.md`, `grep 'ไม่มีคำสั่ง' T/antigravity/GEMINI.md README.md source/10-claude-project-standard.md`, ติดตั้งด้วย `agy plugin install https://github.com/iNT-Mahidol/int-dev` สองครั้งใน `HOME` ชั่วคราวแล้ว `agy plugin list` และรัน `/int:flow` กับ `/int:doctor` ใน agy ในโปรเจกต์ตัวอย่าง Done: ไม่เกิน 2,048 bytes, ไม่มีข้อความเดิม, ครั้งที่สองแทนที่ชุดเดิม, สองคำสั่งรันจบโดยไม่ถามหาความหมายของ `${CLAUDE_PLUGIN_ROOT}`
+  - ไฟล์: `STD:456`, `T/antigravity/GEMINI.md`, README หัวข้อ Antigravity, `K/init/SKILL.md:320` (ขั้นต่อไปบอกวิธีติดตั้งใน agy)
+  - ตาม: หัวข้อเดิมของ `T/antigravity/GEMINI.md` เพิ่มวิธีแปลค่า: `${CLAUDE_PLUGIN_ROOT}` = โฟลเดอร์เหนือ `SKILL.md` สองชั้น, `$ARGUMENTS` = ข้อความหลังคำสั่ง, agent Plan/Explore = `research`, general-purpose = `self`, AskUserQuestion = `ask_question`, `/code-review` กับ `/security-review` = `research` อ่าน diff ตามหัวข้อ "ข้อตรวจตอน review"
+  - ไม่ทำ: แก้ไฟล์ skill เพื่อ agy
+- [ ] **S5 ลองทุกคำสั่งในลำดับงานใน agy** (M) (R2) ทดสอบแยก: คัด `plugins/int` ไปที่ `.agents/plugins/int` ของโปรเจกต์ตัวอย่างที่มี remote เป็น bare repo ในเครื่อง แล้วรันงานตัวอย่างขนาด M หนึ่งงานใน agy ตามลำดับ `intent`, `clarify`, `plan`, `analyze`, `build`, `verify`, `pr` และรัน `flow`, `init tool=both`, `doctor`, `converge`, `ui-brief`, `release` อย่างละครั้ง (`pr` กับ `release` หยุดตรงที่ต้องใช้ GitHub) ตรวจจาก log ของ agy ว่า `analyze` กับ `verify` เรียก subagent จริงและได้ผลกลับ Done: README มีตารางครบ 13 คำสั่ง แต่ละแถวเป็น ใช้ได้, ใช้ได้บางส่วน (ขาดอะไร) หรือ ใช้ไม่ได้ (เพราะอะไร ทำอย่างไรแทน) พร้อมรุ่นของ agy และวันที่ลอง
+  - ไฟล์: README หัวข้อ Antigravity, `T/antigravity/GEMINI.md` (เมื่อแก้ได้ด้วยบรรทัดแปลค่า หรือเพื่อระบุคำสั่งที่ใช้ไม่ได้), `STD` หัวข้อ Google Antigravity
+  - ตาม: ผลลองในหัวข้อ "ผลยืนยันก่อนเขียน plan"
+  - ไม่ทำ: เขียนว่าใช้ได้ทั้งหมดโดยไม่มีผลลอง, push หรือเปิด PR จริง, ลองใน Antigravity IDE
+- [ ] **S6 ขั้นอัปเดต plugin ใน worktree** (M) (R4) ทดสอบแยก: ใน `HOME` ชั่วคราวที่มี marketplace ตัวอย่างและ 2 repo repo ละ 2 worktree ทำตามขั้นใน README แล้วดู `installed_plugins.json` และรัน `doctor.sh` กับไฟล์ `installed_plugins.json` ตัวอย่าง 3 แบบ (entry ของโฟลเดอร์นี้เก่ากว่า, เท่ากัน, ไม่มี) ผ่าน `CLAUDE_CONFIG_DIR` Done: เปลี่ยนเฉพาะ entry ของโฟลเดอร์ที่ทำ และ doctor พิมพ์ `ENTRY-BEHIND <scope> <version>` เฉพาะแบบแรก
+  - ไฟล์: README หัวข้อ "ผู้ใช้อัปเดตอย่างไร" (`:280-308`), `K/doctor/doctor.sh` ข้อ 2, `K/doctor/SKILL.md:37-48`, `OPEN-QUESTIONS.md` (ข้อจำกัดของ Claude Code 2.1.357)
+  - ตาม: `K/doctor/doctor.sh` ส่วน `NEWER-INSTALLED` ขั้นที่แนะนำสำหรับ scope `project` และ `local`: `claude plugin marketplace update int-dev`, `claude plugin uninstall int@int-dev --scope <scope> --keep-data`, `claude plugin install int@int-dev --scope <scope>` ในโฟลเดอร์นั้น ตรวจ `git diff .claude/settings.json` แล้วเปิด session ใหม่ scope `user` ใช้ `claude plugin update` ได้ตามเดิม
+  - ไม่ทำ: ให้ doctor หรือ init แก้ `installed_plugins.json` หรือรันคำสั่งอัปเดตเอง
+- [ ] **S7 ไม่นับคอมเมนต์ใน hook เป็นการห้ามเขียน** (S) (R5) ทดสอบแยก: รัน `merge-settings.sh` กับโปรเจกต์ตัวอย่างที่มี hook 3 แบบ: พูดถึง `settings.json` ในคอมเมนต์ (`#`, `//`, `/* */` ทั้งขึ้นต้นบรรทัดและท้ายบรรทัด), มีในโค้ดจริง, ไม่พูดถึง Done: ได้ `WARN write-denied` พร้อมชื่อไฟล์เฉพาะแบบที่สอง
+  - ไฟล์: `K/init/merge-settings.sh`, `K/init/SKILL.md:237,254` (ย้ายการ grep hook เข้าสคริปต์ เหลือดู `WARN` อย่างเดียว)
+  - ตาม: บรรทัด `WARN write-denied` เดิมใน `merge-settings.sh`
+  - ไม่ทำ: วิเคราะห์ว่า hook บล็อกจริงหรือไม่ hook ที่มีชื่อไฟล์ในโค้ดยังถือว่าห้ามเพราะผิดทางนี้ปลอดภัยกว่า
+- [ ] **S8 ไม่เพิ่ม allow ของ e2e ที่ไม่มี script** (S) (R7) ทดสอบแยก: รันสคริปต์กับ stack `nextjs` และ `wp-theme` โดย `package.json` มี script e2e, ไม่มี, และไม่มีไฟล์ Done: allow ของ e2e เข้าเฉพาะแบบแรก allow อื่นเข้าครบทุกแบบ และรายการเดิมของโปรเจกต์ไม่หาย
+  - ไฟล์: `K/init/stack-allow.sh` (ใหม่ แทน `jq` สองบรรทัดที่ `K/init/SKILL.md:110-111`), `K/init/SKILL.md:104-113`
+  - ตาม: `K/init/merge-settings.sh` (รับไฟล์เป็นอาร์กิวเมนต์ พิมพ์ JSON ออก stdout)
+  - ไม่ทำ: ลบ allow ของ e2e ที่ repo มีอยู่แล้ว, กรองคำสั่งอื่นที่ไม่ใช่ e2e
+- [ ] **S9 ยกเว้นสคริปต์ check ชุดกลางทั้งชุด** (S) (R6) ทดสอบแยก: โปรเจกต์ตัวอย่าง `stack: nextjs` ที่ไม่มี `scripts/int-checks/` รัน `doctor.sh` ด้วย `AGENTS.md` 3 แบบ: มี `> override: int-checks <เหตุผล>`, มีแต่ไม่มีเหตุผล, ไม่มีบรรทัด และรันคำสั่งเตรียม staging ของ init กับแบบแรก Done: แบบแรกพิมพ์ `int-checks=override <เหตุผล>` อย่างเดียว แบบที่สองพิมพ์ `INT-CHECKS-OVERRIDE-NO-REASON` แบบที่สามเหมือนเดิม และ staging ไม่มี `scripts/int-checks/` กับ `int-checks.config.mjs`
+  - ไฟล์: `K/doctor/doctor.sh` ข้อ 12, `K/doctor/SKILL.md` ข้อ 12 (⏭️ พร้อมเหตุผล), `K/init/SKILL.md:116,187-196,298` (เอาออกจาก staging, ไม่เพิ่ม `check:*`, ให้ถามคำสั่ง Check ของโปรเจกต์แทนค่าเริ่มต้น `pnpm check:all`), `STD:244`, README ส่วนที่อธิบาย `scripts/int-checks/`
+  - ตาม: `> override: lefthook` ที่ `K/doctor/doctor.sh` ข้อ 5 และ `K/init/SKILL.md:187-190`
+  - ไม่ทำ: เลือกยกเว้นทีละ check, เพิ่มข้อความใน `T/base/.claude/rules/int.md` (โหลดทุก session)
+- [ ] **T-M1** เจ้าของตรวจแล้ว เขียน test: `K/init/int-guard.test.sh` (ใหม่ ใช้กรณีของ `deny.test.sh` ร่วม), เพิ่มกรณีใน `antigravity.test.sh`, `merge-settings.test.sh` (รวม `stack-allow.sh`), `doctor.test.sh` และเพิ่ม `int-guard.test.sh` กับ `merge-settings.test.sh` ในหัวข้อ Verify ของ `CLAUDE.md`
+- [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
+
+## Risks
+
+- ตัวบล็อกบล็อกเกินจนงานเดินไม่ได้ → เหตุผลที่ตอบบอกกฎที่ตรงและทางเลือก S3 มีกรณีที่ต้องผ่าน และ S5 รันงานจริงทั้งลำดับโดยเปิดตัวบล็อก
+- agy เปลี่ยนชื่อเครื่องมือหรือ payload ในรุ่นใหม่ → payload ที่อ่านไม่ออกถูกปฏิเสธ และสคริปต์ตรวจทุกอาร์กิวเมนต์ที่ชื่อมี path, file, dir หรือ uri ไม่ผูกกับชื่อเครื่องมือ
+- ใน S5 agy ทำงานเองด้วยบัญชีจริงของเครื่อง → อยู่ในโฟลเดอร์ชั่วคราว remote เป็น bare repo ในเครื่อง ไม่มี remote ของ GitHub
+- repo ที่ใช้ `tool=both` อยู่แล้วต้องรัน `/int:init` ซ้ำจึงได้ตัวบล็อกและไฟล์กฎที่แบ่ง → doctor ข้อ 11 พิมพ์ `MISSING` กับ `DIFF`
+- Claude Code แก้การเลือก entry ในรุ่นหน้า → ขั้น uninstall แล้ว install ยังถูกต้อง ระบุรุ่นที่พบใน `OPEN-QUESTIONS.md`
+- Windows ที่ไม่มี bash ถูกบล็อกทุกคำสั่งหรือปล่อยผ่านตาม shell ของเครื่อง → ยังไม่ได้ลอง เขียนใน README ว่าตัวบล็อกรองรับ Linux, macOS และ WSL
+
+## ตัดสินใจเอง (technical, decided)
+
+- R1 แบ่งที่ `.agents/rules/` ด้วยสคริปต์ ไม่แบ่งต้นฉบับ: ไม่กระทบไฟล์ที่อ้าง `int.md` 24 ไฟล์ repo เดิม และ context ของ Claude Code และครอบไฟล์กฎของโปรเจกต์ที่ยาวเกินด้วย
+- เพดานรวม 60,000 bytes มาจากการลอง ไม่ใช่ตัวเลขในคู่มือ (คู่มือบอก 20,000 tokens)
+- R3 วางตัวบล็อกใน repo ผ่าน `/int:init tool=both` ไม่วางใน plugin: ได้ทุกคนที่เปิด repo แม้ไม่ได้ติดตั้ง plugin และ `hooks/hooks.json` ใน plugin จะถูก Claude Code โหลดด้วย
+- แปลกฎจาก `settings.json` ตอนรัน ไม่สร้างสำเนารายการ จึงแก้ deny แล้วมีผลทันที
+- วิธีแปลค่าใน agy อยู่ใน `GEMINI.md` ไม่แก้ skill เพราะ skill เป็น context ของ Claude Code
+- ไม่เพิ่มหัวข้อใน `CHANGELOG.md` เพราะ repo นี้เขียนตอนขึ้น version และงานนี้ไม่ออก version
+- S5 เป็นการลองใช้ ไม่ใช่ชุด test จึงทำก่อนเจ้าของตรวจได้ ผลอยู่ในเอกสารที่เจ้าของอ่าน
+
+## Gate 1 questions
+
+1. `CLAUDE.md` ของ repo นี้เขียนว่า "Do not add hooks" แต่ R3 ต้องวางไฟล์ hook ของ agy ใน repo ปลายทาง ให้เขียนกฎนี้อย่างไร
+   - A (แนะนำ): เพิ่มข้อความว่า plugin ยังไม่มี hook ของ Claude Code ยกเว้น `.agents/hooks.json` ที่ `/int:init tool=both` วางสำหรับ agy ผล: กฎเดิมยังอยู่ และคนที่อ่านภายหลังไม่ลบตัวบล็อกทิ้ง
+   - B: ไม่แก้ `CLAUDE.md` ผล: กฎกับของจริงขัดกัน reviewer รอบหน้าอาจรายงานว่าผิดกฎ
+
+### คำตอบ Gate 1
+
+(รอ PO)
