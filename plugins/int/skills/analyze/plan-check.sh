@@ -273,7 +273,7 @@ run_plan_awk() {
             in_predesign = (index(c1, "ก่อนออกแบบ") > 0) ? 1 : 0
             next
           }
-          if (index(c2, "✅") > 0 && index(c2, "❌") > 0) {
+          if (c2 ~ /^(\*\*)?✅[ \t]*\/[ \t]*❌/) {
             fail(NR, "ยังไม่ได้เลือก ✅ หรือ ❌ ใน Constitution check")
           } else {
             res = c2
