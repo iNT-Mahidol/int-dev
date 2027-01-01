@@ -189,15 +189,15 @@ ls astro.config.*
 
 ### 11. Antigravity
 
-ตรวจเมื่อโปรเจกต์มี `GEMINI.md` หรือ `.agents/rules/` หรือ `.agents/agents/` เท่านั้น สคริปต์พิมพ์ `not used` ให้แสดง ✅ พร้อมรายละเอียด "ไม่ได้ใช้ Antigravity"
+ตรวจเมื่อโปรเจกต์มี `GEMINI.md`, `.agents/rules/`, `.agents/agents/` หรือ `.agents/scripts/` เท่านั้น สคริปต์พิมพ์ `not used` ให้แสดง ✅ พร้อมรายละเอียด "ไม่ได้ใช้ Antigravity"
 
-สคริปต์สร้าง `.agents/` ใหม่จาก `.claude/rules/` และ `.claude/agents/` ของโปรเจกต์ลงโฟลเดอร์ชั่วคราวด้วย `${CLAUDE_PLUGIN_ROOT}/skills/init/antigravity.sh` แล้วเทียบกับของโปรเจกต์
+สคริปต์สร้าง `.agents/` ใหม่จาก `.claude/rules/`, `.claude/agents/` ของโปรเจกต์ และสคริปต์ใน plugin (`plan-check.sh`) ลงโฟลเดอร์ชั่วคราวด้วย `${CLAUDE_PLUGIN_ROOT}/skills/init/antigravity.sh` แล้วเทียบกับของโปรเจกต์
 
 | บรรทัด | ผล | วิธีแก้ |
 | --- | --- | --- |
-| `MISSING GEMINI.md` หรือ `MISSING .agents/...` | ⚠️ | รัน `/int:init tool=both` (rule ใหม่ใน `.claude/rules/` ยังไม่มีตัวชี้ Antigravity จึงไม่โหลด) |
-| `DIFF .agents/...` | ⚠️ | ห้ามแก้ไฟล์ใน `.agents/` ตรง แก้ที่ `.claude/` แล้วรัน `/int:init tool=both` |
-| `EXTRA .agents/...` | ⚠️ | ไฟล์ที่ไม่มีต้นฉบับใน `.claude/` แจ้งให้ผู้ใช้ย้ายกฎไป `.claude/rules/` หรือลบเอง |
+| `MISSING GEMINI.md` หรือ `MISSING .agents/...` | ⚠️ | รัน `/int:init tool=both` (rule ใหม่ใน `.claude/rules/` หรือสคริปต์จาก plugin ยังไม่ถูกวาง) |
+| `DIFF .agents/...` | ⚠️ | ห้ามแก้ไฟล์ใน `.agents/` ตรง แก้ที่ `.claude/` (หรืออัปเดต plugin สำหรับ `.agents/scripts/`) แล้วรัน `/int:init tool=both` |
+| `EXTRA .agents/...` | ⚠️ | ไฟล์ที่ไม่มีต้นฉบับใน `.claude/` หรือ plugin แจ้งให้ผู้ใช้ย้ายกฎไป `.claude/rules/` หรือลบเอง |
 
 ไม่มีบรรทัดข้างบนแสดง ✅
 

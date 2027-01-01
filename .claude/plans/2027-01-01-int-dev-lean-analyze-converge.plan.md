@@ -154,11 +154,12 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
   - ตาม: วิธีบอกคำสั่งที่ถูกแล้วหยุดใน `K/verify/SKILL.md:21`
   - ไม่ทำ: ลบหรือเปลี่ยนชื่อ marker `## Converge` เพราะ plan เก่าและ `/int:build` ใช้อยู่
   - ผลตรวจ: validate 2/2 + diff 12/12; grep /int:verify=4, agent Plan=0; ลองผ่าน --plugin-dir ให้เจ้าของลอง
-- [ ] **S5 สคริปต์ใน Antigravity** (S) (R1) ทดสอบแยก: `bash plugins/int/skills/init/antigravity.test.sh` และ `bash plugins/int/skills/doctor/doctor.test.sh` (เพิ่มกรณีในรอบ test) Done: `tool=both` ได้ `.agents/scripts/plan-check.sh` ตรงกับ plugin และ doctor ข้อ 11 แสดง `MISSING` หรือ `DIFF` เมื่อไฟล์หายหรือถูกแก้
+- [x] **S5 สคริปต์ใน Antigravity** (S) (R1) ทดสอบแยก: `bash plugins/int/skills/init/antigravity.test.sh` และ `bash plugins/int/skills/doctor/doctor.test.sh` (เพิ่มกรณีในรอบ test) Done: `tool=both` ได้ `.agents/scripts/plan-check.sh` ตรงกับ plugin และ doctor ข้อ 11 แสดง `MISSING` หรือ `DIFF` เมื่อไฟล์หายหรือถูกแก้
   - ไฟล์: `K/init/antigravity.sh`, `K/doctor/doctor.sh` ข้อ 11 (วนโฟลเดอร์ `scripts` และไฟล์ที่ไม่ใช่ `.md`), `K/init/SKILL.md:81,140`, `K/doctor/SKILL.md` ข้อ 11, `agents.md` (คำสั่ง Antigravity), `STD:281-283,452,509`, `README.md:130-142`
   - ตาม: ส่วนคัด agent ใน `K/init/antigravity.sh:32-72`
   - ลำดับ: ทำหลัง S1 เพราะคัดไฟล์ของ S1
   - ไม่ทำ: แก้ `GEMINI.md`, วางสคริปต์ใน repo ที่ใช้แค่ Claude Code
+  - ผลตรวจ: validate 2/2 + diff 12/12; ลอง antigravity.sh/doctor.sh (clean, DIFF, MISSING ผ่าน); GEMINI=2036B; test ยังไม่ได้รัน
 - [ ] **S6 กฎขนาดงานเมื่อไม่แน่ใจ** (S) (R5) ทดสอบแยก: `grep -rn 'เลือกขนาดที่ใหญ่กว่า' plugins source` ไม่เจอ (ถ้า Gate 1 ข้อ 1 ได้ A) และข้อ "requirement กำกวม" ใน `int.md:49` กับ `K/intent/SKILL.md:25` ยังอยู่ และ `int.md:41,72`, `K/intent/SKILL.md:25`, `STD:37,440,445` เขียนว่าไม่แน่ใจขนาดให้ถามเจ้าของ Done: ทุกที่พูดตรงกัน
   - ไฟล์: `int.md:41,72`, `K/intent/SKILL.md:25`, `STD:37,440,445`
   - ตาม: รูปแบบการถาม A/B/C ใน `int.md:69-74`

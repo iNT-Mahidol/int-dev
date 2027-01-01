@@ -78,7 +78,7 @@ ls astro.config.*
 
 เมื่อมี addon ค่า `STACK` ที่ใส่ใน AGENTS.md คือ `nextjs+supabase` ส่วน `STACK_DIR` คือ stack หลัก (เช่น `nextjs`)
 
-`tool` คือ `claude` (ค่าเริ่มต้น) หรือ `both` (`both` วางไฟล์ของ Google Antigravity เพิ่ม: `GEMINI.md`, `.agents/rules/`, `.agents/agents/`) ถ้าไม่ระบุ `tool=` และโปรเจกต์มี `GEMINI.md` อยู่แล้วให้ใช้ `both` ไม่ต้องถาม
+`tool` คือ `claude` (ค่าเริ่มต้น) หรือ `both` (`both` วางไฟล์ของ Google Antigravity เพิ่ม: `GEMINI.md`, `.agents/rules/`, `.agents/agents/`, `.agents/scripts/`) ถ้าไม่ระบุ `tool=` และโปรเจกต์มี `GEMINI.md` อยู่แล้วให้ใช้ `both` ไม่ต้องถาม
 
 `design=client` คือโปรเจกต์ลูกค้า จะไม่คัด DESIGN ของ INT แต่สร้าง `.claude/design/DESIGN.md` เปล่าให้กรอกแบรนด์ลูกค้า
 
@@ -137,7 +137,7 @@ perl -0pi -e 's/^    lint:\n(      .*\n)+//m' "$STAGE/lefthook.yml"
 STAGE='...' && cp -R "${CLAUDE_PLUGIN_ROOT}/templates/antigravity/." "$STAGE/" && bash "${CLAUDE_PLUGIN_ROOT}/skills/init/antigravity.sh" "$STAGE"
 ```
 
-script แปลงทุกไฟล์ใน `.claude/rules/` (รวม `stack/` และ `stack/supabase/`) เป็น `.agents/rules/<path ที่ / เป็น ->.md` ที่มีแค่ frontmatter (`paths:` เป็น `trigger: glob` + `globs:`, ไม่มี `paths:` เป็น `trigger: always_on`) และบรรทัด `@[ชื่อ](../../.claude/rules/<path>)` ที่ดึงเนื้อจากไฟล์ต้นฉบับ กฎจึงมีที่เดียว และแปลง `.claude/agents/*.md` เป็น `.agents/agents/` เนื้อเดิม frontmatter ของ Antigravity ไฟล์ทั้งหมดเทียบและวางตามข้อ 6 เหมือนไฟล์อื่น `antigravity.test.sh` ข้าง script เป็น self-check ตอนแก้ script ใน int-dev ไม่ต้องรันตอน init
+script แปลงทุกไฟล์ใน `.claude/rules/` (รวม `stack/` และ `stack/supabase/`) เป็น `.agents/rules/<path ที่ / เป็น ->.md` ที่มีแค่ frontmatter (`paths:` เป็น `trigger: glob` + `globs:`, ไม่มี `paths:` เป็น `trigger: always_on`) และบรรทัด `@[ชื่อ](../../.claude/rules/<path>)` ที่ดึงเนื้อจากไฟล์ต้นฉบับ กฎจึงมีที่เดียว, แปลง `.claude/agents/*.md` เป็น `.agents/agents/` เนื้อเดิม frontmatter ของ Antigravity และคัด `plan-check.sh` จาก plugin ไปที่ `.agents/scripts/plan-check.sh` ไฟล์ทั้งหมดเทียบและวางตามข้อ 6 เหมือนไฟล์อื่น `antigravity.test.sh` ข้าง script เป็น self-check ตอนแก้ script ใน int-dev ไม่ต้องรันตอน init
 
 ## 5. Design
 

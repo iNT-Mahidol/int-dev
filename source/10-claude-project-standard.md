@@ -277,9 +277,10 @@ push เข้า main กันทั้งแบบ `git push origin main` แ
 │   ├── prds/                 # 🤖 PRD ของงานใหญ่ + TEMPLATE.md
 │   └── plans/                # 🤖 1 change = 1 ไฟล์, TEMPLATE.md = โครง plan (⚙️ จาก plugin)
 │       └── completed/        # 🤖 เนื้อ story ที่เสร็จแล้ว (<plan>-history.md)
-├── .agents/                  # ⚙️ เฉพาะ `tool=both` สร้างจาก `.claude/` ห้ามแก้ตรง
+├── .agents/                  # ⚙️ เฉพาะ `tool=both` สร้างจาก `.claude/` และ plugin ห้ามแก้ตรง
 │   ├── rules/                # ตัวชี้ไป `.claude/rules/` ไฟล์ละหนึ่ง rule (trigger + @include)
-│   └── agents/               # db-reviewer.md, a11y-reviewer.md, mockup-builder.md แบบ Antigravity
+│   ├── agents/               # db-reviewer.md, a11y-reviewer.md, mockup-builder.md แบบ Antigravity
+│   └── scripts/              # สคริปต์จาก plugin ที่ Antigravity เรียกใช้เอง (plan-check.sh)
 └── docs/
     ├── adr/                  # การตัดสินใจที่อยู่ยาว
     └── lessons/              # บทเรียนหลังเกิดเหตุ
@@ -448,11 +449,11 @@ design: <design>
 
 ### Google Antigravity
 
-repo ที่มีคนใช้ Antigravity ใช้ `/int:init tool=both` กฎยังอยู่ที่ `.claude/rules/` ที่เดียว Antigravity อ่าน `AGENTS.md` และ `GEMINI.md` เอง ส่วน `.agents/rules/` เป็นตัวชี้ที่ดึงเนื้อจาก `.claude/rules/` ด้วย `@[ชื่อ](path)` และ `.agents/agents/` เป็น reviewer เนื้อเดียวกับ `.claude/agents/` (ที่มา: antigravity.google/docs หน้า Customization discovery, Rules, Custom subagents, Migrating from Claude Code อ่านเมื่อ 20 Dec 2026)
+repo ที่มีคนใช้ Antigravity ใช้ `/int:init tool=both` กฎยังอยู่ที่ `.claude/rules/` ที่เดียว Antigravity อ่าน `AGENTS.md` และ `GEMINI.md` เอง ส่วน `.agents/rules/` เป็นตัวชี้ที่ดึงเนื้อจาก `.claude/rules/` ด้วย `@[ชื่อ](path)`, `.agents/agents/` เป็น reviewer เนื้อเดียวกับ `.claude/agents/` และ `.agents/scripts/` เก็บสคริปต์ที่คัดจาก plugin เช่น `plan-check.sh` (ที่มา: antigravity.google/docs หน้า Customization discovery, Rules, Custom subagents, Migrating from Claude Code อ่านเมื่อ 20 Dec 2026)
 
 - Antigravity ไม่อ่าน `.claude/settings.json` และไม่มีไฟล์ permission ระดับ repo deny จึงเป็นคำแนะนำใน `GEMINI.md` สิ่งที่บังคับทุกคนได้จริงยังเป็น lefthook และ gitleaks
 - ไม่มีคำสั่ง `/int:*` ใน Antigravity ทำ 5 ขั้นตาม `rules/int.md` และหยุดรอที่ Gate 1, Gate 2 เหมือนเดิม งาน L เปิด conversation ใหม่ก่อนลงมือทุก milestone (บอกไว้ใน `GEMINI.md` แทนบรรทัดที่ `/int:analyze` และ `/int:pr` บอกใน Claude Code)
-- `/int:doctor` ข้อ 11 สร้าง `.agents/` ใหม่จาก `.claude/` แล้วเทียบ เตือนเมื่อไม่ตรง
+- `/int:doctor` ข้อ 11 สร้าง `.agents/` ใหม่จาก `.claude/` และสคริปต์ใน plugin แล้วเทียบ เตือนเมื่อไม่ตรง
 
 ### ส่วนบังคับใน CLAUDE.md
 
@@ -504,7 +505,7 @@ repo ที่มีคนใช้ Antigravity ใช้ `/int:init tool=both` 
 - agent ที่เขียนเองมีให้น้อยที่สุด: `db-reviewer`, `a11y-reviewer`, `mockup-builder` (ใน `.claude/agents/` ของ repo) และ `int:screenshot-verdict` (มากับ plugin เปิดภาพแทน session หลัก) นอกนั้นใช้ `/code-review`, `/security-review` และ agent ที่มากับ Claude Code (Explore, Plan, general-purpose)
 - session หลักไม่เปิดไฟล์ภาพ (`.png`) เอง เพราะภาพค้างอยู่ใน context จนจบ session
 - brief ตายตัว (ส่งพร้อม path ของ plan ทุกครั้ง ผลไม่เกิน 10 ข้อ ยกเว้นตาราง story และ R# ของ verifier ห้ามแก้ไฟล์):
-  - analyze (agent Plan): อ่าน prd (ถ้ามี), plan และ `int.md` ตาม path ที่ได้ (ปกติ `rules/int.md` ระหว่างรับ int ที่ `int-dev:` ไม่ตรงกับ plugin ใช้ `templates/base/.claude/rules/int.md` ของ plugin) สคริปต์ `plan-check.sh` ตรวจโครงสร้าง, รหัส, ป้ายค้าง และ story ขนาด L ไปแล้ว ตรวจเฉพาะเนื้อหา: ทุก AC# ของ prd มี R# ที่ตรงความหมาย, story ทำให้ R# ครบจริงไม่ใช่แค่อ้างรหัส, วิธีทดสอบแยกพิสูจน์ R# นั้นได้และรันได้โดยไม่รอ story อื่น, มีเรื่องกำกวมที่ไม่ได้ติดป้ายหรือไม่, เหตุผลของ ❌ ฟังขึ้นและ Constitution check ไม่ตกกฎที่เกี่ยว, milestone ของงาน L ไม่แบ่งตามชั้น, ไม่มีงานนอก Intent และไม่ขัดกับ PRD หรือกฎใน `int.md` ตอบเป็นตาราง ID, ระดับ, ตำแหน่ง, สรุป, วิธีแก้ ระดับ CRITICAL = ขัดกฎ `rules/int.md` หรือ story ไม่ทำให้ R# ครบจริง, HIGH = AC# ของ prd ไม่มี R# ที่ตรงความหมาย, วิธีทดสอบไม่พิสูจน์ R# หรือรอ story อื่น, ขัดกับ prd/Intent, มีเรื่องกำกวมที่ไม่ได้ติดป้าย หรือเหตุผลของ ❌ ไม่ฟังขึ้น, MEDIUM/LOW = ที่เหลือ
+  - analyze (agent Plan): อ่าน prd (ถ้ามี), plan และ `int.md` ตาม path ที่ได้ (ปกติ `rules/int.md` ระหว่างรับ int ที่ `int-dev:` ไม่ตรงกับ plugin ใช้ `templates/base/.claude/rules/int.md` ของ plugin) สคริปต์ `plan-check.sh` ตรวจโครงสร้าง, รหัส, ป้ายค้าง และ story ขนาด L ไปแล้ว (ใน Antigravity รัน `bash .agents/scripts/plan-check.sh <path ของ plan>` ก่อนเรียก agent) ตรวจเฉพาะเนื้อหา: ทุก AC# ของ prd มี R# ที่ตรงความหมาย, story ทำให้ R# ครบจริงไม่ใช่แค่อ้างรหัส, วิธีทดสอบแยกพิสูจน์ R# นั้นได้และรันได้โดยไม่รอ story อื่น, มีเรื่องกำกวมที่ไม่ได้ติดป้ายหรือไม่, เหตุผลของ ❌ ฟังขึ้นและ Constitution check ไม่ตกกฎที่เกี่ยว, milestone ของงาน L ไม่แบ่งตามชั้น, ไม่มีงานนอก Intent และไม่ขัดกับ PRD หรือกฎใน `int.md` ตอบเป็นตาราง ID, ระดับ, ตำแหน่ง, สรุป, วิธีแก้ ระดับ CRITICAL = ขัดกฎ `rules/int.md` หรือ story ไม่ทำให้ R# ครบจริง, HIGH = AC# ของ prd ไม่มี R# ที่ตรงความหมาย, วิธีทดสอบไม่พิสูจน์ R# หรือรอ story อื่น, ขัดกับ prd/Intent, มีเรื่องกำกวมที่ไม่ได้ติดป้าย หรือเหตุผลของ ❌ ไม่ฟังขึ้น, MEDIUM/LOW = ที่เหลือ
   - verifier (general-purpose ใน context ใหม่): อ่าน plan ส่วนของ milestone นี้และ `git diff <base>...HEAD` ก่อนรันคำสั่งตรวจให้ตอบตารางทุก story และ R# ของ milestone ว่า `มี` หรือ `ขาด` พร้อม `file:line` (ตารางนี้ไม่อยู่ในเพดาน 10 ข้อ) มีข้อ `ขาด` ให้เสนอ `C<n> <ชื่อ> (R#) ทดสอบแยก: ...` และส่งผลกลับทันทีโดยไม่รันคำสั่งตรวจ ครบแล้วจึงรัน Check, Test, Build และบรรทัด `- Gate 2:` ของ `AGENTS.md` (ถ้ามีและไม่ใช่ `ไม่มี`) ครบทุกคำสั่ง ไม่รัน `- E2E:` ยกผลจริงพร้อม commit ที่รัน (และบอกถ้ามีไฟล์ค้าง commit นอก `.claude/plans/`)
 - reviewer เฉพาะ stack (เช่น wp-reviewer) เป็นของแต่ละ repo อยู่ใน `.claude/agents/` และประกาศใน `rules/agents.md` ของ repo นั้น ห้ามเรียก subagent ที่ไม่อยู่ใน `rules/agents.md`
 
