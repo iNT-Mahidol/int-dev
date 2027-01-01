@@ -95,7 +95,7 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 | `/int:plan` | M/L, Clarify ตอบครบ | plan ตาม `TEMPLATE.md` | → `/int:analyze` |
 | `/int:analyze` | M/L, `สถานะ: draft` | รัน `plan-check.sh` จนไม่มี `FAIL` แล้วเรียก agent Plan หนึ่งครั้งตรวจเนื้อหา แก้ CRITICAL/HIGH แล้วรันสคริปต์ซ้ำ (ไม่เรียก agent ซ้ำ) เขียน `Analyze: สะอาด <วันที่>` และตาราง `### สิ่งที่แก้หลัง analyze` ใต้ `## Gate 1 questions` | **หยุด** Gate 1 |
 | `/int:build` | S หรือ `approved` มี story ค้าง หรือเจ้าของสั่ง test (`T-M<n>` ค้าง) | รอบโค้ด: ทีละ story โค้ด, Check/Build, commit, ติ๊ก ครบแล้วเปิดระบบและส่งข้อความสามบรรทัด · รอบ test: เขียนและรัน test แล้วติ๊ก `T-M<n>` | รอบโค้ด: **หยุด** เจ้าของตรวจ · รอบ test: → `/int:verify` |
-| `/int:converge` | M/L, story และ `T-M<n>` ของ milestone ติ๊กครบ | agent Plan เทียบ diff กับ story ต่อท้าย story ที่ขาด | ขาด → `/int:build`, ครบ → `/int:verify` |
+| `/int:converge` | (ป้ายบอกทาง) | แจ้งว่าการตรวจงานที่ขาดย้ายไปอยู่ใน `/int:verify` แล้วหยุด ไม่อ่าน plan ไม่เรียก agent ไม่แก้ไฟล์ | → `/int:verify` |
 | `/int:verify` | build และ test เสร็จ (`T-M<n>` ติ๊กและไม่มี `C<n>` ค้าง), `G2-M<n>` ยังไม่ติ๊ก | reviewer ตาม diff (รอบหลังมี `C<n>` อ่านเฉพาะ `git diff <commit ใน review ถึง:>..HEAD`), แก้ Important, verifier เทียบทุก story และ R# ของ milestone ก่อนรันรอบเต็ม ขาดให้ต่อท้าย `## Converge` | ขาด → `/int:build`, ครบ → **หยุด** Gate 2 |
 | `/int:pr` | PO บอกว่าผ่าน Gate 2 (ในแชทหรือผ่าน coordinator) | ติ๊ก `G2-M<n>` พร้อมบรรทัด `ผลจริง:` (งาน S ไม่มี ใส่คำตอบ PO และ `ผลจริง:` ใน PR body), push branch งาน (ไม่ push ถ้าโค้ดเปลี่ยนหลังรอบ test นั้น), เปิด PR, PR ของ milestone สุดท้าย merged แล้วแก้เป็น `done` | **หยุด** PO merge เอง |
 | `/int:release` | PO สั่ง release | PR ที่ merge ตั้งแต่ tag ก่อน → เสนอเลข, branch `release/v<เลข>`, manifest + `CHANGELOG.md`, Check/Build/Test/Gate 2/E2E, เปิด PR, tag หลัง merge | **หยุด** PO ยืนยันเลขและผล แล้ว PO merge |
@@ -103,7 +103,7 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 | command | S | M | L |
 | --- | --- | --- | --- |
 | `/int:clarify`, `/int:plan`, `/int:analyze` | ข้าม | ✔ (clarify 0 ข้อได้, analyze ครั้งเดียว) | ✔ |
-| `/int:converge` | ข้าม | ตอนจบ | ทุก milestone |
+| `/int:converge` | ป้ายบอกทางไป `/int:verify` | ป้ายบอกทางไป `/int:verify` | ป้ายบอกทางไป `/int:verify` |
 | `/int:verify` | แค่ Check/Test/Build | ตอนจบ | ทุก milestone |
 
 **รู้ขั้นจากไฟล์** (ตรวจบนลงล่าง ข้อแรกที่ตรงคือขั้นปัจจุบัน): อยู่บน main ไม่มี plan → intent · branch `release/*` → release · branch งานที่ไม่มี plan ของ branch นี้ แต่แก้ไฟล์ `.md` ที่ชื่อมี plan/spec/prd นอก `.claude/plans/` → เตือน ไม่เดา · branch งานที่ไม่มี plan ของ branch นี้ (งาน S): ยังไม่มี commit → build · มี commit แต่ไม่มี commit ที่ subject ขึ้นต้น `test:` → รอเจ้าของตรวจ (สั่ง test แล้ว → build, ตรวจแล้วและไม่มี test ให้เขียน → verify) · มี commit `test:` → verify แล้วรอ Gate 2 → pr · plan มีแค่ Intent หรือยังไม่มี Requirements แต่มีป้าย `[NEEDS CLARIFICATION: …]` ค้าง → clarify · มี `## Clarify` (คำถามที่ตอบแล้ว หรือ "ไม่มี") แต่ไม่มี Requirements → plan · `draft` ไม่มีบรรทัด `Analyze: สะอาด` → analyze · `draft` มีบรรทัดนั้น → รอ Gate 1 · `approved` + story (`S<n>`, `C<n>`) ค้าง `- [ ]` → build · story ค้างมีแต่ `- [!]` → รอเจ้าของปลด BLOCKED · story ของ milestone ครบ แต่ `T-M<n>` ไม่ติ๊กหรือยังไม่มี → รอเจ้าของตรวจ (สั่ง test แล้ว → build) · `T-M<n>` ติ๊กและ `G2-M<n>` ไม่ติ๊ก (ไม่ว่ามี `## Converge` เดิมหรือไม่) → verify แล้วรอ Gate 2 · `G2-M<n>` ติ๊ก ยังไม่มี PR → pr · PR ที่มี milestone สุดท้าย merged → done

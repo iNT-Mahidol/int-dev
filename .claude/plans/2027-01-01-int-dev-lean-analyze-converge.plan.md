@@ -149,10 +149,11 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
   - ตาม: วิธีต่อท้าย plan ใน `K/converge/SKILL.md:22-30`
   - ไม่ทำ: แก้กฎรอบเต็ม, จำนวน reviewer, ขั้นของงาน S
   - ผลตรวจ: validate 2/2 + diff 12/12; grep เหลือ flow:36 และ STD:98,106; plugin agents=1; ไล่ 3 แบบได้ verify/verify/build
-- [ ] **S4 `/int:converge` เป็นป้ายบอกทาง** (S) (R3) ทดสอบแยก: `grep -c '/int:verify' plugins/int/skills/converge/SKILL.md` ได้มากกว่า 0, `grep -n 'agent Plan' plugins/int/skills/converge/SKILL.md` ไม่เจอ และเรียก `/int:converge` ใน session ที่เปิดด้วย `--plugin-dir` แล้วได้แค่ข้อความบอกทาง Done: ไม่เรียก agent ไม่แก้ไฟล์
+- [x] **S4 `/int:converge` เป็นป้ายบอกทาง** (S) (R3) ทดสอบแยก: `grep -c '/int:verify' plugins/int/skills/converge/SKILL.md` ได้มากกว่า 0, `grep -n 'agent Plan' plugins/int/skills/converge/SKILL.md` ไม่เจอ และเรียก `/int:converge` ใน session ที่เปิดด้วย `--plugin-dir` แล้วได้แค่ข้อความบอกทาง Done: ไม่เรียก agent ไม่แก้ไฟล์
   - ไฟล์: `K/converge/SKILL.md` (รวม `description` ที่ยังลงท้ายตามกฎของ `CLAUDE.md`), `STD:98,106`
   - ตาม: วิธีบอกคำสั่งที่ถูกแล้วหยุดใน `K/verify/SKILL.md:21`
   - ไม่ทำ: ลบหรือเปลี่ยนชื่อ marker `## Converge` เพราะ plan เก่าและ `/int:build` ใช้อยู่
+  - ผลตรวจ: validate 2/2 + diff 12/12; grep /int:verify=4, agent Plan=0; ลองผ่าน --plugin-dir ให้เจ้าของลอง
 - [ ] **S5 สคริปต์ใน Antigravity** (S) (R1) ทดสอบแยก: `bash plugins/int/skills/init/antigravity.test.sh` และ `bash plugins/int/skills/doctor/doctor.test.sh` (เพิ่มกรณีในรอบ test) Done: `tool=both` ได้ `.agents/scripts/plan-check.sh` ตรงกับ plugin และ doctor ข้อ 11 แสดง `MISSING` หรือ `DIFF` เมื่อไฟล์หายหรือถูกแก้
   - ไฟล์: `K/init/antigravity.sh`, `K/doctor/doctor.sh` ข้อ 11 (วนโฟลเดอร์ `scripts` และไฟล์ที่ไม่ใช่ `.md`), `K/init/SKILL.md:81,140`, `K/doctor/SKILL.md` ข้อ 11, `agents.md` (คำสั่ง Antigravity), `STD:281-283,452,509`, `README.md:130-142`
   - ตาม: ส่วนคัด agent ใน `K/init/antigravity.sh:32-72`
