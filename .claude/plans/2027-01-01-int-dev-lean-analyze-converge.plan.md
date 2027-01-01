@@ -134,10 +134,11 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
 
 Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, `claude plugin validate --strict .` และ `diff` ทุกบรรทัดในหัวข้อ Verify ของ `CLAUDE.md` ไม่มี Build แก้ `STD` ก่อนไฟล์ใน `T/` ใน commit เดียวกัน
 
-- [ ] **S1 สคริปต์ตรวจรูปแบบ plan** (M) (R1) ทดสอบแยก: `bash plugins/int/skills/analyze/plan-check.test.sh` (เขียนในรอบ test) Done: plan ตัวอย่างที่ถูกได้ exit 0, ตัวอย่างที่ผิดทีละข้อตามตารางได้ `FAIL` ข้อนั้นและ exit 1, plan แบบมี history และ `C<n>` ไม่เกิด `FAIL` ผิดๆ, ผลเหมือนกันทั้ง mawk และ gawk
+- [x] **S1 สคริปต์ตรวจรูปแบบ plan** (M) (R1) ทดสอบแยก: `bash plugins/int/skills/analyze/plan-check.test.sh` (เขียนในรอบ test) Done: plan ตัวอย่างที่ถูกได้ exit 0, ตัวอย่างที่ผิดทีละข้อตามตารางได้ `FAIL` ข้อนั้นและ exit 1, plan แบบมี history และ `C<n>` ไม่เกิด `FAIL` ผิดๆ, ผลเหมือนกันทั้ง mawk และ gawk
   - ไฟล์: `K/analyze/plan-check.sh` (ใหม่)
   - ตาม: หัวไฟล์และวิธีพิมพ์ผลของ `K/doctor/doctor.sh:1-20`, รูปแบบ test ของ `K/init/antigravity.test.sh`
   - ไม่ทำ: ตรวจความหมาย, แก้ไฟล์ plan, ตรวจขนาดไฟล์ (`/int:doctor` ข้อ 8 ทำแล้ว)
+  - ผลตรวจ: validate 2/2 + diff 12/12; ลอง mawk/gawk ตรงกัน (plan นี้ fail=0 warn=0, 2026-12-30 fail=0 warn=7); test ยังไม่ได้รัน
 - [ ] **S2 `/int:analyze` ใช้สคริปต์และ agent ครั้งเดียว** (S) (R1, R2, R4) ทดสอบแยก: `grep -c 'plan-check.sh' plugins/int/skills/analyze/SKILL.md` ได้มากกว่า 0 และ `grep -rn 'ส่ง agent Plan ตรวจใหม่' plugins source` ไม่เจอ และ `grep -c 'templates/base/.claude/rules/agents.md' plugins/int/skills/analyze/SKILL.md` ได้มากกว่า 0 แล้วอ่าน skill เทียบหัวข้อ "ลำดับของ `/int:analyze`" Done: อ่าน brief จาก plugin เสมอพร้อมบรรทัด `> override:` ของ repo, brief analyze เหลือเฉพาะช่องขวาของตาราง และ skill มีตาราง "สิ่งที่แก้หลัง analyze" กับเงื่อนไขเรียก agent ซ้ำ
   - ไฟล์: `K/analyze/SKILL.md` (เพิ่ม `allowed-tools` ของสคริปต์), `agents.md:12,31`, `int.md:31,58`, `STD:96,119,125,486,509`
   - ตาม: `allowed-tools` ของ `K/doctor/SKILL.md:3-4`
