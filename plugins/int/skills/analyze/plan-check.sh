@@ -70,15 +70,31 @@ run_plan_awk() {
         s = substr(after, endp + 1)
       }
     }
-    function extract_r_refs(meta, ln, sid,    s, grp_start, grp_end, grp, found, rest, mlen, prev_ch, next_ch, tok, dash_p, lo, hi, rnum, rstr, k) {
+    function extract_r_refs(meta, ln, sid,    s, grp_start, grp, found, rest, depth, scan, grp_len, p_open, p_close, mlen, prev_ch, next_ch, tok, dash_p, lo, hi, rnum, rstr, k) {
       found = 0
       s = meta
       while ((grp_start = index(s, "(")) > 0) {
         rest = substr(s, grp_start + 1)
-        grp_end = index(rest, ")")
-        if (grp_end == 0) break
-        grp = substr(rest, 1, grp_end - 1)
-        s = substr(rest, grp_end + 1)
+        depth = 1
+        scan = rest
+        grp_len = 0
+        while (depth > 0) {
+          p_open = index(scan, "(")
+          p_close = index(scan, ")")
+          if (p_close == 0) break
+          if (p_open > 0 && p_open < p_close) {
+            depth++
+            grp_len += p_open
+            scan = substr(scan, p_open + 1)
+          } else {
+            depth--
+            grp_len += p_close
+            scan = substr(scan, p_close + 1)
+          }
+        }
+        if (depth != 0) break
+        grp = substr(rest, 1, grp_len - 1)
+        s = scan
         gsub(/–/, "-", grp)
         while (match(grp, /R[0-9]+(-R?[0-9]+)?/)) {
           mlen = RLENGTH
@@ -273,6 +289,10 @@ run_plan_awk() {
             in_predesign = (index(c1, "ก่อนออกแบบ") > 0) ? 1 : 0
             next
           }
+          if (index(c1, "ก่อนออกแบบ") > 0 && index(c2, "✅") == 0 && index(c2, "❌") == 0) {
+            in_predesign = 1
+            next
+          }
           if (c2 ~ /^(\*\*)?✅[ \t]*\/[ \t]*❌/) {
             fail(NR, "ยังไม่ได้เลือก ✅ หรือ ❌ ใน Constitution check")
           } else {
@@ -296,7 +316,7 @@ run_plan_awk() {
               }
             }
           }
-        } else if (trim(line) == "") {
+        } else {
           in_cc_table = 0
           in_predesign = 0
         }
@@ -392,8 +412,12 @@ run_plan_awk() {
         } else {
           ttext = substr(rest, tpos)
           sub(/^ทดสอบแยก:/, "", ttext)
+          sub(/^\*\*?/, "", ttext)
           done_p = index(ttext, "Done:")
-          if (done_p > 0) ttext = substr(ttext, 1, done_p - 1)
+          if (done_p > 0) {
+            ttext = substr(ttext, 1, done_p - 1)
+            sub(/\*\*?[ \t]*$/, "", ttext)
+          }
           if (trim(ttext) == "") {
             fail(NR, "story " sid " มี ทดสอบแยก: แต่ไม่มีข้อความตามหลัง")
           }
@@ -533,17 +557,23 @@ extract_prd_links() {
       sub(/^[ \t]+/, "", t)
       return (index(t, "```") == 1 || index(t, "~~~") == 1)
     }
-    BEGIN { in_fence = 0 }
+    BEGIN { in_fence = 0; in_intent = 0 }
     {
       line = $0
       sub(/\r$/, "", line)
       if (is_fence(line)) { in_fence = !in_fence; next }
       if (in_fence) next
+      h = line
+      sub(/[ \t]+$/, "", h)
+      if (h ~ /^## /) {
+        in_intent = (h == "## Intent") ? 1 : 0
+        next
+      }
+      if (!in_intent) next
       s = line
       while (match(s, /(\.claude\/prds\/|\.\.\/prds\/)[A-Za-z0-9._-]+\.prd\.md/)) {
         ref = substr(s, RSTART, RLENGTH)
         s = substr(s, RSTART + RLENGTH)
-        if (index(ref, "TEMPLATE.md") > 0) continue
         if (!(ref in seen)) {
           seen[ref] = 1
           printf "%d\t%s\n", NR, ref
