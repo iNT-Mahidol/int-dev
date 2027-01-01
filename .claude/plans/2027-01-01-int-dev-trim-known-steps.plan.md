@@ -23,3 +23,10 @@
 ไม่รวม: ลดขนาด `int.md` (branch `pcbimon/slim-int-md`), การรองรับ Antigravity (branch `pcbimon/agy-support`), skill อื่น, ออก version, แก้ repo ปลายทาง
 
 repo นี้เป็นต้นทางของมาตรฐาน จึงไม่มี `AGENTS.md` และ `.claude/rules/` ของตัวเอง ใช้กฎจาก `plugins/int/templates/base/.claude/rules/` เหมือน plan ก่อนหน้า
+
+## Clarify
+
+- Q: skill `shadcn` ให้คงไว้ ใช้ของต้นทาง หรือย่อเอง → A: รอ Product Owner เลือก (ข้อ 1 ใน "Gate 1 questions" plan เขียนสิ่งที่ต้องทำของทุกทางเลือกไว้ใน S5)
+- Q: R3 ให้คง "จำนวนรอบที่ต้องหยุด" แต่ตรวจแล้ว skill และกฎยังไม่มีตัวเลขนี้ จะกำหนดเท่าไร → A: รอ Product Owner เลือก (ข้อ 2 ใน "Gate 1 questions" ทางเลือกต่างกันแค่ตัวเลขใน S3)
+
+ขนาดยังเป็น M: ทุกคำตอบอยู่ใน plugin เดียวและ PR เดียว
