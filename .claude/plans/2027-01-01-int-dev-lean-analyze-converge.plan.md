@@ -17,7 +17,7 @@
 - R5 (เพิ่ม 2027-01-01) กฎขนาดงานใน `int.md` ตรงกับ dev-process: ไม่แน่ใจให้ถาม ไม่เผื่อขนาดใหญ่ คงข้อ requirement กำกวมไม่ใช่ S (ข้อเสนอของผู้ประสานงาน ถามหม่อนที่ Gate 1)
 - R6 (เพิ่ม 2027-01-01) จำนวนคนเขียนใน `int.md` เป็น worktree ละหนึ่งคน ตามที่หม่อนอนุญาตเมื่อ 2026-12-09 เงื่อนไข: ใช้ worktree ที่ Orca สร้าง, ห้ามสองงานแก้ไฟล์เดียวกัน, DB กับพอร์ตสำหรับพัฒนาแยกกัน, migration ลง DB กลางทีละครั้งผ่านผู้ประสานงาน, เปิดระบบให้เจ้าของลองทีละงานด้วย compose ชุดเดิม, subagent ที่แก้ไฟล์ได้ยังทำทีละตัว
 
-ขอบเขต: skill `analyze`, `converge`, `verify`, `build`, `flow`, `doctor`, `init`, rule `int.md` กับ `agents.md`, template ของ plan กับ `AGENTS.md`, ไฟล์ Antigravity, `source/`, README, `CLAUDE.md` เฉพาะส่วนที่เกี่ยวกับ analyze, converge, กฎขนาดงาน และกฎจำนวนคนเขียน (skill `nextjs-prisma` ข้อ 9 รวมด้วยเฉพาะเมื่อ Gate 1 ข้อ 2 ได้ A)
+ขอบเขต: skill `intent`, `analyze`, `converge`, `verify`, `build`, `flow`, `doctor`, `init`, rule `int.md` กับ `agents.md`, template ของ plan กับ `AGENTS.md`, ไฟล์ Antigravity, `source/`, README, `CLAUDE.md` เฉพาะส่วนที่เกี่ยวกับ analyze, converge, กฎขนาดงาน และกฎจำนวนคนเขียน (skill `nextjs-prisma` ข้อ 9 รวมด้วยเฉพาะเมื่อ Gate 1 ข้อ 2 ได้ A)
 
 ไม่รวม: รวม intent/clarify/plan เป็นคำสั่งเดียว, ลด Constitution check, ย้ายวิธีแยกขั้นงานออกจาก `int.md`, ลด OWASP, ออก version ใหม่, แก้ repo อื่น
 
@@ -114,16 +114,11 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
 
 ### plan เก่าและ repo ที่ยังใช้กฎเก่า
 
-| สภาพ | ใช้ต่ออย่างไร |
-| --- | --- |
-| `draft` ที่มี `Analyze: สะอาด` แล้ว | รอ Gate 1 ต่อได้ ไม่ตรวจใหม่ |
-| `draft` ที่ยังไม่ analyze | สคริปต์บอกหัวข้อที่ขาด เติมตาม `TEMPLATE.md` แล้วไปต่อ |
-| `approved` ที่ story หรือ `C<n>` ค้าง | `/int:build` เหมือนเดิม สคริปต์ไม่ตรวจย้อนหลัง |
-| `T-M<n>` ติ๊กแล้ว ไม่มี `## Converge` | `/int:verify` ได้เลย |
-| มี `## Converge` ที่เขียนว่า `ครบ` | `/int:verify` ได้เลย บรรทัด `ครบ` ไม่มีผลแล้ว ไม่ต้องลบ |
-| story ที่ย้ายไป history (`- [x] **S1 …** → history`) | สคริปต์ข้ามการตรวจ R# และวิธีทดสอบของ story นั้น และ R# ที่หา story ไม่เจอเป็น `WARN` |
-| repo ที่ plugin ใหม่ แต่ `int.md`/`agents.md` เก่า | `analyze` และ `verify` อ่าน brief จาก `${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/rules/agents.md` **เสมอ** ไม่เทียบเลข version เพราะเลขเท่ากันแต่เนื้อหาต่างกันได้ (เช่นตอนวัดผลก่อนออก version) แล้วส่งบรรทัด `> override:` ใน `agents.md` ของ repo ไปด้วย ส่วน `int.md` ที่ใช้เป็น constitution เลือกแบบเดิม (`K/analyze/SKILL.md:23`) `flow` ที่อ่าน `int.md` เก่าแล้วได้ขั้น converge ให้ตอบ `/int:verify` |
-| repo ที่กฎใหม่ แต่เครื่องยังเป็น plugin เก่า | `/int:verify` เก่าส่งไป `/int:converge` เก่าซึ่งยังทำงานครบ ไม่ติดค้าง |
+- plan เก่าทุกสภาพไปต่อได้โดยไม่ต้องแก้ย้อนหลัง: `T-M<n>` ติ๊กแล้วไป `/int:verify` ได้เลยไม่ว่ามี `## Converge` หรือ `ครบ` หรือไม่, `C<n>` ค้างไป `/int:build`, `draft` ที่ `Analyze: สะอาด` แล้วรอ Gate 1 ต่อ
+- `analyze` และ `verify` อ่าน brief จาก `${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/rules/agents.md` **เสมอ** ไม่เทียบเลข version แล้วส่งบรรทัด `> override:` ใน `agents.md` ของ repo ไปด้วย
+- `flow` ที่อ่าน `int.md` เก่าแล้วได้ขั้น converge ให้ตอบ `/int:verify`
+
+ตารางครบทุกสภาพ (อ่านก่อนทำ S1, S2 และ S3): `.claude/plans/completed/2027-01-01-int-dev-lean-analyze-converge-history.md`
 
 คำสั่ง `/int:converge` เดิมเหลือเป็นป้ายบอกทาง: บอกว่าการตรวจงานที่ขาดย้ายไปอยู่ใน `/int:verify` แล้วหยุด ไม่อ่าน plan ไม่เรียก agent ไม่แก้ไฟล์ และไม่เรียก command ถัดไปเอง
 
@@ -147,7 +142,7 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
   - ไฟล์: `K/analyze/SKILL.md` (เพิ่ม `allowed-tools` ของสคริปต์), `agents.md:12,31`, `int.md:31,58`, `STD:96,119,125,486,509`
   - ตาม: `allowed-tools` ของ `K/doctor/SKILL.md:3-4`
   - ไม่ทำ: เปลี่ยนระดับ CRITICAL/HIGH/MEDIUM ของข้อที่ agent ยังตรวจ
-- [ ] **S3 verifier ตรวจงานที่ขาด** (M) (R3, R4) ทดสอบแยก: `grep -rnE '/int:converge|brief converge|converge ครบ|เขียนว่า .ครบ.|^\| Converge' plugins/int/skills/{verify,build,flow} plugins/int/templates/base source/10-claude-project-standard.md` เหลือเฉพาะบรรทัดใน `flow` ที่แปลขั้น converge ของกฎเก่าเป็น verify และ `STD:98,106` (S4 แก้) และ `grep -c 'templates/base/.claude/rules/agents.md' plugins/int/skills/verify/SKILL.md` ได้มากกว่า 0 แล้วไล่ "รู้ขั้นจากไฟล์" กับ plan ตัวอย่าง 3 แบบ (ไม่มี `## Converge`, มี `ครบ`, มี `C<n>` ค้าง) ได้ verify, verify, build Done: อ่าน brief จาก plugin เสมอพร้อมบรรทัด `> override:` ของ repo และตรงหัวข้อ "ลำดับของ `/int:verify`" และตาราง plan เก่า
+- [ ] **S3 verifier ตรวจงานที่ขาด** (M) (R3, R4) ทดสอบแยก: `grep -rnE '/int:converge|[+] converge [+]|- converge \(agent|^- Converge \(M|converge ครบ|เขียนว่า .ครบ.|^[|] Converge' plugins/int/skills/{verify,build,flow} plugins/int/templates/base source/10-claude-project-standard.md` เหลือเฉพาะบรรทัดใน `flow` ที่แปลขั้น converge ของกฎเก่าเป็น verify และ `STD:98,106` (S4 แก้) และ `grep -c 'templates/base/.claude/rules/agents.md' plugins/int/skills/verify/SKILL.md` ได้มากกว่า 0 แล้วไล่ "รู้ขั้นจากไฟล์" กับ plan ตัวอย่าง 3 แบบ (ไม่มี `## Converge`, มี `ครบ`, มี `C<n>` ค้าง) ได้ verify, verify, build Done: อ่าน brief จาก plugin เสมอพร้อมบรรทัด `> override:` ของ repo และตรงหัวข้อ "ลำดับของ `/int:verify`" และตาราง plan เก่า
   - ไฟล์: `K/verify/SKILL.md:18,35-46`, `K/build/SKILL.md:30,47,81`, `K/flow/SKILL.md:31-37`, `agents.md:15,18,26-27,30,32-33,38`, `int.md:14,26,28,46-47,60,63,66`, `T/base/AGENTS.md:15`, `STD:34-35,78,97,99,105,109,129,134,159,429,489,500-501,508,510,522`
   - ตาม: วิธีต่อท้าย plan ใน `K/converge/SKILL.md:22-30`
   - ไม่ทำ: แก้กฎรอบเต็ม, จำนวน reviewer, ขั้นของงาน S
@@ -160,7 +155,7 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
   - ตาม: ส่วนคัด agent ใน `K/init/antigravity.sh:32-72`
   - ลำดับ: ทำหลัง S1 เพราะคัดไฟล์ของ S1
   - ไม่ทำ: แก้ `GEMINI.md`, วางสคริปต์ใน repo ที่ใช้แค่ Claude Code
-- [ ] **S6 กฎขนาดงานเมื่อไม่แน่ใจ** (S) (R5) ทดสอบแยก: `grep -rn 'เลือกขนาดที่ใหญ่กว่า' plugins source` ไม่เจอ (ถ้า Gate 1 ข้อ 1 ได้ A) และข้อ "requirement กำกวม" ใน `int.md:49` กับ `K/intent/SKILL.md:25` ยังอยู่ Done: ทุกที่พูดตรงกัน
+- [ ] **S6 กฎขนาดงานเมื่อไม่แน่ใจ** (S) (R5) ทดสอบแยก: `grep -rn 'เลือกขนาดที่ใหญ่กว่า' plugins source` ไม่เจอ (ถ้า Gate 1 ข้อ 1 ได้ A) และข้อ "requirement กำกวม" ใน `int.md:49` กับ `K/intent/SKILL.md:25` ยังอยู่ และ `int.md:41,72`, `K/intent/SKILL.md:25`, `STD:37,440,445` เขียนว่าไม่แน่ใจขนาดให้ถามเจ้าของ Done: ทุกที่พูดตรงกัน
   - ไฟล์: `int.md:41,72`, `K/intent/SKILL.md:25`, `STD:37,440,445`
   - ตาม: รูปแบบการถาม A/B/C ใน `int.md:69-74`
   - ไม่ทำ: ตารางขนาด S/M/L, กฎทบทวนขนาดหลัง clarify (`int.md:50`) Gate 1 ข้อ 1 ได้ B ให้ตัด R5 และ story นี้ออกจาก plan พร้อมกันก่อนเริ่ม build
@@ -195,6 +190,8 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
 - นอก repo ที่ผู้ประสานงานต้องปรับเอง: dev-process ส่วนที่สั่ง `/int:converge` แยกขั้น
 
 ## Gate 1 questions
+
+Analyze: สะอาด 2027-01-01
 
 ข้อ 2 และ 3 เป็นเงื่อนไขของ R6 ที่ขัดกับหัวข้อ "เปิดระบบบนเครื่อง" ใน `int.md`
 
