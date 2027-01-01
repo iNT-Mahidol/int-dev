@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.37.0 - 2027-01-01
+
+- `/int:analyze` เร็วและประหยัดขึ้น (#39): เพิ่ม `plan-check.sh` ตรวจรูปแบบ plan (bash + awk ไม่พึ่ง dependency) รันก่อนและหลังแก้ และเรียก agent Plan ตรวจเนื้อหาเพียงรอบเดียว พร้อมตาราง `### สิ่งที่แก้หลัง analyze`
+- รวมงานตรวจของขาดจาก `/int:converge` เข้า verifier ใน `/int:verify` (#39): เทียบทุก story และ `R#` เป็นตาราง `มี`/`ขาด` ก่อนรันชุดเต็ม ส่วน `/int:converge` เหลือเป็นป้ายบอกทางไป `/int:verify` ทั้ง `/int:analyze` และ `/int:verify` อ่าน brief จาก plugin เสมอพร้อมบรรทัด `> override:` ของ repo
+- Antigravity และ `/int:doctor` (#39): `antigravity.sh` คัด `plan-check.sh` ไป `.agents/scripts/plan-check.sh` เมื่อใช้ `tool=both` และ `/int:doctor` ข้อ 11 ตรวจโฟลเดอร์ `scripts/`
+- กฎขนาดงานและ worktree (#39): ไม่แน่ใจระหว่างสองขนาดให้ถามเจ้าของ 1 ข้อ (A/B) ก่อนเขียน plan แทนการเผื่อขนาดใหญ่ และอนุญาตคนเขียน 1 คนต่อ worktree (ห้ามแก้ไฟล์ซ้ำ แยก DB `<app>_<งาน>` และพอร์ต dev server ต่อ worktree, `db-test` รันทีละ worktree, DB ของ compose ขอคิวเมื่อมี migration ใหม่ และเปิดระบบให้เจ้าของลองทีละงาน) พร้อมเพิ่มวิธีใน `int:nextjs-prisma`
+- plan เก่าใช้ต่อได้: `draft` ที่ `Analyze: สะอาด` แล้วรอ Gate 1 ต่อได้, `approved` ที่ค้างทำ `/int:build` ต่อได้, `T-M<n>` ที่ติ๊กแล้วเข้า `/int:verify` ได้ทันที และ `/int:flow` แปลขั้น `converge` เดิมเป็น `/int:verify`
+- repo ที่ init ไว้แล้ว:
+  1. อัปเดต plugin ด้วย `claude plugin update int` (ตาม scope ที่ติดตั้งไว้) แล้วปิดและเปิด session ใหม่
+  2. รัน `/int:init` ซ้ำเพื่อรับ `.claude/rules/int.md`, `.claude/rules/agents.md`, `AGENTS.md` (ตัด `/int:converge` ออกจากบรรทัด Workflow) และ `.agents/scripts/plan-check.sh` (สำหรับ repo ที่ใช้ `tool=both`)
+  3. รัน `/int:doctor` ตรวจว่าข้อ 11 และ 13 ผ่านครบ
+
 ## 0.36.0 - 2026-12-30
 
 - `stack/storage.md` (nextjs): key ของไฟล์จัดกลุ่มตาม domain เป็น `<domain>/<entity>/<entityId>/<fileId>` ไฟล์ที่อัปก่อนมี entity ใช้ `<domain>/_pending/<userId>/<fileId>` โปรเจกต์ที่มีไฟล์ key แบบเก่าอยู่แล้วไม่ต้องย้ายไฟล์ ให้รับรูปแบบเก่าเฉพาะตอน `get` และ `delete` (#37)
