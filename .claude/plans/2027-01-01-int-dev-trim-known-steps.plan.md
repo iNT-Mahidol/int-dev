@@ -42,7 +42,7 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
 | ติ๊ก story เมื่อมีผล Check กับ Build จริง | ✅ เข้มขึ้น: สคริปต์เขียนผลจากการรันที่มันบันทึกเอง และโค้ดต้องตรงกับที่ commit |
 | ข้อตรวจตอน review | ✅ repo เป็น public ไม่ใส่ชื่อ repo อื่น path ในเครื่อง หรือข้อมูลภายใน |
 | Corporate Identity | ✅ ไม่มีหน้าจอ |
-| รายการ deny ใน `settings.json` และ `int-guard` | ✅ สคริปต์รันคำสั่งแทน agent จึงรับเฉพาะคำสั่งใน `AGENTS.md` ที่ตรงกับของ `<base>` ซึ่งเจ้าของ merge แล้ว ต่างกันให้ agent รันเองผ่านเครื่องมือปกติที่มี deny |
+| รายการ deny ใน `settings.json` และ `int-guard` | ✅ สคริปต์รันคำสั่งแทน agent จึงรับเฉพาะคำสั่งใน `AGENTS.md` ที่ตรงกับของ main ที่เจ้าของ merge แล้ว (`refs/remotes/origin/main` หรือ `refs/heads/main` เมื่อไม่มี origin) ต่างกันให้ agent รันเองผ่านเครื่องมือปกติที่มี deny |
 | ห้าม push, `--no-verify`, ลดความเข้มของ check, แก้ test ให้ผ่าน | ✅ R1 ตัดแค่การรันซ้ำบนโค้ดเดิม รอบเต็มก่อน Gate 2 ยังครบทุกคำสั่ง |
 
 | ก่อนออกแบบ | ผล |
@@ -106,7 +106,7 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
 
 - คำสั่ง: `where` (หาขั้น ไม่เขียนไฟล์), `check` (Check, Build), `full` (ครบทุกคำสั่งตรวจ), `tick` (ติ๊ก story), `record` (เขียน `ผลตรวจ:` ใต้ `G2-M<n>` โดยไม่ติ๊ก)
 - `tick` และ `record` เขียนได้เฉพาะผลที่สคริปต์รันเองได้ exit 0 และ hash ของโค้ดตรงกับ `HEAD` ไม่ตรงหรือไม่มีบันทึกให้ปฏิเสธ
-- ปฏิเสธการติ๊ก `T-M<n>` และ `G2-M<n>` ทุกกรณี ไม่รับคำสั่งทาง argument และไม่รันคำสั่งใน `AGENTS.md` ที่ต่างจาก `<base>`
+- ปฏิเสธการติ๊ก `T-M<n>` และ `G2-M<n>` ทุกกรณี ไม่รับคำสั่งทาง argument และไม่รันคำสั่งใน `AGENTS.md` ที่ต่างจากของ main ที่ merge แล้ว
 - exit 1 คือผลไม่ผ่านหรือถูกปฏิเสธ ห้ามติ๊กหรือเขียนผลด้วยมือแทน exit 3 คือใช้สคริปต์ไม่ได้ ให้ทำด้วยมือแบบเดิม
 
 ## ตารางคง ย่อ ตัด (R5)
@@ -164,7 +164,7 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
   - ตาม: หัวไฟล์ exit code และการอ่าน plan ใน `K/analyze/plan-check.sh:1-25`, `allowed-tools` ใน `K/analyze/SKILL.md:4-5`
   - ไม่ทำ: hook, ติ๊ก `T-M<n>` หรือ `G2-M<n>`, commit แทน agent, ลบรายการ "รู้ขั้นจากไฟล์", คัดสคริปต์ไป `.agents/scripts/`
   - ผลตรวจ: bash -n ผ่าน, validate 2 รายการผ่าน, diff 15 คู่ตรง (17/17) · ลองด้วยมือใน repo ชั่วคราว (ไม่ใช่ test): (ก) 23/23, (ข)-(ฉ) 40/40 · /int:flow และ /int:build หนึ่ง story ใน Claude Code กับ agy ตอบขั้นเดียวกันและติ๊กด้วยสคริปต์ได้ (ใน agy ให้อ่าน SKILL.md จาก branch โดยตรง ไม่ได้ติดตั้งเป็น plugin)
-  - ต่างจาก plan: ใช้ `origin/<base>` ก่อน `<base>` · `tick`/`record` ไม่รับเมื่อมีโค้ดยังไม่ commit · exit 3 เพิ่มเมื่อมี `> override:` ใต้บรรทัดคำสั่ง หรือคำสั่งมีอักขระที่ไม่ใช่ ASCII · `build`+`verify`+`flow` 26,233 → 25,099 bytes (plan ประมาณ 20,300)
+  - ต่างจาก plan: ช่วง commit ใช้ `origin/<base>` ก่อน `<base>` ส่วนคำสั่งเทียบกับ main ที่ merge แล้วเท่านั้น (ข้อค้นพบจากผู้ตรวจ) · `tick`/`record` ไม่รับเมื่อมีโค้ดยังไม่ commit · exit 3 เพิ่มเมื่อมี `> override:` ใต้บรรทัดคำสั่ง หรือคำสั่งมีอักขระที่ไม่ใช่ ASCII · `build`+`verify`+`flow` 26,233 → 25,099 bytes (plan ประมาณ 20,300)
 - [x] **S5 ย่อ skill ของ nextjs และเอา `shadcn` ออก** (M) (R5) ทดสอบแยก: `diff` เนื้อที่ย้ายไป `checklist.md` และ `templates/` กับข้อความจาก `git show v0.37.0:`, `node --check` ของ `test-db.mjs`, ไล่ทุกบรรทัดที่ถูกลบจาก `git diff` เทียบตาราง "คง ย่อ ตัด", `grep` คำด้านความปลอดภัย (`useSecureCookies`, `disableCookieCache`, `cookieCache`, `isUserActive`, `disableUser`, `BETTER_AUTH_SECRET`, `DEV_AUTH_ALLOW_EMAILS`, `PRISMA_USER_CONSENT`, `migrate reset`, `_test`, `select`) ก่อนและหลัง, `claude plugin validate --strict plugins/int`, `wc -c`, `git grep -nE 'int:shadcn|skills/shadcn'` และทำตามคำสั่งติดตั้ง `shadcn` ใน README กับ repo ตัวอย่างที่มี `components.json` Done: `git grep` เหลือเฉพาะประวัติใน `CHANGELOG.md` และ `.claude/plans/` กับคำอธิบายใน README, repo ตัวอย่างมี skill ให้ Claude Code และ `agy` เห็น, เนื้อที่ย้ายเหมือนเดิมทุกตัวอักษร, ทุกบรรทัดที่ลบมีแถวในตาราง, ทุกคำยังอยู่ใน skill, validate ผ่าน
   - ไฟล์: `K/nextjs-prisma/SKILL.md`, `K/nextjs-prisma/checklist.md`, `K/nextjs-prisma/templates/` (ใหม่), `K/nextjs-better-auth/SKILL.md`, `K/nextjs-better-auth/checklist.md` (ใหม่) , ลบ `K/shadcn/` ทั้งโฟลเดอร์ (รวม `ATTRIBUTION.md`), `README.md:223-229,330`, `CLAUDE.md:12` (รายละเอียด คำสั่งติดตั้ง และข้อความ CHANGELOG อยู่ในไฟล์ `-details.md` หัวข้อ "เอา shadcn ออก")
   - ตาม: `K/nextjs-rbac/SKILL.md` ที่อ้าง `templates/`

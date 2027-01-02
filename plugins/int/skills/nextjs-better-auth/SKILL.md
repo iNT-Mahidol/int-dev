@@ -104,7 +104,7 @@ export const auth = betterAuth(buildAuthOptions());
 ```
 
 - `buildAuthOptions(env)` เป็นฟังก์ชันเพื่อให้ test สร้าง config ของ production หรือ dev ได้โดยไม่ต้องแก้ `process.env`
-- ถ้าขาด secret library throw ให้เองอยู่แล้ว
+- ใน production ถ้าขาด secret library throw ให้เองอยู่แล้ว
 - `isUserActive` อยู่ใน `infrastructure/db-functions/` ตาม `data.md`
 - `emailAndPassword` ปิดไว้ เพราะ login มีแค่ ADFS และ dev login ถ้า plan ของโปรเจกต์ให้ใช้รหัสผ่าน ต้องใช้ค่า hash เริ่มของ Better Auth (`data-protection.md`)
 - `user.additionalFields.status` ตั้ง `input: false` เพื่อให้ผู้ใช้ส่งค่านี้ตอนสมัครเองไม่ได้ ใน Prisma คอลัมน์นี้เป็น enum `user_status` (ขั้น 3)

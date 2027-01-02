@@ -10,8 +10,10 @@
 # Exit: 0 ok · 1 a command failed or the request is refused (never write the result by hand instead)
 #       2 wrong usage · 3 this repo cannot use the script (do the step by hand)
 #
-# Commands come only from AGENTS.md, and only when they equal the ones on <base>: they run inside
-# this script, where the deny list and int-guard do not see them.
+# Commands come only from AGENTS.md, and only when they equal the ones on the merged main
+# (refs/remotes/origin/main, or refs/heads/main without an origin): they run inside this script, where
+# the deny list and int-guard do not see them. A custom or stacked <base> never changes that.
+# A command that exits 0 after an inner failure (a script it calls) still counts as passed.
 set -u
 
 usage() { echo "usage: plan-step.sh where [plan] | check | full | tick <plan> <S1|C1> | record <plan> G2-M<n>" >&2; exit 2; }
@@ -36,7 +38,7 @@ root=$(pwd -P)
 
 branch=$(git branch --show-current)
 base=$(git config "branch.$branch.base" 2>/dev/null) || base=main
-# origin first: a remote base holds only what the owner has merged
+# <base> only bounds the range of commits. It is never the source of commands.
 if git rev-parse -q --verify "refs/remotes/origin/$base" >/dev/null 2>&1; then
   base_ref=origin/$base
 elif git rev-parse -q --verify "$base^{commit}" >/dev/null 2>&1; then
@@ -44,12 +46,16 @@ elif git rev-parse -q --verify "$base^{commit}" >/dev/null 2>&1; then
 else
   base_ref=
 fi
+main_ref=refs/heads/main
+if [ -n "$(git config remote.origin.url)" ] || git show-ref --verify -q refs/remotes/origin/main; then
+  main_ref=refs/remotes/origin/main
+fi
 
 # ---------------------------------------------------------------- where
 
-# One line of facts about a plan: key=value pairs separated by newlines.
+# Facts about a plan, one key=value per line. $2: report that milestone instead of the current one.
 plan_facts() {
-  awk '
+  awk -v want="${2:-}" '
     { line = $0; sub(/\r$/, "", line) }
     line ~ /^[ \t]*(```|~~~)/ { fence = !fence; next }
     fence { next }
@@ -96,8 +102,10 @@ plan_facts() {
       current = ""
       for (i = 1; i <= n; i++) {
         m = order[i]
-        if (g[m] != "x" && g[m] != "X") { current = m; break }
+        if ((g[m] != "x" && g[m] != "X") || open[m] != "" || blocked[m] != "" || ((m in t) && t[m] != "x" && t[m] != "X")) { current = m; break }
       }
+      if (current == "" && n && open[0] blocked[0] != "") current = order[n]
+      if (want != "") current = want + 0
       printf "status=%s\nsize=%s\nintent=%d\nclarify=%d\nreq=%d\ntag=%d\nanalyzed=%d\n", status, size, intent, clarify, req, tag, analyzed
       printf "milestones=%d\nms=%s\n", n, current
       if (current != "") {
@@ -158,11 +166,16 @@ where_plan() {
 }
 
 do_where() {
-  local arg=${1:-} f plans='' n
+  local arg=${1:-} f plans='' changed='' n
   if [ -n "$arg" ]; then
     case $arg in /*) f=$arg ;; *) f=$start_dir/$arg ;; esac
-    [ -f "$f" ] || f=$(ls "$root"/.claude/plans/*"$arg"*.plan.md 2>/dev/null | head -n 1)
-    [ -f "$f" ] || refuse "ไม่พบ plan: $arg"
+    if [ ! -f "$f" ]; then
+      local -a hits=()
+      for f in "$root"/.claude/plans/*"$arg"*.plan.md; do [ -f "$f" ] && hits+=("$f"); done
+      [ ${#hits[@]} -gt 0 ] || refuse "ไม่พบ plan: $arg"
+      [ ${#hits[@]} -eq 1 ] || refuse "$arg ตรงหลาย plan เลือกหนึ่ง: ${hits[*]#"$root"/}"
+      f=${hits[0]}
+    fi
     where_plan "$f"
     return
   fi
@@ -181,17 +194,19 @@ do_where() {
   esac
   if [ "$branch" = "$base" ]; then
     for f in "$root"/.claude/plans/*.plan.md; do
-      [ -f "$f" ] && ! grep -q '^สถานะ: *done' "$f" && plans="$plans$f
+      [ -f "$f" ] && ! plan_facts "$f" | grep -qx 'status=done' && plans="$plans$f
 "
     done
     [ -n "$plans" ] || { say intent "อยู่บน $base ไม่มี plan" "/int:intent"; return; }
   else
     [ -n "$base_ref" ] || unusable "ไม่พบ branch $base (ตั้ง git config branch.$branch.base)"
     # plans this branch added or changed, committed or not
-    plans=$({
-      git -c core.quotePath=false log --name-only --format= "$base_ref..HEAD" -- .claude/plans
-      git -c core.quotePath=false status --porcelain --untracked-files=all -- .claude/plans | cut -c4-
-    } | grep -E '^\.claude/plans/[^/]+\.plan\.md$' | sort -u)
+    changed=$({
+      git log -z --name-only --format= "$base_ref..HEAD" -- .claude/plans
+      git status --porcelain -z --no-renames --untracked-files=all --ignored -- .claude/plans |
+        tr '\0' '\n' | cut -c4-
+    } | tr '\0' '\n' | grep . | sort -u)
+    plans=$(grep -E '^\.claude/plans/[^/]+\.plan\.md$' <<<"$changed")
   fi
 
   n=0
@@ -202,7 +217,13 @@ do_where() {
   done <<<"$plans"
   [ "$n" -eq 0 ] || return 0
 
-  # no plan on a work branch: size S, unless a plan was written somewhere else
+  # no plan on a work branch. Size S only when that is certain: never guess it from a plan we cannot read
+  f=$(grep . <<<"$changed" | grep -vxF '.claude/plans/TEMPLATE.md' | head -n 3 | tr '\n' ' ')
+  if [ -n "$f" ] || [ -z "$branch" ]; then
+    say "ไม่รู้" "${f:+.claude/plans/ เปลี่ยนแต่ไม่พบไฟล์ plan: $f}${f:-detached HEAD}" "ตรวจว่า plan อยู่ไหน ห้ามถือว่าเป็นงาน S"
+    return
+  fi
+  # size S, unless a plan was written somewhere else
   f=$(git -c core.quotePath=false diff --name-only "$base_ref...HEAD" | grep -v '^\.claude/plans/' |
     grep -iE '(plan|spec|prd)[^/]*\.md$' | head -n 3 | tr '\n' ' ')
   if [ -n "$f" ]; then
@@ -262,21 +283,38 @@ agents_cmd() {
   printf '%s\n' "$v"
 }
 
+# "bash -e" does not see a failure before ";" in "a && b; c", nor one in the background.
+blind_spot() {
+  local s=$1
+  case $s in *'&&'*';'*) return 0 ;; esac
+  s=${s//'&&'/}; s=${s//'>&'/}; s=${s//'<&'/}; s=${s//'&>'/}; s=${s//'|&'/}
+  case $s in *'&'*) return 0 ;; esac
+  return 1
+}
+
 # Tree hash of all code outside .claude/plans/. "work" includes new files not added yet.
 code_hash() {
-  local tmp index
-  tmp=$(mktemp) || return 1
-  if [ "$1" = work ]; then
-    index=$(git rev-parse --git-path index)
-    if [ -f "$index" ]; then cp "$index" "$tmp"; else rm -f "$tmp"; fi
-    GIT_INDEX_FILE=$tmp git add -A >/dev/null 2>&1 || { rm -f "$tmp"; return 1; }
-  else
-    rm -f "$tmp"
-    GIT_INDEX_FILE=$tmp git read-tree HEAD || { rm -f "$tmp"; return 1; }
-  fi
-  GIT_INDEX_FILE=$tmp git rm -r -q -f --cached --ignore-unmatch -- .claude/plans >/dev/null
-  GIT_INDEX_FILE=$tmp git write-tree
-  rm -f "$tmp"
+  local tmp index objects rc
+  index=$(git rev-parse --git-path index)
+  objects=$(cd "$(git rev-parse --git-path objects)" && pwd -P) || return 1
+  tmp=$(mktemp -d) && mkdir "$tmp/objects" || return 1
+  (
+    # new objects go to a throwaway store: untracked files must never enter .git/objects
+    export GIT_INDEX_FILE="$tmp/index" GIT_OBJECT_DIRECTORY="$tmp/objects"
+    export GIT_ALTERNATE_OBJECT_DIRECTORIES="$objects${GIT_ALTERNATE_OBJECT_DIRECTORIES:+:$GIT_ALTERNATE_OBJECT_DIRECTORIES}"
+    if [ "$1" = work ]; then
+      # -p keeps the index time, so git still rehashes a file changed in the same instant
+      if [ -f "$index" ]; then cp -p "$index" "$tmp/index" || exit 1; fi
+      git add -A >/dev/null 2>&1 || exit 1
+    else
+      git read-tree HEAD || exit 1
+    fi
+    git rm -r -q -f --cached --ignore-unmatch -- .claude/plans >/dev/null
+    git write-tree
+  )
+  rc=$?
+  rm -rf "$tmp"
+  return $rc
 }
 
 store_dir() {
@@ -297,19 +335,23 @@ summary_of() {
 }
 
 do_run() {
-  local names name cmd rc base_cmd base_rc i n=0 failed=0 before after dir record log sum
+  local names name cmd rc main_cmd main_rc sha merged i n=0 failed=0 before after dir record log sum
   [ -f AGENTS.md ] || unusable "ไม่มี AGENTS.md"
-  [ -n "$base_ref" ] && git cat-file -e "$base_ref:AGENTS.md" 2>/dev/null || unusable "ไม่มี AGENTS.md บน $base"
+  # the exact ref only: no short name, no symref, no replace object may stand in for the merged main
+  sha=$(git show-ref --verify --hash "$main_ref" 2>/dev/null) && ! git symbolic-ref -q "$main_ref" >/dev/null ||
+    unusable "ไม่พบ $main_ref"
+  merged=$(git --no-replace-objects cat-file blob "$sha:AGENTS.md" 2>/dev/null) || unusable "ไม่มี AGENTS.md บน $main_ref"
   if [ "$mode" = full ]; then names="Check Test Build Gate_2"; else names="Check Build"; fi
 
   local -a cmds=()
   for name in $names; do
     name=${name/_/ }
     cmd=$(agents_cmd "$name" <AGENTS.md); rc=$?
-    base_cmd=$(git show "$base_ref:AGENTS.md" | agents_cmd "$name"); base_rc=$?
-    [ "$name" = "Gate 2" ] && [ $rc -eq 1 ] && [ $base_rc -eq 1 ] && continue
+    main_cmd=$(printf '%s\n' "$merged" | agents_cmd "$name"); main_rc=$?
+    [ "$name" = "Gate 2" ] && [ $rc -eq 1 ] && [ $main_rc -eq 1 ] && continue
     [ $rc -eq 0 ] || unusable "อ่านบรรทัด - $name: ใน AGENTS.md ไม่ออก"
-    [ $base_rc -eq 0 ] && [ "$cmd" = "$base_cmd" ] || unusable "บรรทัด - $name: ต่างจาก AGENTS.md ของ $base_ref"
+    [ $main_rc -eq 0 ] && [ "$cmd" = "$main_cmd" ] || unusable "บรรทัด - $name: ต่างจาก AGENTS.md ของ $main_ref"
+    blind_spot "$cmd" && unusable "บรรทัด - $name: มี && ตามด้วย ; หรือมี & สคริปต์จับคำสั่งที่ล้มไม่ได้"
     [ "$cmd" = "ไม่มี" ] || cmds+=("$cmd")
   done
   [ ${#cmds[@]} -gt 0 ] || unusable "ไม่มีคำสั่งให้รัน"
@@ -328,7 +370,7 @@ do_run() {
     n=$((n + 1))
     log=$dir/${before:0:12}-$mode-$n.log
     echo "รัน: $cmd"
-    bash -c "$cmd" >"$log" 2>&1 </dev/null
+    bash -e -o pipefail -c "$cmd" >"$log" 2>&1 </dev/null
     rc=$?
     sum=$(summary_of "$log")
     echo "  exit $rc · $sum · log: $log"
@@ -367,9 +409,13 @@ do_write() {
   else
     printf '%s' "$id" | grep -qxE 'G2-M[0-9]+' || refuse "record ใช้กับ G2-M<n> เท่านั้น"
   fi
-  grep -qE '^สถานะ: *approved( |$)' "$plan" || refuse "plan ไม่ใช่ สถานะ: approved"
+  plan_facts "$plan" | grep -qx 'status=approved' || refuse "plan ไม่ใช่ สถานะ: approved"
 
-  if [ "$mode" = tick ]; then
+  if [ "$mode" = record ]; then
+    local left
+    left=$(plan_facts "$plan" "${id#G2-M}" | awk -F= '$1 == "open" || $1 == "blocked" { s = s $2 } $1 == "t" && $2 != "x" && $2 != "X" { s = s " T-M" } END { print s }')
+    [ -z "${left// /}" ] || refuse "${id#G2-} ยังมี story หรือ T-M ค้าง:$left"
+  else
     [ -n "$base_ref" ] || unusable "ไม่พบ branch $base"
     for sha in $(git log --no-merges --format=%H "$base_ref..HEAD"); do
       git log -1 --format=%s "$sha" | grep -qwF -- "$id" || continue
