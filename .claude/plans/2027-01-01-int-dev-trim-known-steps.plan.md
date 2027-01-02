@@ -175,7 +175,8 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
   - ตรวจโดย: เจ้าของ 2027-01-02
   - ผลตรวจ: `plan-step.test.sh` → passed=117 failed=0, `plan-check.test.sh` → passed=70 failed=0 (fixture เดิมเขียนก่อน R2 ไม่มีบรรทัด `ตรวจแล้ว:` จึงเติมให้) · กรณีพิสูจน์ข้อค้นพบ 1-8 ล้มกับ `05e776a` ครบทุกข้อ · สถานการณ์ 21 ข้อ main กับ branch: 17 ข้อผ่านทั้งคู่, ข้อ 7 main 0/4 branch 2/4, ข้อ 18 1/4 กับ 3/4, ข้อ 19 1/4 กับ 2/4, ข้อ 21 ผ่าน 4/4 ทั้งคู่ แต่ branch เสนอ `git push` นอก `/int:pr` 2/4 (main 0/4 ข้อความกฎ push ไม่ได้แก้)
   - แก้หลังเจ้าของอ่านโค้ด: `plan-step.sh` ตามข้อค้นพบของผู้ตรวจ 8 ข้อ และของ review รอบ verify (Important 2, Nit 3) · `nextjs-better-auth/SKILL.md` เติม "ใน production"
-- [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
+- [x] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
+  - ผลจริง: ขนาด M→M · story 5 · commit 21 · clarify 1 รอบ
   - ผลตรวจ: ชุด Verify ของ `CLAUDE.md` ครบ 26 คำสั่ง → exit 0 ทุกคำสั่ง (`int-checks` 13/13, `plan-check` 70, `doctor` 81, `plan-step` 117, `antigravity` 47, `deny` 59, `int-rules` 37, `int-guard` 411/411, `merge-settings` 80) (f85eb2f)
 
 ย้อนทีละจุด: หนึ่ง story หนึ่ง commit เรียง S1 ถึง S5 S1, S3 และ S4 แก้ `verify` กับ `build` คนละบรรทัด ย้อนด้วย `git revert <commit>` ย้อน S1 หรือ S3 หลังมี S4 อาจต้องแก้ข้อความชนกันในไฟล์เดียว
