@@ -74,7 +74,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | `/int:intent <งาน>` | ประเมินขนาด S/M/L, เช็ก repo, แตก branch, ร่าง PRD หรือหัว plan | | |
 | `/int:clarify` | ถามไม่เกิน 5 ข้อแบบ A/B/C จากจุดกำกวมและป้าย `[NEEDS CLARIFICATION: …]` | | รอคำตอบ |
-| `/int:plan` | เขียน plan ตาม `TEMPLATE.md`: constitution check (`rules/int.md`), Complexity Tracking, data model, R# ที่โยงกับ story | Explore (งาน L), agent Plan, `mockup-builder`, `a11y-reviewer` | |
+| `/int:plan` | เขียน plan ตาม `TEMPLATE.md`: constitution check (`rules/int.md` และ `rules/int-plan.md`), Complexity Tracking, data model, R# ที่โยงกับ story | Explore (งาน L), agent Plan, `mockup-builder`, `a11y-reviewer` | |
 | `/int:analyze` | รันสคริปต์ `plan-check.sh` ตรวจรูปแบบ แล้วให้ agent ตรวจเนื้อหาหนึ่งรอบ แก้ CRITICAL/HIGH และรันสคริปต์ซ้ำ | `plan-check.sh`, agent Plan (อ่านอย่างเดียว) | **Gate 1** |
 | `/int:build` | รอบโค้ด: ทีละ story โค้ด, Check/Build, commit, ติ๊ก แล้วเปิดระบบ · รอบ test: เขียนและรัน test เมื่อเจ้าของสั่ง | | **เจ้าของตรวจ** |
 | `/int:converge` | ป้ายบอกทางไป `/int:verify` (การตรวจงานที่ขาดย้ายเข้า verifier ใน `/int:verify` แล้ว) | | |
@@ -120,6 +120,8 @@ flowchart LR
 `stack: nextjs+supabase` ในหัว `AGENTS.md` มีความหมายเท่ากับ `stack=nextjs addon=supabase` คือ stack หลักต่อด้วย `+` และชื่อ addon
 
 stack `nextjs` วางสคริปต์ check ชุดกลาง `scripts/int-checks/` ที่อิงโครง `domains` repo ที่ไม่ใช้โครงนี้ยกเว้นทั้งชุดด้วยบรรทัด `> override: int-checks <ใช้อะไรแทนและเพราะอะไร>` ใน `AGENTS.md`: `/int:init` ไม่วางสคริปต์และ `int-checks.config.mjs` ไม่เพิ่ม `check:*` แล้วถามคำสั่ง Check ของโปรเจกต์ และ `/int:doctor` ข้อ 12 แสดง ⏭️ พร้อมเหตุผล
+
+กฎกลางแยกเป็นชุด: `.claude/rules/int.md` โหลดทุก session ส่วน `int-plan.md` (plan และขั้นของงาน), `int-local.md` (เปิดระบบบนเครื่อง) และ `int-override.md` (การเขียน override) อ่านเมื่อทำเรื่องนั้น `/int:init` วางหรือข้ามทั้งสี่ไฟล์พร้อมกัน และย้ายบรรทัด `> override:` ใต้กฎที่ย้ายไฟล์ให้ โดยถามก่อนเขียน โหมด `overwrite=unchanged` ข้ามทั้งชุดเมื่อมี override
 
 <details>
 <summary><b>Monorepo</b></summary>
@@ -289,7 +291,7 @@ skill ออกแบบหน้าจอ ใช้ได้ทุก stack ไ
 
 > [!WARNING]
 > - hook หรือ guard เดิมที่ต่อกลับใน M1 อาจกันคำสั่งที่กระบวนการใหม่ใช้ เช่น คำสั่งที่เขียน `.env.e2e` ก่อนรันเทสต์ ก่อนปิด M1 ให้รันคำสั่ง Check, Test, Build และ `- Gate 2:` ของ `AGENTS.md` ผ่าน guard จริง ถ้าติดให้แก้ guard ของโปรเจกต์พร้อมเทสต์ของ guard
-> - ระหว่างรับ int ไฟล์ `.claude/rules/int.md` ของ repo ยังเป็นรุ่นเก่า `/int:analyze` จึงใช้ `int.md` ของ plugin แทนเมื่อ `int-dev:` ใน `AGENTS.md` ไม่ตรงกับ version ของ plugin ส่วน brief ของ `/int:analyze` และ `/int:verify` อ่านจาก `agents.md` ของ plugin เสมอพร้อมบรรทัด `> override:` ของ repo
+> - ระหว่างรับ int ไฟล์ `.claude/rules/int.md` ของ repo ยังเป็นรุ่นเก่า `/int:analyze` จึงใช้ `int.md` กับ `int-plan.md` ของ plugin แทนเมื่อ `int-dev:` ใน `AGENTS.md` ไม่ตรงกับ version ของ plugin ส่วน brief ของ `/int:analyze` และ `/int:verify` อ่านจาก `agents.md` ของ plugin เสมอพร้อมบรรทัด `> override:` ของ repo
 
 ## สำหรับผู้ดูแล plugin: ออกเวอร์ชันใหม่
 
@@ -305,6 +307,9 @@ skill ออกแบบหน้าจอ ใช้ได้ทุก stack ไ
    diff source/20-rules-base/ux-writing.md plugins/int/templates/base/.claude/rules/ux-writing.md
    diff source/20-rules-base/data-design.md plugins/int/templates/base/.claude/rules/data-design.md
    diff source/20-rules-base/data-protection.md plugins/int/templates/base/.claude/rules/data-protection.md
+   diff source/20-rules-base/int-plan.md plugins/int/templates/base/.claude/rules/int-plan.md
+   diff source/20-rules-base/int-local.md plugins/int/templates/base/.claude/rules/int-local.md
+   diff source/20-rules-base/int-override.md plugins/int/templates/base/.claude/rules/int-override.md
    diff source/12-plan-template.md plugins/int/templates/base/.claude/plans/TEMPLATE.md
    diff source/13-prd-template.md plugins/int/templates/base/.claude/prds/TEMPLATE.md
    diff -r source/21-rules-nextjs plugins/int/templates/stacks/nextjs/.claude/rules/stack
