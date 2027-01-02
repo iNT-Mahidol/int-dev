@@ -161,8 +161,9 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
   - ผลตรวจ: validate 2/2, diff 12/12; `doctor.sh` ข้อ 12 กับ `AGENTS.md` 3 แบบ: มีเหตุผลพิมพ์ `int-checks=override …` อย่างเดียว, ไม่มีเหตุผลพิมพ์ `INT-CHECKS-OVERRIDE-NO-REASON`, ไม่มีบรรทัดพิมพ์ `MISSING` เหมือนเดิม; คำสั่ง staging ของ init พิมพ์ `INT-CHECKS-OVERRIDE` และเหลือ 0 ไฟล์
 - [x] **T-M1** เจ้าของตรวจแล้ว เขียน test: `K/init/int-guard.test.sh` (ใหม่ ใช้กรณีของ `deny.test.sh` ร่วม), เพิ่มกรณีใน `antigravity.test.sh`, `merge-settings.test.sh` (รวม `stack-allow.sh`), `doctor.test.sh` และเพิ่ม `int-guard.test.sh` กับ `merge-settings.test.sh` ในหัวข้อ Verify ของ `CLAUDE.md`
   - ตรวจโดย: หม่อน 2027-01-02 (สั่ง test)
-  - ผลตรวจ: `int-guard.test.sh` 250/250, `antigravity.test.sh` 42/42, `merge-settings.test.sh` 80/80, `doctor.test.sh` 69/69, validate 2/2, diff 12/12; `antigravity.test.sh` เดิมล้มเพราะยังคาดว่ากฎหนึ่งไฟล์มี wrapper เดียว ปรับ assertion ตาม R1 (ไฟล์ที่ถูกแบ่ง)
+  - ผลตรวจ: `int-guard.test.sh` 387/387, `antigravity.test.sh` 43/43, `merge-settings.test.sh` 80/80, `doctor.test.sh` 69/69, validate 2/2, diff 12/12; `antigravity.test.sh` เดิมล้มเพราะยังคาดว่ากฎหนึ่งไฟล์มี wrapper เดียว ปรับ assertion ตาม R1 (ไฟล์ที่ถูกแบ่ง)
 - [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
+  - ผลตรวจ: `claude plugin validate --strict` (2 ที่), `diff` และ test ทั้ง 7 ชุดในหัวข้อ Verify ของ `CLAUDE.md` → validate 2/2, diff 12/12, int-checks 13/13, plan-check 61/61, doctor 69/69, antigravity 43/43, deny 59/59, int-guard 387/387, merge-settings 80/80 (`f711cf2`)
 
 ## Risks
 
