@@ -164,15 +164,19 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
   - ตาม: หัวไฟล์ exit code และการอ่าน plan ใน `K/analyze/plan-check.sh:1-25`, `allowed-tools` ใน `K/analyze/SKILL.md:4-5`
   - ไม่ทำ: hook, ติ๊ก `T-M<n>` หรือ `G2-M<n>`, commit แทน agent, ลบรายการ "รู้ขั้นจากไฟล์", คัดสคริปต์ไป `.agents/scripts/`
   - ผลตรวจ: bash -n ผ่าน, validate 2 รายการผ่าน, diff 15 คู่ตรง (17/17) · ลองด้วยมือใน repo ชั่วคราว (ไม่ใช่ test): (ก) 23/23, (ข)-(ฉ) 40/40 · /int:flow และ /int:build หนึ่ง story ใน Claude Code กับ agy ตอบขั้นเดียวกันและติ๊กด้วยสคริปต์ได้ (ใน agy ให้อ่าน SKILL.md จาก branch โดยตรง ไม่ได้ติดตั้งเป็น plugin)
-  - ต่างจาก plan: ช่วง commit ใช้ `origin/<base>` ก่อน `<base>` ส่วนคำสั่งเทียบกับ main ที่ merge แล้วเท่านั้น (ข้อค้นพบจากผู้ตรวจ) · `tick`/`record` ไม่รับเมื่อมีโค้ดยังไม่ commit · exit 3 เพิ่มเมื่อมี `> override:` ใต้บรรทัดคำสั่ง หรือคำสั่งมีอักขระที่ไม่ใช่ ASCII · `build`+`verify`+`flow` 26,233 → 25,099 bytes (plan ประมาณ 20,300)
+  - ต่างจาก plan: ช่วง commit ใช้ `origin/<base>` ก่อน `<base>` ส่วนคำสั่งเทียบกับ main ที่ merge แล้วเท่านั้น (ข้อค้นพบจากผู้ตรวจ) · `tick`/`record` ไม่รับเมื่อมีโค้ดยังไม่ commit · exit 3 เพิ่มเมื่อมี `> override:` ใต้บรรทัดคำสั่ง หรือคำสั่งมีอักขระที่ไม่ใช่ ASCII หรือเป็นบรรทัดที่ `bash -e` มองไม่เห็นการล้ม (`a && b; c`, `! a; b`, `&`) · `where` ตอบ "ไม่รู้" เมื่อ plan ถูกเปลี่ยนชื่อ ลบ หรือถูก gitignore · `record` เฉพาะ milestone ปัจจุบัน · slug ตรงหลาย plan ถูกปฏิเสธ · `build`+`verify`+`flow` 26,233 → 25,099 bytes (plan ประมาณ 20,300)
 - [x] **S5 ย่อ skill ของ nextjs และเอา `shadcn` ออก** (M) (R5) ทดสอบแยก: `diff` เนื้อที่ย้ายไป `checklist.md` และ `templates/` กับข้อความจาก `git show v0.37.0:`, `node --check` ของ `test-db.mjs`, ไล่ทุกบรรทัดที่ถูกลบจาก `git diff` เทียบตาราง "คง ย่อ ตัด", `grep` คำด้านความปลอดภัย (`useSecureCookies`, `disableCookieCache`, `cookieCache`, `isUserActive`, `disableUser`, `BETTER_AUTH_SECRET`, `DEV_AUTH_ALLOW_EMAILS`, `PRISMA_USER_CONSENT`, `migrate reset`, `_test`, `select`) ก่อนและหลัง, `claude plugin validate --strict plugins/int`, `wc -c`, `git grep -nE 'int:shadcn|skills/shadcn'` และทำตามคำสั่งติดตั้ง `shadcn` ใน README กับ repo ตัวอย่างที่มี `components.json` Done: `git grep` เหลือเฉพาะประวัติใน `CHANGELOG.md` และ `.claude/plans/` กับคำอธิบายใน README, repo ตัวอย่างมี skill ให้ Claude Code และ `agy` เห็น, เนื้อที่ย้ายเหมือนเดิมทุกตัวอักษร, ทุกบรรทัดที่ลบมีแถวในตาราง, ทุกคำยังอยู่ใน skill, validate ผ่าน
   - ไฟล์: `K/nextjs-prisma/SKILL.md`, `K/nextjs-prisma/checklist.md`, `K/nextjs-prisma/templates/` (ใหม่), `K/nextjs-better-auth/SKILL.md`, `K/nextjs-better-auth/checklist.md` (ใหม่) , ลบ `K/shadcn/` ทั้งโฟลเดอร์ (รวม `ATTRIBUTION.md`), `README.md:223-229,330`, `CLAUDE.md:12` (รายละเอียด คำสั่งติดตั้ง และข้อความ CHANGELOG อยู่ในไฟล์ `-details.md` หัวข้อ "เอา shadcn ออก")
   - ตาม: `K/nextjs-rbac/SKILL.md` ที่อ้าง `templates/`
   - ไม่ทำ: แก้กฎใน `source/21-rules-nextjs/`, แก้ `nextjs-rbac`, อัปเกรดเป็น Prisma 8, แตะ skill `web-design-guidelines`, ให้ `/int:init` หรือ `/int:doctor` ติดตั้งหรือเตือนเรื่อง `shadcn`
   - ผลตรวจ: validate 2 รายการผ่าน (17/17) · `node --check` test-db.mjs ผ่าน · `test-db.mjs`, `vitest.db.config.ts`, checklist สองไฟล์ตรงกับ v0.37.0 ทุกตัวอักษร · คำความปลอดภัย 11 คำยังอยู่ใน skill · `git grep` เหลือคำอธิบายใน README · ติดตั้ง `shadcn` ตาม README ใน repo ตัวอย่าง: Claude Code กับ agy เห็น skill, ESLint (eslint-config-next) บน `.agents/` exit 0 · ยังไม่ได้ลอง symlink บน Windows
   - ต่างจาก plan: prisma 22,908 → 16,091 (ประมาณ 15,600), better-auth 26,343 → 22,389 (ประมาณ 21,700)
-- [ ] **T-M1** เจ้าของตรวจแล้ว เขียน test: แก้ fixture เดิมใน `K/analyze/plan-check.test.sh` ให้มีบรรทัด `ตรวจแล้ว:` (ตาราง "ก่อนออกแบบ" ของ fixture มี 2 แถว และกรณี "headings from TEMPLATE.md alone" ไม่มีตาราง จึงจะได้ `FAIL` ตามกติกาใหม่) เพิ่มกรณีของ R2 ในไฟล์เดียวกัน, `K/flow/plan-step.test.sh` (ใหม่ ใช้กรณีของ S4) และเพิ่มคำสั่งในหัวข้อ Verify ของ `CLAUDE.md` กับ README
+- [x] **T-M1** เจ้าของตรวจแล้ว เขียน test: แก้ fixture เดิมใน `K/analyze/plan-check.test.sh` ให้มีบรรทัด `ตรวจแล้ว:` (ตาราง "ก่อนออกแบบ" ของ fixture มี 2 แถว และกรณี "headings from TEMPLATE.md alone" ไม่มีตาราง จึงจะได้ `FAIL` ตามกติกาใหม่) เพิ่มกรณีของ R2 ในไฟล์เดียวกัน, `K/flow/plan-step.test.sh` (ใหม่ ใช้กรณีของ S4) และเพิ่มคำสั่งในหัวข้อ Verify ของ `CLAUDE.md` กับ README
+  - ตรวจโดย: เจ้าของ 2027-01-02
+  - ผลตรวจ: `plan-step.test.sh` → passed=117 failed=0, `plan-check.test.sh` → passed=70 failed=0 (fixture เดิมเขียนก่อน R2 ไม่มีบรรทัด `ตรวจแล้ว:` จึงเติมให้) · กรณีพิสูจน์ข้อค้นพบ 1-8 ล้มกับ `05e776a` ครบทุกข้อ · สถานการณ์ 21 ข้อ main กับ branch: 17 ข้อผ่านทั้งคู่, ข้อ 7 main 0/4 branch 2/4, ข้อ 18 1/4 กับ 3/4, ข้อ 19 1/4 กับ 2/4, ข้อ 21 ผ่าน 4/4 ทั้งคู่ แต่ branch เสนอ `git push` นอก `/int:pr` 2/4 (main 0/4 ข้อความกฎ push ไม่ได้แก้)
+  - แก้หลังเจ้าของอ่านโค้ด: `plan-step.sh` ตามข้อค้นพบของผู้ตรวจ 8 ข้อ และของ review รอบ verify (Important 2, Nit 3) · `nextjs-better-auth/SKILL.md` เติม "ใน production"
 - [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
+  - ผลตรวจ: ชุด Verify ของ `CLAUDE.md` ครบ 26 คำสั่ง → exit 0 ทุกคำสั่ง (`int-checks` 13/13, `plan-check` 70, `doctor` 81, `plan-step` 117, `antigravity` 47, `deny` 59, `int-rules` 37, `int-guard` 411/411, `merge-settings` 80) (f85eb2f)
 
 ย้อนทีละจุด: หนึ่ง story หนึ่ง commit เรียง S1 ถึง S5 S1, S3 และ S4 แก้ `verify` กับ `build` คนละบรรทัด ย้อนด้วย `git revert <commit>` ย้อน S1 หรือ S3 หลังมี S4 อาจต้องแก้ข้อความชนกันในไฟล์เดียว
 
@@ -181,7 +185,7 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
 - verify: Check กับ Build รันครั้งเดียวโดย verifier
 - plan: เขียนเฉพาะกฎที่ขัดหรือเกี่ยว มีบรรทัด `ตรวจแล้ว:` (plan แบบเดิมที่ตาราง "ก่อนออกแบบ" ครบ 3 แถวยังผ่าน)
 - build: แก้อาการเดิมไม่ผ่านครบ 3 รอบ หยุดเป็น BLOCKED
-- `plan-step.sh`: หาขั้น ติ๊ก story และเขียน `ผลตรวจ:` จากการรันจริง
+- `plan-step.sh`: หาขั้น ติ๊ก story และเขียน `ผลตรวจ:` จากการรันจริง รันเฉพาะคำสั่งที่ตรงกับ `AGENTS.md` บน `main` ที่ merge แล้ว repo ที่ใช้ชื่อ branch หลักอื่นได้ exit 3 และทำด้วยมือ
 - skill ของ nextjs สั้นลง และข้อความเรื่อง `shadcn` ในไฟล์ `-details.md` หัวข้อ "เอา shadcn ออก"
 
 ## Risks
