@@ -85,6 +85,12 @@ rm "$big/.claude/rules"/*; rm -rf "$big/.agents"
 bash "$gen" "$big" > /dev/null 2>&1
 check "split only at real headings" 'body "$big/.agents/rules/fence-2.md" | head -1 | grep -qx "## two" && [ ! -e "$big/.agents/rules/fence-3.md" ]'
 
+# /int:init builds .agents/ from the project's .claude/ into staging, so split parts keep what the project added
+own="$tmp/own"; cp -R "$tpl/base/." "$own/"
+echo '> override: project keeps this' >> "$own/.claude/rules/int.md"
+bash "$gen" "$own" "$tmp/own-out" > /dev/null 2>&1
+check "split parts carry the project's override" 'grep -qxF "> override: project keeps this" "$tmp/own-out/.agents/rules/int-2.md"'
+
 # --- R3: the guard is wired without touching the project's own hooks
 check "int-guard.sh matches plugin copy" 'cmp -s "$here/int-guard.sh" "$tmp/.agents/scripts/int-guard.sh"'
 check "int-guard covers every tool" 'jq -e ".\"int-guard\".PreToolUse[0].matcher == \"*\"" "$tmp/.agents/hooks.json" >/dev/null'

@@ -21,7 +21,7 @@ argument-hint: "[migrate | overwrite=unchanged] [stack=nextjs|wp-theme|wp-plugin
 - ก่อนเริ่ม: `git status --porcelain` ต้องว่าง และ `AGENTS.md` ต้องมีบรรทัด `int-dev:`, `stack:`, `design:`, `- Check:`, `- Test:`, `- Build:` ที่ไม่ใช่ `{{...}}` ไม่ผ่านให้บอกเหตุผลแล้วหยุด
 - ข้อ 2 และ 3: ใช้ค่า `stack`, `design` และคำสั่ง Check/Test/Build จาก `AGENTS.md` (ตัดหมายเหตุในวงเล็บท้ายบรรทัดออก) บรรทัด `- E2E:` และ `- Local:` ใช้จาก `AGENTS.md` ถ้ามี ไม่มีใช้ค่าเริ่มต้นของข้อ 3 ไม่ตรวจชนิดโปรเจกต์ ไม่ถาม `tool` เป็น `both` เมื่อโปรเจกต์มี `GEMINI.md` นอกนั้นเป็น `claude`
 - หา `BASE` = commit ล่าสุดที่เปลี่ยนบรรทัด `int-dev:` ด้วย `git log -1 --format=%H -G '^int-dev:' -- AGENTS.md` ไม่เจอให้หยุด
-- ไฟล์ `DIFF` (ยกเว้น `.claude/settings.json`, `.agents/hooks.json`, `AGENTS.md`, `.claude/design/DESIGN.md`) ทับด้วย `cp` เมื่อผ่านทั้งสามข้อ ลงตารางเป็นทับ นอกนั้นไม่แตะ ลงตารางเป็น "ข้าม (<ข้อที่ไม่ผ่าน>)"
+- ไฟล์ `DIFF` (ยกเว้น `.claude/settings.json`, `.agents/hooks.json`, `AGENTS.md`, `.claude/design/DESIGN.md`) ทับด้วย `cp` เมื่อผ่านทั้งสามข้อ ลงตารางเป็นทับ นอกนั้นไม่แตะ ลงตารางเป็น "ข้าม (<ข้อที่ไม่ผ่าน>)" ไฟล์ใน `.agents/` ที่ `antigravity.sh` สร้าง (`.agents/agents/`, `.agents/scripts/` และ rule ที่ของเดิมมีข้อความ `สร้างจาก .claude/rules/`) ไม่ใช้สามข้อนี้ ทับได้เลย เพราะเป็นสำเนาจาก `.claude/` ของโปรเจกต์ ถ้าข้ามจะได้กฎครึ่งเก่าครึ่งใหม่
   1. commit `BASE` วางไฟล์นี้เอง: `git diff-tree --root -r --name-only BASE -- <ไฟล์>` พิมพ์ชื่อไฟล์ (ไฟล์ที่ init ครั้งก่อนข้ามไว้จะไม่อยู่ใน BASE จึงไม่ถูกทับ)
   2. โปรเจกต์ไม่ได้แก้หลังจากนั้น: `git diff --quiet BASE -- <ไฟล์>` คืน 0
   3. ไม่มีบรรทัด override: `grep -qE '^> [^:]+:' <ไฟล์>` ไม่เจอ (จับทั้ง `> override:` และรูปแบบเก่า `> <ชื่อโปรเจกต์>:` เพื่อไม่ทับ override ที่ยังไม่ได้แปลง)
@@ -133,10 +133,10 @@ cp -R "${CLAUDE_PLUGIN_ROOT}/templates/stacks/supabase/.claude" "$STAGE/"
 perl -0pi -e 's/^    lint:\n(      .*\n)+//m' "$STAGE/lefthook.yml"
 ```
 
-ถ้า `tool=both` ให้ทำหลังคัด stack และ addon ครบแล้ว เพราะ script สร้างไฟล์ของ Antigravity จาก `.claude/rules/` และ `.claude/agents/` ที่อยู่ใน staging ตอนนั้น (คัด `.agents/hooks.json` เดิมของโปรเจกต์เข้า staging ก่อนเพื่อรวมเฉพาะ key `int-guard`):
+ถ้า `tool=both` คัดเฉพาะ `GEMINI.md` เข้า staging ตอนนี้ ส่วน `.agents/` สร้างในข้อ 6 หัวข้อ "สร้างไฟล์ Antigravity" หลังวาง `.claude/` แล้ว:
 
 ```bash
-STAGE='...' && cp -R "${CLAUDE_PLUGIN_ROOT}/templates/antigravity/." "$STAGE/" && { [ -f "ROOT/.agents/hooks.json" ] && mkdir -p "$STAGE/.agents" && cp "ROOT/.agents/hooks.json" "$STAGE/.agents/hooks.json" || true; } && bash "${CLAUDE_PLUGIN_ROOT}/skills/init/antigravity.sh" "$STAGE"
+STAGE='...' && cp -R "${CLAUDE_PLUGIN_ROOT}/templates/antigravity/." "$STAGE/"
 ```
 
 script แปลงทุกไฟล์ใน `.claude/rules/` (รวม `stack/` และ `stack/supabase/`) เป็น `.agents/rules/<path ที่ / เป็น ->.md` ที่มีแค่ frontmatter (`paths:` เป็น `trigger: glob` + `globs:`, ไม่มี `paths:` เป็น `trigger: always_on`) และบรรทัด `@[ชื่อ](../../.claude/rules/<path>)` ที่ดึงเนื้อจากไฟล์ต้นฉบับ กฎจึงมีที่เดียว (ไฟล์ที่เกิน 24,000 bytes หลังขยาย include จะแบ่งตามหัวข้อ `## ` เป็น `<ชื่อ>.md`, `<ชื่อ>-2.md`, … ใช้ frontmatter เดียวกัน และเตือนเมื่อหัวข้อเดียวเกิน 24,000 bytes หรือกฎ `always_on` รวมเกิน 60,000 bytes), แปลง `.claude/agents/*.md` เป็น `.agents/agents/` เนื้อเดิม frontmatter ของ Antigravity, คัด `plan-check.sh` และ `int-guard.sh` จาก plugin ไปที่ `.agents/scripts/` และรวม key `int-guard` เข้า `.agents/hooks.json` (กฎ deny ที่แปลงไม่ได้พิมพ์ `WARN agy-deny-unmapped`) ไฟล์ทั้งหมดเทียบและวางตามข้อ 6 เหมือนไฟล์อื่น (`.agents/hooks.json` รวมเหมือน `settings.json` ไม่ทับ) `antigravity.test.sh` ข้าง script เป็น self-check ตอนแก้ script ใน int-dev ไม่ต้องรันตอน init
@@ -271,6 +271,16 @@ STAGE='...' && cd "ROOT" && cp .claude/settings.json .claude/settings.json.bak-i
 ลงตารางเป็นรวม ทุกบรรทัด `WARN` ต้องอยู่ในสรุป: `conflict` คือกฎอยู่ทั้ง allow และ deny (deny ชนะ) ให้ผู้ใช้เลือกเอาออกเอง, `ecc` คือของ ECC ที่ไม่ลบให้ ให้รัน `/int:init migrate`, `int` คือ `int@int-dev` เดิมเป็น `false`, `modern-web` คือ marketplace `googlechrome` เดิมล็อกคนละ commit รวมแล้วเป็นค่าของมาตรฐาน, `env-example` คือ deny แบบเดิมเช่น `Read(./.env.*)` ที่กัน `.env.example` ด้วย ให้ผู้ใช้เลือกลบเอง
 
 `merge-settings.test.sh` ข้าง script เป็น self-check ตอนแก้ script ใน int-dev ไม่ต้องรันตอน init
+
+### สร้างไฟล์ Antigravity
+
+ทำเมื่อ `tool=both` หลังวาง `.claude/` และรวม `settings.json` แล้ว script อ่าน `.claude/` ของโปรเจกต์ (ไม่ใช่ของ staging) เพราะไฟล์ที่ถูกแบ่งและ `.agents/agents/` เป็นสำเนาเนื้อหา ถ้าสร้างจาก staging บรรทัด override และ rule ของโปรเจกต์จะไม่ไปถึง agy `.agents/hooks.json` เดิมของโปรเจกต์ถูกรวมเฉพาะ key `int-guard`
+
+```bash
+STAGE='...' && bash "${CLAUDE_PLUGIN_ROOT}/skills/init/antigravity.sh" "ROOT" "$STAGE" && cd "$STAGE" && find .agents -type f | sort | while IFS= read -r f; do t="ROOT/$f"; if [ ! -e "$t" ]; then echo "NEW $f"; elif cmp -s "$f" "$t"; then echo "SAME $f"; else echo "DIFF $f"; fi; done
+```
+
+วางตามตารางข้างบน
 
 ### ต่อท้าย .gitignore
 
