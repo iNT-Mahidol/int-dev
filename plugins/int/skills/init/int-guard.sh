@@ -347,8 +347,10 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
   def flush_tok: if .has_tok then .cur += [{v: .tok, op: false}] | .tok = "" | .has_tok = false else . end;
   def flush_cmd: flush_tok | if (.cur | length) > 0 then .cmds += [.cur] | .cur = [] else . end;
 
-  # Skip the bodies of pending here-documents that start after the newline at $i. A body fed to a shell is checked as
-  # commands of its own; with an unquoted delimiter only its substitutions run. No closing line: nothing is skipped.
+  # Skip the bodies of pending here-documents that start after the newline at $i. Only a body that cat, tee, git or gh
+  # takes as data is left unchecked (with an unquoted delimiter its substitutions are); any other body is checked as
+  # commands of its own, since the reader may be a shell. A closing line is the word alone, or the word before a ")"
+  # (bash accepts that inside $( )). No closing line: nothing is skipped.
   def skip_heredocs($str; $i):
     ($str[$i+1:] | split("\n")) as $lines |
     (reduce .hd[] as $h ({used: 0, n: 0, extras: [], stop: false};
@@ -356,17 +358,22 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
       else
         .n as $n |
         (first(range($n; $lines | length) as $j
-               | select(($lines[$j] | if $h.dash then sub("^\t+"; "") else . end) == $h.d) | $j) // null) as $end |
+               | ($lines[$j] | if $h.dash then sub("^\t+"; "") else . end) as $t
+               | select($t == $h.d or ($t | startswith($h.d + ")"))) | $j) // null) as $end |
         if $end == null then .stop = true
         else
           ($lines[$n:$end] | join("\n")) as $body |
-          .extras += (if $h.shell then [$body]
+          ($lines[$end] | if $h.dash then sub("^\t+"; "") else . end) as $close |
+          .extras += (if $h.run then [$body]
                       elif $h.quoted then []
                       else [$body | scan("\\$\\(((?:[^()]|\\([^()]*\\))*)\\)") | .[0]]
                            + [$body | scan("`([^`]*)`") | .[0]]
                       end)
-          | .used += ($lines[$n:$end+1] | map(length + 1) | add)
-          | .n = $end + 1
+          | if $close == $h.d then .used += ($lines[$n:$end+1] | map(length + 1) | add) | .n = $end + 1
+            else # "EOF) && next": skip up to the word, lex the rest of that line
+              .used += (($lines[$n:$end] | map(length + 1) | add // 0) + ($lines[$end] | length) - ($close | length) + ($h.d | length))
+              | .stop = true
+            end
         end
       end)) as $r |
     .extras += $r.extras | .skip = $r.used | .hd = [];
@@ -381,6 +388,11 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
         ($str[$i:$i+1]) as $ch |
         ($str[$i+1:$i+2]) as $nx |
         if .comment and $ch != "\n" and ((.bt and $ch == "`") | not) then .
+        elif .q == "ansi" then
+          if .esc then .tok += $ch | .has_tok = true | .esc = false
+          elif $ch == "\\" then .esc = true
+          elif $ch == "\u0027" then .q = null
+          else .tok += $ch | .has_tok = true end
         elif .q == "\u0027" then
           if $ch == "\u0027" then .q = null
           else .tok += $ch | .has_tok = true end
@@ -411,8 +423,10 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
             if $ch == "\n" then .esc = false
             else .tok += $ch | .has_tok = true | .esc = false end
           elif $ch == "\\" then .esc = true
+          elif $ch == "$" and $nx == "\u0027" then .q = "ansi" | .has_tok = true | .skip = 1
           elif $ch == "\u0027" or $ch == "\"" then .q = $ch | .has_tok = true
-          elif $ch == "#" and (.has_tok | not) then .comment = true
+          elif $ch == "#" and (.has_tok | not)
+               and ($i == 0 or ($str[$i-1:$i] as $pv | $pv != ")" and ($pv != "`" or .bt))) then .comment = true
           elif $ch == ")" and (.stack | length) > 0 and .stack[-1].depth == 0 then
             flush_cmd
             | .stack[-1] as $f
@@ -456,10 +470,13 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
                   else
                     .cur += [{v: "<<", op: true}] | .skip = 1
                     | (first($str[$i+2:] | capture("^(?<dash>-?)[ \t]*(?<q>[\\\\\u0027\"]?)(?<d>[A-Za-z0-9_.-]+)")) // null) as $m
-                    | (($str[:$i] | split("\n") | last // "") + ($str[$i:] | split("\n") | first // "")) as $line
+                    | ($str[$i:] | split("\n") | first // "") as $rest
+                    | (($str[:$i] | split("\n") | last // "") + $rest) as $line
+                    | (first(.cur[] | select(.op | not) | .v) // "") as $reader
                     | if $m == null then .
                       else .hd += [{d: $m.d, dash: ($m.dash == "-"), quoted: ($m.q != ""),
-                                    shell: ($line | test("(^|[\\s|;&(/\"])(bash|sh|zsh|dash|ash|ksh|fish|eval|stdin)([\\s<>|;&)\"]|$)"))}]
+                                    run: ((($reader | test("^(cat|tee|git|gh)$")) | not) or ($rest | contains("|")) or
+                                          ($line | test("(^|[\\s|;&(/\"])(bash|sh|zsh|dash|ash|ksh|fish|eval|stdin)([\\s<>|;&)\"]|$)")))}]
                       end
                   end)
              elif (.has_tok and (.tok | test("^[0-9]+$"))) then
@@ -629,7 +646,7 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
       if .done then .
       elif $k < .i then .
       elif $argv[$k] == "--" then {i: ($k+1), done: true}
-      elif ($argv[$k] | test("^(-a|--arg-file|-d|--delimiter|-E|-e|-I|-L|-l|-n|--max-args|-P|--max-procs|-s|--max-chars|--process-slot-var)$")) then {i: ($k+2), done: false}
+      elif ($argv[$k] | test("^(-[0rtpxo]*[adEILnPs]|-e|-l|--arg-file|--delimiter|--max-args|--max-procs|--max-chars|--process-slot-var)$")) then {i: ($k+2), done: false}
       elif ($argv[$k] | startswith("-")) then {i: ($k+1), done: false}
       else {i: $k, done: true} end) | .i) as $idx |
     strip_prefixes($argv[$idx:]);
@@ -787,7 +804,8 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
       (if ($t | contains(":")) then ($t | sub("^[^:]*:"; "")), ($t | sub("^.*:"; "")) else empty end),
       (if ($t | test("^-[a-zA-Z].+")) then $t[2:] else empty end)
     ]
-    | map(., (if test("^[@<]") then (.[1:] | sub(";.*$"; "")) else empty end))
+    | map(., (if test("^[@<]") then (.[1:] | sub(";.*$"; "")) else empty end),
+          (if ($argv[0] | base_name) == "curl" and test("@") then (sub("^[^@]*@"; "") | sub(";.*$"; "")) else empty end))
     | map(select(length > 0)) | unique;
 
   ($s[0].permissions.deny // []) | map(select(type == "string")) as $deny |
