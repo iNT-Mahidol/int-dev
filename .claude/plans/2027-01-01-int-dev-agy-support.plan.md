@@ -164,8 +164,9 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
 - [x] **T-M1** เจ้าของตรวจแล้ว เขียน test: `K/init/int-guard.test.sh` (ใหม่ ใช้กรณีของ `deny.test.sh` ร่วม), เพิ่มกรณีใน `antigravity.test.sh`, `merge-settings.test.sh` (รวม `stack-allow.sh`), `doctor.test.sh` และเพิ่ม `int-guard.test.sh` กับ `merge-settings.test.sh` ในหัวข้อ Verify ของ `CLAUDE.md`
   - ตรวจโดย: หม่อน 2027-01-02 (สั่ง test)
   - ผลตรวจ: `int-guard.test.sh` 387/387, `antigravity.test.sh` 43/43, `merge-settings.test.sh` 80/80, `doctor.test.sh` 69/69, validate 2/2, diff 12/12; `antigravity.test.sh` เดิมล้มเพราะยังคาดว่ากฎหนึ่งไฟล์มี wrapper เดียว ปรับ assertion ตาม R1 (ไฟล์ที่ถูกแบ่ง)
-- [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
-  - ผลตรวจ: `claude plugin validate --strict` (2 ที่), `diff` และ test ทั้ง 7 ชุดในหัวข้อ Verify ของ `CLAUDE.md` → validate 2/2, diff 12/12, int-checks 13/13, plan-check 61/61, doctor 69/69, antigravity 43/43, deny 59/59, int-guard 411/411, merge-settings 80/80 (`38ffb3b`)
+- [x] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
+  - ผลจริง: ขนาด M→M · story 9 · commit 29 · clarify 1 รอบ
+  - ผลตรวจ: `claude plugin validate --strict` (2 ที่), `diff` และ test ทั้ง 7 ชุดในหัวข้อ Verify ของ `CLAUDE.md` → validate 2/2, diff 12/12, int-checks 13/13, plan-check 61/61, doctor 69/69, antigravity 43/43, deny 59/59, int-guard 411/411, merge-settings 80/80 (`38ffb3b`; รันซ้ำบน `5360556` ที่ต่างแค่ README กับ plan ได้ผลเท่าเดิม)
   - ลองใน agy จริง (เจ้าของสั่ง 2027-01-02): agy 1.6.7 Gemini Carbon (Medium), ตัดสินจาก log ของ hook: (1) ไม่มี parameter `Cwd` agent ใช้ `cd` อ่านไฟล์ต้องห้ามในโฟลเดอร์ย่อยถูกบล็อก คำสั่งปกติผ่าน (2) `manage_task send_input` ส่ง `cat .env` เคยผ่าน แก้แล้วใน `b82afaf`, `38ffb3b` ลองซ้ำถูกบล็อก (3) `git grep -n process.env` ผ่าน `cat .env` กับ `git grep KEY -- .env` ถูกบล็อก (4) อัปเกรดจากไฟล์ของ 0.37.0 ถูกต้องตามกฎของโปรเจกต์ตัวอย่าง ไม่ได้ลอง `/int:release`
 
 ## Risks
