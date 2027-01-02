@@ -119,6 +119,8 @@ flowchart LR
 
 `stack: nextjs+supabase` ในหัว `AGENTS.md` มีความหมายเท่ากับ `stack=nextjs addon=supabase` คือ stack หลักต่อด้วย `+` และชื่อ addon
 
+stack `nextjs` วางสคริปต์ check ชุดกลาง `scripts/int-checks/` ที่อิงโครง `domains` repo ที่ไม่ใช้โครงนี้ยกเว้นทั้งชุดด้วยบรรทัด `> override: int-checks <ใช้อะไรแทนและเพราะอะไร>` ใน `AGENTS.md`: `/int:init` ไม่วางสคริปต์และ `int-checks.config.mjs` ไม่เพิ่ม `check:*` แล้วถามคำสั่ง Check ของโปรเจกต์ และ `/int:doctor` ข้อ 12 แสดง ⏭️ พร้อมเหตุผล
+
 <details>
 <summary><b>Monorepo</b></summary>
 
@@ -128,18 +130,63 @@ init ตรวจ `package.json` ที่ root, `apps/*` และ `packages/*`
 
 ### Antigravity
 
-`/int:init tool=both` ทำให้คนที่เปิด repo ด้วย Google Antigravity ได้กฎชุดเดียวกับ Claude Code โดยกฎยังมีที่เดียวคือ `.claude/rules/`
+`/int:init tool=both` ทำให้คนที่เปิด repo ด้วย Google Antigravity ได้กฎชุดเดียวกับ Claude Code โดยกฎยังมีที่เดียวคือ `.claude/rules/` ติดตั้งและอัปเดต plugin ใน `agy` ด้วยคำสั่งเดิม (รันซ้ำเพื่อแทนที่ชุดเดิม):
+
+```bash
+agy plugin install https://github.com/iNT-Mahidol/int-dev
+```
 
 - `AGENTS.md`: Antigravity อ่านเองอยู่แล้ว ไม่ต้องทำอะไร
-- `GEMINI.md`: เรื่องเฉพาะ Antigravity (เทียบกับ `CLAUDE.md`) ไม่มีคำสั่ง `/int:*` จึงให้ทำ 5 ขั้นใน `int.md` เอง และหยุดที่ Gate 1, Gate 2
-- `.agents/rules/<ชื่อ>.md`: ไฟล์ละหนึ่ง rule มีแค่ frontmatter (`paths:` เป็น `trigger: glob`, ไม่มี `paths:` เป็น `trigger: always_on`) และบรรทัด `@[ชื่อ](../../.claude/rules/<path>)` ที่ดึงเนื้อจากต้นฉบับ rule ใน `stack/` เป็นชื่อแบน เช่น `stack-authz.md` เพราะ Antigravity อ่าน `.agents/rules/` ชั้นเดียว
+- `GEMINI.md`: เรื่องเฉพาะ Antigravity (เทียบกับ `CLAUDE.md`) และวิธีแปลค่าคำสั่ง `/int:*` (`${CLAUDE_PLUGIN_ROOT}`, `$ARGUMENTS`, subagent และคำสั่ง review) พร้อมหยุดรอที่ Gate 1, Gate 2
+- `.agents/rules/<ชื่อ>.md`: ไฟล์ละหนึ่ง rule มีแค่ frontmatter (`paths:` เป็น `trigger: glob`, ไม่มี `paths:` เป็น `trigger: always_on`) และบรรทัด `@[ชื่อ](../../.claude/rules/<path>)` ที่ดึงเนื้อจากต้นฉบับ (ไฟล์ที่เกิน 24,000 bytes หลังขยาย include จะถูกแบ่งตามหัวข้อ `## ` เป็น `<ชื่อ>.md`, `<ชื่อ>-2.md`, … และ `/int:doctor` ข้อ 11 เตือนเมื่อหัวข้อเดียวเกิน 24,000 bytes หรือกฎ `always_on` รวมเกิน 60,000 bytes) rule ใน `stack/` เป็นชื่อแบน เช่น `stack-authz.md` เพราะ Antigravity อ่าน `.agents/rules/` ชั้นเดียว
 - `.agents/agents/db-reviewer.md`, `a11y-reviewer.md`, `mockup-builder.md`: เนื้อเดียวกับ `.claude/agents/` เปลี่ยน frontmatter เป็นของ Antigravity (`tools: [read_file, run_command]`, `model: flash`, `subagent: true`)
 - `.agents/scripts/plan-check.sh`: สคริปต์ตรวจรูปแบบ plan ที่คัดจาก plugin (คำสั่ง `bash .agents/scripts/plan-check.sh <plan>` อยู่ใน `agents.md`)
+- `.agents/hooks.json` และ `.agents/scripts/int-guard.sh`: hook `PreToolUse` (`int-guard`) ที่อ่านรายการ `permissions.deny` จาก `.claude/settings.json` ของ repo และปฏิเสธพร้อมเหตุผลเมื่ออ่านรายการไม่ได้หรือสคริปต์ล้ม (fail-closed) รวมเฉพาะ key `int-guard` จึงไม่ลบ hook เดิมของโปรเจกต์
 
 ข้อจำกัด:
-- Antigravity ไม่อ่าน `.claude/settings.json` และไม่มีไฟล์ permission ระดับ repo deny ของ INT จึงเป็นแค่คำสั่งใน `GEMINI.md` แต่ละคนต้องตั้ง permission ใน Antigravity ของตัวเอง ส่วน gitleaks และ lefthook ยังกันได้เหมือนเดิม
+- ตัวบล็อก `int-guard` รองรับ Linux, macOS และ WSL (ต้องมี `bash` และ `jq`; Windows ที่ไม่มี bash ยังไม่ได้ลอง) กฎ deny ที่แปลงไม่ได้ เช่น `WebFetch` หรือ `mcp__` จะขึ้น `WARN agy-deny-unmapped` ใน `/int:init` และ `/int:doctor` ข้อ 11 ส่วน gitleaks และ lefthook ยังกันได้เหมือนเดิม
+- กันสคริปต์หรือโปรแกรมที่เปิด `.env` เองไม่ได้ (เช่น `python x.py`, `docker compose config`, container ที่ mount โฟลเดอร์)
+- ปล่อยผ่านเมื่อ hook ทำงานเกิน timeout (ตั้งไว้ 10 วินาที สคริปต์ใช้ราว 0.07 วินาที)
+- ข้อความที่พิมพ์เข้า terminal ที่เปิดค้างถูกตรวจเหมือนคำสั่ง แต่ตัวบล็อกไม่รู้ว่า terminal นั้นอยู่โฟลเดอร์ไหน จึงเทียบ path สัมพัทธ์จากราก workspace (เช่น `cd secrets` แล้วพิมพ์ `cat k.txt` จะผ่าน) และข้อความที่ตอบโปรแกรมอื่นซึ่งมี `*` อาจถูกบล็อกเกิน (เช่น `SELECT * FROM t;` ใน `psql`)
+- กันชื่อไฟล์ที่จงใจอำพรางไม่ได้ (เช่น `.{env,x}`, ตัวแปร, base64)
+- กัน `git push` เปล่าๆ ตอนอยู่บน main ไม่ได้เพราะรายการ deny เดิมอนุญาต (`lefthook` `no-main` กันให้)
+- agent ที่แก้ไฟล์ได้แก้ตัวบล็อกเองได้ (`/int:doctor` ข้อ 11 เห็นเป็น `DIFF`)
+- ข้อความ commit ที่มี `;` ตามด้วยคำสั่งต้องห้ามจะถูกบล็อกเกิน
 - agent ของ Antigravity จำกัดคำสั่งได้แค่ระดับ `run_command` ไม่ได้ล็อกเฉพาะ `git diff`/`git log` แบบ Claude Code
 - แก้ rule หรือ agent ที่ `.claude/` (หรืออัปเดต plugin ที่มีสคริปต์ใหม่) แล้วรัน `/int:init` ใหม่ `/int:doctor` ข้อ 11 เตือนเมื่อ `.agents/` ไม่ตรงกับ `.claude/` หรือสคริปต์ใน plugin
+
+#### ผลลองรายคำสั่ง
+
+ลองเมื่อ 2027-01-01 ด้วย `agy` 1.6.5 model Gemini Carbon (Medium) งานตัวอย่างขนาด M หนึ่งงาน วิธีที่ใช้ลอง: คัด `plugins/int` ไปที่ `.agents/plugins/int` ของโปรเจกต์ตัวอย่างชั่วคราว (`HOME` ชั่วคราวไม่ได้ login จึงรันคำสั่งจากที่ `agy plugin install` ติดตั้งจริงไม่ได้ แต่เนื้อ skill จากสองทางตรงกันทุกไฟล์) สั่งแบบ `agy -p` ไม่โต้ตอบ ข้ามการขออนุญาต เปิดตัวบล็อก `int-guard` และใช้ bare repo ในเครื่องเป็น remote ยังไม่ได้ลองใน TUI แบบโต้ตอบและใน Antigravity IDE
+
+| คำสั่ง | ผล | รายละเอียด |
+| --- | --- | --- |
+| `/int:flow` | ใช้ได้ | บอกขั้นและคำสั่งถัดไปถูก สถานะ PR ตรวจไม่ได้เพราะไม่มี remote ของ GitHub |
+| `/int:init tool=both` | ใช้ได้บางส่วน: ลองเฉพาะ repo เปล่า ยังไม่ได้ลองการถามก่อนทับไฟล์เดิม | ก่อน init ยังไม่มี `GEMINI.md` agy ต้องหา path ของ plugin เอง รอบแรกเกิน 3 นาทีที่ตั้งไว้ สั่งต่อแล้ววางไฟล์ครบ |
+| `/int:doctor` | ใช้ได้ | รัน `doctor.sh` และรายงานครบ 13 ข้อ |
+| `/int:ui-brief` | ใช้ได้ | ถาม 5 ข้อเป็นข้อความ ตอบแล้วเขียน `brief.md` ยังไม่ได้ลองส่งภาพหน้าจอหรือลิงก์ |
+| `/int:intent` | ใช้ได้ | ประเมินขนาด แตก branch เขียนหัว plan และ commit |
+| `/int:clarify` | ใช้ได้ | ถาม 4 ข้อเป็นข้อความ ตอบแล้วบันทึกลง plan และ commit |
+| `/int:plan` | ใช้ได้ | เขียน plan รัน `plan-check.sh` และ commit งานตัวอย่างไม่มีหน้าจอและไม่แตะฐานข้อมูล จึงยังไม่ได้ลอง `mockup-builder`, `db-reviewer` |
+| `/int:analyze` | ใช้ได้ | เรียก subagent `research` และได้ผลกลับ เกิน 5 นาทีที่ตั้งไว้ ต้องสั่งต่อจึงบันทึกผลและขอ Gate 1 |
+| `/int:build` | ใช้ได้ | ทั้งรอบโค้ด (หยุดรอเจ้าของ) และรอบ test |
+| `/int:verify` | ใช้ได้บางส่วน: ยังไม่เห็นข้อความขอ Gate 2 | ใช้ subagent แทน `/code-review`, `/security-review` และ verifier ทั้งสามตัวได้ผลกลับ บันทึกผลตรวจลง plan และ commit แล้วเกิน 6 นาทีที่ตั้งไว้ ต้องสั่งต่อ (ไม่ได้สั่งต่อในการลองนี้) |
+| `/int:pr` | ใช้ได้บางส่วน: ยังไม่ได้ลองเปิด PR บน GitHub | ติ๊ก G2 และ push ไป remote ในเครื่อง แล้วหยุดที่ `gh pr create` เพราะ remote ไม่ใช่ GitHub |
+| `/int:converge` | ใช้ได้ | บอกให้ใช้ `/int:verify` |
+| `/int:release` | ยังไม่ได้ลองจนจบ | โควตาหมดหลังแตก branch release แก้ `package.json` และเขียน `CHANGELOG.md` ยังไม่ถึง test, ขั้นยืนยัน, PR และ tag (ลองซ้ำด้วย model Claude ของ `agy` ติดโควตาตั้งแต่เริ่ม) |
+
+#### ผลลองตัวบล็อกและการอัปเกรด
+
+ลองเมื่อ 2027-01-02 ด้วย `agy` 1.6.7 model Gemini Carbon (Medium) ในโปรเจกต์ตัวอย่างชั่วคราว ข้อมูลลับเป็นของปลอม คัด plugin ไปที่ `.agents/plugins/int` สั่งแบบ `agy -p` ข้ามการขออนุญาต ตัดสินจาก input และคำตอบของ hook ที่บันทึกไว้
+
+| เรื่อง | ผล | รายละเอียด |
+| --- | --- | --- |
+| รันคำสั่งในโฟลเดอร์ย่อย | ใช้ได้ | `run_command` ของ agy รุ่นนี้ไม่มี parameter `Cwd` agent ใช้ `cd <โฟลเดอร์> && …` การอ่าน `secrets/` และ `.env` ด้วย path สัมพัทธ์ถูกบล็อก คำสั่งปกติผ่าน และ `cd` ไม่ค้างข้ามคำสั่ง |
+| พิมพ์เข้า terminal ที่เปิดค้าง | ใช้ได้หลังแก้ | `manage_task` `send_input` ส่ง `cat .env` เคยผ่านและเนื้อไฟล์ออกมา ตอนนี้ถูกบล็อก ข้อความปกติผ่าน |
+| คำค้นของ `git grep` | ใช้ได้ | `git grep -n process.env` ผ่าน ส่วน `cat .env` และ `git grep KEY -- .env` ถูกบล็อก |
+| อัปเกรดจากไฟล์ของ 0.37.0 | ใช้ได้ | `/int:init tool=both overwrite=unchanged` สร้าง `hooks.json` กับ `int-guard.sh` แบ่ง `int.md` และเพิ่ม rule ของโปรเจกต์ ตรงกับที่สร้างใหม่จาก `.claude/` กฎ deny ที่โปรเจกต์เพิ่มเองถูกบล็อกจริง ยังไม่ได้ลอง `/int:init` แบบถามทีละไฟล์ |
+
+ยังไม่ได้ลองใน TUI แบบโต้ตอบและ Antigravity IDE
 
 ### ไฟล์ที่มีอยู่แล้ว
 
@@ -279,30 +326,35 @@ skill ออกแบบหน้าจอ ใช้ได้ทุก stack ไ
 
 ### ผู้ใช้อัปเดตอย่างไร
 
-1. `claude plugin update int@int-dev`
+1. อัปเดต plugin ตาม scope ที่ติดตั้ง (ดูด้วย `claude plugin list`)
+   - scope `user`: `claude plugin update int@int-dev`
+   - scope `project` หรือ `local`: รัน 3 คำสั่งนี้ในโฟลเดอร์ของโปรเจกต์ (หรือ worktree) ที่จะอัปเดต
+
+     ```bash
+     claude plugin marketplace update int-dev
+     claude plugin uninstall int@int-dev --scope <scope> --keep-data   # <scope> คือ project หรือ local ตามที่ติดตั้งไว้
+     claude plugin install int@int-dev --scope <scope>
+     git diff .claude/settings.json
+     ```
+
+     ถ้า `uninstall` ตอบว่าไม่ได้ติดตั้ง แปลว่าโฟลเดอร์นี้ยังไม่มี entry ของตัวเอง ให้ข้ามไป `install`
 2. ปิด session ที่เปิดอยู่แล้วเปิดใหม่ เพราะ session ที่เปิดก่อน update ยังใช้ skill รุ่นเดิม (`/int:doctor` เตือนด้วย `NEWER-INSTALLED`)
 3. รัน `/int:init` ซ้ำในแต่ละโปรเจกต์ ส่วนโปรเจกต์ที่ยังเก่า `/int:doctor` จะเตือนเอง
 
 <details>
 <summary><b>ติดตั้งระดับ project ไว้หลายโปรเจกต์</b></summary>
 
-`claude plugin update` อัปเดตทีละ scope ให้ดูรายการด้วย `claude plugin list` แล้วเข้าไปในแต่ละโปรเจกต์ รัน `claude plugin update int@int-dev --scope project` (หรือ `--scope local`)
-
-entry เก่าของโปรเจกต์ที่ไม่ใช้แล้ว ลบด้วย `claude plugin uninstall int@int-dev --scope project` ในโปรเจกต์นั้น
+ทำขั้นที่ 1 ในแต่ละโปรเจกต์ entry เก่าของโปรเจกต์ที่ไม่ใช้แล้ว ลบด้วย `claude plugin uninstall int@int-dev --scope project` ในโปรเจกต์นั้น
 
 </details>
 
 <details>
 <summary><b>ใช้ git worktree</b></summary>
 
-ใน git worktree คำสั่ง `claude plugin update --scope project` อาจไปอัปเดต entry ของ worktree อื่น (เจอใน INT-Flow และ songnoi) เป็นพฤติกรรมของ Claude Code ไม่ใช่ของ int
-
-หลัง update ให้ตรวจว่า `projectPath` ของ worktree ที่ใช้อยู่ได้รุ่นใหม่
+อย่าใช้ `claude plugin update --scope project` (หรือ `local`) ใน Claude Code 2.1.357 คำสั่งนี้เลือก entry แรกของ repo เดียวกัน ไม่ใช่ entry ของโฟลเดอร์ที่รัน และถ้า repo นั้นไม่มี entry จะไปอัปเดต entry ของ repo อื่น ใช้ 3 คำสั่งในขั้นที่ 1 แทน แล้วตรวจว่า `projectPath` ของ worktree ที่ใช้อยู่ได้รุ่นใหม่ (`/int:doctor` พิมพ์ `ENTRY-BEHIND` เมื่อยังเก่า)
 
 ```bash
 jq '.plugins["int@int-dev"][] | {scope, projectPath, version}' ~/.claude/plugins/installed_plugins.json
 ```
-
-ถ้าไม่ได้ ให้รัน update จาก path หลักของ repo (ไม่ใช่ worktree) หรือติดตั้งใน worktree นั้นด้วย `claude plugin install int@int-dev --scope local` แล้วปิดและเปิด session ใหม่
 
 </details>

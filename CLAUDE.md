@@ -11,6 +11,7 @@ Claude Code plugin marketplace with one plugin, `int`. `/int:init` copies the IN
 - `plugins/int/skills/owasp-top-10/`: vendored from `microsoft/hve-core` (CC BY-SA 4.0), copied unchanged at the commit in its `ATTRIBUTION.md`. It is also an exception to the description rule above: it is `user-invocable: false` and keeps the upstream description. Update it only by re-copying from a new commit (see README).
 - `plugins/int/skills/shadcn/` and `plugins/int/skills/web-design-guidelines/`: vendored from `shadcn-ui/ui` and `vercel-labs/agent-skills` (MIT), copied unchanged at the commit in each `ATTRIBUTION.md`. Same exception as `owasp-top-10`: they keep the upstream frontmatter and description. Update them only by re-copying from a new commit (see README).
 - `source/27-checks-nextjs/`: the shared check scripts (`scripts/int-checks/`, plugin-owned, replaced by `/int:init`) and the `int-checks.config.mjs` template (project-owned, created once). Plain Node, no dependencies. Copied to `plugins/int/templates/stacks/nextjs/files/`.
+- `plugins/int/skills/init/int-guard.sh`: PreToolUse guard script copied by `/int:init tool=both` to `.agents/scripts/int-guard.sh` and wired from `.agents/hooks.json` in target repos.
 - `OPEN-QUESTIONS.md`: unresolved questions about the standard.
 
 ## Verify
@@ -35,11 +36,13 @@ bash plugins/int/skills/analyze/plan-check.test.sh
 bash plugins/int/skills/doctor/doctor.test.sh
 bash plugins/int/skills/init/antigravity.test.sh
 bash plugins/int/skills/init/deny.test.sh
+bash plugins/int/skills/init/int-guard.test.sh
+bash plugins/int/skills/init/merge-settings.test.sh
 ```
 
 ## Rules
 
-- Do not add hooks or commands; agents only when a standard rule needs them.
+- Do not add hooks or commands to the plugin; agents only when a standard rule needs them. Exception: `/int:init tool=both` generates `.agents/hooks.json` (calling `.agents/scripts/int-guard.sh`) in target repos for Antigravity.
 - The plugin version lives only in `plugins/int/.claude-plugin/plugin.json`. Do not add it to `marketplace.json`.
 - When you bump the version, also add an entry to `CHANGELOG.md`.
 - The repo is public. Do not commit secrets or internal-only content.
