@@ -104,8 +104,8 @@ export const auth = betterAuth(buildAuthOptions());
 ```
 
 - `buildAuthOptions(env)` เป็นฟังก์ชันเพื่อให้ test สร้าง config ของ production หรือ dev ได้โดยไม่ต้องแก้ `process.env`
-- production ที่ไม่ตั้ง `BETTER_AUTH_URL` ต้อง throw ตอนเริ่มแอป เพราะถ้าไม่ตั้ง library จะเดา URL จาก Host header ของ request (ถ้าขาด secret library throw ให้เองอยู่แล้ว)
-- `databaseHooks.session.create.before` คืน `false` เมื่อ user ถูกปิด Better Auth จะไม่สร้าง session ให้ ทำให้ user ที่ปิดแล้ว login ใหม่ผ่าน ADFS ไม่ได้ `isUserActive` อยู่ใน `infrastructure/db-functions/` ตาม `data.md`
+- ใน production ถ้าขาด secret library throw ให้เองอยู่แล้ว
+- `isUserActive` อยู่ใน `infrastructure/db-functions/` ตาม `data.md`
 - `emailAndPassword` ปิดไว้ เพราะ login มีแค่ ADFS และ dev login ถ้า plan ของโปรเจกต์ให้ใช้รหัสผ่าน ต้องใช้ค่า hash เริ่มของ Better Auth (`data-protection.md`)
 - `user.additionalFields.status` ตั้ง `input: false` เพื่อให้ผู้ใช้ส่งค่านี้ตอนสมัครเองไม่ได้ ใน Prisma คอลัมน์นี้เป็น enum `user_status` (ขั้น 3)
 - ห้ามเปิด plugin `admin` เพื่อ ban หรือ revoke: endpoint ของ plugin นี้ตรวจ `user.role` หรือ `adminUserIds` ของผู้เรียก ซึ่ง `authz.md` ห้ามใช้ (การ revoke ดูขั้น 7)
@@ -127,7 +127,7 @@ export function isDevLoginAllowed(email: string, env: NodeJS.ProcessEnv = proces
 }
 ```
 
-- plugin `magicLink` ลงทะเบียนเฉพาะเมื่อ `isDevLoginEnabled()` เป็นจริง ทำให้ production ไม่มี endpoint magic link เลย การตรวจ allowlist อยู่ใน `sendMagicLink` เพราะ library เขียนแถว `verification` ก่อนเรียกฟังก์ชันนี้
+- การตรวจ allowlist อยู่ใน `sendMagicLink` เพราะ library เขียนแถว `verification` ก่อนเรียกฟังก์ชันนี้
 - `console.info` ของ link (มี token) เป็น log เดียวที่ยกเว้นข้อห้าม `console.log` ใน `nextjs.md` และมีได้เฉพาะ dev ห้ามส่ง log ของ dev ไป log กลาง
 - magic link ที่ส่งอีเมลจริงให้ผู้ใช้ภายนอกทำได้เมื่อ plan ของโปรเจกต์ระบุเท่านั้น ตอนนั้นให้แยก `sendMagicLink` ออกเป็น dev log กับอีเมลจริง และคง `isDevLoginAllowed` ไว้กับฝั่ง dev log
 - link มีอายุตามค่าเริ่ม 300 วินาที
@@ -144,35 +144,11 @@ Better Auth ใช้ชื่อ field ของ Prisma model จึง map เ
 
 โปรเจกต์ที่ใช้ skill `int:nextjs-rbac` ใช้ `identity.prisma` ของ template นั้นได้เลย เพราะมี model ของ Better Auth ที่ map แล้ว เพิ่ม plugin ที่เพิ่มคอลัมน์ทีหลังค่อยรัน CLI แล้วเทียบเฉพาะส่วนที่เพิ่ม
 
-```prisma
-model User {
-  id            String     @id
-  name          String
-  email         String     @unique
-  emailVerified Boolean    @default(false) @map("email_verified")
-  image         String?
-  status        UserStatus @default(active)
-  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz
-  sessions      Session[]
-  accounts      Account[]
-
-  @@map("user")
-}
-```
-
-`Session`, `Account` และ `Verification` ทำแบบเดียวกัน ตัวอย่างเต็มอยู่ใน `templates/prisma/schema/identity.prisma` ของ skill `int:nextjs-rbac`
+ตัวอย่าง model ที่ map แล้วอยู่ใน `templates/prisma/schema/identity.prisma` ของ skill `int:nextjs-rbac`
 
 ## 4. route และการอ่าน session
 
-`src/app/api/auth/[...all]/route.ts`:
-
-```ts
-import { toNextJsHandler } from "better-auth/next-js";
-import { auth } from "@/domains/identity/infrastructure/auth/better-auth";
-
-export const { GET, POST } = toNextJsHandler(auth);
-```
+`src/app/api/auth/[...all]/route.ts` export `GET`, `POST` จาก `toNextJsHandler(auth)` (`better-auth/next-js`)
 
 อ่าน session ฝั่ง server ใน DAL ที่เดียว (`authz.md`):
 
@@ -280,21 +256,8 @@ export const testAuth = makeTestAuth({ ...process.env, DEV_AUTH_ENABLED: "true",
 
 test ที่ต้องมี (`*.db.test.ts` รันด้วย `pnpm test:db` ตาม skill `int:nextjs-prisma`):
 
-```ts
-const t = (await testAuth.$context).test;
-
-it("ปิด user แล้ว session เดิมใช้ไม่ได้", async () => {
-  const admin = await t.saveUser(t.createUser({ email: "admin@example.com", name: "Admin" }));
-  const user = await t.saveUser(t.createUser({ email: "a@example.com", name: "A" }));
-  const headers = await t.getAuthHeaders({ userId: user.id });
-  expect((await testAuth.api.getSession({ headers }))?.user.id).toBe(user.id);
-  // disableUser จาก db-functions/rbac.ts ของ int:nextjs-rbac: actor ต้องเป็น user จริงเพราะ audit_log.created_by_id เป็น FK
-  expect(await disableUser(admin.id, user.id, "ทดสอบ")).toMatchObject({ ok: true });
-  expect(await testAuth.api.getSession({ headers })).toBeNull();
-});
-```
-
-- ปิด user: session หาย, `status` เป็น `disabled` และ user ที่ไม่มีอยู่คืน `NOT_FOUND` (test ชุดเต็มอยู่ใน `rbac.db.test.ts` ของ `int:nextjs-rbac`)
+- helper: `const t = (await testAuth.$context).test;` (`t.createUser`, `t.saveUser`, `t.getAuthHeaders`)
+- ปิด user ด้วย `disableUser(admin.id, user.id, "ทดสอบ")` จาก `db-functions/rbac.ts` ของ `int:nextjs-rbac` (actor ต้องเป็น user จริงเพราะ `audit_log.created_by_id` เป็น FK) ต้องคืน `{ ok: true }` แล้ว header ที่ `getSession` เคยได้ user ต้องได้ `null`, `status` เป็น `disabled` และ user ที่ไม่มีอยู่คืน `NOT_FOUND` (test ชุดเต็มอยู่ใน `rbac.db.test.ts` ของ `int:nextjs-rbac`)
 - ตั้ง `status = disabled` ตรงๆ โดยไม่ลบ session แล้ว `getSession({ headers, query: { disableCookieCache: true } })` ต้องได้ `status` เป็น `disabled` (DAL จะปฏิเสธ)
 - user ที่ปิดแล้ว `t.getAuthHeaders({ userId })` ต้อง reject และไม่มีแถว session ใหม่ (ทดสอบ hook)
 - `buildAuthOptions({ ...process.env, NODE_ENV: "production", DEV_AUTH_ENABLED: "true" }).plugins` ต้องไม่มี id `magic-link`
@@ -306,20 +269,4 @@ it("ปิด user แล้ว session เดิมใช้ไม่ได้"
 
 ## Checklist ตรวจโปรเจกต์เดิม
 
-ตอบทีละข้อพร้อม `file:line` ข้อที่ไม่ผ่านให้จดเป็นหนี้แล้วทำ plan แยก
-
-- [ ] ใช้ Better Auth ไม่ใช่ NextAuth ไฟล์ config อยู่ในตำแหน่งตาม `authz.md` และมี `import "server-only"`
-- [ ] `BETTER_AUTH_SECRET` และ secret ของ ADFS มาจาก env ไม่มีค่าใน repo และไม่ได้ตั้งชื่อเป็น `NEXT_PUBLIC_*`
-- [ ] `nextCookies()` เป็น plugin ตัวสุดท้าย
-- [ ] production ใช้ `useSecureCookies` (cookie ขึ้นต้นด้วย `__Secure-`)
-- [ ] `cookieCache` ปิดอยู่ หรือมีเหตุผลใน plan และ `maxAge` สั้น
-- [ ] ไม่เปิด plugin `admin` หรือ `organization` เพื่อตรวจสิทธิ์ และไม่มีโค้ดอ่าน `user.role`
-- [ ] production ไม่ลงทะเบียน plugin magic link และ dev login จำกัดด้วย `DEV_AUTH_ALLOW_EMAILS` มี test ครบทุกกรณี
-- [ ] production ไม่มี `BETTER_AUTH_URL` แล้วแอปไม่ start
-- [ ] มี `databaseHooks.session.create.before` ที่กัน user ที่ปิดแล้ว
-- [ ] ADFS ใช้ `genericOAuth` แบบ `discoveryUrl` และเปิด PKCE ลงทะเบียน callback เป็น `/api/auth/callback/adfs`
-- [ ] proxy ทำแค่ redirect ทุก page, action และ route ตรวจ session และสิทธิ์ฝั่ง server
-- [ ] อ่าน session ผ่าน DAL ตัวเดียวที่ใช้ `disableCookieCache: true` ตรวจ `status` และ cache ได้แค่ต่อ request
-- [ ] ปิด user ตั้ง `status = disabled` และลบ session ใน transaction เดียวกัน และมี test
-- [ ] ตาราง `user`, `session`, `account`, `verification` map เป็น snake_case และไม่มีคอลัมน์ secret ของเราเองเพิ่มเข้าไป
-- [ ] test ใช้ `testUtils` กับ instance เฉพาะ test และ e2e ใช้ mock OIDC ไม่ใช่ ADFS จริง
+ตรวจโปรเจกต์เดิมให้อ่าน `checklist.md` ในโฟลเดอร์ของ skill นี้

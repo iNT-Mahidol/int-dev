@@ -11,11 +11,11 @@ allowed-tools:
 
 ## เลือก plan
 
-อาร์กิวเมนต์เป็น path หรือ slug ให้ใช้ไฟล์นั้น ไม่ใส่ให้ใช้ `.claude/plans/*.plan.md` (ไม่รวม `completed/`) ที่สถานะไม่ใช่ `done` มีหลายไฟล์ให้เลือกแบบ A/B/C
+รัน `bash "${CLAUDE_PLUGIN_ROOT}/skills/flow/plan-step.sh" where <อาร์กิวเมนต์ ถ้ามี>` ได้ plan (อาร์กิวเมนต์คือ path หรือ slug), ขนาด, สถานะ และขั้นของงาน หลาย plan ให้เลือกแบบ A/B/C สคริปต์รันไม่ได้ให้หาเองใน `.claude/plans/` (ไม่รวม `completed/`, ไม่รวมที่ `done`) ตาม "รู้ขั้นจากไฟล์" ใน `.claude/rules/int-plan.md`
 
 ## เงื่อนไขก่อนเริ่ม
 
-- `สถานะ:` ต้องเป็น `draft` และมี `## Requirements` ไม่ใช่: บอกขั้นที่ถูกตาม "รู้ขั้นจากไฟล์" ใน `.claude/rules/int-plan.md` (repo ไม่มีไฟล์นี้ให้อ่าน `${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/rules/int-plan.md`) แล้วหยุด
+- `สถานะ:` ต้องเป็น `draft` และมี `## Requirements` ไม่ใช่: บอก ขั้นและ command ตามผลของสคริปต์แล้วหยุด
 - plan `draft` ที่มี `Analyze: สะอาด` อยู่แล้ว: รอ Gate 1 ต่อได้ ไม่ต้องตรวจใหม่ เว้นแต่เจ้าของขอแก้
 - งาน S: ไม่มีขั้นนี้
 
@@ -47,7 +47,7 @@ path ของ `int.md` กับ `int-plan.md`: ปกติใน `.claude/rul
 
 เจ้าของอนุมัติ (ในแชทหรือผ่าน coordinator): แก้บรรทัดหัวเป็น `สถานะ: approved` ใส่ `อนุมัติโดย: <ชื่อ> <วันที่>` บันทึกคำตอบใต้ `### คำตอบ Gate 1` แล้ว commit (`docs(plan): Gate 1 approved by <ชื่อ>`)
 
-เจ้าของขอแก้ plan หลังจากนั้น (รวม plan ที่ `approved` แล้วแต่ต้องมี R# ใหม่ โดยกลับเป็น `draft` ก่อน): ลบบรรทัด `Analyze: สะอาด` แก้ แล้วรัน `plan-check.sh` ทุกครั้ง เรียก agent Plan อีกหนึ่งครั้ง**เฉพาะเมื่อ** `git diff` ของ plan หรือ PRD เปลี่ยน `## Intent`, AC# ของ PRD, `## Requirements`, `## ผลกระทบต่อ data model` หรือ `## ระดับข้อมูล` ผ่านแล้วเขียนบรรทัด `Analyze: สะอาด <วันที่>` ใหม่ เพิ่มแถวในตาราง `### สิ่งที่แก้หลัง analyze` และแสดง Gate 1 ใหม่
+เจ้าของขอแก้ plan หลังจากนั้น (รวม plan ที่ `approved` แล้วแต่ต้องมี R# ใหม่ โดยกลับเป็น `draft` ก่อน): ลบบรรทัด `Analyze: สะอาด` แก้ แล้วรัน `plan-check.sh` ทุกครั้ง เรียก agent Plan อีกหนึ่งครั้ง**เฉพาะเมื่อ** `git diff` ของ plan หรือ PRD เปลี่ยน `## Intent`, AC# ของ PRD, `## Requirements`, `## ผลกระทบต่อ data model` หรือ `## ระดับข้อมูล` (รวมการใส่หรือถอนชื่อสองหัวข้อนี้ใน `ไม่เกี่ยว:`) ผ่านแล้วเขียนบรรทัด `Analyze: สะอาด <วันที่>` ใหม่ เพิ่มแถวในตาราง `### สิ่งที่แก้หลัง analyze` และแสดง Gate 1 ใหม่
 
 เจ้าของติแค่หน้าตา mockup: ส่งคำติตรงตัวให้ `mockup-builder` แก้ (ไม่แก้ใน session หลัก) แล้วแสดงใหม่โดยไม่ต้อง analyze ซ้ำ ถ้าคำติเพิ่มหรือเปลี่ยน user journey ถือเป็นการขอแก้ plan
 

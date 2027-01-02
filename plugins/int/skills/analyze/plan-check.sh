@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Read-only format checker for /int:analyze plan files (and linked PRDs).
-# Checks structure, IDs, links, tags, Constitution check rows, milestone markers, and leftover template comments.
+# Checks structure, IDs, links, tags, Constitution check (the ตรวจแล้ว: line, its ไม่เกี่ยว: list and rows), milestone markers, and leftover template comments.
 # Usage: bash plan-check.sh <plan-file>
 # Exit codes: 0 = no FAIL (WARN allowed), 1 = at least one FAIL, 2 = bad arguments, unreadable file, or missing awk.
 set -u
@@ -134,6 +134,13 @@ run_plan_awk() {
     }
 
     BEGIN {
+      # headings a plan may drop when their name is listed after "ไม่เกี่ยว:"
+      skip_h["Complexity Tracking"] = "### Complexity Tracking"
+      skip_h["ผลกระทบต่อ data model"] = "## ผลกระทบต่อ data model"
+      skip_h["ระดับข้อมูล"] = "## ระดับข้อมูล"
+      skip_h["Risks"] = "## Risks"
+      skip_h["ตัดสินใจเอง"] = "## ตัดสินใจเอง (technical, decided)"
+
       req_h_n = 11
       req_h[1] = "## Intent"
       req_h[2] = "## Clarify"
@@ -148,6 +155,11 @@ run_plan_awk() {
       req_h[11] = "### คำตอบ Gate 1"
 
       in_fence = 0
+      cur_skip = ""
+      in_skip_table = 0
+      checked_line = 0
+      na_line = 0
+      predesign_rows = 0
       sec = ""
       in_story_sec = 0
       in_cc_table = 0
@@ -174,6 +186,7 @@ run_plan_awk() {
 
       if (is_fence(line)) {
         in_fence = !in_fence
+        if (cur_skip != "") body[cur_skip] = 1
         next
       }
       if (in_fence) next
@@ -210,6 +223,21 @@ run_plan_awk() {
       if (h ~ /^## / || h ~ /^### /) {
         for (i = 1; i <= req_h_n; i++) {
           if (h == req_h[i]) seen_h[i] = NR
+        }
+        # a "### " subheading stays inside its "## " section; Complexity Tracking ends at any heading
+        if (h ~ /^## / || cur_skip == "Complexity Tracking") cur_skip = ""
+        else if (cur_skip != "") body[cur_skip] = 1
+        for (name in skip_h) if (h == skip_h[name]) cur_skip = name
+        in_skip_table = 0
+      } else if (cur_skip != "") {
+        # content = anything but blank, "ไม่มี", a table header or a separator row
+        t = trim(line)
+        if (substr(t, 1, 1) == "|") {
+          if (in_skip_table && !is_sep_row(line)) body[cur_skip] = 1
+          in_skip_table = 1
+        } else {
+          in_skip_table = 0
+          if (t != "" && t != "ไม่มี") body[cur_skip] = 1
         }
       }
 
@@ -277,8 +305,21 @@ run_plan_awk() {
         }
       }
 
-      # Inside ## Constitution check: verify ❌ reasons and count ก่อนออกแบบ ❌
+      # Inside ## Constitution check: the ตรวจแล้ว: line, ❌ reasons, and ก่อนออกแบบ rows
       if (sec == "cc") {
+        if (index(line, "ตรวจแล้ว:") == 1) {
+          checked_line = NR
+          na_pos = index(line, "· ไม่เกี่ยว:")
+          if (na_pos > 0) {
+            na_line = NR
+            na_text = substr(line, na_pos + length("· ไม่เกี่ยว:"))
+            na_n = split(na_text, na_parts, ",")
+            for (k = 1; k <= na_n; k++) {
+              name = trim(na_parts[k])
+              if (name != "") na[name] = 1
+            }
+          }
+        }
         if (line ~ /^[ \t]*\|/) {
           if (is_sep_row(line)) next
           nc = split(line, cols, "|")
@@ -293,6 +334,7 @@ run_plan_awk() {
             in_predesign = 1
             next
           }
+          if (in_predesign && (index(c2, "✅") > 0 || index(c2, "❌") > 0)) predesign_rows++
           if (c2 ~ /^(\*\*)?✅[ \t]*\/[ \t]*❌/) {
             fail(NR, "ยังไม่ได้เลือก ✅ หรือ ❌ ใน Constitution check")
           } else {
@@ -431,8 +473,23 @@ run_plan_awk() {
       }
       for (i = 1; i <= req_h_n; i++) {
         if (!(i in seen_h)) {
-          fail(1, "ขาดหัวข้อ " req_h[i])
+          listed = 0
+          for (name in na) if ((name in skip_h) && skip_h[name] == req_h[i]) listed = 1
+          if (!listed) fail(1, "ขาดหัวข้อ " req_h[i])
         }
+      }
+      for (name in na) {
+        if (!(name in skip_h)) {
+          fail(na_line, "ไม่เกี่ยว: มีชื่อที่ข้ามไม่ได้: " name)
+        } else if (name in body) {
+          fail(na_line, "ไม่เกี่ยว: ขัดกันเอง หัวข้อ " name " มีเนื้อหา")
+        }
+      }
+      if (("ระดับข้อมูล" in na) && ("ผลกระทบต่อ data model" in body)) {
+        warn(na_line, "ผลกระทบต่อ data model มีเนื้อหา แต่ ระดับข้อมูล อยู่ใน ไม่เกี่ยว: ให้ยืนยันว่าไม่มีคอลัมน์ใหม่หรือที่เปลี่ยนความหมาย")
+      }
+      if (checked_line == 0 && predesign_rows < 3) {
+        fail(1, "ลืมตรวจ: Constitution check ไม่มีบรรทัด ตรวจแล้ว:")
       }
       if (ms_count == 0) {
         fail(1, "ขาดหัวข้อ ## Milestone M<n>")
