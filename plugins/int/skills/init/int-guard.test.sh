@@ -208,7 +208,7 @@ allow 'grep -e process.env src/a.ts'
 allow 'grep -ne process.env src/a.ts'
 allow 'grep --regexp=process.env src/a.ts'
 allow 'grep -- process.env src/a.ts'
-allow 'fgrep process.env src/a.ts'
+block 'fgrep process.env src/a.ts'
 allow 'git -C . grep -n process.env'
 allow 'rg -n -e import.meta.env src'
 allow "grep -n 'process\.env' src/a.ts"

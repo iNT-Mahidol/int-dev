@@ -870,7 +870,7 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
     end;
 
   def search_words($sub):
-    if $sub.base == "grep" or $sub.base == "egrep" or $sub.base == "fgrep" then
+    if $sub.base == "grep" then
       pattern_indexes($sub.argv; $sub.globs; 1; "grep")
     elif $sub.base == "rg" then pattern_indexes($sub.argv; $sub.globs; 1; "rg")
     elif $sub.base == "git" then
