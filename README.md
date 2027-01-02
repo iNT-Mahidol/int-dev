@@ -322,6 +322,7 @@ skill ออกแบบหน้าจอ ใช้ได้ทุก stack ไ
    bash plugins/int/skills/doctor/doctor.test.sh
    bash plugins/int/skills/init/antigravity.test.sh
    bash plugins/int/skills/init/deny.test.sh
+   bash plugins/int/skills/init/int-rules.test.sh
    ```
 
 4. ถ้าจะอัปเดต owasp-top-10: หา commit ใหม่ด้วย `gh api "repos/microsoft/hve-core/commits?path=.github/skills/security/owasp-top-10&per_page=1" --jq '.[0].sha'` ลบ `plugins/int/skills/owasp-top-10/references/` เดิม แล้วคัด `SKILL.md` และ `references/*` ของ commit นั้นมาแทน (ห้ามแก้เนื้อหา) ด้วย `C=<sha>; B=.github/skills/security/owasp-top-10; D=plugins/int/skills/owasp-top-10; for f in SKILL.md $(gh api "repos/microsoft/hve-core/contents/$B/references?ref=$C" --jq '.[].name' | sed 's#^#references/#'); do gh api "repos/microsoft/hve-core/contents/$B/$f?ref=$C" --jq .content | base64 -d > "$D/$f"; done` แก้ commit ใน `ATTRIBUTION.md` ใน release เดียวกัน ตรวจว่าสัญญาอนุญาตยังเป็น CC BY-SA 4.0 แล้วรันข้อ 3 ซ้ำ
