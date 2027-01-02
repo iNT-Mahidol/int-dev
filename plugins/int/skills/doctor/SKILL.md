@@ -42,10 +42,20 @@ allowed-tools:
 | --- | --- | --- |
 | เท่ากัน | ✅ | |
 | ใน AGENTS.md เก่ากว่า | ⚠️ | รัน `/int:init` ซ้ำ |
-| ใน AGENTS.md ใหม่กว่า | ⚠️ | อัปเดต plugin ด้วย `claude plugin update int@int-dev` |
+| ใน AGENTS.md ใหม่กว่า | ⚠️ | อัปเดต plugin: scope `user` ใช้ `claude plugin update int@int-dev`, scope `project` หรือ `local` ใช้ขั้นของ `ENTRY-BEHIND` ด้านล่าง |
 | ไม่มี หรือยังเป็น `{{VERSION}}` | ❌ | รัน `/int:init` |
 
 `doctor.sh` พิมพ์ `NEWER-INSTALLED <v>` เมื่อ cache ของ plugin มี version ใหม่กว่าที่ session นี้โหลด เป็น ⚠️ เพราะ session ที่เปิดอยู่ใช้ skill รุ่นเก่าจนกว่าจะเปิดใหม่ วิธีแก้: ปิด session แล้วเปิดใหม่ แล้วรัน `/int:doctor` ซ้ำ
+
+`doctor.sh` พิมพ์ `ENTRY-BEHIND <scope> <version>` เมื่อ entry ของโฟลเดอร์นี้ใน `installed_plugins.json` เก่ากว่ารุ่นใหม่สุดที่ติดตั้งในเครื่อง เป็น ⚠️ ห้ามแนะนำ `claude plugin update --scope <scope>` เพราะอาจไปอัปเดต entry ของโฟลเดอร์อื่น วิธีแก้ (ให้ผู้ใช้รันในโฟลเดอร์นี้ doctor ไม่รันเอง):
+
+```bash
+claude plugin marketplace update int-dev
+claude plugin uninstall int@int-dev --scope <scope> --keep-data
+claude plugin install int@int-dev --scope <scope>
+```
+
+จากนั้นตรวจ `git diff .claude/settings.json` แล้วเปิด session ใหม่
 
 ### 3. ของเหลือจาก ECC และเวอร์ชันก่อน
 
@@ -189,19 +199,25 @@ ls astro.config.*
 
 ### 11. Antigravity
 
-ตรวจเมื่อโปรเจกต์มี `GEMINI.md`, `.agents/rules/`, `.agents/agents/` หรือ `.agents/scripts/` เท่านั้น สคริปต์พิมพ์ `not used` ให้แสดง ✅ พร้อมรายละเอียด "ไม่ได้ใช้ Antigravity"
+ตรวจเมื่อโปรเจกต์มี `GEMINI.md`, `.agents/rules/`, `.agents/agents/`, `.agents/scripts/` หรือ `.agents/hooks.json` เท่านั้น สคริปต์พิมพ์ `not used` ให้แสดง ✅ พร้อมรายละเอียด "ไม่ได้ใช้ Antigravity"
 
-สคริปต์สร้าง `.agents/` ใหม่จาก `.claude/rules/`, `.claude/agents/` ของโปรเจกต์ และสคริปต์ใน plugin (`plan-check.sh`) ลงโฟลเดอร์ชั่วคราวด้วย `${CLAUDE_PLUGIN_ROOT}/skills/init/antigravity.sh` แล้วเทียบกับของโปรเจกต์
+สคริปต์สร้าง `.agents/` ใหม่จาก `.claude/rules/`, `.claude/agents/`, `.agents/hooks.json` (เฉพาะรวม key `int-guard`) ของโปรเจกต์ และสคริปต์ใน plugin (`plan-check.sh`, `int-guard.sh`) ลงโฟลเดอร์ชั่วคราวด้วย `${CLAUDE_PLUGIN_ROOT}/skills/init/antigravity.sh` แล้วเทียบกับของโปรเจกต์ (`DIFF .agents/hooks.json` ขึ้นเฉพาะเมื่อ key `int-guard` ต่างหรือ JSON เสีย ไม่เตือน hook อื่นของโปรเจกต์)
 
 | บรรทัด | ผล | วิธีแก้ |
 | --- | --- | --- |
 | `MISSING GEMINI.md` หรือ `MISSING .agents/...` | ⚠️ | รัน `/int:init tool=both` (rule ใหม่ใน `.claude/rules/` หรือสคริปต์จาก plugin ยังไม่ถูกวาง) |
 | `DIFF .agents/...` | ⚠️ | ห้ามแก้ไฟล์ใน `.agents/` ตรง แก้ที่ `.claude/` (หรืออัปเดต plugin สำหรับ `.agents/scripts/`) แล้วรัน `/int:init tool=both` |
+| `EXTRA .agents/... (generated)` | ⚠️ | ไฟล์แบ่งที่สคริปต์สร้างไว้ (มีคำว่า `สร้างจาก .claude/rules/` ใน description) เช่น หลังไฟล์ต้นฉบับสั้นลง ลบได้เอง |
 | `EXTRA .agents/...` | ⚠️ | ไฟล์ที่ไม่มีต้นฉบับใน `.claude/` หรือ plugin แจ้งให้ผู้ใช้ย้ายกฎไป `.claude/rules/` หรือลบเอง |
+| `WARN agy-rule-too-large .agents/rules/...` | ⚠️ | หัวข้อ `## ` เดียวในไฟล์กฎใหญ่เกิน 24,000 bytes (นับรวม frontmatter) ให้แบ่งหัวข้อ `## ` ในไฟล์ต้นฉบับ `.claude/rules/` |
+| `WARN agy-rules-total (...)` | ⚠️ | กฎ `always_on` รวมกันเกิน 60,000 bytes ให้ย่อกฎหรือเพิ่ม `paths:` ในไฟล์ต้นฉบับ `.claude/rules/` |
+| `WARN agy-deny-unmapped <กฎ>` | ⚠️ | กฎ deny ใน `.claude/settings.json` แปลงเป็น hook ของ Antigravity ไม่ได้ (เช่น `WebFetch`, `mcp__`, `Agent`, `Skill`) ให้ป้องกันด้วยวิธีอื่นหรือรับรู้เป็นข้อจำกัด |
 
 ไม่มีบรรทัดข้างบนแสดง ✅
 
 ### 12. สคริปต์ check ชุดกลาง
+
+`AGENTS.md` มีบรรทัด `> override: int-checks <เหตุผล>` (`doctor.sh` พิมพ์ `int-checks=override <เหตุผล>`) คือโปรเจกต์ตัดสินแล้วว่าไม่ใช้ชุดนี้ทั้งชุด แสดง ⏭️ พร้อมเหตุผล ถ้าบรรทัดไม่มีเหตุผล (`INT-CHECKS-OVERRIDE-NO-REASON`) เป็น ⚠️ ให้เขียนว่าใช้อะไรแทนและเพราะอะไร ไม่มีบรรทัดนี้ให้ตรวจตามนี้
 
 ตรวจเมื่อ stack ของโปรเจกต์มีสคริปต์ check ใน `${CLAUDE_PLUGIN_ROOT}/templates/stacks/<layer>/files/scripts/int-checks/` เท่านั้น สคริปต์พิมพ์ `not used` ให้แสดง ✅ พร้อมรายละเอียด "stack นี้ไม่มีสคริปต์ check ชุดกลาง"
 

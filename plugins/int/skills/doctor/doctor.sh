@@ -14,6 +14,7 @@ echo "== 0 AGENTS.md head"
 if [ -f AGENTS.md ]; then grep -m3 -E '^(int-dev|stack|design):' AGENTS.md; else echo "MISSING AGENTS.md"; fi
 VER=$(grep -m1 '^int-dev:' AGENTS.md 2>/dev/null | sed 's/^int-dev:[[:space:]]*//; s/[[:space:]\r]*$//')
 LEFTHOOK_OFF=$(grep -m1 '^> override: lefthook' AGENTS.md 2>/dev/null | sed 's/[[:space:]\r]*$//')
+CHECKS_OFF=$(grep -m1 -E '^> override: int-checks([[:space:]]|$)' AGENTS.md 2>/dev/null | sed 's/[[:space:]\r]*$//')
 STACK=$(grep -m1 '^stack:' AGENTS.md 2>/dev/null | sed 's/^stack:[[:space:]]*//; s/[[:space:]\r]*$//')
 command -v jq >/dev/null || echo "NO-JQ (checks 2, 3, 4, 6, 10, 12 need jq: read the files instead)"
 
@@ -34,6 +35,14 @@ if [[ $cur =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   newest=$(ls -1 "$(dirname "$PLUGIN")" | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
   [ "$newest" != "$cur" ] && echo "NEWER-INSTALLED $newest (this session runs $cur: open a new session)"
 fi
+# this folder's project/local entry can stay old: in a worktree `claude plugin update` may move another folder's entry
+# shortcut: matches projectPath as text, says nothing when Claude Code records another spelling (Windows backslashes)
+REG=${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/installed_plugins.json
+[ -f "$REG" ] && jq -r --arg here "$ROOT" --arg v "$(jq -r .version "$PLUGIN/.claude-plugin/plugin.json")" '
+  def sv: (. // "0") | split(".") | map(tonumber? // 0);
+  (.plugins["int@int-dev"] // []) as $e | ([$v, $e[].version] | max_by(sv)) as $new
+  | $e[] | select(.scope != "user" and .projectPath == $here and (.version | sv) < ($new | sv))
+  | "ENTRY-BEHIND \(.scope) \(.version)"' "$REG"
 
 echo "== 3 leftovers"
 for d in .claude/rules/ecc .claude/ecc .claude/ck; do [ -d "$d" ] && echo "DIR $d"; done
@@ -152,7 +161,7 @@ grep -lE '^[[:space:]*#/]*Theme Name:' style.css 2>/dev/null | sed 's/^/wp-theme
 grep -lE '^[[:space:]*#/]*Plugin Name:' ./*.php 2>/dev/null | sed 's/^/wp-plugin /'
 ls astro.config.* 2>/dev/null | sed 's/^/event-landing /'
 echo "== 11 antigravity (only when GEMINI.md or .agents/ exists)"
-if [ -f GEMINI.md ] || [ -d .agents/rules ] || [ -d .agents/agents ] || [ -d .agents/scripts ]; then
+if [ -f GEMINI.md ] || [ -d .agents/rules ] || [ -d .agents/agents ] || [ -d .agents/scripts ] || [ -f .agents/hooks.json ]; then
   [ -f GEMINI.md ] || echo "MISSING GEMINI.md"
   T=$(mktemp -d)
   if bash "$PLUGIN/skills/init/antigravity.sh" . "$T" 2>&1; then
@@ -165,9 +174,23 @@ if [ -f GEMINI.md ] || [ -d .agents/rules ] || [ -d .agents/agents ] || [ -d .ag
         done
       fi
       if [ -d ".agents/$d" ]; then
-        for t in .agents/"$d"/*; do [ -f "$t" ] && [ ! -f "$T/$t" ] && echo "EXTRA $t"; done
+        for t in .agents/"$d"/*; do
+          [ -f "$t" ] && [ ! -f "$T/$t" ] || continue
+          if [ "$d" = rules ] && grep -qF 'สร้างจาก .claude/rules/' "$t"; then
+            echo "EXTRA $t (generated)"
+          else
+            echo "EXTRA $t"
+          fi
+        done
       fi
     done
+    if [ ! -f .agents/hooks.json ]; then
+      echo "MISSING .agents/hooks.json"
+    elif [ -f "$T/.agents/hooks.json" ] && command -v jq >/dev/null 2>&1; then
+      if [ "$(jq -c . .agents/hooks.json 2>/dev/null)" != "$(jq -c . "$T/.agents/hooks.json" 2>/dev/null)" ]; then
+        echo "DIFF .agents/hooks.json"
+      fi
+    fi
   fi
   rm -rf "$T"
 else
@@ -175,7 +198,11 @@ else
 fi
 echo "== 12 int-checks (stack layers that ship files/)"
 CHK=0
-if [ -n "$STACK" ] && [ "$STACK" != none ] && [ -f "$PLUGIN/templates/stacks/${STACK%%+*}/stack.json" ]; then
+if [ "$CHECKS_OFF" = "> override: int-checks" ]; then
+  CHK=1; echo "INT-CHECKS-OVERRIDE-NO-REASON"
+elif [ -n "$CHECKS_OFF" ]; then
+  CHK=1; echo "int-checks=override${CHECKS_OFF#> override: int-checks}"
+elif [ -n "$STACK" ] && [ "$STACK" != none ] && [ -f "$PLUGIN/templates/stacks/${STACK%%+*}/stack.json" ]; then
   for L in $(jq -r '.layers[]' "$PLUGIN/templates/stacks/${STACK%%+*}/stack.json") $( [ "$STACK" != "${STACK%%+*}" ] && echo "${STACK#*+}" | tr '+' ' '); do
     base="$PLUGIN/templates/stacks/$L/files"
     [ -d "$base/scripts/int-checks" ] || continue

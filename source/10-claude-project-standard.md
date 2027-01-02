@@ -242,6 +242,7 @@ push เข้า main กันทั้งแบบ `git push origin main` แ
 - บรรทัด override ใช้เพิ่มกฎได้ด้วย เช่น ไฟล์ constitution ของโปรเจกต์ที่ analyze ต้องตรวจเพิ่ม หรือ agent ของโปรเจกต์ที่ไม่ใช่ reviewer
 - รูปแบบเก่าของ 0.10.0 (`> <ชื่อโปรเจกต์>: …`) `/int:doctor` รายงานเป็น ⚠️ ให้เปลี่ยนเป็น `> override: …`
 - โปรเจกต์ที่ไม่ใช้ lefthook เขียน `> override: lefthook <ใช้อะไรแทนและเพราะอะไร>` ใน `AGENTS.md` แล้วไม่ต้องมี `lefthook.yml` `/int:doctor` ข้ามข้อ lefthook และแสดงเหตุผล
+- โปรเจกต์ที่ไม่ใช้โครง `domains` เขียน `> override: int-checks <ใช้อะไรแทนและเพราะอะไร>` ใน `AGENTS.md` เพื่อยกเว้น `scripts/int-checks/` ทั้งชุด `/int:init` ไม่วางสคริปต์กับ `int-checks.config.mjs` ไม่เพิ่ม `check:*` และถามคำสั่ง Check ของโปรเจกต์เอง ส่วน `/int:doctor` ข้ามข้อสคริปต์ check ชุดกลางและแสดงเหตุผล
 
 ## Corporate Identity
 
@@ -279,9 +280,10 @@ push เข้า main กันทั้งแบบ `git push origin main` แ
 │   └── plans/                # 🤖 1 change = 1 ไฟล์, TEMPLATE.md = โครง plan (⚙️ จาก plugin)
 │       └── completed/        # 🤖 เนื้อ story ที่เสร็จแล้ว (<plan>-history.md)
 ├── .agents/                  # ⚙️ เฉพาะ `tool=both` สร้างจาก `.claude/` และ plugin ห้ามแก้ตรง
-│   ├── rules/                # ตัวชี้ไป `.claude/rules/` ไฟล์ละหนึ่ง rule (trigger + @include)
+│   ├── hooks.json            # int-guard (PreToolUse) บังคับ permissions.deny ของ repo ใน agy
+│   ├── rules/                # ตัวชี้ไป `.claude/rules/` ไฟล์ละหนึ่ง rule (trigger + @include หรือแบ่งตาม ## )
 │   ├── agents/               # db-reviewer.md, a11y-reviewer.md, mockup-builder.md แบบ Antigravity
-│   └── scripts/              # สคริปต์จาก plugin ที่ Antigravity เรียกใช้เอง (plan-check.sh)
+│   └── scripts/              # สคริปต์จาก plugin ที่ Antigravity เรียกใช้ (plan-check.sh, int-guard.sh)
 └── docs/
     ├── adr/                  # การตัดสินใจที่อยู่ยาว
     └── lessons/              # บทเรียนหลังเกิดเหตุ
@@ -299,7 +301,7 @@ push เข้า main กันทั้งแบบ `git push origin main` แ
 | 5 ขั้น, gate และข้อตรวจตอน review | `.claude/rules/int.md` | ไม่ |
 | subagent ไหนใช้เมื่อไร, model และ effort | `.claude/rules/agents.md` | ไม่ |
 | subagent ที่ทุก repo ใช้ร่วม | `.claude/agents/` (จาก `/int:init`), plugin `int` | ไม่ |
-| ห้าม Claude รันคำสั่งหรืออ่านไฟล์ | `settings.json` → `permissions.deny` | ใช่ (เฉพาะ Claude) |
+| ห้าม Claude/Antigravity รันคำสั่งหรืออ่านไฟล์ | `settings.json` → `permissions.deny` (agy อ่านผ่าน `.agents/hooks.json`) | ใช่ (Claude และ agy ผ่าน `int-guard`) |
 | check ที่ต้องผ่านก่อน commit และ push | `lefthook.yml` | ใช่ (ทุกคน) |
 
 ไฟล์ใน `~/.claude/` ของแต่ละคนเป็นของส่วนตัว ห้ามใส่กฎที่ทีมต้องใช้ร่วมไว้ที่นั่น
@@ -349,7 +351,7 @@ push เข้า main กันทั้งแบบ `git push origin main` แ
 }
 ```
 
-`allow` ของคำสั่ง Check, Test, Build มาจาก stack (`templates/stacks/<stack>/stack.json`) `/int:init` รวมเข้าให้
+`allow` ของคำสั่ง Check, Test, Build มาจาก stack (`templates/stacks/<stack>/stack.json`) `/int:init` รวมเข้าให้ (allow ของ e2e เข้าเฉพาะเมื่อ `package.json` มี script นั้น)
 
 ถ้าโปรเจกต์มี `.claude/settings.json` อยู่แล้ว `/int:init` รวมให้แทนการทับ: allow และ deny ของโปรเจกต์อยู่ครบตามลำดับเดิม เพิ่มเฉพาะกฎที่ยังไม่มี, เปิด `int@int-dev`, key อื่น (`hooks`, `env` ฯลฯ) ใช้ค่าของโปรเจกต์ เพิ่มเฉพาะ key ที่ยังไม่มี แสดง diff และถามก่อนเขียน สำรองไฟล์เดิมเป็น `.claude/settings.json.bak-int` ถ้าโปรเจกต์ห้าม Claude แก้ `settings.json` init จะแสดง JSON ที่รวมแล้วให้คนวางเอง ของ ECC ไม่ลบให้ (เป็นงานของ `/int:init migrate`)
 
@@ -450,10 +452,10 @@ design: <design>
 
 ### Google Antigravity
 
-repo ที่มีคนใช้ Antigravity ใช้ `/int:init tool=both` กฎยังอยู่ที่ `.claude/rules/` ที่เดียว Antigravity อ่าน `AGENTS.md` และ `GEMINI.md` เอง ส่วน `.agents/rules/` เป็นตัวชี้ที่ดึงเนื้อจาก `.claude/rules/` ด้วย `@[ชื่อ](path)`, `.agents/agents/` เป็น reviewer เนื้อเดียวกับ `.claude/agents/` และ `.agents/scripts/` เก็บสคริปต์ที่คัดจาก plugin เช่น `plan-check.sh` (ที่มา: antigravity.google/docs หน้า Customization discovery, Rules, Custom subagents, Migrating from Claude Code อ่านเมื่อ 20 Dec 2026)
+repo ที่มีคนใช้ Antigravity ใช้ `/int:init tool=both` กฎยังอยู่ที่ `.claude/rules/` ที่เดียว Antigravity อ่าน `AGENTS.md` และ `GEMINI.md` เอง ส่วน `.agents/rules/` เป็นตัวชี้ที่ดึงเนื้อจาก `.claude/rules/` ด้วย `@[ชื่อ](path)` (ไฟล์ที่เกิน 24,000 bytes หลังขยาย include จะถูกแบ่งตามหัวข้อ `## ` เป็น `<ชื่อ>.md`, `<ชื่อ>-2.md`, … โดยใช้ frontmatter เดียวกัน และ `/int:doctor` เตือนเมื่อหัวข้อเดียวเกิน 24,000 bytes ด้วย `WARN agy-rule-too-large` หรือกฎ `always_on` รวมเกิน 60,000 bytes ด้วย `WARN agy-rules-total`), `.agents/agents/` เป็น reviewer เนื้อเดียวกับ `.claude/agents/` และ `.agents/scripts/` เก็บสคริปต์ที่คัดจาก plugin เช่น `plan-check.sh` (ที่มา: antigravity.google/docs หน้า Customization discovery, Rules, Custom subagents, Migrating from Claude Code อ่านเมื่อ 20 Dec 2026)
 
-- Antigravity ไม่อ่าน `.claude/settings.json` และไม่มีไฟล์ permission ระดับ repo deny จึงเป็นคำแนะนำใน `GEMINI.md` สิ่งที่บังคับทุกคนได้จริงยังเป็น lefthook และ gitleaks
-- ไม่มีคำสั่ง `/int:*` ใน Antigravity ทำ 5 ขั้นตาม `rules/int.md` และหยุดรอที่ Gate 1, Gate 2 เหมือนเดิม งาน L เปิด conversation ใหม่ก่อนลงมือทุก milestone (บอกไว้ใน `GEMINI.md` แทนบรรทัดที่ `/int:analyze` และ `/int:pr` บอกใน Claude Code)
+- `.agents/hooks.json` (`int-guard` แบบ `PreToolUse`) เรียก `.agents/scripts/int-guard.sh` อ่านรายการ `permissions.deny` เดิมจาก `.claude/settings.json` ของ repo และปฏิเสธพร้อมเหตุผลเมื่ออ่านรายการไม่ได้หรือสคริปต์ล้ม (fail-closed, รองรับ Linux/macOS/WSL ต้องมี `bash` และ `jq`) กฎที่แปลงไม่ได้ เช่น `WebFetch` หรือ `mcp__` พิมพ์ `WARN agy-deny-unmapped` ให้เห็นใน init และ doctor ข้อ 11 ส่วน lefthook และ gitleaks ยังเป็นด่านหลังเหมือนเดิม
+- ติดตั้ง plugin ใน agy ด้วย `agy plugin install https://github.com/iNT-Mahidol/int-dev` (รันคำสั่งเดิมซ้ำเพื่ออัปเดตและแทนที่ชุดเดิม) ใช้คำสั่ง `/int:*` ได้ตามตารางแปลค่าใน `GEMINI.md` (`${CLAUDE_PLUGIN_ROOT}`, `$ARGUMENTS`, subagent และคำสั่ง review) และหยุดรอที่ Gate 1, Gate 2 เหมือนเดิม ผลลองรายคำสั่งอยู่ใน `README.md` งาน L เปิด conversation ใหม่ก่อนลงมือทุก milestone (บอกไว้ใน `GEMINI.md` แทนบรรทัดที่ `/int:analyze` และ `/int:pr` บอกใน Claude Code)
 - `/int:doctor` ข้อ 11 สร้าง `.agents/` ใหม่จาก `.claude/` และสคริปต์ใน plugin แล้วเทียบ เตือนเมื่อไม่ตรง
 
 ### ส่วนบังคับใน CLAUDE.md

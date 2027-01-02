@@ -21,12 +21,12 @@ argument-hint: "[migrate | overwrite=unchanged] [stack=nextjs|wp-theme|wp-plugin
 - ก่อนเริ่ม: `git status --porcelain` ต้องว่าง และ `AGENTS.md` ต้องมีบรรทัด `int-dev:`, `stack:`, `design:`, `- Check:`, `- Test:`, `- Build:` ที่ไม่ใช่ `{{...}}` ไม่ผ่านให้บอกเหตุผลแล้วหยุด
 - ข้อ 2 และ 3: ใช้ค่า `stack`, `design` และคำสั่ง Check/Test/Build จาก `AGENTS.md` (ตัดหมายเหตุในวงเล็บท้ายบรรทัดออก) บรรทัด `- E2E:` และ `- Local:` ใช้จาก `AGENTS.md` ถ้ามี ไม่มีใช้ค่าเริ่มต้นของข้อ 3 ไม่ตรวจชนิดโปรเจกต์ ไม่ถาม `tool` เป็น `both` เมื่อโปรเจกต์มี `GEMINI.md` นอกนั้นเป็น `claude`
 - หา `BASE` = commit ล่าสุดที่เปลี่ยนบรรทัด `int-dev:` ด้วย `git log -1 --format=%H -G '^int-dev:' -- AGENTS.md` ไม่เจอให้หยุด
-- ไฟล์ `DIFF` (ยกเว้น `.claude/settings.json`, `AGENTS.md`, `.claude/design/DESIGN.md`) ทับด้วย `cp` เมื่อผ่านทั้งสามข้อ ลงตารางเป็นทับ นอกนั้นไม่แตะ ลงตารางเป็น "ข้าม (<ข้อที่ไม่ผ่าน>)"
+- ไฟล์ `DIFF` (ยกเว้น `.claude/settings.json`, `.agents/hooks.json`, `AGENTS.md`, `.claude/design/DESIGN.md`) ทับด้วย `cp` เมื่อผ่านทั้งสามข้อ ลงตารางเป็นทับ นอกนั้นไม่แตะ ลงตารางเป็น "ข้าม (<ข้อที่ไม่ผ่าน>)" ไฟล์ใน `.agents/` ที่ `antigravity.sh` สร้าง (`.agents/agents/`, `.agents/scripts/` และ rule ที่ของเดิมมีข้อความ `สร้างจาก .claude/rules/`) ไม่ใช้สามข้อนี้ ทับได้เลย เพราะเป็นสำเนาจาก `.claude/` ของโปรเจกต์ ถ้าข้ามจะได้กฎครึ่งเก่าครึ่งใหม่
   1. commit `BASE` วางไฟล์นี้เอง: `git diff-tree --root -r --name-only BASE -- <ไฟล์>` พิมพ์ชื่อไฟล์ (ไฟล์ที่ init ครั้งก่อนข้ามไว้จะไม่อยู่ใน BASE จึงไม่ถูกทับ)
   2. โปรเจกต์ไม่ได้แก้หลังจากนั้น: `git diff --quiet BASE -- <ไฟล์>` คืน 0
   3. ไม่มีบรรทัด override: `grep -qE '^> [^:]+:' <ไฟล์>` ไม่เจอ (จับทั้ง `> override:` และรูปแบบเก่า `> <ชื่อโปรเจกต์>:` เพื่อไม่ทับ override ที่ยังไม่ได้แปลง)
 - `AGENTS.md` และ `.claude/design/DESIGN.md` ไม่ทับในโหมดนี้เสมอ (มีเนื้อหาของโปรเจกต์ เช่น บรรทัด `- Gate 2:` และแบรนด์ลูกค้า) ลงตารางเป็นข้าม และเขียนในสรุปว่า `AGENTS.md` ต้องรวมเองรวมถึงบรรทัด `int-dev:` และถ้ายังไม่มีบรรทัด `- E2E:` กับ `- Local:` ให้พิมพ์สองบรรทัดที่ต้องเติมพร้อมค่าที่เสนอ
-- `.claude/settings.json`: รวมโดยไม่ถามเมื่อ `rc` เป็น 0 และไม่ถูกห้ามเขียน (การรวมไม่ลบของโปรเจกต์) บรรทัด `WARN` ไปอยู่ในสรุป
+- `.claude/settings.json` และ `.agents/hooks.json` (เมื่อ `tool=both`): รวมโดยไม่ถามเมื่อ `rc` เป็น 0 และไม่ถูกห้ามเขียน (การรวมไม่ลบของโปรเจกต์; `.agents/hooks.json` อัปเดตเฉพาะ key `int-guard`) บรรทัด `WARN` ไปอยู่ในสรุป
 - `package.json` ที่ `prepare` เป็นค่าอื่น หรือ diff เปลี่ยนบรรทัดอื่นด้วย: ข้าม
 - สรุป: ตารางข้อ 7 และ `diff -u` ของทุกไฟล์ที่ข้าม (ไฟล์ละไม่เกิน 40 บรรทัด บอกจำนวนบรรทัดทั้งหมด) ในข้อความเดียว ใน Orca ส่งผ่าน `orca orchestration send` ถึง coordinator ให้ตัดสินไฟล์ที่ข้ามครั้งเดียว
 
@@ -86,6 +86,8 @@ ls astro.config.*
 
 ถามผู้ใช้ทั้งสามคำสั่ง ค่าเริ่มต้นที่เสนอคือ `.check`, `.test`, `.build` ใน `${CLAUDE_PLUGIN_ROOT}/templates/stacks/<STACK_DIR>/stack.json` (`stack=none` ไม่มีค่าเริ่มต้น) และถามในการเรียกเดียวกันว่ามีคำสั่งตรวจก่อน Gate 2 เพิ่มไหม (เช่น `pnpm ci:local`) ค่าเริ่มต้นคือ `ไม่มี` ค่านี้เป็น `GATE2_CMD`
 
+ถ้า `AGENTS.md` ของโปรเจกต์มีบรรทัด `> override: int-checks` อย่าเสนอ `.check` ของ stack (เช่น `pnpm check:all` ซึ่งมาจากชุด check กลาง) ให้ถามคำสั่ง Check ของโปรเจกต์ โดยใช้ค่าใน `AGENTS.md` เป็นค่าเริ่มต้นถ้ามี
+
 ถามอีกสองคำสั่งในรอบเดียวกัน: E2E (`E2E_CMD`, ค่าเริ่มต้นคือ `.e2e` ใน stack.json เดียวกัน `stack=none` คือ `ไม่มี` รันเฉพาะใน `/int:release`) และ Local (`LOCAL_CMD`, คำสั่งเปิดระบบให้เจ้าของลอง ค่าเริ่มต้นคือ `docker compose up -d --build --wait --remove-orphans` งานที่ไม่มีระบบให้เปิดตอบ `ไม่มี`) Test และ Gate 2 ต้องไม่มี e2e
 
 แต่ละค่าต้องไม่ว่าง เป็นบรรทัดเดียว ไม่มี `'`, `: ` หรือ ` #` และไม่ขึ้นต้นด้วยอักขระพิเศษของ YAML (`{ [ & * ! | > " % @` และ backtick) เพราะค่าจะถูกใส่ในคำสั่ง shell แบบ single quote และวางลงใน `lefthook.yml` ถ้าไม่ผ่านให้ขอให้ห่อเป็น script ใน `package.json` แล้วถามใหม่
@@ -107,11 +109,11 @@ echo "$STAGE"
 ```bash
 SJ="${CLAUDE_PLUGIN_ROOT}/templates/stacks/<STACK_DIR>/stack.json"
 for l in $(jq -r '.layers[]' "$SJ"); do cp -R "${CLAUDE_PLUGIN_ROOT}/templates/stacks/$l/.claude" "$STAGE/"; done
-jq --slurpfile s "$SJ" '.permissions.allow += ($s[0].allow - .permissions.allow)' "$STAGE/.claude/settings.json" > "$STAGE/settings.json.new"
+bash "${CLAUDE_PLUGIN_ROOT}/skills/init/stack-allow.sh" "$STAGE/.claude/settings.json" "$SJ" "ROOT/package.json" > "$STAGE/settings.json.new"
 jq -e . "$STAGE/settings.json.new" > /dev/null && mv "$STAGE/settings.json.new" "$STAGE/.claude/settings.json"
 ```
 
-ถ้า `jq -e` ไม่ผ่านให้หยุดและรายงาน
+script ไม่เพิ่ม allow ของ e2e เมื่อ `ROOT/package.json` ไม่มี script นั้น (หรือไม่มีไฟล์) allow ที่โปรเจกต์มีอยู่แล้วไม่ถูกลบ ถ้า `jq -e` ไม่ผ่านให้หยุดและรายงาน
 
 ชั้นที่มีโฟลเดอร์ `files/` (ตอนนี้มีแค่ `nextjs`: script ตรวจ `scripts/int-checks/` และ `int-checks.config.mjs`) ให้คัดเข้าราก staging ด้วย ไฟล์เหล่านี้เทียบและวางตามข้อ 6 เหมือนไฟล์อื่น
 
@@ -131,13 +133,13 @@ cp -R "${CLAUDE_PLUGIN_ROOT}/templates/stacks/supabase/.claude" "$STAGE/"
 perl -0pi -e 's/^    lint:\n(      .*\n)+//m' "$STAGE/lefthook.yml"
 ```
 
-ถ้า `tool=both` ให้ทำหลังคัด stack และ addon ครบแล้ว เพราะ script สร้างไฟล์ของ Antigravity จาก `.claude/rules/` และ `.claude/agents/` ที่อยู่ใน staging ตอนนั้น:
+ถ้า `tool=both` คัดเฉพาะ `GEMINI.md` เข้า staging ตอนนี้ ส่วน `.agents/` สร้างในข้อ 6 หัวข้อ "สร้างไฟล์ Antigravity" หลังวาง `.claude/` แล้ว:
 
 ```bash
-STAGE='...' && cp -R "${CLAUDE_PLUGIN_ROOT}/templates/antigravity/." "$STAGE/" && bash "${CLAUDE_PLUGIN_ROOT}/skills/init/antigravity.sh" "$STAGE"
+STAGE='...' && cp -R "${CLAUDE_PLUGIN_ROOT}/templates/antigravity/." "$STAGE/"
 ```
 
-script แปลงทุกไฟล์ใน `.claude/rules/` (รวม `stack/` และ `stack/supabase/`) เป็น `.agents/rules/<path ที่ / เป็น ->.md` ที่มีแค่ frontmatter (`paths:` เป็น `trigger: glob` + `globs:`, ไม่มี `paths:` เป็น `trigger: always_on`) และบรรทัด `@[ชื่อ](../../.claude/rules/<path>)` ที่ดึงเนื้อจากไฟล์ต้นฉบับ กฎจึงมีที่เดียว, แปลง `.claude/agents/*.md` เป็น `.agents/agents/` เนื้อเดิม frontmatter ของ Antigravity และคัด `plan-check.sh` จาก plugin ไปที่ `.agents/scripts/plan-check.sh` ไฟล์ทั้งหมดเทียบและวางตามข้อ 6 เหมือนไฟล์อื่น `antigravity.test.sh` ข้าง script เป็น self-check ตอนแก้ script ใน int-dev ไม่ต้องรันตอน init
+script แปลงทุกไฟล์ใน `.claude/rules/` (รวม `stack/` และ `stack/supabase/`) เป็น `.agents/rules/<path ที่ / เป็น ->.md` ที่มีแค่ frontmatter (`paths:` เป็น `trigger: glob` + `globs:`, ไม่มี `paths:` เป็น `trigger: always_on`) และบรรทัด `@[ชื่อ](../../.claude/rules/<path>)` ที่ดึงเนื้อจากไฟล์ต้นฉบับ กฎจึงมีที่เดียว (ไฟล์ที่เกิน 24,000 bytes หลังขยาย include จะแบ่งตามหัวข้อ `## ` เป็น `<ชื่อ>.md`, `<ชื่อ>-2.md`, … ใช้ frontmatter เดียวกัน และเตือนเมื่อหัวข้อเดียวเกิน 24,000 bytes หรือกฎ `always_on` รวมเกิน 60,000 bytes), แปลง `.claude/agents/*.md` เป็น `.agents/agents/` เนื้อเดิม frontmatter ของ Antigravity, คัด `plan-check.sh` และ `int-guard.sh` จาก plugin ไปที่ `.agents/scripts/` และรวม key `int-guard` เข้า `.agents/hooks.json` (กฎ deny ที่แปลงไม่ได้พิมพ์ `WARN agy-deny-unmapped`) ไฟล์ทั้งหมดเทียบและวางตามข้อ 6 เหมือนไฟล์อื่น (`.agents/hooks.json` รวมเหมือน `settings.json` ไม่ทับ) `antigravity.test.sh` ข้าง script เป็น self-check ตอนแก้ script ใน int-dev ไม่ต้องรันตอน init
 
 ## 5. Design
 
@@ -196,6 +198,12 @@ STAGE='...' && cd "ROOT" && grep -qm1 '^> override: lefthook' AGENTS.md 2>/dev/n
 STAGE='...' && cd "ROOT" && [ -f int-checks.config.mjs ] && rm -f "$STAGE/int-checks.config.mjs" && echo "KEEP-CHECKS-CONFIG" || true
 ```
 
+ถ้า `AGENTS.md` ของโปรเจกต์มีบรรทัด `> override: int-checks` (โปรเจกต์ตัดสินแล้วว่าไม่ใช้ชุด check กลาง ตาม `doctor` ข้อ 12) ให้เอา `scripts/int-checks/` และ `int-checks.config.mjs` ออกจาก staging ก่อนเทียบ ลงตารางเป็น "ข้าม (override: int-checks)" และข้ามหัวข้อ "เพิ่ม check:* ใน package.json" ไฟล์ที่โปรเจกต์มีอยู่แล้วไม่ลบ
+
+```bash
+STAGE='...' && cd "ROOT" && grep -qm1 -E '^> override: int-checks([[:space:]]|$)' AGENTS.md 2>/dev/null && rm -rf "$STAGE/scripts/int-checks" "$STAGE/int-checks.config.mjs" && echo "INT-CHECKS-OVERRIDE" || true
+```
+
 ### เทียบกับโปรเจกต์
 
 ```bash
@@ -211,6 +219,7 @@ done
 | `SAME` | ไม่แตะ | ข้าม (เหมือนเดิม) |
 | `OVERRIDE` (ต่างแค่บรรทัด override ตามหัวข้อ "Override กฎ" ใน `int.md`) | ไม่แตะ | ข้าม (เหมือนเดิม + override) |
 | `DIFF` ของ `.claude/settings.json` | รวมตามหัวข้อ "รวม settings.json" ห้ามทับ | รวม หรือ ข้าม (ผู้ใช้เลือก) |
+| `DIFF` ของ `.agents/hooks.json` | `antigravity.sh` รวมเฉพาะ key `int-guard` แล้ว เทียบ `diff -u <(jq . .agents/hooks.json) <(jq . "$STAGE/.agents/hooks.json")` diff ว่างคือข้าม (มีครบแล้ว) ต่างให้ถาม "รวม (แนะนำ)" หรือ "ข้าม" ห้ามทับ hook อื่นของโปรเจกต์ | รวม หรือ ข้าม (ผู้ใช้เลือก) |
 | `DIFF` ไฟล์อื่น | รัน `diff -u <ไฟล์เดิม> <ไฟล์ใหม่>` แล้วถาม "ทับ" หรือ "ข้าม" ตามกติกาด้านล่าง | ทับ หรือ ข้าม (ผู้ใช้เลือก) |
 
 กติกาการถามไฟล์ `DIFF` (ผู้ใช้ไม่เห็นผลของ tool และไม่เห็นข้อความก่อนหน้าขณะ dialog เปิด):
@@ -227,14 +236,13 @@ done
 
 โปรเจกต์มี `.claude/settings.json` อยู่แล้ว ทับจะลบ hook และ allow ของโปรเจกต์ ข้ามจะทำให้ allow ของ stack ไม่เข้า จึงรวมด้วย script เดียวนี้ ห้ามเขียน `jq` รวมเอง
 
-ไฟล์ที่สามเป็นต้นไปคือ settings อื่นที่ script อ่านเฉพาะ `deny` เพื่อดูว่าห้าม Claude เขียนไฟล์นี้หรือไม่ ไฟล์ที่ไม่มีจะข้ามไป
+ไฟล์ที่สามเป็นต้นไปคือ settings อื่นที่ script อ่านเฉพาะ `deny` เพื่อดูว่าห้าม Claude เขียนไฟล์นี้หรือไม่ ไฟล์ที่ไม่มีจะข้ามไป script ยังอ่าน `.claude/hooks/*` หา hook ที่อ้าง `settings.json` นอกคอมเมนต์ แล้วพิมพ์ `WARN write-denied` พร้อมชื่อไฟล์ ไม่ต้อง grep เอง
 
 ```bash
 STAGE='...' && cd "ROOT" && bash "${CLAUDE_PLUGIN_ROOT}/skills/init/merge-settings.sh" .claude/settings.json "$STAGE/.claude/settings.json" \
   .claude/settings.local.json "$HOME/.claude/settings.json" /etc/claude-code/managed-settings.json \
   > "$STAGE/settings.merged.json" 2> "$STAGE/settings.warn"; echo "rc=$?"
 cat "$STAGE/settings.warn"
-grep -lE 'settings[^[:space:]]{0,20}json' .claude/hooks/* 2>/dev/null
 ```
 
 ถ้า `rc` เป็น 0 จึงดู diff:
@@ -251,7 +259,7 @@ script รวมแบบนี้: `permissions.allow` และ `deny` เอ�
 | --- | --- |
 | `rc` ไม่ใช่ 0 | หยุดและรายงานข้อความ error (ไฟล์ settings ไม่ใช่ JSON object หรือ `allow`/`deny` ไม่ใช่ array) ไม่ดู diff |
 | diff ว่าง | ไม่แตะ ลงตารางเป็นข้าม (มีครบแล้ว) |
-| ถูกห้ามเขียน: `settings.warn` มี `WARN write-denied`, `grep` เจอ hook ที่อ้าง `settings.json`, หรือรู้ว่ามี deny หรือ guard ใดกันไฟล์นี้ | ไม่เขียน ไม่ถาม และห้ามหาทางเขียนด้วยวิธีอื่น (`cp`, `tee`, `jq`, Edit, Write ฯลฯ) แสดง `$STAGE/settings.merged.json` ทั้งไฟล์ใน code block พร้อม diff และ `WARN` ทุกบรรทัด บอกให้ผู้ใช้วางเอง ลงตารางเป็นข้าม (ผู้ใช้วางเอง) |
+| ถูกห้ามเขียน: `settings.warn` มี `WARN write-denied` (จาก deny หรือ hook), หรือรู้ว่ามี deny หรือ guard ใดกันไฟล์นี้ | ไม่เขียน ไม่ถาม และห้ามหาทางเขียนด้วยวิธีอื่น (`cp`, `tee`, `jq`, Edit, Write ฯลฯ) แสดง `$STAGE/settings.merged.json` ทั้งไฟล์ใน code block พร้อม diff และ `WARN` ทุกบรรทัด บอกให้ผู้ใช้วางเอง ลงตารางเป็นข้าม (ผู้ใช้วางเอง) |
 | อื่นๆ | ถามตามกติกาการถามไฟล์ `DIFF` ตัวเลือกแรกคือ "รวม (แนะนำ)" preview เป็นบรรทัด `WARN` แล้วตามด้วย diff ข้างบน ตัวเลือกที่สองคือ "ข้าม" (ไม่มี "ทับ" เพราะจะลบ hook และกฎของโปรเจกต์) |
 
 ถ้าผู้ใช้เลือก "รวม" สำรองไฟล์เดิมก่อนแล้วจึงวาง ถ้า `cp` ถูกปฏิเสธให้ทำตามแถว "ถูกห้ามเขียน" แทน:
@@ -263,6 +271,16 @@ STAGE='...' && cd "ROOT" && cp .claude/settings.json .claude/settings.json.bak-i
 ลงตารางเป็นรวม ทุกบรรทัด `WARN` ต้องอยู่ในสรุป: `conflict` คือกฎอยู่ทั้ง allow และ deny (deny ชนะ) ให้ผู้ใช้เลือกเอาออกเอง, `ecc` คือของ ECC ที่ไม่ลบให้ ให้รัน `/int:init migrate`, `int` คือ `int@int-dev` เดิมเป็น `false`, `modern-web` คือ marketplace `googlechrome` เดิมล็อกคนละ commit รวมแล้วเป็นค่าของมาตรฐาน, `env-example` คือ deny แบบเดิมเช่น `Read(./.env.*)` ที่กัน `.env.example` ด้วย ให้ผู้ใช้เลือกลบเอง
 
 `merge-settings.test.sh` ข้าง script เป็น self-check ตอนแก้ script ใน int-dev ไม่ต้องรันตอน init
+
+### สร้างไฟล์ Antigravity
+
+ทำเมื่อ `tool=both` หลังวาง `.claude/` และรวม `settings.json` แล้ว script อ่าน `.claude/` ของโปรเจกต์ (ไม่ใช่ของ staging) เพราะไฟล์ที่ถูกแบ่งและ `.agents/agents/` เป็นสำเนาเนื้อหา ถ้าสร้างจาก staging บรรทัด override และ rule ของโปรเจกต์จะไม่ไปถึง agy `.agents/hooks.json` เดิมของโปรเจกต์ถูกรวมเฉพาะ key `int-guard`
+
+```bash
+STAGE='...' && bash "${CLAUDE_PLUGIN_ROOT}/skills/init/antigravity.sh" "ROOT" "$STAGE" && cd "$STAGE" && find .agents -type f | sort | while IFS= read -r f; do t="ROOT/$f"; if [ ! -e "$t" ]; then echo "NEW $f"; elif cmp -s "$f" "$t"; then echo "SAME $f"; else echo "DIFF $f"; fi; done
+```
+
+วางตามตารางข้างบน
 
 ### ต่อท้าย .gitignore
 
@@ -297,7 +315,7 @@ diff -u package.json "$STAGE/package.json.new"
 
 ### เพิ่ม check:* ใน package.json
 
-ทำเมื่อมี `ROOT/package.json` และ stack.json มี `.scripts` เท่านั้น ตรวจ `jq -e 'type == "object"' package.json` ก่อนเหมือนหัวข้อบน เพิ่มเฉพาะชื่อที่โปรเจกต์ยังไม่มี ไม่ทับของเดิม:
+ทำเมื่อมี `ROOT/package.json`, stack.json มี `.scripts` และขั้นก่อนหน้าไม่พิมพ์ `INT-CHECKS-OVERRIDE` เท่านั้น ตรวจ `jq -e 'type == "object"' package.json` ก่อนเหมือนหัวข้อบน เพิ่มเฉพาะชื่อที่โปรเจกต์ยังไม่มี ไม่ทับของเดิม:
 
 ```bash
 STAGE='...' && cd "ROOT" && SJ="${CLAUDE_PLUGIN_ROOT}/templates/stacks/<STACK_DIR>/stack.json" && jq --slurpfile s "$SJ" '(.scripts // {}) as $p | .scripts = ($p + (($s[0].scripts // {}) | with_entries(select($p[.key] == null))))' package.json > "$STAGE/package.json.checks" && diff -u package.json "$STAGE/package.json.checks"
@@ -317,4 +335,4 @@ jq -r --slurpfile s "$SJ" '($s[0].scripts // {}) as $t | .scripts // {} | to_ent
 3. `pnpm install`
 4. ปรับ `pnpm deploy:prod` ใน `.claude/settings.json` ให้ตรงคำสั่ง deploy จริงของระบบ
 5. `/int:doctor`
-6. ถ้า `tool=both`: ตั้ง permission ของ Antigravity ในเครื่องเอง (ห้ามอ่าน `.env`, ห้าม force push) เพราะ Antigravity ไม่อ่าน `.claude/settings.json` และไม่มีไฟล์ permission ระดับ repo และเมื่อแก้ `.claude/rules/` หรือ `.claude/agents/` ให้รัน `/int:init` ใหม่เพื่อสร้าง `.agents/` ให้ตรง
+6. ถ้า `tool=both`: ติดตั้งหรืออัปเดต plugin ใน Antigravity CLI ด้วย `agy plugin install https://github.com/iNT-Mahidol/int-dev` (รันซ้ำเพื่อแทนที่ชุดเดิม) `.agents/hooks.json` (`int-guard`) จะบังคับรายการ `permissions.deny` จาก `.claude/settings.json` ใน Antigravity ให้อัตโนมัติ (รองรับ Linux, macOS, WSL ต้องมี `bash` และ `jq` ตรวจบรรทัด `WARN agy-deny-unmapped` ถ้ามี) และเมื่อแก้ `.claude/rules/` หรือ `.claude/agents/` ให้รัน `/int:init` ใหม่เพื่อสร้าง `.agents/` ให้ตรง

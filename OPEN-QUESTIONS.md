@@ -20,6 +20,7 @@
 | 24 | เงินใน `data-design.md` เป็น `decimal(14,2)` แต่ handbook ของ INT Database Hub (v0.2) ล็อก `numeric(15,2)` | 0.14.0 | ใช้ `decimal(14,2)` ตามมาตรฐาน (รับยอดได้ถึงราว 9.9 แสนล้านบาท เกินยอดของ INT มาก) ให้ PO ยืนยัน แล้วแก้ handbook ของ Hub ให้ตรง |
 | 29 | `components.md` อ้าง `check:datetime-format` และ `data-model.md` เสนอ `check:prisma-naming` แต่สคริปต์ชุดกลางยังไม่มีสองตัวนี้ | 0.26.0 | โปรเจกต์ที่มีใส่ใน `extraChecks` ของ `int-checks.config.mjs` ไปก่อน เพิ่มเข้าชุดกลางเมื่อมีสเปกที่ตรวจได้ |
 | 30 | สำเนา `DESIGN.md` คัดมาเมื่อ 6 พ.ย. 2026 ยังไม่มีส่วนเว็บภายในและน้ำเสียงใหม่ของ INT System Standard repo ที่เปิดลิงก์มาตรฐานไม่ได้จะเห็นรุ่นเก่า | `source/30-design-int/DESIGN.md`, 0.33.0 | `ux-writing.md` มีหมวดน้ำเสียงแล้ว ส่วน `DESIGN.md` ยังคงเดิม ต้องคัดรุ่นใหม่ใน release ของตัวเอง เพราะกระทบทุกหน้าจอ |
+| 31 | `claude plugin update --scope project` (และ `local`) เลือก entry แรกของ repo เดียวกันใน `installed_plugins.json` ไม่ใช่ entry ของโฟลเดอร์ที่รัน ถ้า repo นั้นไม่มี entry จะไปอัปเดต entry ของ repo อื่น | Claude Code 2.1.357 | README ให้ `uninstall --keep-data` แล้ว `install` ในโฟลเดอร์นั้น และ doctor ข้อ 2 พิมพ์ `ENTRY-BEHIND` ตรวจซ้ำเมื่อ Claude Code ออกรุ่นใหม่ |
 
 ## ปิดแล้ว
 
