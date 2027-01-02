@@ -20,7 +20,7 @@ Plan (story + Check, รอ Gate 1) → Build (โค้ด, Check, Build, commi
 ## Slash command ตามขั้น
 `<base>` ในคำสั่ง git ของทุก skill คือ branch ที่งานจะ merge เข้า: `git config branch.<branch งาน>.base` ถ้าตั้งไว้ ไม่ตั้งคือ `main`
 
-- คนหรือ coordinator ใน Orca สั่งทีละขั้น (worker เรียกผ่าน Skill tool ได้) Claude ไม่เรียก skill ของขั้นหรือ command ถัดไปเอง ข้อห้ามนี้ไม่รวม skill how-to ของ stack (`int:nextjs-*`) และ skill ออกแบบ (`int:ui-designer`, `int:int-ux-writing`) ที่เรียกเองได้เมื่องานตรงกับ description
+- คนหรือ coordinator ใน Orca สั่งทีละขั้น (worker เรียกผ่าน Skill tool ได้) Claude ไม่เรียก skill ของขั้นหรือ command ถัดไปเองถ้าไม่ได้ถูกสั่ง ข้อห้ามนี้ไม่รวม skill how-to ของ stack (`int:nextjs-*`) และ skill ออกแบบ (`int:ui-designer`, `int:int-ux-writing`) ที่เรียกเองได้เมื่องานตรงกับ description
 - ทุก command ตรวจเงื่อนไขก่อนเริ่มจากไฟล์ ไม่ผ่านให้บอก command ที่ควรเรียกแทนแล้วหยุด `/int:flow` บอกขั้นปัจจุบันแบบอ่านอย่างเดียว
 - งานหน้าจอเรียก `/int:ui-brief` ก่อนหรือหลัง intent ได้ (ไม่บังคับ) ได้ `docs/mockups/<slug>/brief.md`
 - skill ที่ไม่มี `int:` นำหน้า (เช่น `intent`, `analyze`) คือ skill ของโปรเจกต์ ไม่ใช่ `/int:intent`

@@ -67,6 +67,9 @@ for (const file of walk(plugin).filter(f => /\.(md|sh)$/.test(f) && !/\.test\.sh
     for (const m of line.matchAll(new RegExp(F + ' หัวข้อ "([^"\\n]{2,40})"', 'g'))) found.push([m[2], m[1]])
     for (const m of line.matchAll(new RegExp(F + '[^(\\n]{0,40}\\(หัวข้อ ([^)\\n]+)\\)', 'g')))
       for (const h of m[2].split(',')) found.push([h.trim(), m[1]])
+    // a quoted list: "a", "b", "c" ใน `file` (backticks left out in TEMPLATE.md)
+    for (const m of line.matchAll(/((?:"[^"\n]{2,40}", )+"[^"\n]{2,40}") ใน `?(?:\.claude\/rules\/)?(int(?:-[a-z]+)?\.md)/g))
+      for (const h of m[1].matchAll(/"([^"]+)"/g)) found.push([h[1], m[2]])
     for (const [h, f] of found) {
       refs++
       if (!(heads[f] || '').includes(h)) bad.push(`${path.relative(plugin, file)}:${i + 1} "${h}" not in ${f}`)

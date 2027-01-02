@@ -247,6 +247,8 @@ upgraded() { # a repo that moved to the split rules and carried its override alo
   save upgrade
 }
 drop() { sed -i '/^> override: เก่า$/d' .claude/rules/int.md; }
+upgraded; drop; c add -A; c commit -q --amend -m 'upgrade that lost it'; run
+has "set: override lost by the upgrade commit itself" "OVERRIDE-LOST > override: เก่า"
 upgraded; run
 hasnt "set: complete set, nothing missing" "MISSING .claude/rules/int"
 hasnt "set: complete set, not mixed" "INT-RULES-MIXED"

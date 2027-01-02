@@ -35,7 +35,7 @@
 | G22 | 22 | `<base>` = `git config branch.<branch งาน>.base` ไม่ตั้งคือ `main` | คงไว้ | int.md | `git config branch.<branch งาน>.base` ถ้าตั้งไว้ ไม่ตั้งคือ `main` |
 | G23 | 22 | ตัวอย่างโปรเจกต์หลาย release line (`self-host`) | ตัด | - | เป็นตัวอย่างการใช้ `git config` กฎครบโดยไม่ต้องมีตัวอย่าง |
 | G24 | 24 | คนหรือ coordinator สั่งทีละขั้น worker เรียกผ่าน Skill tool ได้ | คงไว้ | int.md | คนหรือ coordinator ใน Orca สั่งทีละขั้น |
-| G25 | 24 | Claude ไม่เรียก skill ของขั้นเอง และไม่เรียก command ถัดไปต่อเอง | ย่อ | int.md | Claude ไม่เรียก skill ของขั้นหรือ command ถัดไปเอง |
+| G25 | 24 | Claude ไม่เรียก skill ของขั้นเอง และไม่เรียก command ถัดไปต่อเอง | ย่อ | int.md | Claude ไม่เรียก skill ของขั้นหรือ command ถัดไปเองถ้าไม่ได้ถูกสั่ง |
 | G26 | 24 | skill how-to และ skill ออกแบบเรียกเองได้เมื่องานตรง description | ย่อ | int.md | ที่เรียกเองได้เมื่องานตรงกับ description |
 | G27 | 24 | ทุก command ตรวจเงื่อนไขก่อนเริ่ม ไม่ผ่านบอก command ที่ถูกแล้วหยุด | คงไว้ | int.md | ไม่ผ่านให้บอก command ที่ควรเรียกแทนแล้วหยุด |
 | G28 | 24 | `/int:flow` บอกขั้นแบบอ่านอย่างเดียว | คงไว้ | int.md | `/int:flow` บอกขั้นปัจจุบันแบบอ่านอย่างเดียว |
