@@ -51,13 +51,13 @@ Plan (story + Check, รอ Gate 1) → Build (โค้ด, Check, Build, commi
 - ทบทวนขนาดหนึ่งครั้งตอนจบ clarify (M/L): ใหญ่ขึ้นให้แก้เอง เล็กลงต้องถาม PO ก่อน
 
 ## Plan
-- ที่เก็บ: `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` ที่เดียว 1 change = 1 ไฟล์ โครงตาม `.claude/plans/TEMPLATE.md` ทุกหัวข้อ ไม่เกี่ยวให้เขียน "ไม่มี"
+- ที่เก็บ: `.claude/plans/<YYYY-MM-DD>-<slug>.plan.md` ที่เดียว 1 change = 1 ไฟล์ โครงตาม `.claude/plans/TEMPLATE.md` ทุกหัวข้อ ยกเว้น Complexity Tracking, ผลกระทบต่อ data model, ระดับข้อมูล, Risks, ตัดสินใจเอง ที่ไม่เกี่ยว ลบได้เมื่อใส่ชื่อหลัง `· ไม่เกี่ยว:` ในบรรทัด `ตรวจแล้ว:` หัวข้ออื่นไม่มีเนื้อหาเขียน "ไม่มี"
 - Clarify (M/L): ถามก่อนเขียน plan ไม่เกิน 5 ข้อ เรื่อง scope, requirement, data model บันทึกใต้ `## Clarify` ไม่มีจุดกำกวมเขียน "ไม่มี"
-- Constitution check: ไฟล์นี้คือ constitution หนึ่งบรรทัดต่อกฎที่เกี่ยวกับงาน ✅/❌ + เหตุผล กฎที่นับคือทุกบรรทัดในหัวข้อ Gate, ขนาดงาน, Plan, คนเขียนทีละคน, ข้อตรวจตอน review, Corporate Identity, ห้าม และหัวข้อ "บันทึก Gate", "บันทึกขนาดงาน", "รูปแบบไฟล์ plan" ใน `int-plan.md` ❌ ต้องแก้หรือมีเหตุผล
-- Complexity Tracking: ไม่เพิ่ม abstraction, layer หรือ dependency ที่ไม่จำเป็น · ไม่เพิ่มตารางเกินจำเป็นตาม `.claude/rules/data-design.md` · ทดสอบแบบ integration ก่อน ข้อที่ไม่ผ่านเขียนในตาราง: ข้อ, เหตุผล, ทางที่ง่ายกว่าและเหตุที่ไม่เลือก
+- Constitution check: ไฟล์นี้คือ constitution ตรวจครบทุกกฎที่นับ แล้วเขียนบรรทัด `ตรวจแล้ว:` กับตารางเฉพาะกฎที่ขัดหรือขอยกเว้น (❌ + เหตุผล) และกฎที่เปลี่ยนวิธีออกแบบจริง (✅) ไม่ใส่ ✅ ที่แค่บอกว่าทำตาม กฎที่นับคือทุกบรรทัดในหัวข้อ Gate, ขนาดงาน, Plan, คนเขียนทีละคน, ข้อตรวจตอน review, Corporate Identity, ห้าม และหัวข้อ "บันทึก Gate", "บันทึกขนาดงาน", "รูปแบบไฟล์ plan" ใน `int-plan.md` ❌ ต้องแก้หรือมีเหตุผล
+- Complexity Tracking: ไม่เพิ่ม abstraction, layer หรือ dependency ที่ไม่จำเป็น · ไม่เพิ่มตารางเกินจำเป็นตาม `.claude/rules/data-design.md` · ทดสอบแบบ integration ก่อน ตอบครบ 3 ข้อ ข้อที่ไม่ผ่านใส่แถว ❌ ในตาราง "ก่อนออกแบบ" และเขียนในตาราง Complexity Tracking: ข้อ, เหตุผล, ทางที่ง่ายกว่าและเหตุที่ไม่เลือก
 - ไม่แน่ใจให้ใส่ป้าย `[NEEDS CLARIFICATION: <คำถาม>]` แทนการเดา ป้ายค้างตอน analyze ต้องถามเจ้าของก่อนแก้
 - ทุก requirement มีรหัส R1… ทุก story ระบุ R# และวิธีทดสอบแยก ทุก R# มี story story ขนาด L ใหญ่เกินหนึ่ง commit ให้หั่นเป็นหลาย story ที่ละชิ้นทดสอบได้เอง PRD (`.claude/prds/<name>.prd.md` ตาม `.claude/prds/TEMPLATE.md`) เฉพาะงาน L หรือกำกวม งาน M ใช้ `## Intent`
-- ผลกระทบต่อ data model: มีทุก plan งานที่เพิ่มหรือแก้ตารางเขียนตาม `.claude/rules/data-design.md` (หรือ ADR เมื่อเป็นการตัดสินใจเชิงโครงสร้าง) ก่อนเขียน migration
+- ผลกระทบต่อ data model: งานที่เพิ่มหรือแก้ตารางต้องมีหัวข้อนี้ เขียนตาม `.claude/rules/data-design.md` (หรือ ADR เมื่อเป็นการตัดสินใจเชิงโครงสร้าง) ก่อนเขียน migration
 - ติ๊ก story ได้หลัง commit ของ story นั้น และเมื่อมีบรรทัด `ผลตรวจ:` จากการรัน Check กับ Build จริง (คำว่า "เสร็จแล้ว" จาก agent หรือ worker ไม่นับ) ไม่ติ๊กก่อน ไม่รวมติ๊กตอนจบ ไม่รัน test ต่อ story ไปต่อไม่ได้ใช้ `- [!]`
 - งาน L หลาย milestone: แบ่งเป็นส่วนที่ลองใช้ได้จริงต้นจนจบ ไม่แบ่งตามชั้น
 
