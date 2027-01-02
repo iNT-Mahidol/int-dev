@@ -379,6 +379,13 @@ for cmd in 'echo "3 problems"; false; true' 'false | cat' 'false && true; true' 
   run tick "$P" S1
   refute "2: cannot tick after: $cmd" ticked
 done
+merged_check p2-not '! grep -q FIXME code.txt; echo "1 passed"'
+echo FIXME >>code.txt
+commit 'feat: S1 fixme'
+run check
+assert "2: a failed ! before ; is not a pass" test "$rc" -ne 0
+run tick "$P" S1
+refute "2: cannot tick after a failed !" ticked
 merged_check p2-bg 'false & true'
 run check
 assert "2: a background command is not a pass" test "$rc" -ne 0
@@ -425,7 +432,22 @@ work
 mkdir -p .claude/plans
 mkplan "$P" draft "$S1" "$T" "$G"
 run where
-expect "3: gitignored plan" 0 "ขั้น: analyze" "งาน S"
+expect "3: gitignored plan is unclear, not size S" 0 "ขั้น: ไม่รู้" "/int:build"
+expect "3: gitignored plan is named" 0 "p.plan.md"
+mkplan "$P" approved "$S1x" "$Tx" "$Gx"
+run where
+expect "3: old gitignored plan is not this branch's PR" 0 "ขั้น: ไม่รู้" "/int:pr"
+mkplan "$P" 'done' "$S1x" "$Tx" "$Gx"
+run where
+expect "3: finished gitignored plan leaves size S" 0 "งาน S"
+new_repo p3-junk
+work
+code a 'feat: a'
+touch .claude/plans/.DS_Store
+mkdir .claude/plans/completed
+echo x >.claude/plans/completed/old-history.md
+run where
+expect "3: junk and history files leave size S" 0 "งาน S"
 new_repo p3-detached
 git checkout -q --detach
 run where
@@ -509,6 +531,13 @@ pending p8-not "$S1x" "$G"
 expect "8: record with no T-M" 1 "ค้าง"
 pending p8-conv "$S1x" "$Tx" "$G" '' '## Converge 1 (M1)' '- [ ] **C1 more** (R1)'
 expect "8: record with an open C<n>" 1 "ค้าง"
+
+ready p8-order
+mkplan "$P" approved "$S1" "$T" "$G" '' '## Milestone M2: b' '- [x] **S2 two** (R1)' '- [x] **T-M2** test' '- [ ] **G2-M2** Gate 2'
+code a
+run full
+run record "$P" G2-M2
+expect "8: record for a later milestone while M1 is open" 1 "ค้าง"
 
 echo "passed=$pass failed=$fail"
 [ "$fail" -eq 0 ]

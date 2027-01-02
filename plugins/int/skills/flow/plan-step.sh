@@ -53,9 +53,9 @@ fi
 
 # ---------------------------------------------------------------- where
 
-# Facts about a plan, one key=value per line. $2: report that milestone instead of the current one.
+# One line of facts about a plan: key=value pairs separated by newlines.
 plan_facts() {
-  awk -v want="${2:-}" '
+  awk '
     { line = $0; sub(/\r$/, "", line) }
     line ~ /^[ \t]*(```|~~~)/ { fence = !fence; next }
     fence { next }
@@ -105,7 +105,6 @@ plan_facts() {
         if ((g[m] != "x" && g[m] != "X") || open[m] != "" || blocked[m] != "" || ((m in t) && t[m] != "x" && t[m] != "X")) { current = m; break }
       }
       if (current == "" && n && open[0] blocked[0] != "") current = order[n]
-      if (want != "") current = want + 0
       printf "status=%s\nsize=%s\nintent=%d\nclarify=%d\nreq=%d\ntag=%d\nanalyzed=%d\n", status, size, intent, clarify, req, tag, analyzed
       printf "milestones=%d\nms=%s\n", n, current
       if (current != "") {
@@ -203,7 +202,7 @@ do_where() {
     # plans this branch added or changed, committed or not
     changed=$({
       git log -z --name-only --format= "$base_ref..HEAD" -- .claude/plans
-      git status --porcelain -z --no-renames --untracked-files=all --ignored -- .claude/plans |
+      git status --porcelain -z --no-renames --untracked-files=all -- .claude/plans |
         tr '\0' '\n' | cut -c4-
     } | tr '\0' '\n' | grep . | sort -u)
     plans=$(grep -E '^\.claude/plans/[^/]+\.plan\.md$' <<<"$changed")
@@ -218,9 +217,18 @@ do_where() {
   [ "$n" -eq 0 ] || return 0
 
   # no plan on a work branch. Size S only when that is certain: never guess it from a plan we cannot read
-  f=$(grep . <<<"$changed" | grep -vxF '.claude/plans/TEMPLATE.md' | head -n 3 | tr '\n' ' ')
-  if [ -n "$f" ] || [ -z "$branch" ]; then
-    say "ไม่รู้" "${f:+.claude/plans/ เปลี่ยนแต่ไม่พบไฟล์ plan: $f}${f:-detached HEAD}" "ตรวจว่า plan อยู่ไหน ห้ามถือว่าเป็นงาน S"
+  f=$({
+    grep -E '\.plan\.md|\.md$' <<<"$changed" | grep -vE '^\.claude/plans/(TEMPLATE\.md|completed/.*-history\.md)$'
+    # a gitignored plan cannot be tied to a branch
+    git ls-files -z --others --ignored --exclude-standard -- '.claude/plans/*.plan.md' | tr '\0' '\n' |
+      while IFS= read -r f; do [ -z "$f" ] || plan_facts "$f" | grep -qx 'status=done' || echo "$f"; done
+  } | head -n 3 | tr '\n' ' ')
+  if [ -n "$f" ]; then
+    say "ไม่รู้" "บอกไม่ได้ว่า branch นี้ใช้ plan ไหน: $f" "ตรวจแล้วเรียก where <path> ห้ามถือว่าเป็นงาน S"
+    return
+  fi
+  if [ -z "$branch" ]; then
+    say "ไม่รู้" "detached HEAD" "กลับเข้า branch งาน"
     return
   fi
   # size S, unless a plan was written somewhere else
@@ -283,10 +291,10 @@ agents_cmd() {
   printf '%s\n' "$v"
 }
 
-# "bash -e" does not see a failure before ";" in "a && b; c", nor one in the background.
+# "bash -e" does not see a failure before ";" in "a && b; c" or "! a; b", nor one in the background.
 blind_spot() {
   local s=$1
-  case $s in *'&&'*';'*) return 0 ;; esac
+  case " $s" in *'&&'*';'* | *[' ;({']'! '*';'*) return 0 ;; esac
   s=${s//'&&'/}; s=${s//'>&'/}; s=${s//'<&'/}; s=${s//'&>'/}; s=${s//'|&'/}
   case $s in *'&'*) return 0 ;; esac
   return 1
@@ -413,8 +421,10 @@ do_write() {
 
   if [ "$mode" = record ]; then
     local left
-    left=$(plan_facts "$plan" "${id#G2-M}" | awk -F= '$1 == "open" || $1 == "blocked" { s = s $2 } $1 == "t" && $2 != "x" && $2 != "X" { s = s " T-M" } END { print s }')
-    [ -z "${left// /}" ] || refuse "${id#G2-} ยังมี story หรือ T-M ค้าง:$left"
+    left=$(plan_facts "$plan" | awk -F= -v n="${id#G2-M}" '
+      $1 == "ms" { ms = $2 } $1 == "open" || $1 == "blocked" { s = s $2 } $1 == "t" && $2 != "x" && $2 != "X" { s = s " T-M" }
+      END { if (ms != n || s ~ /[^ ]/) print "ปัจจุบัน M" ms s }')
+    [ -z "$left" ] || refuse "record ได้เฉพาะ milestone ปัจจุบันที่ไม่มี story หรือ T-M ค้าง ($left)"
   else
     [ -n "$base_ref" ] || unusable "ไม่พบ branch $base"
     for sha in $(git log --no-merges --format=%H "$base_ref..HEAD"); do
