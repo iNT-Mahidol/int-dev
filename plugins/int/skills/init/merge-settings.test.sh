@@ -109,4 +109,57 @@ echo '{"permissions":{"allow":["Bash(make x)"]}}' > "$tmp/minimal.json"
 bash "$merge" "$tmp/minimal.json" "$t" > "$tmp/min.json" 2> "$tmp/warn3.txt"
 check "minimal project: no warnings, template deny + int added" "[ ! -s '$tmp/warn3.txt' ] && jq -e '(.permissions.deny | length) > 0 and .enabledPlugins[\"int@int-dev\"] == true and .permissions.allow[0] == \"Bash(make x)\"' '$tmp/min.json' >/dev/null"
 
+# R5: a hook naming settings.json only in a comment is not a write guard; in code it is
+hp="$tmp/hk/.claude"; mkdir -p "$hp/hooks"; echo '{}' > "$hp/settings.json"
+hookwarn() { # hookwarn <file name> <printf body>: number of write-denied warnings for that hook
+  rm -f "$hp"/hooks/*
+  printf '%b' "$2" > "$hp/hooks/$1"
+  bash "$merge" "$hp/settings.json" "$t" 2>&1 >/dev/null | grep -cF "WARN write-denied hook [$hp/hooks/$1]" || true
+}
+quiet() { check "hook comment, no warning: $1 $2" "[ \"\$(hookwarn \"\$N\" \"\$B\")\" = 0 ]"; }
+loud() { check "hook code, warned: $1 $2" "[ \"\$(hookwarn \"\$N\" \"\$B\")\" = 1 ]"; }
+while IFS='|' read -r N B; do quiet "$N" "${B//\'/}"; done <<'CASES'
+a.sh|# wired from .claude/settings.json\nexit 0\n
+a.sh|  # settings.json\n
+a.sh|exit 0 # see .claude/settings.json\n
+a.mjs|// .claude/settings.json\n
+a.mjs|run() // see .claude/settings.json\n
+a.mjs|/* .claude/settings.json */\n
+a.mjs|/*\n * .claude/settings.json\n */\n
+a.sh|exit 0\n
+CASES
+while IFS= read -r line; do N=${line%%|*}; B=${line#*|}; loud "$N" "code"; done <<'CASES'
+a.sh|cp x .claude/settings.json\n
+a.sh|echo "a # b" > .claude/settings.json\n
+a.sh|u=http://h/x; cp y .claude/settings.json\n
+a.sh|curl "http://h" -o .claude/settings.json\n
+a.sh|cp a //home/u/.claude/settings.json\n
+a.sh|n=${#a} f=.claude/settings.json\n
+a.mjs|const u = "http://h"; write(".claude/settings.json")\n
+a.mjs|const a = "x // y"; const f = "settings.json"\n
+a.mjs|/* c */ write("settings.json")\n
+a.mjs|/*\nnever closed\nwrite("settings.json")\n
+a.mjs|this.#f = join(d, "settings.json")\n
+CASES
+rm -f "$hp"/hooks/*
+
+# R7: e2e allow rules only when package.json has the script
+stack_allow="$here/stack-allow.sh"
+echo '{"permissions":{"allow":["Bash(mine)"]}}' > "$tmp/sa.json"
+for st in nextjs wp-theme; do
+  sj="$tpl_dir/stacks/$st/stack.json"
+  jq -c '{scripts: {((.e2e | split(" "))[1]): "x"}}' "$sj" > "$tmp/with.json"
+  echo '{"name":"a"}' > "$tmp/without.json"
+  echo 'nope' > "$tmp/bad.json"
+  rm -f "$tmp/missing-pkg.json"
+  bash "$stack_allow" "$tmp/sa.json" "$sj" "$tmp/with.json" > "$tmp/sa-out.json"
+  check "$st with e2e script: every stack allow added, project's kept" \
+    "jq -e --slurpfile s '$sj' '(\$s[0].allow - .permissions.allow) == [] and .permissions.allow[0] == \"Bash(mine)\"' '$tmp/sa-out.json' >/dev/null"
+  for k in without missing-pkg bad; do
+    bash "$stack_allow" "$tmp/sa.json" "$sj" "$tmp/$k.json" > "$tmp/sa-out.json"
+    check "$st package.json $k: only the e2e rules left out" \
+      "jq -e --slurpfile s '$sj' '((\$s[0].allow - .permissions.allow) | length > 0 and all(.[]; contains(\$s[0].e2e))) and (.permissions.allow | any(contains(\$s[0].e2e)) | not) and .permissions.allow[0] == \"Bash(mine)\"' '$tmp/sa-out.json' >/dev/null"
+  done
+done
+
 [ $fail -eq 0 ] && echo "ALL OK" || { echo "SOME FAILED"; exit 1; }

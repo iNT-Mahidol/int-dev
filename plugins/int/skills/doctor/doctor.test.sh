@@ -6,6 +6,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 src_plugin=$(cd "$here/../.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+export CLAUDE_CONFIG_DIR="$tmp/cfg" # never the real plugin registry
 fail=0
 ok() { echo "ok   $1"; }
 bad() { echo "FAIL $1"; fail=1; }
@@ -162,5 +163,71 @@ has   "C11 extra script reported as EXTRA" "EXTRA .agents/scripts/custom.sh"
 rm .agents/scripts/plan-check.sh .agents/scripts/custom.sh
 run
 has   "C11 missing plan-check.sh reported as MISSING" "MISSING .agents/scripts/plan-check.sh"
+
+# --- case 9: split rules and the guard hook (check 11)
+bash "$plugin/skills/init/antigravity.sh" . 2>/dev/null
+echo '# short' > .claude/rules/int.md
+run
+has "C11 leftover part of a shortened rule is EXTRA" "EXTRA .agents/rules/int-2.md"
+{ printf '# t\n\n## one\n\n'; head -c 25000 /dev/zero | tr '\0' x; printf '\n'; } > .claude/rules/huge.md
+for i in 1 2 3; do { printf '# r\n\n'; head -c 21000 /dev/zero | tr '\0' x; printf '\n'; } > ".claude/rules/big$i.md"; done
+run
+has "C11 section over the limit warned" "WARN agy-rule-too-large"
+has "C11 always_on total warned" "WARN agy-rules-total"
+rm .claude/rules/huge.md .claude/rules/big[123].md
+rm -rf .agents
+echo '{"mine":{"PreToolUse":[]}}' > hooks.keep
+mkdir -p .agents && cp hooks.keep .agents/hooks.json
+bash "$plugin/skills/init/antigravity.sh" . 2>/dev/null
+run
+hasnt "C11 project's own hook is not a DIFF" "DIFF .agents/hooks.json"
+jq '."int-guard".PreToolUse[0].matcher = "run_command"' .agents/hooks.json > "$tmp/h.json" && cp "$tmp/h.json" .agents/hooks.json
+run
+has "C11 edited int-guard entry is a DIFF" "DIFF .agents/hooks.json"
+rm .agents/hooks.json
+run
+has "C11 missing hooks.json reported" "MISSING .agents/hooks.json"
+rm -rf .agents GEMINI.md hooks.keep
+
+# --- case 10: this folder's plugin entry (check 2)
+reg="$CLAUDE_CONFIG_DIR/plugins/installed_plugins.json"
+mkdir -p "$(dirname "$reg")"
+here_dir=$(git rev-parse --show-toplevel)
+registry() { # registry <version of the entry> <projectPath> [extra entry]
+  jq -n --arg v "$1" --arg p "$2" --argjson x "${3:-[]}" \
+    '{version: 2, plugins: {"int@int-dev": ([{scope: "project", projectPath: $p, version: $v}, {scope: "user", version: "0.1.0"}] + $x)}}' > "$reg"
+}
+registry 0.10.0 "$here_dir"; run
+has   "C2 older entry of this folder" "ENTRY-BEHIND project 0.10.0"
+hasnt "C2 user entry not reported" "ENTRY-BEHIND user"
+registry 0.11.0 "$here_dir"; run
+hasnt "C2 same version" "ENTRY-BEHIND"
+registry 0.10.0 /somewhere/else; run
+hasnt "C2 another folder's old entry" "ENTRY-BEHIND"
+registry 0.11.0 "$here_dir" '[{"scope":"project","projectPath":"/somewhere/else","version":"0.12.0"}]'; run
+has   "C2 another folder got the newer version" "ENTRY-BEHIND project 0.11.0"
+rm "$reg"
+
+# --- case 11: int-checks override (check 12)
+c12() { run; sed -n '/== 12 /,/== 13 /p' "$tmp/out" | sed '1d;$d' > "$tmp/c12"; }
+printf 'int-dev: 0.11.0\nstack: nextjs\n\n> override: int-checks ใช้ eslint แทน ไม่ใช้โครง domains\r\n' > AGENTS.md
+c12
+[ "$(cat "$tmp/c12")" = "int-checks=override ใช้ eslint แทน ไม่ใช้โครง domains" ] && ok "C12 override: one line with the reason" || bad "C12 override: one line with the reason"
+printf 'int-dev: 0.11.0\nstack: nextjs\n\n> override: int-checks\n' > AGENTS.md
+c12
+[ "$(cat "$tmp/c12")" = "INT-CHECKS-OVERRIDE-NO-REASON" ] && ok "C12 override without a reason" || bad "C12 override without a reason"
+printf 'int-dev: 0.11.0\nstack: nextjs\n' > AGENTS.md
+rm -rf scripts # left by the earlier check 12 cases; the override cases above had to ignore them
+c12
+grep -q '^MISSING scripts/int-checks/' "$tmp/c12" && ok "C12 no override: scripts checked" || bad "C12 no override: scripts checked"
+
+# --- init's staging command leaves the shared checks out for such a project
+printf 'stack: nextjs\n> override: int-checks เหตุผล\n' > AGENTS.md
+stage="$tmp/stage"; mkdir -p "$stage"; cp -R "$plugin/templates/stacks/nextjs/files/." "$stage/"
+cmd=$(grep -m1 'echo "INT-CHECKS-OVERRIDE"' "$plugin/skills/init/SKILL.md")
+cmd=${cmd//"STAGE='...'"/STAGE=\"$stage\"}; cmd=${cmd//\"ROOT\"/\"$repo\"}
+(eval "$cmd") > "$tmp/out"
+has "init override: says so" "INT-CHECKS-OVERRIDE"
+[ -z "$(find "$stage" -type f)" ] && ok "init override: nothing left to place" || bad "init override: nothing left to place"
 
 exit $fail

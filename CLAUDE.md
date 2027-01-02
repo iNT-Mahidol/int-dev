@@ -36,6 +36,8 @@ bash plugins/int/skills/analyze/plan-check.test.sh
 bash plugins/int/skills/doctor/doctor.test.sh
 bash plugins/int/skills/init/antigravity.test.sh
 bash plugins/int/skills/init/deny.test.sh
+bash plugins/int/skills/init/int-guard.test.sh
+bash plugins/int/skills/init/merge-settings.test.sh
 ```
 
 ## Rules

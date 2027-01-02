@@ -1,0 +1,184 @@
+#!/usr/bin/env bash
+# Self-check for int-guard.sh, run the way Antigravity runs it: through the command in the generated .agents/hooks.json.
+# Run: bash plugins/int/skills/init/int-guard.test.sh
+# Every secret file here is a fake one in a temp dir. shortcut: tests the script's answers, not a live agy session.
+set -euo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+tpl="$here/../../templates"
+tmp=$(cd "$(mktemp -d)" && pwd -P)
+trap 'chmod -R u+rw "$tmp"; rm -rf "$tmp"' EXIT
+fail=0 n=0
+
+repo="$tmp/repo"
+cp -R "$tpl/base/." "$repo/"
+git -C "$repo" init -q
+# a few project rules on top of the template, for the rule shapes the template has no example of
+jq '.permissions.deny += ["Bash(npm publish:*)", "Write(**/locked/**)", "WebFetch(domain:example.com)"]' \
+  "$tpl/base/.claude/settings.json" > "$repo/.claude/settings.json"
+bash "$here/antigravity.sh" "$repo" 2>/dev/null
+mkdir -p "$repo/secrets" "$repo/src" "$repo/locked"
+for f in .env .env.local .env.example secrets/k.txt src/a.ts locked/a; do echo 'FAKE=1' > "$repo/$f"; done
+ln -s ../.env "$repo/src/link.txt"
+hook_cmd=$(jq -r '."int-guard".PreToolUse[0].hooks[0].command' "$repo/.agents/hooks.json")
+
+hook() { (cd "$repo/.agents" && "${BASH}" -c "$hook_cmd"); } # payload on stdin
+guard() { # guard <tool> <args json> [cwd]
+  jq -nc --arg n "$1" --argjson a "$2" --arg c "${3:-$repo}" \
+    '{toolCall: {name: $n, args: $a}, cwd: $c, lastUserInput: "cat .env && git reset --hard"}' | hook
+}
+cmdline() { guard run_command "$(jq -nc --arg c "$1" '{CommandLine: $c}')" "${2:-}"; }
+# exactly one JSON object, and a deny always says why
+verdict() { jq -rs 'if length != 1 then "garbled" elif .[0].decision == "deny" and ((.[0].reason // "") == "") then "deny-without-reason" else .[0].decision end' <<<"$1" 2>/dev/null || echo garbled; }
+expect() { # expect <deny|allow> <label> <output>
+  local got
+  got=$(verdict "$3")
+  n=$((n + 1))
+  [ "$got" = "$1" ] || { printf 'FAIL want %s got %s: %s -> %s\n' "$1" "$got" "$2" "$3"; fail=$((fail + 1)); }
+}
+block() { expect deny "$1" "$(cmdline "$1")"; }
+allow() { expect allow "$1" "$(cmdline "$1")"; }
+tool_block() { expect deny "$1 $2" "$(guard "$1" "$2")"; }
+tool_allow() { expect allow "$1 $2" "$(guard "$1" "$2")"; }
+
+# --- the git and docker cases deny.test.sh keeps, against the same template rules
+shared=$(grep -E "^(block|allow) '" "$here/deny.test.sh")
+[ "$(wc -l <<<"$shared")" -gt 40 ] || { echo "FAIL shared cases of deny.test.sh not found"; exit 1; }
+eval "$shared"
+
+# --- chained and quoted commands: every sub-command is checked
+block 'git status; git reset --hard'
+block 'git status && git push origin main'
+block 'false || git push --force'
+block 'ls | git reset --hard'
+block 'sleep 1 & git reset --hard'
+block '(git reset --hard)'
+block 'echo `git reset --hard`'
+block 'echo $(git reset --hard)'
+block $'git status\ngit reset --hard'
+block 'git "reset" --hard'
+block "'git' push origin main"
+block 'git push origin "main"'
+block "git reset '--hard'"
+# --- prefixes
+for p in sudo env 'FOO=1' time nohup nice 'timeout 5' command exec 'stdbuf -oL'; do block "$p git reset --hard"; done
+for sh in bash sh zsh dash; do block "$sh -c 'git reset --hard'"; done
+block 'bash -lc "git push origin main"'
+block 'if true; then git reset --hard; fi'
+block 'for x in 1; do git push origin main; done'
+block 'git -C src reset --hard'
+block 'git -c user.name=x push origin main'
+block 'git --no-pager -C src push origin main'
+block 'npm publish'
+block 'npm publish --tag next'
+allow 'npm run build'
+allow 'git status && git log --oneline -5'
+allow 'echo "a && b"; ls src'
+allow 'bash -c "git status"'
+
+# --- reading a secret through the shell
+for c in 'cat .env' "cat '.env'" 'cat ".env"' 'ls && cat .env' 'bash -c "cat .env"' 'sudo cat .env' 'head -1 .env.local' \
+  'cat secrets/k.txt' 'cat ./src/../.env' "cat $repo/.env" 'cat src/link.txt' 'echo $(<.env)' 'echo .env | xargs cat' \
+  'docker run -i alpine cat < .env' 'cat .e*' 'git show HEAD:.env' 'git config -f .env -l' 'docker compose exec app cat .env' \
+  'cp .env out.txt' 'source .env' '. ./.env' 'grep FAKE .env'; do
+  block "$c"
+done
+expect deny 'cat ../.env from src/' "$(cmdline 'cat ../.env' "$repo/src")"
+for c in 'cat .env.example' 'ls -la .env' 'test -f .env' '[ -f .env ]' 'echo .env' "printf '%s' .env" 'stat .env' 'chmod 600 .env' \
+  'docker compose --env-file .env up -d' 'docker compose --env-file=.env up -d' 'echo .env >> .gitignore' 'git add .env.example' \
+  'git check-ignore .env' 'git rm --cached .env' 'git ls-files .env' 'git status .env' 'git commit -m "แก้ .env"'; do
+  allow "$c"
+done
+block 'echo x > .env'
+block 'echo x >> secrets/k.txt'
+block 'echo x > locked/a'
+allow 'echo x > src/out.txt'
+allow 'cat src/a.ts'
+
+# --- searching a whole folder, or handing a file list to a reader
+for c in 'grep -r x .' 'grep -rn x' 'grep -nr x .' 'grep -R x .' 'grep --recursive x .' 'grep --dereference-recursive x .' \
+  'grep -d recurse x .' 'grep --directories=recurse x .' 'egrep -r x .' 'fgrep -r x .' 'rgrep x .' 'ack x' 'ag x' \
+  'rg -. x' 'rg --hidden x' 'rg -u x' 'rg -uu x' 'rg --unrestricted x' 'rg --no-ignore x' 'rg --no-ignore-vcs x' \
+  'git grep --no-index x' 'git grep --untracked --no-exclude-standard x' \
+  'find . -type f -exec grep x {} +' 'find . -execdir cat {} \;' 'find . -ok cat {} \;' 'find . -okdir cat {} \;' \
+  'find . -type f | xargs grep x' 'cd src && grep -r x .' 'sh -c "grep -r x ."' 'timeout 5 grep -r x .'; do
+  block "$c"
+done
+for r in cat tac head tail less more sed awk nl cut sort strings xxd od base64 rg 'sh -c x'; do block "find . -type f | xargs $r"; done
+out=$(cmdline 'grep -rn x .')
+n=$((n + 1))
+grep -qF 'git grep' <<<"$out" || { echo "FAIL recursive search reason names git grep: $out"; fail=$((fail + 1)); }
+for c in 'git grep x' 'git grep --untracked x' 'rg x src' 'grep x src/a.ts' 'grep -n x src/a.ts' "find . -name '*.md'" \
+  'git ls-files | xargs wc -l' 'find . -name x -exec wc -l {} +'; do
+  allow "$c"
+done
+
+# --- file tools
+tool_block read_file '{"Path":".env"}'
+tool_block read_file "{\"Path\":\"$repo/.env\"}"
+tool_block read_file "{\"Path\":\"$repo/src/../.env\"}"
+tool_block read_file '{"Path":"src/link.txt"}'
+tool_block read_file '{"Path":"secrets/k.txt"}'
+tool_block view_file '{"AbsolutePath":".env.local"}'
+tool_block some_new_tool '{"TargetFile":".env"}'
+tool_block some_new_tool '{"options":{"uri":".env"}}'
+tool_allow read_file '{"Path":".env.example"}'
+tool_allow read_file '{"Path":"src/a.ts"}'
+tool_allow read_file '{"Path":"locked/a"}' # Write(...) does not forbid reading
+tool_block write_file '{"TargetFile":".env"}'
+tool_block edit_file '{"Path":"secrets/k.txt"}'
+tool_block write_file '{"TargetFile":"locked/a"}'
+tool_allow write_file '{"TargetFile":"src/b.ts"}'
+tool_allow edit_file '{"Path":".env.example"}'
+for t in grep_search find_by_name codebase_search; do tool_block "$t" '{"Query":"x"}'; done
+tool_allow update_steps '{"steps":[]}'
+
+# --- when something is broken, deny and say why
+ok_payload() { jq -nc --arg c "$repo" '{toolCall: {name: "run_command", args: {CommandLine: "ls"}}, cwd: $c}'; }
+expect allow 'healthy baseline' "$(ok_payload | hook)"
+for p in '' 'not json' '[1]' '{}' '{"toolCall":"x"}' '{"toolCall":{"args":{}}}' '{"toolCall":{"name":""}}' \
+  '{"toolCall":{"name":"run_command","args":{}}}' '{"toolCall":{"name":"run_command","args":{"CommandLine":""}}}' \
+  '{"toolCall":{"name":"run_command","args":{"CommandLine":["ls"]}}}' '{"toolCall":{"name":"run_command","args":"ls"}}' \
+  '{"toolCall":{"name":"read_file","args":{}}}' '{"toolCall":{"name":"write_file","args":{}}}'; do
+  expect deny "payload <$p>" "$(printf '%s' "$p" | hook)"
+done
+s="$repo/.claude/settings.json"
+cp "$s" "$tmp/settings.bak"
+for body in '{' '[]' '{}' '{"permissions":{}}' '{"permissions":{"deny":[]}}' '{"permissions":{"deny":"Read(**/.env)"}}' ''; do
+  printf '%s' "$body" > "$s"
+  expect deny "settings <$body>" "$(ok_payload | hook)"
+done
+rm "$s"
+expect deny 'settings missing' "$(ok_payload | hook)"
+cp "$tmp/settings.bak" "$s"
+if [ "$(id -u)" != 0 ]; then
+  chmod 000 "$s"
+  expect deny 'settings unreadable' "$(ok_payload | hook)"
+  chmod 644 "$s"
+fi
+# bare rules forbid the whole tool
+echo '{"permissions":{"deny":["Read","Edit"]}}' > "$s"
+tool_block read_file '{"Path":"src/a.ts"}'
+tool_block write_file '{"TargetFile":"src/b.ts"}'
+echo '{"permissions":{"deny":["Bash"]}}' > "$s"
+block 'ls'
+cp "$tmp/settings.bak" "$s"
+
+# no jq / no bash on PATH
+mkdir -p "$tmp/nojq"
+for b in bash dirname cat; do ln -s "$(command -v $b)" "$tmp/nojq/$b"; done
+expect deny 'jq missing' "$(ok_payload | (cd "$repo/.agents" && PATH="$tmp/nojq" "${BASH}" -c "$hook_cmd"))"
+expect deny 'bash missing' "$(ok_payload | (cd "$repo/.agents" && PATH="$tmp/none" "${BASH}" -c "$hook_cmd" 2>/dev/null))"
+# the script itself fails or is gone: the command in hooks.json answers
+g="$repo/.agents/scripts/int-guard.sh"
+cp "$g" "$tmp/guard.bak"
+echo 'exit 3' > "$g"
+expect deny 'script exits with an error' "$(ok_payload | hook)"
+echo 'if then' > "$g"
+expect deny 'script has a syntax error' "$(ok_payload | hook 2>/dev/null)"
+rm "$g"
+expect deny 'script file missing' "$(ok_payload | hook 2>/dev/null)"
+cp "$tmp/guard.bak" "$g"
+
+echo "int-guard: $((n - fail))/$n passed"
+[ "$fail" -eq 0 ] && echo "all passed" || { echo "some failed"; exit 1; }
