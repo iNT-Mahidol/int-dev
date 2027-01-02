@@ -22,6 +22,9 @@ claude plugin validate --strict .
 diff source/20-rules-base/ux-writing.md plugins/int/templates/base/.claude/rules/ux-writing.md
 diff source/20-rules-base/data-design.md plugins/int/templates/base/.claude/rules/data-design.md
 diff source/20-rules-base/data-protection.md plugins/int/templates/base/.claude/rules/data-protection.md
+diff source/20-rules-base/int-plan.md plugins/int/templates/base/.claude/rules/int-plan.md
+diff source/20-rules-base/int-local.md plugins/int/templates/base/.claude/rules/int-local.md
+diff source/20-rules-base/int-override.md plugins/int/templates/base/.claude/rules/int-override.md
 diff source/12-plan-template.md plugins/int/templates/base/.claude/plans/TEMPLATE.md
 diff source/13-prd-template.md plugins/int/templates/base/.claude/prds/TEMPLATE.md
 diff -r source/21-rules-nextjs plugins/int/templates/stacks/nextjs/.claude/rules/stack

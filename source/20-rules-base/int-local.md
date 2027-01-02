@@ -15,5 +15,5 @@ paths:
 - เปิดด้วย `docker compose up -d --build --wait --remove-orphans` (บรรทัด `- Local:` ของ `AGENTS.md`)
 - ข้อมูลอยู่ใน named volume บริการของ test อยู่ใน `profiles: [test]` ของไฟล์เดียวกัน
 - ปิดด้วย `docker compose --profile test down` หรือ `docker compose --profile test stop`
-- DB ของ compose ที่เปิดให้เจ้าของลองนับเป็น DB กลาง ขอคิวก่อนเปิดเมื่อมี migration ใหม่ เปิดไม่ขึ้นหรือเจอ migration ของงานอื่นที่ branch นี้ไม่มีให้หยุดถามเจ้าของ
+- DB ของ compose ที่เปิดให้เจ้าของลองนับเป็น DB กลาง งานที่มี migration ใหม่ต้องขอคิวจากผู้ประสานงานก่อนเปิดระบบ เปิดไม่ขึ้นหรือเจอ migration ของงานอื่นที่ branch นี้ไม่มีให้หยุดถามเจ้าของ
 - Supabase ใช้ชุด `docker/supabase/` ที่มีชื่อตายตัวอยู่แล้ว ห้ามแก้

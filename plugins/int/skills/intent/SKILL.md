@@ -7,7 +7,7 @@ argument-hint: "<งานที่ต้องทำ>"
 
 งาน: $ARGUMENTS
 
-กฎอยู่ใน `.claude/rules/int.md` (หัวข้อ ขนาดงาน, Plan, Slash command ตามขั้น) และ `.claude/rules/agents.md` (Effort) skill นี้อ้างถึง ไม่คัดลอก
+กฎอยู่ใน `.claude/rules/int.md` (หัวข้อ ขนาดงาน, Plan, Slash command ตามขั้น), หัวข้อ "รูปแบบไฟล์ plan" ใน `.claude/rules/int-plan.md` (repo ไม่มีไฟล์นี้ให้อ่าน `${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/rules/int-plan.md`) และ `.claude/rules/agents.md` (Effort) skill นี้อ้างถึง ไม่คัดลอก
 
 ## เงื่อนไขก่อนเริ่ม
 

@@ -27,13 +27,13 @@ branch ขึ้นต้น `release/`: ไม่หา plan รายงาน
 
 ## 2. หาขั้น
 
-ใช้ "รู้ขั้นจากไฟล์" ใน `.claude/rules/int.md` หัวข้อ "Slash command ตามขั้น" ตรวจบนลงล่าง ข้อแรกที่ตรงคือขั้นปัจจุบัน ข้อมูลที่ใช้:
+ใช้ "รู้ขั้นจากไฟล์" ใน `.claude/rules/int-plan.md` (repo ไม่มีไฟล์นี้ให้อ่าน `${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/rules/int-plan.md`) ตรวจบนลงล่าง ข้อแรกที่ตรงคือขั้นปัจจุบัน ข้อมูลที่ใช้:
 
 - บรรทัด `สถานะ:` และ `ขนาด:` ของ plan
 - มีหัวข้อ `## Intent`, `## Clarify`, `## Requirements` หรือไม่ และมีป้าย `[NEEDS CLARIFICATION: …]` ค้างหรือไม่
 - บรรทัด `Analyze: สะอาด` ใต้ `## Gate 1 questions`
 - story `- [ ]` / `- [x]` / `- [!]` และบรรทัด `T-M<n>` ของ milestone ปัจจุบัน (milestone แรกที่ `G2-M<n>` ยังไม่ติ๊ก) `- [!]` นับเป็นยังไม่ครบ
-- `## Converge <n> (M<k>)` ของ milestone มี story `C<n>` ค้างหรือไม่ (ถ้าอ่าน `.claude/rules/int.md` รุ่นเก่าแล้วได้ขั้น converge หรือ `/int:converge` ให้ตอบ `/int:verify` แทน)
+- `## Converge <n> (M<k>)` ของ milestone มี story `C<n>` ค้างหรือไม่ (ถ้าอ่านกฎรุ่นเก่าใน repoแล้วได้ขั้น converge หรือ `/int:converge` ให้ตอบ `/int:verify` แทน)
 - งาน S (ไม่มี plan): branch งานมี commit นำหน้า `<base>` หรือไม่ และมี commit ที่ subject ขึ้นต้น `test:` หรือไม่ (`git log --oneline <base>..HEAD`)
 - ชื่อ branch ขึ้นต้น `release/` หรือไม่ (`git branch --show-current`)
 - PR: `gh pr view --json state,url` (ไม่มี `gh` หรือไม่ได้ login ให้เขียนว่า "ตรวจ PR ไม่ได้")
