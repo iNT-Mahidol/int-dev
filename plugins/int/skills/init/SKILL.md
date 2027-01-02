@@ -229,7 +229,7 @@ STAGE='...' && bash "${CLAUDE_PLUGIN_ROOT}/skills/init/override-check.sh" verify
 | 5 ขั้น, รูปแบบการถาม, คนเขียนทีละคน, ข้อตรวจตอน review, Corporate Identity, ผิดซ้ำสองครั้ง, ห้าม | `int.md` หัวข้อเดิม |
 | เครื่องมือตามเฟส, ผลจาก subagent | `int.md` หัวข้อ "เครื่องมือตามเฟส" |
 | Slash command ตามขั้น | `int.md` · รายการ "รู้ขั้นจากไฟล์" ไป `int-plan.md` หัวข้อ "รู้ขั้นจากไฟล์" |
-| Gate | `int.md` · รูปแบบบันทึก (`Analyze:`, `approved`, `ผลตรวจ:` ของ Gate 2) ไป `int-plan.md` หัวข้อ "บันทึก Gate" |
+| Gate | `int.md` · รูปแบบบันทึก (`Analyze:`, `PR ของ L:`, `ผลตรวจ:` ของ Gate 2) ไป `int-plan.md` หัวข้อ "บันทึก Gate" |
 | ขนาดงาน | `int.md` · บรรทัดบันทึกหลัง clarify และตอนเปิด PR ไป `int-plan.md` หัวข้อ "บันทึกขนาดงาน" |
 | Plan | `int.md` · รูปแบบบรรทัดและไฟล์ plan ไป `int-plan.md` หัวข้อ "รูปแบบไฟล์ plan" |
 | Override กฎ | `int.md` · วิธีเขียนและกรณีพิเศษไป `int-override.md` |

@@ -28,7 +28,7 @@ Plan (story + Check, รอ Gate 1) → Build (โค้ด, Check, Build, commi
 - M/L: `/int:intent` → `/int:clarify` → `/int:plan` → `/int:analyze` → Gate 1 → `/int:build` → ต่อเหมือน S โดย `/int:verify` มี review และ verifier (L: build ถึง Gate 2 ทุก milestone PO เลือกว่าจะเปิด PR ทุก milestone หรือ PR เดียวตอนจบ)
 
 ## Gate
-- Gate 1: Product Owner (PO) อนุมัติ plan ไม่มีโค้ดก่อน Gate 1 (ยกเว้นงาน S) ขอได้เมื่อแก้ข้อ CRITICAL/HIGH จาก analyze agent แล้ว รัน `plan-check.sh` ซ้ำไม่มี `FAIL` และ plan มีบันทึกผล analyze
+- Gate 1: Product Owner (PO) อนุมัติ plan ไม่มีโค้ดก่อน Gate 1 (ยกเว้นงาน S) ขอได้เมื่อแก้ข้อ CRITICAL/HIGH จาก analyze agent แล้ว รัน `plan-check.sh` ซ้ำไม่มี `FAIL` และ plan มีบันทึกผล analyze PO ตอบแล้ว Claude แก้หัวเป็น `approved` ใส่ `อนุมัติโดย: <ชื่อ> <วันที่>` และบันทึกคำตอบใน plan
 - เจ้าของตรวจ (ไม่ใช่ Gate): โค้ดครบแล้ว (L: ครบของ milestone) เปิดระบบด้วยคำสั่งในบรรทัด `- Local:` ของ `AGENTS.md` ส่งข้อความสามบรรทัด `เปลี่ยน:` (เพิ่มหรือแก้อะไร) `ไฟล์:` (อยู่ไหน) `ลองที่:` (ลิงก์หรือหน้าจอ) แล้วหยุด ห้ามเขียน test จนกว่าเจ้าของอ่านโค้ด ลองระบบ และสั่ง test ไม่มีระบบให้เปิดส่งแค่ข้อความ แก้เพิ่มภายหลังแจ้งแบบเดียวกัน
 - Gate 2: PO อ่าน findings ของ reviewer, สิ่งที่แก้หลังเจ้าของตรวจ และผลรันจริง ไม่ใช่คำสรุป PO บอกว่าผ่านแล้ว `/int:pr` จึงติ๊ก `G2-M<n>` ก่อน push
 - ผล test ของ Gate 2 ต้องมาจากการรัน Check, Test, Build และ `- Gate 2:` ครบทุกคำสั่งและผ่านหมดบน commit เดียวกัน โดยไม่มีโค้ดค้าง commit แก้ไฟล์นอก `.claude/plans/` (รวมการแก้หลัง test ล้ม) แล้วต้องรันครบใหม่บน commit ใหม่ รันเฉพาะตัวที่ล้มได้แค่ระหว่างแก้ `/int:pr` ไม่ push จนกว่าผลตรงกับโค้ด โค้ดเปลี่ยนหลังติ๊ก `G2-M<n>` โดยยังไม่เริ่ม milestone ถัดไปและยังไม่ merge ต้อง `/int:verify` และขอ Gate 2 ใหม่ก่อน push
