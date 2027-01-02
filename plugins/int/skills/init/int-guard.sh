@@ -80,6 +80,19 @@ TOOL_LOWER=$(printf '%s' "$TOOL_NAME" | tr '[:upper:]' '[:lower:]')
 HOOK_CWD=$(jq -r '.cwd' <<<"$parsed_meta")
 [ -n "$HOOK_CWD" ] || HOOK_CWD="$REPO_ROOT"
 
+# text typed into a running terminal is a command line too (agy 1.6.7: manage_task, Action send_input, field Input)
+case "$TOOL_LOWER" in
+  manage_task|send_command_input)
+    if [ "$(jq -r '.args | has("Input")' <<<"$parsed_meta")" = "true" ]; then
+      [ "$(jq -r '.args.Input | type' <<<"$parsed_meta")" = "string" ] || deny "int-guard: Input ของ $TOOL_NAME ไม่ใช่ข้อความ"
+      [ "$(jq -r '.args.Input | test("[^ \t\r\n]")' <<<"$parsed_meta")" = "true" ] || allow
+      # the terminal takes a carriage return as Enter
+      parsed_meta=$(jq -c '.args = {CommandLine: (.args.Input | gsub("\r"; "\n"))}' <<<"$parsed_meta")
+      TOOL_LOWER=run_command
+    fi
+    ;;
+esac
+
 if [ "$TOOL_LOWER" = "run_command" ]; then
   CMD_LINE=$(jq -r 'if (.args.CommandLine | type) == "string" then .args.CommandLine else "" end' <<<"$parsed_meta")
   if [ -z "$CMD_LINE" ]; then

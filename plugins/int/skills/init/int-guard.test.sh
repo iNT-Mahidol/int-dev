@@ -258,6 +258,19 @@ block 'cat "$(case x in x) { echo a; } esac)" .env'
 allow 'echo $(( 1 + (2) ))'
 allow $'git commit -m "$(cat <<\'EOF\'\nfix: close ( and ` in .env rule\nEOF\n)"'
 
+# --- text typed into a running terminal (payload shape captured from agy 1.6.7)
+typed() { guard manage_task "$(jq -nc --arg i "$1" '{Action: "send_input", Input: $i, TaskId: "b81ba80a/task-6", toolSummary: "Send input"}')"; }
+for c in $'cat .env\n' 'cat .env' $'cat secrets/k.txt\n' $'echo hi\rcat .env\r' $'echo hi\ncat .env\n' $'git reset --hard\n' $'grep -rn x .\n'; do
+  expect deny "typed $c" "$(typed "$c")"
+done
+for c in $'echo hello-open-terminal\n' $'y\n' $'\n' '' $'\003' $'git grep -n process.env\n'; do
+  expect allow "typed $c" "$(typed "$c")"
+done
+tool_block manage_task '{"Action":"send_input","Input":["cat .env"],"TaskId":"t"}'
+tool_allow manage_task '{"Action":"status","TaskId":"b81ba80a/task-6"}'
+tool_allow manage_task '{"Action":"kill","TaskId":"b81ba80a/task-6"}'
+tool_block send_command_input '{"CommandId":"c1","Input":"cat .env\n"}'
+
 # --- file tools
 tool_block read_file '{"Path":".env"}'
 tool_block read_file "{\"Path\":\"$repo/.env\"}"
