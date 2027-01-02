@@ -85,9 +85,9 @@ case "$TOOL_LOWER" in
   manage_task|send_command_input)
     if [ "$(jq -r '.args | has("Input")' <<<"$parsed_meta")" = "true" ]; then
       [ "$(jq -r '.args.Input | type' <<<"$parsed_meta")" = "string" ] || deny "int-guard: Input ของ $TOOL_NAME ไม่ใช่ข้อความ"
-      [ "$(jq -r '.args.Input | test("[^ \t\r\n]")' <<<"$parsed_meta")" = "true" ] || allow
-      # the terminal takes a carriage return as Enter
-      parsed_meta=$(jq -c '.args = {CommandLine: (.args.Input | gsub("\r"; "\n"))}' <<<"$parsed_meta")
+      # Enter arrives as CR, and a control key (Ctrl-C, Ctrl-D, Ctrl-U) ends the line before it: each starts a new command
+      parsed_meta=$(jq -c '.args = {CommandLine: (.args.Input | gsub("[\u0001-\u0008\u000b-\u001f\u007f]"; "\n"))}' <<<"$parsed_meta")
+      [ "$(jq -r '.args.CommandLine | test("[^ \t\n]")' <<<"$parsed_meta")" = "true" ] || allow
       TOOL_LOWER=run_command
     fi
     ;;
