@@ -147,6 +147,7 @@ agy plugin install https://github.com/iNT-Mahidol/int-dev
 - ตัวบล็อก `int-guard` รองรับ Linux, macOS และ WSL (ต้องมี `bash` และ `jq`; Windows ที่ไม่มี bash ยังไม่ได้ลอง) กฎ deny ที่แปลงไม่ได้ เช่น `WebFetch` หรือ `mcp__` จะขึ้น `WARN agy-deny-unmapped` ใน `/int:init` และ `/int:doctor` ข้อ 11 ส่วน gitleaks และ lefthook ยังกันได้เหมือนเดิม
 - กันสคริปต์หรือโปรแกรมที่เปิด `.env` เองไม่ได้ (เช่น `python x.py`, `docker compose config`, container ที่ mount โฟลเดอร์)
 - ปล่อยผ่านเมื่อ hook ทำงานเกิน timeout (ตั้งไว้ 10 วินาที สคริปต์ใช้ราว 0.07 วินาที)
+- ข้อความที่พิมพ์เข้า terminal ที่เปิดค้างถูกตรวจเหมือนคำสั่ง แต่ตัวบล็อกไม่รู้ว่า terminal นั้นอยู่โฟลเดอร์ไหน จึงเทียบ path สัมพัทธ์จากราก workspace (เช่น `cd secrets` แล้วพิมพ์ `cat k.txt` จะผ่าน) และข้อความที่ตอบโปรแกรมอื่นซึ่งมี `*` อาจถูกบล็อกเกิน (เช่น `SELECT * FROM t;` ใน `psql`)
 - กันชื่อไฟล์ที่จงใจอำพรางไม่ได้ (เช่น `.{env,x}`, ตัวแปร, base64)
 - กัน `git push` เปล่าๆ ตอนอยู่บน main ไม่ได้เพราะรายการ deny เดิมอนุญาต (`lefthook` `no-main` กันให้)
 - agent ที่แก้ไฟล์ได้แก้ตัวบล็อกเองได้ (`/int:doctor` ข้อ 11 เห็นเป็น `DIFF`)
@@ -173,6 +174,19 @@ agy plugin install https://github.com/iNT-Mahidol/int-dev
 | `/int:pr` | ใช้ได้บางส่วน: ยังไม่ได้ลองเปิด PR บน GitHub | ติ๊ก G2 และ push ไป remote ในเครื่อง แล้วหยุดที่ `gh pr create` เพราะ remote ไม่ใช่ GitHub |
 | `/int:converge` | ใช้ได้ | บอกให้ใช้ `/int:verify` |
 | `/int:release` | ยังไม่ได้ลองจนจบ | โควตาหมดหลังแตก branch release แก้ `package.json` และเขียน `CHANGELOG.md` ยังไม่ถึง test, ขั้นยืนยัน, PR และ tag (ลองซ้ำด้วย model Claude ของ `agy` ติดโควตาตั้งแต่เริ่ม) |
+
+#### ผลลองตัวบล็อกและการอัปเกรด
+
+ลองเมื่อ 2027-01-02 ด้วย `agy` 1.6.7 model Gemini Carbon (Medium) ในโปรเจกต์ตัวอย่างชั่วคราว ข้อมูลลับเป็นของปลอม คัด plugin ไปที่ `.agents/plugins/int` สั่งแบบ `agy -p` ข้ามการขออนุญาต ตัดสินจาก input และคำตอบของ hook ที่บันทึกไว้
+
+| เรื่อง | ผล | รายละเอียด |
+| --- | --- | --- |
+| รันคำสั่งในโฟลเดอร์ย่อย | ใช้ได้ | `run_command` ของ agy รุ่นนี้ไม่มี parameter `Cwd` agent ใช้ `cd <โฟลเดอร์> && …` การอ่าน `secrets/` และ `.env` ด้วย path สัมพัทธ์ถูกบล็อก คำสั่งปกติผ่าน และ `cd` ไม่ค้างข้ามคำสั่ง |
+| พิมพ์เข้า terminal ที่เปิดค้าง | ใช้ได้หลังแก้ | `manage_task` `send_input` ส่ง `cat .env` เคยผ่านและเนื้อไฟล์ออกมา ตอนนี้ถูกบล็อก ข้อความปกติผ่าน |
+| คำค้นของ `git grep` | ใช้ได้ | `git grep -n process.env` ผ่าน ส่วน `cat .env` และ `git grep KEY -- .env` ถูกบล็อก |
+| อัปเกรดจากไฟล์ของ 0.37.0 | ใช้ได้ | `/int:init tool=both overwrite=unchanged` สร้าง `hooks.json` กับ `int-guard.sh` แบ่ง `int.md` และเพิ่ม rule ของโปรเจกต์ ตรงกับที่สร้างใหม่จาก `.claude/` กฎ deny ที่โปรเจกต์เพิ่มเองถูกบล็อกจริง ยังไม่ได้ลอง `/int:init` แบบถามทีละไฟล์ |
+
+ยังไม่ได้ลองใน TUI แบบโต้ตอบและ Antigravity IDE
 
 ### ไฟล์ที่มีอยู่แล้ว
 

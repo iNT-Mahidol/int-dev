@@ -108,7 +108,9 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
 
 **ค้นทั้งโฟลเดอร์**: บล็อก `grep`/`egrep`/`fgrep` ที่มี `-r`, `-R`, `--recursive`, `--dereference-recursive`, `-d`, `--directories` (รวมแบบย่อและแบบติดกัน เช่น `-rn`), `rgrep`, `ack`, `ag`, `rg` ที่มี `-.`, `--hidden`, `-u`, `--unrestricted`, `--no-ignore*` และ `git grep` ที่มี `--no-index` หรือ `--no-exclude-standard` รวมถึงการส่งรายชื่อไฟล์ให้คำสั่งอ่าน: `find` ที่มี `-exec`, `-execdir`, `-ok`, `-okdir` และ `xargs` เมื่อคำสั่งที่เรียกเป็นตัวอ่านเนื้อไฟล์ (`grep` ทุกแบบ, `rg`, `cat`, `tac`, `head`, `tail`, `less`, `more`, `sed`, `awk`, `nl`, `cut`, `sort`, `strings`, `xxd`, `od`, `base64` หรือ shell) เหตุผลที่ตอบบอกให้ใช้ `git grep` (`--untracked` อย่างเดียวใช้ได้เพราะยังเคารพ `.gitignore`) เครื่องมือชื่อ `*grep*`, `find*`, `codebase_search*` ที่ agy อาจเพิ่มภายหลังถูกบล็อกด้วย
 
-**ข้อจำกัดที่เขียนในเอกสารตรงๆ**: กันสคริปต์หรือโปรแกรมที่เปิด `.env` เองไม่ได้ (เช่น `python x.py`, `docker compose config`, container ที่ mount โฟลเดอร์), ปล่อยผ่านเมื่อ hook ทำงานเกิน timeout, กันชื่อไฟล์ที่จงใจอำพราง (เช่น `.{env,x}`, ตัวแปร, base64) ไม่ได้, กัน `git push` เปล่าๆ ตอนอยู่บน main ไม่ได้เพราะรายการ deny เดิมอนุญาต (lefthook `no-main` กันให้), agent ที่แก้ไฟล์ได้แก้ตัวบล็อกเองได้ (doctor ข้อ 11 เห็นเป็น `DIFF`) และข้อความ commit ที่มี `;` ตามด้วยคำสั่งต้องห้ามจะถูกบล็อกเกิน
+**ข้อความที่พิมพ์เข้า terminal** (`manage_task` หรือ `send_command_input` ที่มี `Input`): ตรวจเหมือน `CommandLine` CR และปุ่ม control ถือเป็นการขึ้นคำสั่งใหม่ ข้อความว่างหรือมีแต่ปุ่ม control ผ่าน
+
+**ข้อจำกัดที่เขียนในเอกสารตรงๆ**: กันสคริปต์หรือโปรแกรมที่เปิด `.env` เองไม่ได้ (เช่น `python x.py`, `docker compose config`, container ที่ mount โฟลเดอร์), ปล่อยผ่านเมื่อ hook ทำงานเกิน timeout, กันชื่อไฟล์ที่จงใจอำพราง (เช่น `.{env,x}`, ตัวแปร, base64) ไม่ได้, กัน `git push` เปล่าๆ ตอนอยู่บน main ไม่ได้เพราะรายการ deny เดิมอนุญาต (lefthook `no-main` กันให้), agent ที่แก้ไฟล์ได้แก้ตัวบล็อกเองได้ (doctor ข้อ 11 เห็นเป็น `DIFF`) ข้อความ commit ที่มี `;` ตามด้วยคำสั่งต้องห้ามจะถูกบล็อกเกิน และข้อความที่พิมพ์เข้า terminal เทียบ path จากราก workspace เพราะไม่รู้โฟลเดอร์ของ terminal
 
 ## Milestone M1: agy ใช้ได้ครบ และขั้นอัปเดตถูกต้อง
 
@@ -163,7 +165,8 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
   - ตรวจโดย: หม่อน 2027-01-02 (สั่ง test)
   - ผลตรวจ: `int-guard.test.sh` 387/387, `antigravity.test.sh` 43/43, `merge-settings.test.sh` 80/80, `doctor.test.sh` 69/69, validate 2/2, diff 12/12; `antigravity.test.sh` เดิมล้มเพราะยังคาดว่ากฎหนึ่งไฟล์มี wrapper เดียว ปรับ assertion ตาม R1 (ไฟล์ที่ถูกแบ่ง)
 - [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
-  - ผลตรวจ: `claude plugin validate --strict` (2 ที่), `diff` และ test ทั้ง 7 ชุดในหัวข้อ Verify ของ `CLAUDE.md` → validate 2/2, diff 12/12, int-checks 13/13, plan-check 61/61, doctor 69/69, antigravity 43/43, deny 59/59, int-guard 387/387, merge-settings 80/80 (`f711cf2`)
+  - ผลตรวจ: `claude plugin validate --strict` (2 ที่), `diff` และ test ทั้ง 7 ชุดในหัวข้อ Verify ของ `CLAUDE.md` → validate 2/2, diff 12/12, int-checks 13/13, plan-check 61/61, doctor 69/69, antigravity 43/43, deny 59/59, int-guard 411/411, merge-settings 80/80 (`38ffb3b`)
+  - ลองใน agy จริง (เจ้าของสั่ง 2027-01-02): agy 1.6.7 Gemini Carbon (Medium), ตัดสินจาก log ของ hook: (1) ไม่มี parameter `Cwd` agent ใช้ `cd` อ่านไฟล์ต้องห้ามในโฟลเดอร์ย่อยถูกบล็อก คำสั่งปกติผ่าน (2) `manage_task send_input` ส่ง `cat .env` เคยผ่าน แก้แล้วใน `b82afaf`, `38ffb3b` ลองซ้ำถูกบล็อก (3) `git grep -n process.env` ผ่าน `cat .env` กับ `git grep KEY -- .env` ถูกบล็อก (4) อัปเกรดจากไฟล์ของ 0.37.0 ถูกต้องตามกฎของโปรเจกต์ตัวอย่าง ไม่ได้ลอง `/int:release`
 
 ## Risks
 
