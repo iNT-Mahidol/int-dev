@@ -242,6 +242,22 @@ block 'echo .env | xargs grep KEY'
 block 'grep process.env src/a.ts > .env'
 block 'grep KEY < .env'
 
+# --- substitutions: the command after one, and names that a search hands on
+block 'env $(cat .env.example | xargs) git push origin main'
+block "env \$(grep -v '^#' .env.example | xargs) git reset --hard"
+block 'env `cat .env.example` docker compose down -v'
+block 'sudo $(true) git reset --hard'
+block 'time $(true) git push origin main'
+block 'cat $(ls -A | grep .env)'
+block 'cat "$(ls -A | grep -x .env)"'
+block 'cat "`ls -A | grep .env`"'
+block 'head `ls -a | grep secrets`/k.txt'
+block 'ls -A | grep .env | xargs cat'
+block 'ls -A | grep .env | parallel cat'
+block 'cat "$(case x in x) { echo a; } esac)" .env'
+allow 'echo $(( 1 + (2) ))'
+allow $'git commit -m "$(cat <<\'EOF\'\nfix: close ( and ` in .env rule\nEOF\n)"'
+
 # --- file tools
 tool_block read_file '{"Path":".env"}'
 tool_block read_file "{\"Path\":\"$repo/.env\"}"

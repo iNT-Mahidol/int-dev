@@ -512,7 +512,12 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
       end
     )
     | flush_cmd
-    | {cmds: (.cmds + [.stack[].cur | select(length > 0)]), extras: .extras};
+    | (.cmds + [.stack[].cur | select(length > 0)]) as $all
+    # the words after an unquoted substitution may be the real command (`sudo $(true) git ...`), so check them on their own too
+    | {cmds: ($all + [$all[] as $c | range(0; $c | length) as $k
+                      | select($c[$k] | .g == true and (.v | contains("$()")))
+                      | $c[$k+1:] | select(length > 0)]),
+       extras: .extras, open: ((.stack | length) > 0)};
 
   # Strip redirections out of a token list, returning {argv, out_redirs, in_redirs}
   def extract_redirs($toks):
@@ -673,6 +678,8 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
       else
         reduce $queue[] as $qstr ({next: [], acc: $acc};
           (split_cmds($qstr)) as $sp |
+          # a substitution left open means the command was misread: refuse it
+          (if $depth == 0 and $sp.open then error("substitution not closed") else . end) |
           .next += $sp.extras |
           reduce $sp.cmds[] as $toks (.;
             (extract_redirs($toks)) as $er |
@@ -907,6 +914,8 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
   ($deny | map(select(test("^Bash\\(.*\\)$")) | {raw: .} + (sub("^Bash\\("; "") | sub("\\)$"; "") | bash_rule_to_re))) as $bash_rules |
   (collect_all_subcmds($cmd)) as $subs |
   ($subs | any(.base == "xargs")) as $has_xargs |
+  # output of a substitution, xargs or parallel can name files, so a search word is then checked like any other word
+  ($has_xargs or ($subs | any(.base == "parallel")) or ($cmd | test("\\$\\(|`"))) as $names_flow |
   (reduce $subs[] as $sub (null;
     if . != null then .
     else
@@ -931,7 +940,7 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
     in_redirs: ($subs | map(.in_redirs[]) | unique),
     read_cands: (
       [ $subs[] as $sub |
-        if $has_xargs or (is_safe_cmd($sub) | not) then token_candidates($sub.argv; search_words($sub))[] else empty end
+        if $has_xargs or (is_safe_cmd($sub) | not) then token_candidates($sub.argv; if $names_flow then [] else search_words($sub) end)[] else empty end
       ] | unique
     )
   }
