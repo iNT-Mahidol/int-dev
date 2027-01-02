@@ -1,6 +1,6 @@
 # ตารางเทียบกฎของ int.md
 
-ใช้กับ `2027-01-01-int-dev-slim-int-md.plan.md` บรรทัดเดิมอ้าง `plugins/int/templates/base/.claude/rules/int.md` ที่ tag `v0.37.0` (132 แถว: คงไว้ 82, ย่อ 16, ย้าย 28, ตัด 6)
+ใช้กับ `2027-01-01-int-dev-slim-int-md.plan.md` บรรทัดเดิมอ้าง `plugins/int/templates/base/.claude/rules/int.md` ที่ tag `v0.37.0` (132 แถว: คงไว้ 83, ย่อ 16, ย้าย 27, ตัด 6)
 
 - คงไว้: กฎยังอยู่ใน `int.md` ใจความครบ คำอาจสั้นลง
 - ย่อ: รวมกับกฎที่พูดเรื่องเดียวกัน หรือเหลือเฉพาะตัวกฎ
@@ -23,7 +23,7 @@
 | G10 | 14 | Build: เจ้าของตรวจก่อนเขียน test | ย่อ | int.md | ห้ามเขียน test จนกว่าเจ้าของอ่านโค้ด |
 | G11 | 14 | Build: `modern-web-guidance` กับงาน HTML/CSS/JS ฝั่ง client | คงไว้ | int.md | งาน HTML/CSS/JS ฝั่ง client ใช้ skill `modern-web-guidance` |
 | G12 | 15 | Review, Verify: เครื่องมือและ reviewer ที่ใช้ | ย่อ | agents.md | `/security-review` (auth, permission/authz |
-| G13 | 16 | Deploy: `git push -u` branch งาน + `gh pr create` คนเป็นผู้ merge | คงไว้ | int.md | `git push -u` branch งานและ `gh pr create` คนเป็นผู้ merge |
+| G13 | 16 | Deploy: `git push -u` branch งาน + `gh pr create` คนเป็นผู้ merge | คงไว้ | int.md | `/int:pr` ทำ `git push -u` branch งานและ `gh pr create` คนเป็นผู้ merge |
 | G14 | 16 | release: version, `CHANGELOG.md`, e2e, tag | ย่อ | int.md | บันทึกใน `CHANGELOG.md` tag `v<เลข>` |
 | G15 | 18 | `modern-web-guidance` ทำตาม SKILL.md ของ skill | คงไว้ | int.md | ตาม SKILL.md ของ skill |
 | G16 | 18 | ไม่มีเน็ตหรือ Node ต่ำกว่า 22 ทำต่อโดยไม่ใช้ guide และบอกในสรุป | คงไว้ | int.md | Node ต่ำกว่า 22 ให้ทำงานต่อโดยไม่ใช้ guide |
@@ -61,7 +61,7 @@
 | G48 | 34 | แก้ไฟล์นอก `.claude/plans/` แล้วต้องรันครบใหม่ | ย่อ | int.md | แล้วต้องรันครบใหม่บน commit ใหม่ |
 | G49 | 34 | `/int:pr` ไม่ push จนกว่าผลตรงกับโค้ด | คงไว้ | int.md | `/int:pr` ไม่ push จนกว่าผลตรงกับโค้ด |
 | G50 | 34 | รูปแบบ `ผลตรวจ:` ใต้ `G2-M<n>` และที่ของงาน S | ย้าย | int-plan.md | `ผลตรวจ: <คำสั่ง> → <ยอดรวม> (<commit>)` ใต้ `G2-M<n>` |
-| G51 | 34 | โค้ดเปลี่ยนหลังติ๊ก `G2-M<n>`: เปิดกลับ ลบผล แล้วขอ Gate 2 ใหม่ | ย้าย | int-plan.md | กลับ `G2-M<n>` เป็น `- [ ]` ลบ `ผลตรวจ:` ใต้มัน |
+| G51 | 34 | โค้ดเปลี่ยนหลังติ๊ก `G2-M<n>`: เปิดกลับ ลบผล แล้วขอ Gate 2 ใหม่ (ตัวกฎอยู่ `int.md` การแก้ plan อยู่ `int-plan.md`) | คงไว้ | int.md | ยังไม่ merge ต้อง `/int:verify` และขอ Gate 2 ใหม่ก่อน push |
 | G52 | 35 | Merge เข้า main เมื่อ PO พูดว่า "merge" เท่านั้น | คงไว้ | int.md | เข้า main เมื่อ PO พูดว่า "merge" เท่านั้น |
 | G53 | 36 | Release เมื่อ PO สั่ง หนึ่ง version บันทึก `CHANGELOG.md` และ tag | คงไว้ | int.md | เป็นหนึ่ง version `MAJOR.MINOR.PATCH` |
 | G54 | 36 | e2e รันตอน release เท่านั้น ห้ามอยู่ในบรรทัด Check, Test, Gate 2 | คงไว้ | int.md | บรรทัด Check, Test และ Gate 2 ห้ามมี e2e |
@@ -87,7 +87,7 @@
 | G74 | 58 | ไม่แน่ใจใส่ป้ายแทนการเดา ป้ายค้างต้องถามเจ้าของ | คงไว้ | int.md | แทนการเดา ป้ายค้างตอน analyze ต้องถามเจ้าของก่อนแก้ |
 | G75 | 58 | clarify ตั้งคำถามจากป้ายแล้วลบป้าย ป้ายค้างเป็น `FAIL` | ย้าย | int-plan.md | clarify ตั้งคำถามจากป้ายแล้วลบป้ายเมื่อได้คำตอบ |
 | G76 | 59 | R# ทุกข้อมี story ทุก story มี R# และวิธีทดสอบแยก | คงไว้ | int.md | ทุก story ระบุ R# และวิธีทดสอบแยก ทุก R# มี story |
-| G77 | 59 | story ใหญ่เกินหนึ่ง commit ให้หั่น | ย่อ | int.md | ใหญ่เกินหนึ่ง commit ให้หั่นเป็นชิ้นที่ทดสอบได้เอง |
+| G77 | 59 | story ใหญ่เกินหนึ่ง commit ให้หั่น | ย่อ | int.md | ใหญ่เกินหนึ่ง commit ให้หั่นเป็นหลาย story ที่ละชิ้นทดสอบได้เอง |
 | G78 | 59 | PRD เฉพาะ L หรือกำกวม M ใช้ `## Intent` | คงไว้ | int.md | เฉพาะงาน L หรือกำกวม งาน M ใช้ `## Intent` |
 | G79 | 60 | รูปแบบบรรทัดหัวและ marker ที่ห้ามแปล | ย้าย | int-plan.md | ให้คัดตรงตัว ห้ามแปลแม้ repo ใช้ภาษาอังกฤษ |
 | G80 | 61 | ผลกระทบต่อ data model มีทุก plan เขียนก่อน migration | คงไว้ | int.md | (หรือ ADR เมื่อเป็นการตัดสินใจเชิงโครงสร้าง) ก่อนเขียน migration |

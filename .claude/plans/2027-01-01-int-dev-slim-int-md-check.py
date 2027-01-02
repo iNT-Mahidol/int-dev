@@ -35,7 +35,8 @@ SAFETY = ["ห้ามแก้ test ให้ผ่าน", "ห้าม push
           "ห้ามลดความเข้มของ lint, tsconfig, coverage threshold หรือ check", "แล้วหยุด ห้ามลองซ้ำ", "ห้ามใส่ `-v`",
           "ห้ามรัน `docker compose config`", "ไม่ใส่ secret จริงใน compose", "ใช้ข้อมูลสมมติ", "port ผูก `127.0.0.1`",
           "ต้องเป็นบริการในชุดเดียวกัน", "ไม่มี secret หรือข้อมูลส่วนบุคคลใน log", "ต้องผ่าน `/security-review`",
-          "เข้า main เมื่อ PO พูดว่า \"merge\" เท่านั้น", "คนอนุมัติและกดเอง"]
+          "เข้า main เมื่อ PO พูดว่า \"merge\" เท่านั้น", "คนอนุมัติและกดเอง",
+          "ยังไม่ merge ต้อง `/int:verify` และขอ Gate 2 ใหม่ก่อน push"]
 bad += [f"safety text missing in int.md: {t}" for t in SAFETY if t not in new["int.md"]]
 
 # every heading the plugin names together with an int*.md file must exist in that file (as the template is now)
