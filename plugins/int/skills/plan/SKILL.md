@@ -13,11 +13,11 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## เงื่อนไขก่อนเริ่ม
 
-ทำได้เมื่อ plan (M/L) มี `## Clarify` แล้วแต่ยังไม่มี `## Requirements` นอกนั้น (รวมงาน S ที่ไม่มี plan) บอก command ที่ถูกตาม "รู้ขั้นจากไฟล์" ใน `.claude/rules/int.md` แล้วหยุด
+ทำได้เมื่อ plan (M/L) มี `## Clarify` แล้วแต่ยังไม่มี `## Requirements` นอกนั้น (รวมงาน S ที่ไม่มี plan) บอก command ที่ถูกตาม "รู้ขั้นจากไฟล์" ใน `.claude/rules/int-plan.md` (repo ไม่มีไฟล์นี้ให้อ่าน `${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/rules/int-plan.md`) แล้วหยุด
 
 ## 1. อ่าน
 
-`## Intent`, `## Clarify`, PRD และ UI brief ที่ลิงก์, `.claude/rules/int.md`, `.claude/rules/agents.md`, `.claude/plans/TEMPLATE.md`, ADR ใน `docs/adr/` และโค้ดที่เกี่ยว งาน L ใช้ Explore ค้นก่อน (ตาม `agents.md`)
+`## Intent`, `## Clarify`, PRD และ UI brief ที่ลิงก์, `.claude/rules/int-plan.md`, `.claude/plans/TEMPLATE.md`, ADR ใน `docs/adr/` และโค้ดที่เกี่ยว งาน L ใช้ Explore ค้นก่อน (ตาม `agents.md`)
 
 ## 2. design
 
@@ -28,7 +28,7 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 เปิดโค้ดจริงก่อนเขียน path หรือชื่อฟังก์ชัน แบ่งงานเป็น story ละหนึ่ง commit ให้ worker ที่เพิ่งเริ่มอ่าน story เดียวแล้วลงมือได้ ห้ามใส่โค้ดเต็มใน plan อ้าง `path:line` แทน เขียนลงไฟล์ plan เดิมตามโครง `TEMPLATE.md` คง `## Intent` และ `## Clarify` เดิมไว้ และไม่เสนอวิธีลงมือ เพราะขั้นถัดไปคือ analyze และ Gate 1:
 
-- **Constitution check**: หนึ่งบรรทัดต่อกฎใน `int.md` ที่เกี่ยวกับงาน (หัวข้อ Gate, ขนาดงาน, Plan, คนเขียนทีละคน, ข้อตรวจตอน review, Corporate Identity, ห้าม) ✅/❌ + เหตุผล ❌ ต้องแก้ design หรือเขียนเหตุผล
+- **Constitution check**: หนึ่งบรรทัดต่อกฎใน `int.md` ที่เกี่ยวกับงาน (หัวข้อ Gate, ขนาดงาน, Plan, คนเขียนทีละคน, ข้อตรวจตอน review, Corporate Identity, ห้าม) และหัวข้อ "บันทึก Gate", "บันทึกขนาดงาน", "รูปแบบไฟล์ plan" ใน `int-plan.md` ✅/❌ + เหตุผล ❌ ต้องแก้ design หรือเขียนเหตุผล
 - **Complexity Tracking** (ใต้ Constitution check): ตอบ checklist ก่อนออกแบบ 3 ข้อใน template ข้อที่ไม่ผ่านเขียนเหตุผลและทางที่ง่ายกว่าที่ไม่เลือก ไม่มีให้เขียน "ไม่มี"
 - **ผลกระทบต่อ data model**: ไม่มีให้เขียน "ไม่มี" มีให้เขียนตาม `.claude/rules/data-design.md`
 - **Requirements**: รหัส R1, R2, …

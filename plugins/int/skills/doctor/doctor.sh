@@ -19,8 +19,8 @@ STACK=$(grep -m1 '^stack:' AGENTS.md 2>/dev/null | sed 's/^stack:[[:space:]]*//;
 command -v jq >/dev/null || echo "NO-JQ (checks 2, 3, 4, 6, 10, 12 need jq: read the files instead)"
 
 echo "== 1 required files"
-for f in CLAUDE.md AGENTS.md lefthook.yml .claude/settings.json .claude/plans/TEMPLATE.md .claude/prds/TEMPLATE.md .claude/rules/int.md \
-  .claude/rules/agents.md .claude/rules/ux-writing.md .claude/rules/data-design.md .claude/rules/data-protection.md .claude/agents/db-reviewer.md \
+for f in CLAUDE.md AGENTS.md lefthook.yml .claude/settings.json .claude/plans/TEMPLATE.md .claude/prds/TEMPLATE.md .claude/rules/int.md .claude/rules/int-plan.md \
+  .claude/rules/int-local.md .claude/rules/int-override.md .claude/rules/agents.md .claude/rules/ux-writing.md .claude/rules/data-design.md .claude/rules/data-protection.md .claude/agents/db-reviewer.md \
   .claude/agents/a11y-reviewer.md .claude/agents/mockup-builder.md .claude/design/DESIGN.md; do
   [ "$f" = lefthook.yml ] && [ -n "$LEFTHOOK_OFF" ] && continue
   [ -e "$f" ] || echo "MISSING $f"
@@ -232,4 +232,17 @@ for f in "$PLUGIN"/templates/base/.claude/rules/*.md "$PLUGIN"/templates/base/.c
     echo "CHANGED $t (override lines: $n, only in project: $(printf '%s\n' "$d" | grep -c '^>'), only in template: $(printf '%s\n' "$d" | grep -c '^<'))"
   fi
 done
+# int.md from before the split together with int-plan.md = two rule versions at once
+[ -f .claude/rules/int-plan.md ] && grep -q '^- รู้ขั้นจากไฟล์' .claude/rules/int.md 2>/dev/null && echo "INT-RULES-MIXED"
+# an override line that the int rule set had since the upgrade before the latest one, and now has fewer times
+INTSET=".claude/rules/int.md .claude/rules/int-plan.md .claude/rules/int-local.md .claude/rules/int-override.md"
+ovr() { sed -n 's/^[[:space:]]*\(>.*\)$/\1/p' | sed 's/[[:space:]]*$//'; }
+since=$(git log --format=%H -G '^int-dev:' -- AGENTS.md 2>/dev/null | sed -n 2p)
+# shortcut: a line dropped before that commit is not seen; walk the whole history if that is ever needed
+revs="$since $(git log --full-history --format=%H ${since:+$since..}HEAD -- $INTSET 2>/dev/null)"
+awk 'FILENAME == ARGV[1] { now[$0]++; next }
+     { i = index($0, "\t"); n = substr($0, 1, i - 1) + 0; t = substr($0, i + 1); if (n > max[t]) max[t] = n }
+     END { for (t in max) if (max[t] > now[t]) print "OVERRIDE-LOST " t }' \
+  <(for f in $INTSET; do [ -f "$f" ] && { cat "$f"; echo; }; done | ovr) \
+  <(for r in $revs; do for f in $INTSET; do git show "$r:$f" 2>/dev/null; echo; done | ovr | awk '{ c[$0]++ } END { for (t in c) print c[t] "\t" t }'; done)
 echo "== end"

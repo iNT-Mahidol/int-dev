@@ -13,11 +13,11 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## เงื่อนไขก่อนเริ่ม
 
-ทำได้เมื่อ plan (M/L) ยังไม่มี `## Clarify` หรือยังมีป้าย `[NEEDS CLARIFICATION: …]` ค้างใน plan หรือ PRD นอกนั้น (รวมงาน S ที่ไม่มี plan) บอก command ที่ถูกตาม "รู้ขั้นจากไฟล์" ใน `.claude/rules/int.md` แล้วหยุด
+ทำได้เมื่อ plan (M/L) ยังไม่มี `## Clarify` หรือยังมีป้าย `[NEEDS CLARIFICATION: …]` ค้างใน plan หรือ PRD นอกนั้น (รวมงาน S ที่ไม่มี plan) บอก command ที่ถูกตาม "รู้ขั้นจากไฟล์" ใน `.claude/rules/int-plan.md` (repo ไม่มีไฟล์นี้ให้อ่าน `${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/rules/int-plan.md`) แล้วหยุด
 
 ## 1. หาจุดกำกวม
 
-อ่าน `## Intent` (และ PRD กับ UI brief ที่ลิงก์ ข้อที่เจ้าของตอบไว้ใน brief แล้วไม่ถามซ้ำ ยกเว้นข้อที่ brief เขียนว่า (อนุมาน) หรือ "ตัดสินใจเอง" และกระทบ requirement), `.claude/rules/int.md` และโค้ดที่เกี่ยว ข้อเท็จจริงให้เปิดไฟล์หรือรันคำสั่งหาเอง ป้าย `[NEEDS CLARIFICATION: …]` ใน plan และ PRD เป็นคำถามลำดับแรก แล้วไล่ต่อตามลำดับ ข้ามเรื่องที่ชัดแล้ว:
+อ่าน `## Intent` (และ PRD กับ UI brief ที่ลิงก์ ข้อที่เจ้าของตอบไว้ใน brief แล้วไม่ถามซ้ำ ยกเว้นข้อที่ brief เขียนว่า (อนุมาน) หรือ "ตัดสินใจเอง" และกระทบ requirement), `.claude/rules/int-plan.md` และโค้ดที่เกี่ยว ข้อเท็จจริงให้เปิดไฟล์หรือรันคำสั่งหาเอง ป้าย `[NEEDS CLARIFICATION: …]` ใน plan และ PRD เป็นคำถามลำดับแรก แล้วไล่ต่อตามลำดับ ข้ามเรื่องที่ชัดแล้ว:
 
 1. scope: อะไรอยู่ใน/นอกงานนี้
 2. ผู้ใช้และสิทธิ์

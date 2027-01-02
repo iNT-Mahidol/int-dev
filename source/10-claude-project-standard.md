@@ -106,7 +106,7 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 | `/int:converge` | ป้ายบอกทางไป `/int:verify` | ป้ายบอกทางไป `/int:verify` | ป้ายบอกทางไป `/int:verify` |
 | `/int:verify` | แค่ Check/Test/Build | ตอนจบ | ทุก milestone |
 
-**รู้ขั้นจากไฟล์** (ตรวจบนลงล่าง ข้อแรกที่ตรงคือขั้นปัจจุบัน): อยู่บน main ไม่มี plan → intent · branch `release/*` → release · branch งานที่ไม่มี plan ของ branch นี้ แต่แก้ไฟล์ `.md` ที่ชื่อมี plan/spec/prd นอก `.claude/plans/` → เตือน ไม่เดา · branch งานที่ไม่มี plan ของ branch นี้ (งาน S): ยังไม่มี commit → build · มี commit แต่ไม่มี commit ที่ subject ขึ้นต้น `test:` → รอเจ้าของตรวจ (สั่ง test แล้ว → build, ตรวจแล้วและไม่มี test ให้เขียน → verify) · มี commit `test:` → verify แล้วรอ Gate 2 → pr · plan มีแค่ Intent หรือยังไม่มี Requirements แต่มีป้าย `[NEEDS CLARIFICATION: …]` ค้าง → clarify · มี `## Clarify` (คำถามที่ตอบแล้ว หรือ "ไม่มี") แต่ไม่มี Requirements → plan · `draft` ไม่มีบรรทัด `Analyze: สะอาด` → analyze · `draft` มีบรรทัดนั้น → รอ Gate 1 · `approved` + story (`S<n>`, `C<n>`) ค้าง `- [ ]` → build · story ค้างมีแต่ `- [!]` → รอเจ้าของปลด BLOCKED · story ของ milestone ครบ แต่ `T-M<n>` ไม่ติ๊กหรือยังไม่มี → รอเจ้าของตรวจ (สั่ง test แล้ว → build) · `T-M<n>` ติ๊กและ `G2-M<n>` ไม่ติ๊ก (ไม่ว่ามี `## Converge` เดิมหรือไม่) → verify แล้วรอ Gate 2 · `G2-M<n>` ติ๊ก ยังไม่มี PR → pr · PR ที่มี milestone สุดท้าย merged → done
+**รู้ขั้นจากไฟล์**: รายการเต็ม (ตรวจบนลงล่าง ข้อแรกที่ตรงคือขั้นปัจจุบัน) มีต้นฉบับที่เดียวใน `20-rules-base/int-plan.md` วางเป็น `rules/int-plan.md`
 
 งาน L: Gate 2 ทุก milestone PO เลือกว่า `/int:pr` จะ push และเปิด PR ทุก milestone หรือแค่ติ๊ก `G2-M<n>` แล้วทำ milestone ถัดไปบน branch เดิม (PR เดียวตอนจบ) `/int:pr` บันทึกที่เลือกเป็นบรรทัด `PR ของ L: ทุก milestone | ตอนจบ` ใต้ `### คำตอบ Gate 1` PR ทุก milestone: milestone ถัดไปแตก branch ใหม่จาก main หลัง PR ก่อนหน้า merge
 
@@ -117,7 +117,7 @@ modern-web-guidance (`@googlechrome`) เปิดทุก repo และล็
 - requirement กำกวมหรือเสี่ยงสูง (เงิน ข้อมูลส่วนบุคคล migration) ซักให้ชัดก่อนเขียน plan
 - plan ใช้โครงตาม `.claude/plans/TEMPLATE.md` ทุกหัวข้อ หัวข้อที่ไม่เกี่ยวเขียน "ไม่มี" ห้ามลบ
 - ไม่แน่ใจเรื่องไหนใน PRD หรือ plan ให้ใส่ป้าย `[NEEDS CLARIFICATION: <คำถาม>]` ตรงจุดนั้นแทนการเดา `/int:clarify` ตั้งคำถามจากป้ายก่อน แล้วลบป้ายเมื่อได้คำตอบ ป้ายที่ค้างตอน analyze เป็น `FAIL` จาก `plan-check.sh` ต้องถามเจ้าของก่อนแก้
-- Constitution check: `rules/int.md` คือ constitution ไม่มีไฟล์แยก plan ใส่หนึ่งบรรทัดต่อกฎที่เกี่ยวกับงาน ✅ หรือ ❌ พร้อมเหตุผล กฎที่นับคือทุกบรรทัดในหัวข้อ Gate, ขนาดงาน, Plan, คนเขียนทีละคน, ข้อตรวจตอน review, Corporate Identity และ ห้าม ❌ ต้องแก้หรือมีเหตุผลใน plan
+- Constitution check: `rules/int.md` คือ constitution ไม่มีไฟล์แยก plan ใส่หนึ่งบรรทัดต่อกฎที่เกี่ยวกับงาน ✅ หรือ ❌ พร้อมเหตุผล กฎที่นับคือทุกบรรทัดในหัวข้อ Gate, ขนาดงาน, Plan, คนเขียนทีละคน, ข้อตรวจตอน review, Corporate Identity, ห้าม และหัวข้อ "บันทึก Gate", "บันทึกขนาดงาน", "รูปแบบไฟล์ plan" ใน `rules/int-plan.md` ❌ ต้องแก้หรือมีเหตุผลใน plan
 - Complexity Tracking (อยู่ใน Constitution check ไม่ใช่ขั้นใหม่): checklist ก่อนออกแบบ 3 ข้อ ไม่เพิ่ม abstraction, layer หรือ dependency ที่ไม่จำเป็น · ไม่เพิ่มตารางเกินจำเป็นตาม `.claude/rules/data-design.md` · ทดสอบแบบ integration ก่อน ข้อที่ไม่ผ่านเขียนในตาราง Complexity Tracking: ข้อ, เหตุผล, ทางที่ง่ายกว่าและเหตุที่ไม่เลือก
 - ผลกระทบต่อ data model: มีทุก plan ไม่มีให้เขียน "ไม่มี" งานที่เพิ่มหรือแก้ตารางเขียนตาม `.claude/rules/data-design.md` (หรือ ADR เมื่อเป็นการตัดสินใจเชิงโครงสร้าง) ก่อนเขียน migration
 - ทุก requirement มีรหัส R1, R2, … ทุก story ระบุ R# ที่ครอบ และวิธีทดสอบแยก (คำสั่งหรือ test ที่รันได้โดยไม่ต้องรอ story อื่น) ทุก R# มี story story ขนาด L ใหญ่เกินหนึ่ง commit ให้หั่นเป็นหลาย story ที่ละชิ้นทดสอบได้เอง
@@ -227,21 +227,14 @@ push เข้า main กันทั้งแบบ `git push origin main` แ
 
 ### เปิดระบบบนเครื่อง
 
-- compose ทั้งระบบมีชุดเดียวต่อโปรเจกต์ `name:` เป็นข้อความตายตัว ไม่ใช้ตัวแปร และไม่ตั้ง `COMPOSE_PROJECT_NAME` ทุกงานและทุก worktree ใช้ container ชุดเดิม เปิดระบบให้เจ้าของลองทีละงาน
-- ทำงานขนานหลาย worktree: แยกเฉพาะ DB ตอนเขียนโค้ดชื่อ `<app>_<งาน>` ใน Postgres ตัวเดิม (`docker compose exec db createdb`) และแยกพอร์ต dev server ต่อ worktree เจ้าของตั้ง `DATABASE_URL` กับพอร์ตใน `.env` ครั้งหนึ่งต่อ worktree และเป็นคนรัน migration ส่วน `db-test` ใช้ร่วมกัน จึงรัน test ที่แตะ DB ทีละ worktree และเริ่ม `db-test` ใหม่ก่อนรัน repo ที่แยก DB แบบนี้ไม่ได้ (Supabase, WordPress) งานที่แตะ DB รอคิว
-- เปิดด้วย `docker compose up -d --build --wait --remove-orphans` (บรรทัด `- Local:` ของ `AGENTS.md`)
-- ข้อมูลอยู่ใน named volume และเป็นข้อมูลสมมติ port ผูก `127.0.0.1` ไม่ใส่ secret จริง บริการของ test อยู่ใน `profiles: [test]` ของไฟล์เดียวกัน
-- ปิดด้วย `docker compose --profile test down` หรือ `docker compose --profile test stop` ห้ามใส่ `-v` ต้องล้างข้อมูลให้ agent พิมพ์คำสั่งให้ เจ้าของรันเอง
-- ก่อนเปิดครั้งแรก agent อ่านไฟล์ compose (ไม่เปิด `.env` และไม่รัน `docker compose config` เพราะพิมพ์ค่าจาก `.env`): DB ที่แอปและ `migrate` ต่อต้องเป็นบริการในชุดเดียวกัน และ port ผูก `127.0.0.1` ค่ามาจาก `env_file` หรือตัวแปรที่ตรวจไม่ได้ให้ถามเจ้าของก่อนเปิด
-- DB ของ compose ที่เปิดให้เจ้าของลองนับเป็น DB กลาง: งานที่มี migration ใหม่ต้องขอคิวจากผู้ประสานงานก่อนเปิดระบบ เปิดไม่ขึ้นหรือเจอ migration ของงานอื่นที่ branch นี้ไม่มีให้หยุดถามเจ้าของ
-- Supabase ใช้ชุด `docker/supabase/` ที่มีชื่อตายตัวอยู่แล้ว ห้ามแก้
+- compose มีชุดเดียวต่อโปรเจกต์ ทุกงานและทุก worktree ใช้ชุดเดิม ข้อห้ามอยู่ใน `rules/int.md` หัวข้อ "เปิดระบบบนเครื่อง"
+- ขั้นตอนเต็ม (ชื่อชุด compose, DB และพอร์ตต่อ worktree, คำสั่งเปิดและปิด, การขอคิว) มีต้นฉบับที่เดียวใน `20-rules-base/int-local.md` วางเป็น `rules/int-local.md`
 
 ## Override กฎ
 
-- ไฟล์ที่คัดจาก template (`.claude/rules/`, `.claude/agents/`, `.claude/plans/TEMPLATE.md`, `.claude/prds/TEMPLATE.md`) ไม่แก้ตรงๆ ถ้าโปรเจกต์ต้องทำต่างจากกฎข้อไหน ให้เพิ่มบรรทัด `> override: <ทำอะไรแทนและเพราะอะไร>` ใต้กฎข้อนั้น (คำว่า `override:` ตรงตัว blockquote อื่นนับเป็นการแก้ไฟล์) บรรทัดนี้ชนะกฎข้างบน `/int:doctor` เทียบไฟล์ด้วย `diff -I` ที่ข้ามบรรทัดแบบนี้ และ `/int:init` เตือนก่อนทับไฟล์ที่มีบรรทัดนี้
-- บรรทัด override ใช้เพิ่มกฎได้ด้วย เช่น ไฟล์ constitution ของโปรเจกต์ที่ analyze ต้องตรวจเพิ่ม หรือ agent ของโปรเจกต์ที่ไม่ใช่ reviewer
-- รูปแบบเก่าของ 0.10.0 (`> <ชื่อโปรเจกต์>: …`) `/int:doctor` รายงานเป็น ⚠️ ให้เปลี่ยนเป็น `> override: …`
-- โปรเจกต์ที่ไม่ใช้ lefthook เขียน `> override: lefthook <ใช้อะไรแทนและเพราะอะไร>` ใน `AGENTS.md` แล้วไม่ต้องมี `lefthook.yml` `/int:doctor` ข้ามข้อ lefthook และแสดงเหตุผล
+- ไฟล์ที่คัดจาก template ไม่แก้ตรงๆ ต้องทำต่างจากกฎข้อไหนให้เพิ่มบรรทัด `> override: <ทำอะไรแทนและเพราะอะไร>` ใต้กฎข้อนั้น
+- วิธีเขียนและกรณีพิเศษ (รูปแบบเก่า, การเพิ่มกฎ, lefthook) มีต้นฉบับที่เดียวใน `20-rules-base/int-override.md` วางเป็น `rules/int-override.md`
+- `/int:init` ย้าย override ของชุดกฎ int ไปใต้กฎที่ย้ายไฟล์และตรวจจำนวนก่อนเขียน ส่วน `/int:doctor` เตือนเมื่อ override ในชุดนี้หายไป
 - โปรเจกต์ที่ไม่ใช้โครง `domains` เขียน `> override: int-checks <ใช้อะไรแทนและเพราะอะไร>` ใน `AGENTS.md` เพื่อยกเว้น `scripts/int-checks/` ทั้งชุด `/int:init` ไม่วางสคริปต์กับ `int-checks.config.mjs` ไม่เพิ่ม `check:*` และถามคำสั่ง Check ของโปรเจกต์เอง ส่วน `/int:doctor` ข้ามข้อสคริปต์ check ชุดกลางและแสดงเหตุผล
 
 ## Corporate Identity
@@ -268,7 +261,10 @@ push เข้า main กันทั้งแบบ `git push origin main` แ
 │   ├── settings.json         # ✏️ เปิด int และ modern-web-guidance, deny
 │   ├── settings.local.json   # ค่าส่วนตัว (gitignore)
 │   ├── rules/
-│   │   ├── int.md            # ✏️ 5 ขั้น, ขนาดงาน, gate, รูปแบบ plan, Corporate Identity, ข้อตรวจตอน review
+│   │   ├── int.md            # ✏️ 5 ขั้น, ขนาดงาน, gate, plan, Corporate Identity, ข้อตรวจตอน review
+│   │   ├── int-plan.md       # ✏️ รู้ขั้นจากไฟล์, บันทึก Gate และขนาดงาน, รูปแบบ plan โหลดเมื่อแตะ .claude/plans/
+│   │   ├── int-local.md      # ✏️ ขั้นตอนเปิดและปิดระบบ โหลดเมื่อแตะไฟล์ compose
+│   │   ├── int-override.md   # ✏️ วิธีเขียน override โหลดเมื่อแตะ .claude/rules/, agents/, TEMPLATE
 │   │   ├── agents.md         # ✏️ subagent ไหนใช้เมื่อไร, model และ effort
 │   │   ├── ux-writing.md     # ✏️ ข้อความบนหน้าจอ ภาษาไทย
 │   │   ├── data-design.md    # ✏️ ออกแบบตาราง (3NF, view, JSON, data contract) โหลดเมื่อแตะ schema, migration, SQL, ADR
@@ -299,6 +295,7 @@ push เข้า main กันทั้งแบบ `git push origin main` แ
 | --- | --- | --- |
 | บริบทและคำสั่งที่ใช้ทุก session | `CLAUDE.md` / `AGENTS.md` | ไม่ (คำแนะนำ) |
 | 5 ขั้น, gate และข้อตรวจตอน review | `.claude/rules/int.md` | ไม่ |
+| รายละเอียดที่ใช้เฉพาะบางขั้น | `.claude/rules/int-plan.md`, `int-local.md`, `int-override.md` | ไม่ |
 | subagent ไหนใช้เมื่อไร, model และ effort | `.claude/rules/agents.md` | ไม่ |
 | subagent ที่ทุก repo ใช้ร่วม | `.claude/agents/` (จาก `/int:init`), plugin `int` | ไม่ |
 | ห้าม Claude/Antigravity รันคำสั่งหรืออ่านไฟล์ | `settings.json` → `permissions.deny` (agy อ่านผ่าน `.agents/hooks.json`) | ใช่ (Claude และ agy ผ่าน `int-guard`) |
@@ -436,18 +433,18 @@ design: <design>
 
 ### rules/int.md
 
-ไฟล์เดียวที่รวมกฎการทำงานของ INT และ `/code-review` ใช้เป็นข้อตรวจ
+กฎและข้อห้ามของ INT ที่โหลดทุก session และ `/code-review` ใช้เป็นข้อตรวจ ตารางต้นไฟล์บอกว่าก่อนทำเรื่องไหนต้องอ่านไฟล์ไหน: `int-plan.md` (plan และขั้นของงาน), `int-local.md` (เปิดระบบบนเครื่อง), `int-override.md` (override) สามไฟล์นี้มีต้นฉบับใน `20-rules-base/` และมี `paths:`
 
 - 5 ขั้นและ gate: ไม่มีโค้ดก่อน Gate 1 และไม่ merge ก่อน Product Owner พูดว่า "merge"
-- ที่เก็บ plan, บรรทัดหัว plan `สถานะ · ขนาด (S/M/L) · อนุมัติโดย · ผู้ขอยืนยัน · Task`, บรรทัด story และการติ๊ก
-- ขนาดงาน S/M/L ตัดสินก่อนเริ่มทุกครั้งตามตาราง "ขนาดงาน S/M/L" ถ้าไม่แน่ใจให้ถามเจ้าของหนึ่งข้อก่อนเขียน plan (ไม่เผื่อขนาดใหญ่) แล้วเขียนเหตุผลหนึ่งบรรทัดใน plan ทบทวนหนึ่งครั้งหลัง clarify และบันทึกผลจริงตอนเปิด PR
+- ที่เก็บ plan และเงื่อนไขการติ๊ก story ส่วนรูปแบบบรรทัดหัวและบรรทัด story อยู่ใน `int-plan.md`
+- ขนาดงาน S/M/L ตัดสินก่อนเริ่มทุกครั้งตามตาราง "ขนาดงาน S/M/L" ถ้าไม่แน่ใจให้ถามเจ้าของหนึ่งข้อก่อนเขียน plan (ไม่เผื่อขนาดใหญ่) แล้วเขียนเหตุผลหนึ่งบรรทัดใน plan ทบทวนหนึ่งครั้งหลัง clarify และบันทึกผลจริงตอนเปิด PR (รูปแบบบรรทัดอยู่ใน `int-plan.md`)
 - UI ตาม `.claude/design/DESIGN.md` และ Nielsen's 10 Heuristics
 - coverage ของโค้ดที่แก้ 80% ขึ้นไป วัดไม่ได้ให้เขียน "ไม่ได้วัด" พร้อมเหตุผล
 - ข้อตรวจตอน review: ตรงกับ Requirements ของ plan, ไม่มีงานนอกขอบเขต, ไม่มี secret หรือข้อมูลส่วนบุคคลใน log, คอลัมน์ใหม่หรือที่เปลี่ยนความหมายมีระดับใน `## ระดับข้อมูล` ของ plan และป้องกันตาม `rules/data-protection.md` (ระดับอ่อนไหว/ความลับ, crypto หรือ key ผ่าน `/security-review` ด้วย `int:owasp-top-10` หมวด A04), โค้ดทำตาม rule ใน `rules/stack/` ที่ `paths:` ตรงกับไฟล์ที่แก้ Important คือสิ่งที่ทำให้ระบบพัง ข้อมูลรั่ว หรือผิดนโยบาย เรื่องชื่อและสไตล์เป็น Nit
 - reviewer เฉพาะทางเรียกเมื่อ diff เข้าเงื่อนไขเท่านั้น: `/security-review` (auth, permission/authz, API, ข้อมูลส่วนบุคคล, secret, upload, input จากภายนอก, คอลัมน์ระดับอ่อนไหวหรือความลับ, crypto, key, export ข้อมูลส่วนบุคคล · ใช้ skill `int:owasp-top-10` หมวดที่ตรงกับ diff เป็นเกณฑ์ เรื่องข้อมูลและ crypto ใช้หมวด A04), `db-reviewer` (schema, migration, query: `prisma/`, db-functions, `supabase/migrations/`, SQL), `a11y-reviewer` (UI ที่โต้ตอบได้) reviewer เพิ่มของ stack เป็นของแต่ละ repo rule ใน `rules/stack/` เตือนซ้ำตอน Claude แตะไฟล์ในโฟลเดอร์นั้น
 - รูปแบบการถามที่ Gate: ข้อเท็จจริงให้ AI เปิดไฟล์ หรือรันคำสั่งหาเอง ถามคนเฉพาะ design, scope, data model, content และขนาดงาน (เมื่อไม่แน่ใจ) ทุกข้อมีคำตอบที่แนะนำพร้อมเหตุผลสั้น ผลที่ตามมาเป็นภาษาคน และทางเลือกให้เลือก ห้ามถามปลายเปิดเชิงเทคนิค
 - plan ตาม `.claude/plans/TEMPLATE.md`: constitution check, ผลกระทบต่อ data model, R# โยง story, วิธีทดสอบแยก, `G2-M<n>` ท้ายทุก milestone, clarify ไม่เกิน 5 ข้อก่อนเขียน plan, คำถาม Gate 1 เฉพาะ design ที่เกิดตอนเขียน plan
-- slash command ตามขั้น (`/int:intent` … `/int:pr`) และ "รู้ขั้นจากไฟล์"
+- slash command ตามขั้น (`/int:intent` … `/int:pr`) รายการหาขั้นจากไฟล์อยู่ใน `int-plan.md`
 - คนเขียนทีละคน: เขียนโค้ดได้ worktree ละหนึ่งคน (ใช้ worktree ที่ Orca สร้าง, ห้ามสองงานแก้ไฟล์เดียวกัน, แยก DB ตอนเขียนโค้ดและพอร์ตต่อ worktree, migration ลง DB กลางรวม DB ของ compose และเปิดระบบให้เจ้าของลองทีละครั้งผ่านผู้ประสานงาน) และ subagent ที่แก้ไฟล์ได้ทำทีละตัว (หัวข้อ "ทำงานคู่ขนาน")
 
 ### Google Antigravity
@@ -508,7 +505,7 @@ repo ที่มีคนใช้ Antigravity ใช้ `/int:init tool=both` 
 - agent ที่เขียนเองมีให้น้อยที่สุด: `db-reviewer`, `a11y-reviewer`, `mockup-builder` (ใน `.claude/agents/` ของ repo) และ `int:screenshot-verdict` (มากับ plugin เปิดภาพแทน session หลัก) นอกนั้นใช้ `/code-review`, `/security-review` และ agent ที่มากับ Claude Code (Explore, Plan, general-purpose)
 - session หลักไม่เปิดไฟล์ภาพ (`.png`) เอง เพราะภาพค้างอยู่ใน context จนจบ session
 - brief ตายตัว (ส่งพร้อม path ของ plan ทุกครั้ง ผลไม่เกิน 10 ข้อ ยกเว้นตาราง story และ R# ของ verifier ห้ามแก้ไฟล์):
-  - analyze (agent Plan): อ่าน prd (ถ้ามี), plan และ `int.md` ตาม path ที่ได้ (ปกติ `rules/int.md` ระหว่างรับ int ที่ `int-dev:` ไม่ตรงกับ plugin ใช้ `templates/base/.claude/rules/int.md` ของ plugin) สคริปต์ `plan-check.sh` ตรวจโครงสร้าง, รหัส, ป้ายค้าง และ story ขนาด L ไปแล้ว (ใน Antigravity รัน `bash .agents/scripts/plan-check.sh <path ของ plan>` ก่อนเรียก agent) ตรวจเฉพาะเนื้อหา: ทุก AC# ของ prd มี R# ที่ตรงความหมาย, story ทำให้ R# ครบจริงไม่ใช่แค่อ้างรหัส, วิธีทดสอบแยกพิสูจน์ R# นั้นได้และรันได้โดยไม่รอ story อื่น, มีเรื่องกำกวมที่ไม่ได้ติดป้ายหรือไม่, เหตุผลของ ❌ ฟังขึ้นและ Constitution check ไม่ตกกฎที่เกี่ยว, milestone ของงาน L ไม่แบ่งตามชั้น, ไม่มีงานนอก Intent และไม่ขัดกับ PRD หรือกฎใน `int.md` ตอบเป็นตาราง ID, ระดับ, ตำแหน่ง, สรุป, วิธีแก้ ระดับ CRITICAL = ขัดกฎ `rules/int.md` หรือ story ไม่ทำให้ R# ครบจริง, HIGH = AC# ของ prd ไม่มี R# ที่ตรงความหมาย, วิธีทดสอบไม่พิสูจน์ R# หรือรอ story อื่น, ขัดกับ prd/Intent, มีเรื่องกำกวมที่ไม่ได้ติดป้าย หรือเหตุผลของ ❌ ไม่ฟังขึ้น, MEDIUM/LOW = ที่เหลือ
+  - analyze (agent Plan): อ่าน prd (ถ้ามี), plan, `int.md` และ `int-plan.md` ตาม path ที่ได้ (ปกติใน `rules/` ระหว่างรับ int ที่ `int-dev:` ไม่ตรงกับ plugin ใช้สองไฟล์จาก `templates/base/.claude/rules/` ของ plugin) สคริปต์ `plan-check.sh` ตรวจโครงสร้าง, รหัส, ป้ายค้าง และ story ขนาด L ไปแล้ว (ใน Antigravity รัน `bash .agents/scripts/plan-check.sh <path ของ plan>` ก่อนเรียก agent) ตรวจเฉพาะเนื้อหา: ทุก AC# ของ prd มี R# ที่ตรงความหมาย, story ทำให้ R# ครบจริงไม่ใช่แค่อ้างรหัส, วิธีทดสอบแยกพิสูจน์ R# นั้นได้และรันได้โดยไม่รอ story อื่น, มีเรื่องกำกวมที่ไม่ได้ติดป้ายหรือไม่, เหตุผลของ ❌ ฟังขึ้นและ Constitution check ไม่ตกกฎที่เกี่ยว, milestone ของงาน L ไม่แบ่งตามชั้น, ไม่มีงานนอก Intent และไม่ขัดกับ PRD หรือกฎในสองไฟล์นั้น ตอบเป็นตาราง ID, ระดับ, ตำแหน่ง, สรุป, วิธีแก้ ระดับ CRITICAL = ขัดกฎในสองไฟล์นั้น หรือ story ไม่ทำให้ R# ครบจริง, HIGH = AC# ของ prd ไม่มี R# ที่ตรงความหมาย, วิธีทดสอบไม่พิสูจน์ R# หรือรอ story อื่น, ขัดกับ prd/Intent, มีเรื่องกำกวมที่ไม่ได้ติดป้าย หรือเหตุผลของ ❌ ไม่ฟังขึ้น, MEDIUM/LOW = ที่เหลือ
   - verifier (general-purpose ใน context ใหม่): อ่าน plan ส่วนของ milestone นี้และ `git diff <base>...HEAD` ก่อนรันคำสั่งตรวจให้ตอบตารางทุก story และ R# ของ milestone ว่า `มี` หรือ `ขาด` พร้อม `file:line` (ตารางนี้ไม่อยู่ในเพดาน 10 ข้อ) มีข้อ `ขาด` ให้เสนอ `C<n> <ชื่อ> (R#) ทดสอบแยก: ...` และส่งผลกลับทันทีโดยไม่รันคำสั่งตรวจ ครบแล้วจึงรัน Check, Test, Build และบรรทัด `- Gate 2:` ของ `AGENTS.md` (ถ้ามีและไม่ใช่ `ไม่มี`) ครบทุกคำสั่ง ไม่รัน `- E2E:` ยกผลจริงพร้อม commit ที่รัน (และบอกถ้ามีไฟล์ค้าง commit นอก `.claude/plans/`)
 - reviewer เฉพาะ stack (เช่น wp-reviewer) เป็นของแต่ละ repo อยู่ใน `.claude/agents/` และประกาศใน `rules/agents.md` ของ repo นั้น ห้ามเรียก subagent ที่ไม่อยู่ใน `rules/agents.md`
 

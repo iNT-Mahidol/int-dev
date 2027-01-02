@@ -15,7 +15,7 @@ allowed-tools:
 
 ## เงื่อนไขก่อนเริ่ม
 
-- `สถานะ:` ต้องเป็น `draft` และมี `## Requirements` ไม่ใช่: บอกขั้นที่ถูกตาม "รู้ขั้นจากไฟล์" ใน `.claude/rules/int.md` แล้วหยุด
+- `สถานะ:` ต้องเป็น `draft` และมี `## Requirements` ไม่ใช่: บอกขั้นที่ถูกตาม "รู้ขั้นจากไฟล์" ใน `.claude/rules/int-plan.md` (repo ไม่มีไฟล์นี้ให้อ่าน `${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/rules/int-plan.md`) แล้วหยุด
 - plan `draft` ที่มี `Analyze: สะอาด` อยู่แล้ว: รอ Gate 1 ต่อได้ ไม่ต้องตรวจใหม่ เว้นแต่เจ้าของขอแก้
 - งาน S: ไม่มีขั้นนี้
 
@@ -28,9 +28,9 @@ allowed-tools:
 
 ## 2. ส่งให้ agent Plan หนึ่งครั้ง
 
-เรียก agent Plan ด้วย `model: "sonnet"` (ไม่มี Edit/Write จึงแก้ไฟล์ไม่ได้) **หนึ่งครั้ง** เพื่อตรวจเฉพาะเนื้อหา อ่าน brief analyze จาก `${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/rules/agents.md` หัวข้อ "Brief ตายตัว" **เสมอ** (ไม่เทียบเลข version) แล้วส่งบรรทัด `> override:` ที่เกี่ยวกับ analyze ใน `.claude/rules/agents.md` ของ repo ไปด้วย พร้อม path ของ plan, PRD (ถ้ามี) และ `int.md` ห้ามส่งข้อสรุปที่อยากให้ยืนยัน ห้ามตรวจเองแทน
+เรียก agent Plan ด้วย `model: "sonnet"` (ไม่มี Edit/Write จึงแก้ไฟล์ไม่ได้) **หนึ่งครั้ง** เพื่อตรวจเฉพาะเนื้อหา อ่าน brief analyze จาก `${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/rules/agents.md` หัวข้อ "Brief ตายตัว" **เสมอ** (ไม่เทียบเลข version) แล้วส่งบรรทัด `> override:` ที่เกี่ยวกับ analyze ใน `.claude/rules/agents.md` ของ repo ไปด้วย พร้อม path ของ plan, PRD (ถ้ามี), `int.md` และ `int-plan.md` ห้ามส่งข้อสรุปที่อยากให้ยืนยัน ห้ามตรวจเองแทน
 
-path ของ `int.md`: ปกติ `.claude/rules/int.md` ถ้าบรรทัด `int-dev:` ใน `AGENTS.md` ไม่ตรงกับ `version` ใน `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` (เช่น ระหว่างรับ int หรืออัปเกรด) ใช้ `${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/rules/int.md` แทน เพราะไฟล์ของ repo ยังเป็นรุ่นเก่า
+path ของ `int.md` กับ `int-plan.md`: ปกติใน `.claude/rules/` ถ้าบรรทัด `int-dev:` ใน `AGENTS.md` ไม่ตรงกับ `version` ใน `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` (เช่น ระหว่างรับ int หรืออัปเกรด) ใช้ทั้งสองไฟล์จาก `${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/rules/` แทน เพราะไฟล์ของ repo ยังเป็นรุ่นเก่า
 
 ## 3. แก้ CRITICAL/HIGH แล้วรันสคริปต์ซ้ำ
 

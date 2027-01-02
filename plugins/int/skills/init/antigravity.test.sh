@@ -64,9 +64,20 @@ loaded_bytes() { # file size, plus the included file for a wrapper
 }
 within_limit() { local w; for w in "$R"/*.md; do [ "$(loaded_bytes "$w")" -le 24000 ] || return 1; done; }
 check "no rule loads more than 24,000 bytes" 'within_limit'
-check "int.md is split" '[ -f "$R/int-2.md" ]'
-check "split parts of int.md equal the original" 'cmp -s <(for f in "$R/int.md" "$R"/int-[0-9].md; do body "$f"; done) "$tmp/.claude/rules/int.md"'
-check "parts keep the trigger" 'grep -qx "trigger: always_on" "$R/int-2.md"'
+# int.md fits in one file now; the parts it used to point at reach agy as their own rules, loaded by path
+check "int.md is not split" '[ ! -e "$R/int-2.md" ] && grep -qx "@\[int\](../../.claude/rules/int.md)" "$R/int.md"'
+for f in int-plan int-local int-override; do
+  check "$f loads by path" 'grep -qx "trigger: glob" "$R/$f.md" && grep -qx "@\[$f\](../../.claude/rules/$f.md)" "$R/$f.md"'
+done
+
+# splitting itself, on a sample rule over the limit (no paths, two sections)
+long="$tmp/long"; mkdir -p "$long/.claude/rules"
+{ printf '# t\n\n## one\n\n'; head -c 13000 /dev/zero | tr '\0' x; printf '\n\n## two\n\n'; head -c 13000 /dev/zero | tr '\0' y; printf '\n'; } > "$long/.claude/rules/long.md"
+bash "$gen" "$long" > /dev/null 2>&1
+L="$long/.agents/rules"
+check "a rule over the limit is split" '[ -f "$L/long-2.md" ]'
+check "split parts equal the original" 'cmp -s <(for f in "$L/long.md" "$L"/long-[0-9].md; do body "$f"; done) "$long/.claude/rules/long.md"'
+check "parts keep the trigger" 'grep -qx "trigger: always_on" "$L/long-2.md"'
 
 big="$tmp/big"; mkdir -p "$big/.claude/rules"
 { printf '# t\n\n## one\n\n'; head -c 25000 /dev/zero | tr '\0' x; printf '\n'; } > "$big/.claude/rules/huge.md"
@@ -86,10 +97,10 @@ bash "$gen" "$big" > /dev/null 2>&1
 check "split only at real headings" 'body "$big/.agents/rules/fence-2.md" | head -1 | grep -qx "## two" && [ ! -e "$big/.agents/rules/fence-3.md" ]'
 
 # /int:init builds .agents/ from the project's .claude/ into staging, so split parts keep what the project added
-own="$tmp/own"; cp -R "$tpl/base/." "$own/"
-echo '> override: project keeps this' >> "$own/.claude/rules/int.md"
+own="$tmp/own"; cp -R "$long/." "$own/"; rm -rf "$own/.agents"
+echo '> override: project keeps this' >> "$own/.claude/rules/long.md"
 bash "$gen" "$own" "$tmp/own-out" > /dev/null 2>&1
-check "split parts carry the project's override" 'grep -qxF "> override: project keeps this" "$tmp/own-out/.agents/rules/int-2.md"'
+check "split parts carry the project's override" 'grep -qxF "> override: project keeps this" "$tmp/own-out/.agents/rules/long-2.md"'
 
 # --- R3: the guard is wired without touching the project's own hooks
 check "int-guard.sh matches plugin copy" 'cmp -s "$here/int-guard.sh" "$tmp/.agents/scripts/int-guard.sh"'

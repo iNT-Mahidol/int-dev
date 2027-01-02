@@ -165,10 +165,12 @@ run
 has   "C11 missing plan-check.sh reported as MISSING" "MISSING .agents/scripts/plan-check.sh"
 
 # --- case 9: split rules and the guard hook (check 11)
+{ printf '# t\n\n## one\n\n'; head -c 13000 /dev/zero | tr '\0' x; printf '\n\n## two\n\n'; head -c 13000 /dev/zero | tr '\0' y; printf '\n'; } > .claude/rules/long.md
 bash "$plugin/skills/init/antigravity.sh" . 2>/dev/null
-echo '# short' > .claude/rules/int.md
+echo '# short' > .claude/rules/long.md
 run
-has "C11 leftover part of a shortened rule is EXTRA" "EXTRA .agents/rules/int-2.md"
+has "C11 leftover part of a shortened rule is EXTRA" "EXTRA .agents/rules/long-2.md"
+rm .claude/rules/long.md
 { printf '# t\n\n## one\n\n'; head -c 25000 /dev/zero | tr '\0' x; printf '\n'; } > .claude/rules/huge.md
 for i in 1 2 3; do { printf '# r\n\n'; head -c 21000 /dev/zero | tr '\0' x; printf '\n'; } > ".claude/rules/big$i.md"; done
 run
@@ -229,5 +231,41 @@ cmd=${cmd//"STAGE='...'"/STAGE=\"$stage\"}; cmd=${cmd//\"ROOT\"/\"$repo\"}
 (eval "$cmd") > "$tmp/out"
 has "init override: says so" "INT-CHECKS-OVERRIDE"
 [ -z "$(find "$stage" -type f)" ] && ok "init override: nothing left to place" || bad "init override: nothing left to place"
+
+# --- case 12: the int rule set (checks 1 and 13)
+set_repo="$tmp/set"
+c() { git -c user.name=t -c user.email=t@example.invalid -c core.hooksPath=/dev/null "$@"; }
+save() { c add -A; c commit -qm "$1"; }
+upgraded() { # a repo that moved to the split rules and carried its override along
+  rm -rf "$set_repo"; mkdir -p "$set_repo/.claude/rules"; cd "$set_repo"; git init -q
+  printf 'int-dev: 0.10.0\nstack: none\n' > AGENTS.md
+  printf '# กฎ\n\n- รู้ขั้นจากไฟล์ (ข้อแรกที่ตรง): ...\n> override: เก่า\n' > .claude/rules/int.md
+  save init
+  cp "$plugin"/templates/base/.claude/rules/int.md "$plugin"/templates/base/.claude/rules/int-*.md .claude/rules/
+  echo '> override: เก่า' >> .claude/rules/int.md
+  printf 'int-dev: 0.11.0\nstack: none\n' > AGENTS.md
+  save upgrade
+}
+drop() { sed -i '/^> override: เก่า$/d' .claude/rules/int.md; }
+upgraded; drop; c add -A; c commit -q --amend -m 'upgrade that lost it'; run
+has "set: override lost by the upgrade commit itself" "OVERRIDE-LOST > override: เก่า"
+upgraded; run
+hasnt "set: complete set, nothing missing" "MISSING .claude/rules/int"
+hasnt "set: complete set, not mixed" "INT-RULES-MIXED"
+hasnt "set: override carried over" "OVERRIDE-LOST"
+for f in int-plan int-local int-override; do
+  upgraded; rm ".claude/rules/$f.md"; run
+  has "set: $f.md required" "MISSING .claude/rules/$f.md"
+done
+upgraded; printf '# กฎ\n\n- รู้ขั้นจากไฟล์ (ข้อแรกที่ตรง): ...\n> override: เก่า\n' > .claude/rules/int.md; run
+has "set: old int.md beside int-plan.md" "INT-RULES-MIXED"
+upgraded; drop; run
+has "set: override gone from the working tree" "OVERRIDE-LOST > override: เก่า"
+upgraded; drop; save drop; echo >> .claude/rules/int.md; save later; run
+has "set: override gone, later commits on top" "OVERRIDE-LOST > override: เก่า"
+upgraded; drop; echo '  > override: เก่า' >> .claude/rules/int-plan.md; run
+hasnt "set: override moved to another file of the set" "OVERRIDE-LOST"
+upgraded; echo '> override: เก่า' >> .claude/rules/int.md; save twice; sed -i '$d' .claude/rules/int.md; run
+has "set: one of two equal overrides gone" "OVERRIDE-LOST > override: เก่า"
 
 exit $fail

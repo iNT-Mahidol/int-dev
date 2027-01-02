@@ -30,7 +30,7 @@ allowed-tools:
 
 ### 1. ไฟล์บังคับ
 
-`CLAUDE.md`, `AGENTS.md`, `lefthook.yml`, `.claude/settings.json`, `.claude/plans/TEMPLATE.md`, `.claude/prds/TEMPLATE.md`, `.claude/rules/int.md`, `.claude/rules/agents.md`, `.claude/rules/ux-writing.md`, `.claude/rules/data-design.md`, `.claude/rules/data-protection.md`, `.claude/agents/db-reviewer.md`, `.claude/agents/a11y-reviewer.md`, `.claude/agents/mockup-builder.md`, `.claude/design/DESIGN.md`
+`CLAUDE.md`, `AGENTS.md`, `lefthook.yml`, `.claude/settings.json`, `.claude/plans/TEMPLATE.md`, `.claude/prds/TEMPLATE.md`, `.claude/rules/int.md`, `.claude/rules/int-plan.md`, `.claude/rules/int-local.md`, `.claude/rules/int-override.md`, `.claude/rules/agents.md`, `.claude/rules/ux-writing.md`, `.claude/rules/data-design.md`, `.claude/rules/data-protection.md`, `.claude/agents/db-reviewer.md`, `.claude/agents/a11y-reviewer.md`, `.claude/agents/mockup-builder.md`, `.claude/design/DESIGN.md`
 
 แต่ละไฟล์ที่ขาดเป็น ❌ วิธีแก้: รัน `/int:init` (`lefthook.yml` ไม่บังคับเมื่อ `AGENTS.md` มีบรรทัด `> override: lefthook <เหตุผล>` ดูข้อ 5)
 
@@ -147,13 +147,13 @@ jq -n --slurpfile tpl "${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/settings.jso
 diff -u -I '^> override:' "${CLAUDE_PLUGIN_ROOT}/templates/stacks/<ชั้น>/.claude/rules/stack/<ไฟล์>" ".claude/rules/stack/<ไฟล์>"
 ```
 
-`-I` ข้ามบรรทัด override ของโปรเจกต์ (`> override: …` ตามหัวข้อ "Override กฎ" ใน `int.md`) ไฟล์ที่มีบรรทัดรูปแบบเก่าของ 0.10.0 (`> <ชื่อโปรเจกต์>: …`, `doctor.sh` พิมพ์ `OLD-OVERRIDE` นับเฉพาะบรรทัด `> คำ:` ที่ไม่มีใน template จึงอาจเป็น blockquote ที่โปรเจกต์เพิ่มเอง) เป็น ⚠️ วิธีแก้: ถ้าเป็น override ให้เปลี่ยนเป็น `> override: …` (เนื้อความเดิม) ถ้าไม่ใช่ถือเป็นการแก้ไฟล์ตาม CHANGED ไฟล์ที่ต่างแค่บรรทัด override เป็น ✅ เขียนว่า "override N บรรทัด" ไฟล์ขาดหรือถูกแก้นอกเหนือจาก override เป็น ⚠️ แสดง diff ไม่เกิน 10 บรรทัดต่อไฟล์ วิธีแก้: รัน `/int:init` ซ้ำแล้วเลือกทับ ถ้าไฟล์มีบรรทัด override ให้เตือนว่าการทับจะลบ override และให้คัดบรรทัดเหล่านั้นกลับหลังทับ ไม่มี stack.json ของ `STACK_DIR` เป็น ❌ กรณี `stack: none` แสดง ✅ พร้อมหมายเหตุว่าไม่เกี่ยว
+`-I` ข้ามบรรทัด override ของโปรเจกต์ (`> override: …` ตามหัวข้อ "Override กฎ" ใน `int.md` และ `int-override.md`) ไฟล์ที่มีบรรทัดรูปแบบเก่าของ 0.10.0 (`> <ชื่อโปรเจกต์>: …`, `doctor.sh` พิมพ์ `OLD-OVERRIDE` นับเฉพาะบรรทัด `> คำ:` ที่ไม่มีใน template จึงอาจเป็น blockquote ที่โปรเจกต์เพิ่มเอง) เป็น ⚠️ วิธีแก้: ถ้าเป็น override ให้เปลี่ยนเป็น `> override: …` (เนื้อความเดิม) ถ้าไม่ใช่ถือเป็นการแก้ไฟล์ตาม CHANGED ไฟล์ที่ต่างแค่บรรทัด override เป็น ✅ เขียนว่า "override N บรรทัด" ไฟล์ขาดหรือถูกแก้นอกเหนือจาก override เป็น ⚠️ แสดง diff ไม่เกิน 10 บรรทัดต่อไฟล์ วิธีแก้: รัน `/int:init` ซ้ำแล้วเลือกทับ ถ้าไฟล์มีบรรทัด override ให้เตือนว่าการทับจะลบ override และให้คัดบรรทัดเหล่านั้นกลับหลังทับ ไม่มี stack.json ของ `STACK_DIR` เป็น ❌ กรณี `stack: none` แสดง ✅ พร้อมหมายเหตุว่าไม่เกี่ยว
 
 ### 7. plan ที่อนุมัติแล้ว
 
 หา `.claude/plans/*.plan.md` (ไม่รวม `completed/`) แล้วอ่านบรรทัดแรกที่ขึ้นต้น `สถานะ:` ของแต่ละไฟล์ แยกช่องด้วย `·`
 
-- ไฟล์ที่ไม่มีบรรทัด `สถานะ:` (เช่น ใช้ `**Status**:`) เป็น ⚠️ พร้อมรายชื่อไฟล์ทั้งหมด วิธีแก้: ใส่บรรทัดหัวตามหัวข้อ Plan ใน `.claude/rules/int.md`
+- ไฟล์ที่ไม่มีบรรทัด `สถานะ:` (เช่น ใช้ `**Status**:`) เป็น ⚠️ พร้อมรายชื่อไฟล์ทั้งหมด วิธีแก้: ใส่บรรทัดหัวตามหัวข้อ "รูปแบบไฟล์ plan" ใน `.claude/rules/int-plan.md`
 - ค่าสถานะที่ไม่ใช่ `draft`, `approved`, `done` หรือ `อนุมัติ` (เท่ากับ `approved`) เป็น ⚠️ พร้อมชื่อไฟล์และค่าที่พบ
 
 เมื่อสถานะเป็น `approved` หรือ `อนุมัติ` ช่อง `อนุมัติโดย:` และ `ผู้ขอยืนยัน:` ต้องมีค่าจริง ไม่ว่าง และไม่ใช่ข้อความ template เช่น `<PO>` หรือ `<ชื่อ>` ถ้าขาดเป็น ❌ พร้อมชื่อไฟล์และช่องที่ขาด วิธีแก้: กรอกช่องนั้นก่อนเริ่มงานต่อ
@@ -241,11 +241,13 @@ ls astro.config.*
 | --- | --- | --- |
 | `SAME <ไฟล์>` | ✅ | ไม่ต้องทำอะไร |
 | `OVERRIDE <ไฟล์> (N lines)` | ✅ | เขียนว่า "override N บรรทัด" |
-| `CHANGED <ไฟล์> (...)` | ⚠️ | ไฟล์เป็นรุ่นเก่ากว่า plugin หรือมีคนแก้ในโปรเจกต์ รัน `/int:init` ซ้ำแล้วเลือกทับ ถ้าโปรเจกต์ตั้งใจให้ต่าง ให้ย้ายไปเป็นบรรทัด `> override: …` ใต้กฎข้อนั้น ไฟล์ที่มีบรรทัด override อยู่แล้วให้เตือนว่าการทับจะลบ และให้คัดกลับหลังทับ |
+| `CHANGED <ไฟล์> (...)` | ⚠️ | ไฟล์เป็นรุ่นเก่ากว่า plugin หรือมีคนแก้ในโปรเจกต์ รัน `/int:init` ซ้ำแล้วเลือกทับ ถ้าโปรเจกต์ตั้งใจให้ต่าง ให้ย้ายไปเป็นบรรทัด `> override: …` ใต้กฎข้อนั้น ไฟล์ที่มีบรรทัด override อยู่แล้วให้เตือนว่าการทับจะลบ และให้คัดกลับหลังทับ ชุดกฎ int (`int.md`, `int-*.md`) `/int:init` ย้าย override ให้เอง |
+| `INT-RULES-MIXED` | ⚠️ | `int.md` ยังเป็นรุ่นเก่าแต่มี `int-plan.md` แล้ว กฎสองรุ่นอยู่ด้วยกัน รัน `/int:init` แล้วทับและย้าย override ทั้งชุด |
+| `OVERRIDE-LOST <ข้อความ>` | ⚠️ | override ที่เคยมีใน `int*.md` ตั้งแต่อัปเกรดรอบก่อนเหลือน้อยกว่าเดิม ดูของเดิมด้วย `git log -p -- .claude/rules` แล้วเติมกลับใต้กฎข้อนั้น ถ้าตั้งใจลบหรือแก้ข้อความไม่ต้องแก้ |
 
 ข้อนี้จับกรณีที่บรรทัด `int-dev:` ใน `AGENTS.md` เป็นรุ่นใหม่แล้ว (ข้อ 2 ผ่าน) แต่ไฟล์กฎหรือ agent ยังเป็นรุ่นเดิม เช่น `mockup-builder.md` ที่ไม่มี `skills:` ทำให้ mockup ใน `/int:plan` ไม่ใช้ `int:ui-designer` และ `int:int-ux-writing`
 
-ทุกไฟล์เป็น `SAME` หรือ `OVERRIDE` แสดง ✅ บรรทัดเดียว ไม่ต้องไล่ชื่อไฟล์
+ทุกไฟล์เป็น `SAME` หรือ `OVERRIDE` และไม่มี `INT-RULES-MIXED`, `OVERRIDE-LOST` แสดง ✅ บรรทัดเดียว ไม่ต้องไล่ชื่อไฟล์
 
 ## รายงาน
 
