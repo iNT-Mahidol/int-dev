@@ -344,8 +344,24 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
   # Tokenize a shell command into an array of subcommands; each subcommand is an array of {v, op} objects.
   # Follows the shell on comments, here-documents and $(...) inside double quotes, so none of them can hide a later command.
   # Also collects inner command strings from `...` inside double quotes and from here-document bodies.
-  def flush_tok: if .has_tok then .cur += [{v: .tok, op: false}] | .tok = "" | .has_tok = false else . end;
+  def flush_tok: if .has_tok then .cur += [{v: .tok, op: false, g: .g}] | .tok = "" | .has_tok = false | .g = false else . end;
   def flush_cmd: flush_tok | if (.cur | length) > 0 then .cmds += [.cur] | .cur = [] else . end;
+
+  def push_frame($q; $tick):
+    .stack += [{cur: .cur, tok: .tok, g: .g, depth: 0, q: $q, tick: $tick, mark: (.cmds | length)}]
+    | .cur = [] | .tok = "" | .has_tok = false | .g = false | .q = null;
+  def pop_frame:
+    flush_cmd
+    | .stack[-1] as $f
+    | .cur = $f.cur | .tok = ($f.tok + "$()") | .g = ($f.g or $f.q == null) | .has_tok = true | .q = $f.q | .stack = .stack[:-1];
+
+  # A `case` pattern ends with ")", which must not close the substitution around it
+  def in_case:
+    .stack[-1].mark as $m
+    | [(.cmds[$m:] + [.cur + [{v: .tok}]])[]
+       | [.[].v] | until(length == 0 or (.[0] | test("^(then|do|else|elif|if|while|until|time|!|[{]|)$") | not); .[1:])
+       | .[0]] as $w
+    | ([$w[] | select(. == "case")] | length) > ([$w[] | select(. == "esac")] | length);
 
   # Skip the bodies of pending here-documents that start after the newline at $i. Only a body that cat, tee, git or gh
   # takes as data is left unchecked (with an unquoted delimiter its substitutions are); any other body is checked as
@@ -382,7 +398,7 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
     ($str | length) as $len |
     reduce range(0; $len) as $i (
       {cmds: [], cur: [], tok: "", has_tok: false, q: null, esc: false, skip: 0, extras: [],
-       comment: false, bt: false, stack: [], hd: []};
+       comment: false, bt: false, stack: [], hd: [], g: false};
       if .skip > 0 then .skip -= 1
       else
         ($str[$i:$i+1]) as $ch |
@@ -403,9 +419,7 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
             elif $nx == "\n" then .skip = 1
             else .tok += $ch | .has_tok = true end
           elif $ch == "\"" then .q = null
-          elif $ch == "$" and $nx == "(" then
-            .stack += [{cur: .cur, tok: .tok, depth: 0}]
-            | .cur = [] | .tok = "" | .has_tok = false | .q = null | .skip = 1
+          elif $ch == "$" and $nx == "(" then push_frame("\""; false) | .skip = 1
           elif $ch == "`" then
             .extras += [
               ((reduce range($i+1; $len) as $j ({s: "", done: false};
@@ -427,45 +441,45 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
           elif $ch == "\u0027" or $ch == "\"" then .q = $ch | .has_tok = true
           elif $ch == "#" and (.has_tok | not)
                and ($i == 0 or ($str[$i-1:$i] as $pv | $pv != ")" and ($pv != "`" or .bt))) then .comment = true
-          elif $ch == ")" and (.stack | length) > 0 and .stack[-1].depth == 0 then
-            flush_cmd
-            | .stack[-1] as $f
-            | .cur = $f.cur | .tok = ($f.tok + "$()") | .has_tok = true | .q = "\"" | .stack = .stack[:-1]
-          elif ($ch == ";" or $ch == "|" or $ch == "(" or $ch == ")" or $ch == "`" or $ch == "\n") then
-            (if .has_tok then .cur += [{v: .tok, op: false}] | .tok = "" | .has_tok = false else . end)
+          elif $ch == ")" and (.stack | length) > 0 and (.stack[-1].tick | not) and .stack[-1].depth == 0 and (in_case | not) then pop_frame
+          elif $ch == "`" and (.stack | length) > 0 and .stack[-1].tick then pop_frame | .bt = false
+          elif $ch == "`" then push_frame(null; true) | .bt = true
+          elif $ch == "$" and $nx == "(" then push_frame(null; false) | .skip = 1
+          elif ($ch == "<" or $ch == ">") and $nx == "(" then flush_tok | push_frame(null; false) | .skip = 1
+          elif ($ch == ";" or $ch == "|" or $ch == "(" or $ch == ")" or $ch == "\n") then
+            (if .has_tok then .cur += [{v: .tok, op: false, g: .g}] | .tok = "" | .has_tok = false | .g = false else . end)
             | (if (.cur | length) > 0 then .cmds += [.cur] | .cur = [] else . end)
             | (if ($ch == "|" and $nx == "|") or ($ch == "|" and $nx == "&") or ($ch == ";" and $nx == ";") then .skip = 1 else . end)
-            | (if $ch == "`" then .bt = (.bt | not) else . end)
             | (if (.stack | length) > 0 and $ch == "(" then .stack[-1].depth += 1
-               elif (.stack | length) > 0 and $ch == ")" then .stack[-1].depth -= 1
+               elif (.stack | length) > 0 and $ch == ")" and .stack[-1].depth > 0 then .stack[-1].depth -= 1
                else . end)
             | (if $ch == "\n" and (.hd | length) > 0 then skip_heredocs($str; $i) else . end)
           elif $ch == "&" then
             if $nx == "&" then
-              (if .has_tok then .cur += [{v: .tok, op: false}] | .tok = "" | .has_tok = false else . end)
+              (if .has_tok then .cur += [{v: .tok, op: false, g: .g}] | .tok = "" | .has_tok = false | .g = false else . end)
               | (if (.cur | length) > 0 then .cmds += [.cur] | .cur = [] else . end)
               | .skip = 1
             elif $nx == ">" then
-              (if .has_tok then .cur += [{v: .tok, op: false}] | .tok = "" | .has_tok = false else . end)
+              (if .has_tok then .cur += [{v: .tok, op: false, g: .g}] | .tok = "" | .has_tok = false | .g = false else . end)
               | (if $str[$i+2:$i+3] == ">" then .cur += [{v: "&>>", op: true}] | .skip = 2
                  else .cur += [{v: "&>", op: true}] | .skip = 1 end)
             else
-              (if .has_tok then .cur += [{v: .tok, op: false}] | .tok = "" | .has_tok = false else . end)
+              (if .has_tok then .cur += [{v: .tok, op: false, g: .g}] | .tok = "" | .has_tok = false | .g = false else . end)
               | (if (.cur | length) > 0 then .cmds += [.cur] | .cur = [] else . end)
             end
           elif $ch == ">" then
             (if (.has_tok and (.tok | test("^[0-9]+$"))) then
                .cur += [{v: (.tok + ">" + (if ($nx == ">" or $nx == "|" or $nx == "&") then $nx else "" end)), op: true}]
-               | .tok = "" | .has_tok = false
+               | .tok = "" | .has_tok = false | .g = false
                | (if ($nx == ">" or $nx == "|" or $nx == "&") then .skip = 1 else . end)
              else
-               (if .has_tok then .cur += [{v: .tok, op: false}] | .tok = "" | .has_tok = false else . end)
+               (if .has_tok then .cur += [{v: .tok, op: false, g: .g}] | .tok = "" | .has_tok = false | .g = false else . end)
                | .cur += [{v: (">" + (if ($nx == ">" or $nx == "|" or $nx == "&") then $nx else "" end)), op: true}]
                | (if ($nx == ">" or $nx == "|" or $nx == "&") then .skip = 1 else . end)
              end)
           elif $ch == "<" then
             (if $nx == "<" then
-               (if .has_tok then .cur += [{v: .tok, op: false}] | .tok = "" | .has_tok = false else . end)
+               (if .has_tok then .cur += [{v: .tok, op: false, g: .g}] | .tok = "" | .has_tok = false | .g = false else . end)
                | (if $str[$i+2:$i+3] == "<" then .cur += [{v: "<<<", op: true}] | .skip = 2
                   else
                     .cur += [{v: "<<", op: true}] | .skip = 1
@@ -481,17 +495,18 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
                   end)
              elif (.has_tok and (.tok | test("^[0-9]+$"))) then
                .cur += [{v: (.tok + "<" + (if $nx == "&" then "&" else "" end)), op: true}]
-               | .tok = "" | .has_tok = false
+               | .tok = "" | .has_tok = false | .g = false
                | (if $nx == "&" then .skip = 1 else . end)
              else
-               (if .has_tok then .cur += [{v: .tok, op: false}] | .tok = "" | .has_tok = false else . end)
+               (if .has_tok then .cur += [{v: .tok, op: false, g: .g}] | .tok = "" | .has_tok = false | .g = false else . end)
                | .cur += [{v: ("<" + (if $nx == "&" then "&" else "" end)), op: true}]
                | (if $nx == "&" then .skip = 1 else . end)
              end)
           elif ($ch == " " or $ch == "\t" or $ch == "\r") then
-            (if .has_tok then .cur += [{v: .tok, op: false}] | .tok = "" | .has_tok = false else . end)
+            (if .has_tok then .cur += [{v: .tok, op: false, g: .g}] | .tok = "" | .has_tok = false | .g = false else . end)
           else
             .tok += $ch | .has_tok = true
+            | (if ($ch == "*" or $ch == "?" or $ch == "[" or $ch == "{" or $ch == "$") then .g = true else . end)
           end
         end
       end
@@ -666,6 +681,7 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
             .next += $inner |
             .acc += [{
               raw: ($toks | map(.v) | join(" ")),
+              globs: [$toks[] | select(.g == true) | .v],
               argv: $argv,
               base: (if ($argv | length) > 0 then ($argv[0] | base_name) else "" end),
               out_redirs: $er.out_redirs,
@@ -675,7 +691,7 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
                  xargs_inner($argv) as $x |
                  if ($x | length) > 0 then
                    .next += unwrap_shell($x)
-                   | .acc += [{raw: ($x | join(" ")), argv: $x, base: ($x[0] | base_name), out_redirs: [], in_redirs: []}]
+                   | .acc += [{raw: ($x | join(" ")), globs: [$toks[] | select(.g == true) | .v], argv: $x, base: ($x[0] | base_name), out_redirs: [], in_redirs: []}]
                  else . end
                else . end)
           )
@@ -791,10 +807,86 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
       and (($ga[1] == "commit" and ($ga[2:] | any(test("^(-[a-zA-Z]*[Ft]$|-[Ft].|--file(=|$)|--template(=|$))")))) | not)
     else false end;
 
+  # Options of the search tools: short flags without and with a value, long ones the same way
+  def search_spec($tool):
+    if $tool == "grep" then
+      {noval: "ivwxclLnHhoqsaIEFGPzZbTrRUy0123456789", val: "efmABCdD",
+       lnoval: ["ignore-case", "line-number", "invert-match", "word-regexp", "line-regexp", "count", "files-with-matches",
+                "files-without-match", "with-filename", "no-filename", "only-matching", "quiet", "silent", "extended-regexp",
+                "fixed-strings", "perl-regexp", "basic-regexp", "no-messages", "byte-offset", "null", "text", "color", "colour"],
+       lval: ["include", "exclude", "exclude-dir", "max-count", "after-context", "before-context", "context", "label", "binary-files"]}
+    elif $tool == "rg" then
+      {noval: "isSnNlvwxcoqHIFazPUpLbh0", val: "efgtTmABCjMrEd",
+       lnoval: ["ignore-case", "smart-case", "case-sensitive", "line-number", "no-line-number", "invert-match", "word-regexp",
+                "line-regexp", "count", "files-with-matches", "files-without-match", "with-filename", "no-filename",
+                "only-matching", "quiet", "fixed-strings", "pcre2", "multiline", "json", "no-heading", "heading", "column",
+                "vimgrep", "stats", "trim"],
+       lval: ["glob", "iglob", "type", "type-not", "max-count", "after-context", "before-context", "context", "max-depth",
+              "color", "colors", "sort", "sortr", "replace", "max-columns"]}
+    else
+      {noval: "inlLcwvIaEFGPpqhHoz0123456789", val: "efmABC",
+       lnoval: ["cached", "no-color", "color", "line-number", "ignore-case", "files-with-matches", "name-only",
+                "files-without-match", "count", "word-regexp", "invert-match", "fixed-strings", "extended-regexp",
+                "perl-regexp", "basic-regexp", "untracked", "recurse-submodules", "heading", "break", "show-function",
+                "function-context", "quiet", "only-matching", "column", "and", "or", "not", "all-match"],
+       lval: ["max-depth", "threads", "context", "after-context", "before-context", "max-count"]}
+    end;
+
+  # argv indexes that are certainly search words. Anything unsure (an unknown option, an unquoted wildcard, variable or
+  # substitution at or before the word) gives none, and every word is then checked as a file name.
+  def pattern_indexes($argv; $globs; $start; $tool):
+    search_spec($tool) as $spec |
+    (reduce range($start; $argv | length) as $k ({take: null, idx: [], pos: null, has_e: false, bail: false, dd: false};
+      $argv[$k] as $a |
+      if .bail then .
+      elif .take != null then (if .take == "e" then .idx += [$k] else . end) | .take = null
+      elif .dd then (if .pos == null and $tool != "git" then .pos = $k else . end)
+      elif $a == "--" then .dd = true
+      elif ($a | startswith("--")) then
+        ($a | sub("=.*$"; "") | .[2:]) as $n | ($a | contains("=")) as $eq |
+        if $n == "regexp" then .has_e = true | (if $eq then .idx += [$k] else .take = "e" end)
+        elif $n == "file" then .has_e = true | (if $eq then . else .take = "v" end)
+        elif any($spec.lnoval[]; . == $n) then .
+        elif any($spec.lval[]; . == $n) then (if $eq then . else .take = "v" end)
+        else .bail = true end
+      elif ($a | startswith("-")) and $a != "-" then
+        ($a[1:]) as $fl |
+        (reduce range(0; $fl | length) as $j ({st: ., done: false};
+          $fl[$j:$j+1] as $c |
+          if .done or .st.bail then .
+          elif ($spec.val | contains($c)) then
+            .done = true
+            | (if $c == "e" or $c == "f" then .st.has_e = true else . end)
+            | (if $j + 1 < ($fl | length) then (if $c == "e" then .st.idx += [$k] else . end)
+               else .st.take = (if $c == "e" then "e" else "v" end) end)
+          elif ($spec.noval | contains($c)) then .
+          else .st.bail = true end) | .st)
+      elif .pos == null then .pos = $k
+      else . end)) as $r |
+    if $r.bail then []
+    else
+      ($r.idx + (if $r.has_e or $r.pos == null then [] else [$r.pos] end))
+      | map(. as $i | select(any($argv[$start:$i+1][]; . as $w | any($globs[]; . == $w)) | not))
+    end;
+
+  def search_words($sub):
+    if $sub.base == "grep" or $sub.base == "egrep" or $sub.base == "fgrep" then
+      pattern_indexes($sub.argv; $sub.globs; 1; "grep")
+    elif $sub.base == "rg" then pattern_indexes($sub.argv; $sub.globs; 1; "rg")
+    elif $sub.base == "git" then
+      (strip_git_opts($sub.argv)) as $ga |
+      if ($ga | length) >= 2 and $ga[1] == "grep" then
+        # indexes are into the stripped argv; shift them back past the global options
+        (($sub.argv | length) - ($ga | length)) as $off |
+        pattern_indexes($ga; $sub.globs; 2; "git") | map(. + $off)
+      else [] end
+    else [] end;
+
   # Collect candidate path strings from non-exempt argv tokens (skipping --env-file values)
-  def token_candidates($argv):
+  def token_candidates($argv; $words):
     (reduce range(1; $argv | length) as $k ({skip: false, toks: []};
-      if .skip then .skip = false
+      if any($words[]; . == $k) then .
+      elif .skip then .skip = false
       elif $argv[$k] == "--env-file" then .skip = true
       elif ($argv[$k] | startswith("--env-file=")) then .
       else .toks += [$argv[$k]] end) | .toks) as $toks |
@@ -839,7 +931,7 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
     in_redirs: ($subs | map(.in_redirs[]) | unique),
     read_cands: (
       [ $subs[] as $sub |
-        if $has_xargs or (is_safe_cmd($sub) | not) then token_candidates($sub.argv)[] else empty end
+        if $has_xargs or (is_safe_cmd($sub) | not) then token_candidates($sub.argv; search_words($sub))[] else empty end
       ] | unique
     )
   }
