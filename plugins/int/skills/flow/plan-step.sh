@@ -186,7 +186,7 @@ do_where() {
     done
     [ -n "$plans" ] || { say intent "อยู่บน $base ไม่มี plan" "/int:intent"; return; }
   else
-    [ -n "$base_ref" ] || refuse "ไม่พบ branch $base (ตั้ง git config branch.$branch.base)"
+    [ -n "$base_ref" ] || unusable "ไม่พบ branch $base (ตั้ง git config branch.$branch.base)"
     # plans this branch added or changed, committed or not
     plans=$({
       git -c core.quotePath=false log --name-only --format= "$base_ref..HEAD" -- .claude/plans
@@ -370,7 +370,7 @@ do_write() {
   grep -qE '^สถานะ: *approved( |$)' "$plan" || refuse "plan ไม่ใช่ สถานะ: approved"
 
   if [ "$mode" = tick ]; then
-    [ -n "$base_ref" ] || refuse "ไม่พบ branch $base"
+    [ -n "$base_ref" ] || unusable "ไม่พบ branch $base"
     for sha in $(git log --no-merges --format=%H "$base_ref..HEAD"); do
       git log -1 --format=%s "$sha" | grep -qwF -- "$id" || continue
       if git -c core.quotePath=false diff-tree --no-commit-id --name-only -r "$sha" | grep -qv '^\.claude/plans/'; then found=1; break; fi
