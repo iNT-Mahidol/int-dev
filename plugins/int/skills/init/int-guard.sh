@@ -85,6 +85,13 @@ if [ "$TOOL_LOWER" = "run_command" ]; then
   if [ -z "$CMD_LINE" ]; then
     deny "int-guard: payload ของ run_command ไม่มี CommandLine"
   fi
+  # a relative path in the command is relative to args.Cwd when agy sends it
+  ARG_CWD=$(jq -r 'if (.args.Cwd | type) == "string" then .args.Cwd else "" end' <<<"$parsed_meta")
+  case "$ARG_CWD" in
+    "") ;;
+    /*) HOOK_CWD=$ARG_CWD ;;
+    *) HOOK_CWD="$HOOK_CWD/$ARG_CWD" ;;
+  esac
 fi
 
 # Normalize a path logically (collapsing . and .. without following symlinks)
@@ -335,16 +342,46 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
       else null end);
 
   # Tokenize a shell command into an array of subcommands; each subcommand is an array of {v, op} objects.
-  # Also collects inner command strings from $(...) and `...` inside double quotes.
+  # Follows the shell on comments, here-documents and $(...) inside double quotes, so none of them can hide a later command.
+  # Also collects inner command strings from `...` inside double quotes and from here-document bodies.
+  def flush_tok: if .has_tok then .cur += [{v: .tok, op: false}] | .tok = "" | .has_tok = false else . end;
+  def flush_cmd: flush_tok | if (.cur | length) > 0 then .cmds += [.cur] | .cur = [] else . end;
+
+  # Skip the bodies of pending here-documents that start after the newline at $i. A body fed to a shell is checked as
+  # commands of its own; with an unquoted delimiter only its substitutions run. No closing line: nothing is skipped.
+  def skip_heredocs($str; $i):
+    ($str[$i+1:] | split("\n")) as $lines |
+    (reduce .hd[] as $h ({used: 0, n: 0, extras: [], stop: false};
+      if .stop then .
+      else
+        .n as $n |
+        (first(range($n; $lines | length) as $j
+               | select(($lines[$j] | if $h.dash then sub("^\t+"; "") else . end) == $h.d) | $j) // null) as $end |
+        if $end == null then .stop = true
+        else
+          ($lines[$n:$end] | join("\n")) as $body |
+          .extras += (if $h.shell then [$body]
+                      elif $h.quoted then []
+                      else [$body | scan("\\$\\(((?:[^()]|\\([^()]*\\))*)\\)") | .[0]]
+                           + [$body | scan("`([^`]*)`") | .[0]]
+                      end)
+          | .used += ($lines[$n:$end+1] | map(length + 1) | add)
+          | .n = $end + 1
+        end
+      end)) as $r |
+    .extras += $r.extras | .skip = $r.used | .hd = [];
+
   def split_cmds($str):
     ($str | length) as $len |
     reduce range(0; $len) as $i (
-      {cmds: [], cur: [], tok: "", has_tok: false, q: null, esc: false, skip: 0, extras: [], dquote_depth: 0};
+      {cmds: [], cur: [], tok: "", has_tok: false, q: null, esc: false, skip: 0, extras: [],
+       comment: false, bt: false, stack: [], hd: []};
       if .skip > 0 then .skip -= 1
       else
         ($str[$i:$i+1]) as $ch |
         ($str[$i+1:$i+2]) as $nx |
-        if .q == "\u0027" then
+        if .comment and $ch != "\n" and ((.bt and $ch == "`") | not) then .
+        elif .q == "\u0027" then
           if $ch == "\u0027" then .q = null
           else .tok += $ch | .has_tok = true end
         elif .q == "\"" then
@@ -355,16 +392,8 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
             else .tok += $ch | .has_tok = true end
           elif $ch == "\"" then .q = null
           elif $ch == "$" and $nx == "(" then
-            # Capture balanced $(...) inside double quotes as an extra command
-            .extras += [
-              ((reduce range($i+2; $len) as $j ({d: 1, s: "", done: false};
-                if .done then .
-                else ($str[$j:$j+1]) as $c2 |
-                  if $c2 == "(" then {d: (.d+1), s: (.s+$c2), done: false}
-                  elif $c2 == ")" then (if .d == 1 then {d: 0, s: .s, done: true} else {d: (.d-1), s: (.s+$c2), done: false} end)
-                  else {d: .d, s: (.s+$c2), done: false} end
-                end)) | .s)
-            ] | .tok += $ch | .has_tok = true
+            .stack += [{cur: .cur, tok: .tok, depth: 0}]
+            | .cur = [] | .tok = "" | .has_tok = false | .q = null | .skip = 1
           elif $ch == "`" then
             .extras += [
               ((reduce range($i+1; $len) as $j ({s: "", done: false};
@@ -377,15 +406,26 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
           else .tok += $ch | .has_tok = true end
         else
           # Unquoted
+          .comment = false |
           if .esc then
             if $ch == "\n" then .esc = false
             else .tok += $ch | .has_tok = true | .esc = false end
           elif $ch == "\\" then .esc = true
           elif $ch == "\u0027" or $ch == "\"" then .q = $ch | .has_tok = true
+          elif $ch == "#" and (.has_tok | not) then .comment = true
+          elif $ch == ")" and (.stack | length) > 0 and .stack[-1].depth == 0 then
+            flush_cmd
+            | .stack[-1] as $f
+            | .cur = $f.cur | .tok = ($f.tok + "$()") | .has_tok = true | .q = "\"" | .stack = .stack[:-1]
           elif ($ch == ";" or $ch == "|" or $ch == "(" or $ch == ")" or $ch == "`" or $ch == "\n") then
             (if .has_tok then .cur += [{v: .tok, op: false}] | .tok = "" | .has_tok = false else . end)
             | (if (.cur | length) > 0 then .cmds += [.cur] | .cur = [] else . end)
             | (if ($ch == "|" and $nx == "|") or ($ch == "|" and $nx == "&") or ($ch == ";" and $nx == ";") then .skip = 1 else . end)
+            | (if $ch == "`" then .bt = (.bt | not) else . end)
+            | (if (.stack | length) > 0 and $ch == "(" then .stack[-1].depth += 1
+               elif (.stack | length) > 0 and $ch == ")" then .stack[-1].depth -= 1
+               else . end)
+            | (if $ch == "\n" and (.hd | length) > 0 then skip_heredocs($str; $i) else . end)
           elif $ch == "&" then
             if $nx == "&" then
               (if .has_tok then .cur += [{v: .tok, op: false}] | .tok = "" | .has_tok = false else . end)
@@ -413,7 +453,15 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
             (if $nx == "<" then
                (if .has_tok then .cur += [{v: .tok, op: false}] | .tok = "" | .has_tok = false else . end)
                | (if $str[$i+2:$i+3] == "<" then .cur += [{v: "<<<", op: true}] | .skip = 2
-                  else .cur += [{v: "<<", op: true}] | .skip = 1 end)
+                  else
+                    .cur += [{v: "<<", op: true}] | .skip = 1
+                    | (first($str[$i+2:] | capture("^(?<dash>-?)[ \t]*(?<q>[\\\\\u0027\"]?)(?<d>[A-Za-z0-9_.-]+)")) // null) as $m
+                    | (($str[:$i] | split("\n") | last // "") + ($str[$i:] | split("\n") | first // "")) as $line
+                    | if $m == null then .
+                      else .hd += [{d: $m.d, dash: ($m.dash == "-"), quoted: ($m.q != ""),
+                                    shell: ($line | test("(^|[\\s|;&(/\"])(bash|sh|zsh|dash|ash|ksh|fish|eval|stdin)([\\s<>|;&)\"]|$)"))}]
+                      end
+                  end)
              elif (.has_tok and (.tok | test("^[0-9]+$"))) then
                .cur += [{v: (.tok + "<" + (if $nx == "&" then "&" else "" end)), op: true}]
                | .tok = "" | .has_tok = false
@@ -431,19 +479,21 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
         end
       end
     )
-    | (if .has_tok then .cur += [{v: .tok, op: false}] else . end)
-    | (if (.cur | length) > 0 then .cmds += [.cur] else . end)
-    | {cmds: .cmds, extras: .extras};
+    | flush_cmd
+    | {cmds: (.cmds + [.stack[].cur | select(length > 0)]), extras: .extras};
 
   # Strip redirections out of a token list, returning {argv, out_redirs, in_redirs}
   def extract_redirs($toks):
     reduce $toks[] as $t ({argv: [], out_redirs: [], in_redirs: [], wait: null};
       if .wait == "out" then
         (if $t.op | not then .out_redirs += [$t.v] else . end) | .wait = null
+      elif .wait == "dup" then
+        (if ($t.op | not) and ($t.v | test("^([0-9]+-?|-)$") | not) then .out_redirs += [$t.v] else . end) | .wait = null
       elif .wait == "in" then
         (if $t.op | not then .in_redirs += [$t.v] else . end) | .wait = null
       elif $t.op then
-        if ($t.v | test(">")) and (($t.v | endswith(">&")) | not) then .wait = "out"
+        if ($t.v | endswith(">&")) then .wait = "dup"
+        elif ($t.v | test(">")) then .wait = "out"
         elif ($t.v | test("^([0-9]*<)$")) then .wait = "in"
         else . end
       else
@@ -573,6 +623,17 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
       else [] end
     end;
 
+  # The command xargs runs, with xargs and its options removed
+  def xargs_inner($argv):
+    (reduce range(1; $argv | length) as $k ({i: 1, done: false};
+      if .done then .
+      elif $k < .i then .
+      elif $argv[$k] == "--" then {i: ($k+1), done: true}
+      elif ($argv[$k] | test("^(-a|--arg-file|-d|--delimiter|-E|-e|-I|-L|-l|-n|--max-args|-P|--max-procs|-s|--max-chars|--process-slot-var)$")) then {i: ($k+2), done: false}
+      elif ($argv[$k] | startswith("-")) then {i: ($k+1), done: false}
+      else {i: $k, done: true} end) | .i) as $idx |
+    strip_prefixes($argv[$idx:]);
+
   # Expand queue of command strings up to depth 5
   def collect_all_subcmds($initial):
     def loop($queue; $depth; $acc):
@@ -593,6 +654,13 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
               out_redirs: $er.out_redirs,
               in_redirs: $er.in_redirs
             }]
+            | (if ($argv | length) > 0 and ($argv[0] | base_name) == "xargs" then
+                 xargs_inner($argv) as $x |
+                 if ($x | length) > 0 then
+                   .next += unwrap_shell($x)
+                   | .acc += [{raw: ($x | join(" ")), argv: $x, base: ($x[0] | base_name), out_redirs: [], in_redirs: []}]
+                 else . end
+               else . end)
           )
         ) as $step |
         loop($step.next; $depth + 1; $step.acc)
@@ -666,14 +734,7 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
 
   # Check xargs invoking a file reader
   def xargs_reader($argv):
-    (reduce range(1; $argv | length) as $k ({i: 1, done: false};
-      if .done then .
-      elif $k < .i then .
-      elif $argv[$k] == "--" then {i: ($k+1), done: true}
-      elif ($argv[$k] | test("^(-a|--arg-file|-d|--delimiter|-E|-e|-I|-L|-l|-n|--max-args|-P|--max-procs|-s|--max-chars|--process-slot-var)$")) then {i: ($k+2), done: false}
-      elif ($argv[$k] | startswith("-")) then {i: ($k+1), done: false}
-      else {i: $k, done: true} end) | .i) as $idx |
-    (strip_prefixes($argv[$idx:])) as $inner |
+    xargs_inner($argv) as $inner |
     if ($inner | length) > 0 and ($inner[0] | base_name | is_file_reader) then
       ($inner[0] | base_name)
     else null end;
@@ -710,6 +771,7 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
     elif $sub.base == "git" then
       (strip_git_opts($sub.argv)) as $ga |
       ($ga | length) >= 2 and ($ga[1] | test("^(add|rm|check-ignore|commit|status|ls-files)$"))
+      and (($ga[1] == "commit" and ($ga[2:] | any(test("^(-[a-zA-Z]*[Ft]$|-[Ft].|--file(=|$)|--template(=|$))")))) | not)
     else false end;
 
   # Collect candidate path strings from non-exempt argv tokens (skipping --env-file values)
@@ -724,7 +786,9 @@ analysis=$(jq -cn --slurpfile s "$SETTINGS" --arg cmd "$CMD_LINE" '
       (if ($t | contains("=")) then ($t | sub("^[^=]*="; "")) else empty end),
       (if ($t | contains(":")) then ($t | sub("^[^:]*:"; "")), ($t | sub("^.*:"; "")) else empty end),
       (if ($t | test("^-[a-zA-Z].+")) then $t[2:] else empty end)
-    ] | map(select(length > 0)) | unique;
+    ]
+    | map(., (if test("^[@<]") then (.[1:] | sub(";.*$"; "")) else empty end))
+    | map(select(length > 0)) | unique;
 
   ($s[0].permissions.deny // []) | map(select(type == "string")) as $deny |
   ($deny | any(. == "Bash")) as $bare_bash |
