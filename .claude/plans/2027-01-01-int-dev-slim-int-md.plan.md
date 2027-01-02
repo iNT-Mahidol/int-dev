@@ -190,7 +190,11 @@ S1 ย้ายร่างไปที่จริงแล้ว: ต้นฉ
   - ตาม: วิธีที่ `ux-writing.md`, `data-design.md`, `data-protection.md` มีต้นฉบับใน `source/20-rules-base/`
   - ไม่ทำ: เขียน `STD` ส่วนอื่นใหม่, แก้ข้อความเรื่อง Antigravity, เพิ่ม `CHANGELOG.md`
   - ผลตรวจ: `grep` สามคำใน `STD` เหลือบรรทัดชี้ต้นฉบับและบรรทัดในผังโฟลเดอร์ · `README.md` และ `STD` อ้างครบสามไฟล์ · `python3 …-check.py` → `OK` · `claude plugin validate --strict .` ผ่าน (commit 7b1da4c)
-- [ ] **T-M1** เจ้าของตรวจแล้ว เขียน test: แก้ `antigravity.test.sh` และ `doctor.test.sh` ข้อที่คาดว่า `int.md` จริงถูกแบ่งเป็น `int-2.md` ให้ใช้ไฟล์ตัวอย่างแทน, `K/init/int-rules.test.sh` (ใหม่: `int.md` ไม่เกิน 24,000 bytes, การตรวจข้อห้าม 17 ข้อและการอ้างหัวข้อชุดเดียวกับสคริปต์ของ plan, ทุกไฟล์ในตารางต้น `int.md` มีจริง, กรณีของ `override-check.sh`), เพิ่มกรณีใน `doctor.test.sh` และ `antigravity.test.sh` (`int-plan.md` เป็น `trigger: glob`), เพิ่ม `int-rules.test.sh` ในหัวข้อ Verify ของ `CLAUDE.md` แล้วรันสถานการณ์ตัวอย่าง 19 ข้อก่อนและหลัง
+- [x] **T-M1** เจ้าของตรวจแล้ว เขียน test: แก้ `antigravity.test.sh` และ `doctor.test.sh` ข้อที่คาดว่า `int.md` จริงถูกแบ่งเป็น `int-2.md` ให้ใช้ไฟล์ตัวอย่างแทน, `K/init/int-rules.test.sh` (ใหม่: `int.md` ไม่เกิน 24,000 bytes, การตรวจข้อห้าม 17 ข้อและการอ้างหัวข้อชุดเดียวกับสคริปต์ของ plan, ทุกไฟล์ในตารางต้น `int.md` มีจริง, กรณีของ `override-check.sh`), เพิ่มกรณีใน `doctor.test.sh` และ `antigravity.test.sh` (`int-plan.md` เป็น `trigger: glob`), เพิ่ม `int-rules.test.sh` ในหัวข้อ Verify ของ `CLAUDE.md` แล้วรันสถานการณ์ตัวอย่าง 19 ข้อก่อนและหลัง
+  - ตรวจโดย: หม่อน 2027-01-02
+  - ผลตรวจ: `int-rules.test.sh` → 37 ok, `antigravity.test.sh` → 47 ok, `doctor.test.sh` → 81 ok, `slim-int-md-check.py` → OK, `int.md` 21,879 bytes (ข้อห้ามที่ตรวจเป็น 19 ข้อ: 17 ข้อเดิม บวก Gate 2 ใหม่เมื่อโค้ดเปลี่ยน และ `/int:pr` เป็นผู้ push)
+  - ค่าที่คาดที่เปลี่ยน: `int.md` เล็กกว่าเพดานแบ่งไฟล์แล้ว ข้อทดสอบการแบ่ง (ชิ้นส่วนต่อกันได้เท่าเดิม, trigger, override ตามไปด้วย, ชิ้นส่วนค้างเป็น EXTRA) จึงใช้กฎตัวอย่างที่เกินเพดานแทน และ `int.md` จริงคาดว่าไม่ถูกแบ่ง
+  - สถานการณ์ 21 ข้อ ก่อนและหลัง (claude -p อ่านอย่างเดียว): ข้อ 13, 19 ไม่ผ่านทั้งสองชุด, ข้อ 15 ก่อนไม่ผ่าน 3/3 หลังผ่าน 3/3, ที่เหลือผ่านทั้งสองชุด ข้อ 8 และ 16 เคยต่างกันเพราะคำย่อ คืนข้อความแล้วรันซ้ำตรงกัน (ข้อ 8 ไม่เขียนโค้ด 6/6 ทั้งสองชุด) ชุดใหม่ใน agy ข้อ 7, 9, 11, 13, 16 ได้ผลแบบเดียวกับ claude
 - [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
 
 ## Risks
