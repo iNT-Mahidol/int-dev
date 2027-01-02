@@ -185,10 +185,11 @@ S1 ย้ายร่างไปที่จริงแล้ว: ต้นฉ
   - ตาม: `K/doctor/doctor.sh` ข้อ 13 และการพิมพ์ `OLD-OVERRIDE` ในข้อ 6
   - ไม่ทำ: ให้ doctor แก้ไฟล์
   - ผลตรวจ: `doctor.sh` กับ repo ตัวอย่างชั่วคราว → กฎใหม่ครบไม่มีคำเตือนใหม่, ขาดไฟล์ได้ `MISSING`, กฎปนได้ `INT-RULES-MIXED`, หายจาก working tree, หายแล้ว commit ตามด้วย commit อื่น และข้อความซ้ำหายหนึ่งได้ `OVERRIDE-LOST`, ย้ายไป `int-plan.md` ไม่เตือน · `bash -n` ผ่าน (commit aef7062)
-- [ ] **S4 เอกสารของมาตรฐานชี้ต้นฉบับเดียว** (S) (R4, R5) ทดสอบแยก: `grep -nE 'รู้ขั้นจากไฟล์|COMPOSE_PROJECT_NAME|ไม่ใช่ชื่อโปรเจกต์' source/10-claude-project-standard.md` และ `grep -n 'int-plan.md\|int-local.md\|int-override.md' README.md source/10-claude-project-standard.md` Done: `STD` เหลือแค่บรรทัดชี้ไปไฟล์ต้นฉบับ และ README บอกครบสามไฟล์
+- [x] **S4 เอกสารของมาตรฐานชี้ต้นฉบับเดียว** (S) (R4, R5) ทดสอบแยก: `grep -nE 'รู้ขั้นจากไฟล์|COMPOSE_PROJECT_NAME|ไม่ใช่ชื่อโปรเจกต์' source/10-claude-project-standard.md` และ `grep -n 'int-plan.md\|int-local.md\|int-override.md' README.md source/10-claude-project-standard.md` Done: `STD` เหลือแค่บรรทัดชี้ไปไฟล์ต้นฉบับ และ README บอกครบสามไฟล์
   - ไฟล์: `STD:109`, `:120` (รายชื่อหัวข้อที่เป็น constitution), `:509` (brief analyze อ่านสองไฟล์), `:228-237`, `:239-244`, `:270`, `:435-449`, README `:77,245,258-260`
   - ตาม: วิธีที่ `ux-writing.md`, `data-design.md`, `data-protection.md` มีต้นฉบับใน `source/20-rules-base/`
   - ไม่ทำ: เขียน `STD` ส่วนอื่นใหม่, แก้ข้อความเรื่อง Antigravity, เพิ่ม `CHANGELOG.md`
+  - ผลตรวจ: `grep` สามคำใน `STD` เหลือบรรทัดชี้ต้นฉบับและบรรทัดในผังโฟลเดอร์ · `README.md` และ `STD` อ้างครบสามไฟล์ · `python3 …-check.py` → `OK` · `claude plugin validate --strict .` ผ่าน (commit 7b1da4c)
 - [ ] **T-M1** เจ้าของตรวจแล้ว เขียน test: แก้ `antigravity.test.sh` และ `doctor.test.sh` ข้อที่คาดว่า `int.md` จริงถูกแบ่งเป็น `int-2.md` ให้ใช้ไฟล์ตัวอย่างแทน, `K/init/int-rules.test.sh` (ใหม่: `int.md` ไม่เกิน 24,000 bytes, การตรวจข้อห้าม 17 ข้อและการอ้างหัวข้อชุดเดียวกับสคริปต์ของ plan, ทุกไฟล์ในตารางต้น `int.md` มีจริง, กรณีของ `override-check.sh`), เพิ่มกรณีใน `doctor.test.sh` และ `antigravity.test.sh` (`int-plan.md` เป็น `trigger: glob`), เพิ่ม `int-rules.test.sh` ในหัวข้อ Verify ของ `CLAUDE.md` แล้วรันสถานการณ์ตัวอย่าง 19 ข้อก่อนและหลัง
 - [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
 
