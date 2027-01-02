@@ -11,11 +11,11 @@ allowed-tools:
 
 ## เลือก plan
 
-อาร์กิวเมนต์เป็น path หรือ slug ให้ใช้ไฟล์นั้น ไม่ใส่ให้ใช้ `.claude/plans/*.plan.md` (ไม่รวม `completed/`) ที่สถานะไม่ใช่ `done` มีหลายไฟล์ให้เลือกแบบ A/B/C
+รัน `bash "${CLAUDE_PLUGIN_ROOT}/skills/flow/plan-step.sh" where <อาร์กิวเมนต์ ถ้ามี>` ได้ plan (อาร์กิวเมนต์คือ path หรือ slug), ขนาด, สถานะ และขั้นของงาน หลาย plan ให้เลือกแบบ A/B/C สคริปต์รันไม่ได้ให้หาเองใน `.claude/plans/` (ไม่รวม `completed/`, ไม่รวมที่ `done`) ตาม "รู้ขั้นจากไฟล์" ใน `.claude/rules/int-plan.md`
 
 ## เงื่อนไขก่อนเริ่ม
 
-- `สถานะ:` ต้องเป็น `draft` และมี `## Requirements` ไม่ใช่: บอกขั้นที่ถูกตาม "รู้ขั้นจากไฟล์" ใน `.claude/rules/int-plan.md` (repo ไม่มีไฟล์นี้ให้อ่าน `${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/rules/int-plan.md`) แล้วหยุด
+- `สถานะ:` ต้องเป็น `draft` และมี `## Requirements` ไม่ใช่: บอก ขั้นและ command ตามผลของสคริปต์แล้วหยุด
 - plan `draft` ที่มี `Analyze: สะอาด` อยู่แล้ว: รอ Gate 1 ต่อได้ ไม่ต้องตรวจใหม่ เว้นแต่เจ้าของขอแก้
 - งาน S: ไม่มีขั้นนี้
 

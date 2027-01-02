@@ -76,12 +76,12 @@ flowchart LR
 | `/int:clarify` | ถามไม่เกิน 5 ข้อแบบ A/B/C จากจุดกำกวมและป้าย `[NEEDS CLARIFICATION: …]` | | รอคำตอบ |
 | `/int:plan` | เขียน plan ตาม `TEMPLATE.md`: constitution check (`rules/int.md` และ `rules/int-plan.md`), Complexity Tracking, data model, R# ที่โยงกับ story | Explore (งาน L), agent Plan, `mockup-builder`, `a11y-reviewer` | |
 | `/int:analyze` | รันสคริปต์ `plan-check.sh` ตรวจรูปแบบ แล้วให้ agent ตรวจเนื้อหาหนึ่งรอบ แก้ CRITICAL/HIGH และรันสคริปต์ซ้ำ | `plan-check.sh`, agent Plan (อ่านอย่างเดียว) | **Gate 1** |
-| `/int:build` | รอบโค้ด: ทีละ story โค้ด, Check/Build, commit, ติ๊ก แล้วเปิดระบบ · รอบ test: เขียนและรัน test เมื่อเจ้าของสั่ง | | **เจ้าของตรวจ** |
+| `/int:build` | รอบโค้ด: ทีละ story โค้ด, Check/Build, commit, ติ๊ก แล้วเปิดระบบ · รอบ test: เขียนและรัน test เมื่อเจ้าของสั่ง | `plan-step.sh` (`check`, `tick`) | **เจ้าของตรวจ** |
 | `/int:converge` | ป้ายบอกทางไป `/int:verify` (การตรวจงานที่ขาดย้ายเข้า verifier ใน `/int:verify` แล้ว) | | |
-| `/int:verify` | review ตาม diff, แก้ข้อ Important, ให้ verifier เทียบทุก story และ R# ก่อนรันคำสั่งตรวจครบชุดใน context ใหม่ | `/code-review`, `/security-review`, `db-reviewer`, `a11y-reviewer`, verifier | **Gate 2** |
+| `/int:verify` | review ตาม diff, แก้ข้อ Important, ให้ verifier เทียบทุก story และ R# ก่อนรันคำสั่งตรวจครบชุดใน context ใหม่ | `/code-review`, `/security-review`, `db-reviewer`, `a11y-reviewer`, verifier, `plan-step.sh` (`full`, `record`) | **Gate 2** |
 | `/int:pr` | ติ๊ก `G2-M<n>`, push branch งาน, เปิด PR | `git`, `gh` | คน merge เอง |
 | `/int:release` | เสนอเลข version, แก้ manifest และ `CHANGELOG.md`, รัน test เต็มชุดและ e2e, เปิด PR, ติด tag หลัง merge | `git`, `gh` | เจ้าของยืนยันเลขและผล แล้ว merge เอง |
-| `/int:flow` | บอกขั้นปัจจุบันและ command ถัดไป | | |
+| `/int:flow` | บอกขั้นปัจจุบันและ command ถัดไป | `plan-step.sh where` | |
 | `/int:ui-brief <หน้าจอที่ต้องการ>` | ไม่ใช่ขั้นบังคับ: รับความต้องการออกแบบหน้าจอ แล้วเขียน `docs/mockups/<slug>/brief.md` ให้ intent, clarify และ mockup ใช้ต่อ | `int:screenshot-verdict` เมื่อให้ภาพมา | รอคำตอบ |
 
 ### repo ที่ผ่าน init แล้วได้อะไร

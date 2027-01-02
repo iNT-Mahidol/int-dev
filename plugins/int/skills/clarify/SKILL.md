@@ -9,11 +9,11 @@ argument-hint: "[path หรือ slug ของ plan]"
 
 ## เลือก plan
 
-อาร์กิวเมนต์เป็น path หรือ slug ให้ใช้ไฟล์นั้น ไม่ใส่ให้ใช้ `.claude/plans/*.plan.md` (ไม่รวม `completed/`) ที่สถานะไม่ใช่ `done` มีหลายไฟล์ให้เลือกแบบ A/B/C
+รัน `bash "${CLAUDE_PLUGIN_ROOT}/skills/flow/plan-step.sh" where <อาร์กิวเมนต์ ถ้ามี>` ได้ plan (อาร์กิวเมนต์คือ path หรือ slug), ขนาด, สถานะ และขั้นของงาน หลาย plan ให้เลือกแบบ A/B/C สคริปต์รันไม่ได้ให้หาเองใน `.claude/plans/` (ไม่รวม `completed/`, ไม่รวมที่ `done`) ตาม "รู้ขั้นจากไฟล์" ใน `.claude/rules/int-plan.md`
 
 ## เงื่อนไขก่อนเริ่ม
 
-ทำได้เมื่อ plan (M/L) ยังไม่มี `## Clarify` หรือยังมีป้าย `[NEEDS CLARIFICATION: …]` ค้างใน plan หรือ PRD นอกนั้น (รวมงาน S ที่ไม่มี plan) บอก command ที่ถูกตาม "รู้ขั้นจากไฟล์" ใน `.claude/rules/int-plan.md` (repo ไม่มีไฟล์นี้ให้อ่าน `${CLAUDE_PLUGIN_ROOT}/templates/base/.claude/rules/int-plan.md`) แล้วหยุด
+ทำได้เมื่อ plan (M/L) ยังไม่มี `## Clarify` หรือยังมีป้าย `[NEEDS CLARIFICATION: …]` ค้างใน plan หรือ PRD นอกนั้น (รวมงาน S ที่ไม่มี plan) บอก command ตามผลของสคริปต์แล้วหยุด
 
 ## 1. หาจุดกำกวม
 
