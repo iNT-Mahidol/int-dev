@@ -220,13 +220,27 @@ agy plugin install https://github.com/iNT-Mahidol/int-dev
 
 plugin `int` มี skill `int:owasp-top-10` (OWASP Top 10:2025 แบบ reference ให้ agent อ่าน `user-invocable: false`) คัดตรงตัวจาก [microsoft/hve-core](https://github.com/microsoft/hve-core) ที่ commit ใน `plugins/int/skills/owasp-top-10/ATTRIBUTION.md` เนื้อหาเป็นของ OWASP Foundation สัญญาอนุญาต CC BY-SA 4.0 ทุก repo ที่เปิด plugin `int` ได้ทันทีโดยไม่ต้องรัน `/int:init` `/security-review` ใน `/int:verify` ใช้ skill นี้เป็นเกณฑ์ และเรียกเมื่อ diff แตะ auth หรือ permission
 
-### shadcn, web-design-guidelines
+### web-design-guidelines
 
-plugin `int` มี skill ภายนอกอีกสองตัว คัดตรงตัว (ห้ามแก้เนื้อหา) ที่ commit ใน `ATTRIBUTION.md` ของแต่ละโฟลเดอร์ ทุก repo ที่เปิด plugin `int` ได้ทันทีโดยไม่ต้องรัน `/int:init` และใช้ description ของต้นทาง Claude เรียกเองเมื่องานตรง
+plugin `int` มี skill ภายนอกอีกหนึ่งตัว คัดตรงตัว (ห้ามแก้เนื้อหา) ที่ commit ใน `ATTRIBUTION.md` ทุก repo ที่เปิด plugin `int` ได้ทันทีโดยไม่ต้องรัน `/int:init` และใช้ description ของต้นทาง Claude เรียกเองเมื่องานตรง
 
-- `int:shadcn`: skill ทางการของ shadcn/ui จาก [shadcn-ui/ui](https://github.com/shadcn-ui/ui) path `skills/shadcn` สัญญาอนุญาต MIT (`user-invocable: false`) ใช้เพิ่ม ค้นหา แก้ และจัดสไตล์ component ในโปรเจกต์ที่มี `components.json`
 - `int:web-design-guidelines`: skill ของ Vercel จาก [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) path `skills/web-design-guidelines` ตรวจโค้ด UI ตาม Web Interface Guidelines สัญญาอนุญาต MIT (repo ไม่มีไฟล์ LICENSE แต่ `README.md` ระบุ MIT ส่วน `references/command.md` มาจาก [vercel-labs/web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines) ซึ่งมีไฟล์ LICENSE แบบ MIT)
-- ความเสี่ยงของ `int:shadcn`: `SKILL.md` มี dynamic context `` !`npx shadcn@latest info --json` `` ซึ่ง Claude Code **รันอัตโนมัติทุกครั้งที่โหลด skill** และ `allowed-tools` อนุญาต `npx shadcn@latest *`, `pnpm dlx shadcn@latest *`, `bunx --bun shadcn@latest *` โดยไม่ถาม ทั้งหมดไม่ล็อกเวอร์ชัน แพ็กเกจ npm รุ่นใหม่ถึงทุกเครื่องทันทีที่ shadcn publish (supply chain) skill โหลดเองเมื่องานเกี่ยวกับ shadcn/ui หรือโปรเจกต์มี `components.json` มาตรฐานยอมรับข้อนี้ เพราะเป็น CLI ทางการที่โปรเจกต์ shadcn ใช้อยู่แล้ว ต้องต่อเน็ต ไม่มีเน็ตคำสั่งจะล้มแต่ทำงานต่อได้
+
+### shadcn (ติดตั้งเองในแต่ละ repo)
+
+plugin `int` ไม่มี skill ของ shadcn/ui ให้แต่ละ repo ที่มี `components.json` ติดตั้ง skill ทางการจากต้นทางเอง รันที่ราก repo นั้น ([shadcn docs](https://ui.shadcn.com/docs/skills), [skills CLI](https://github.com/vercel-labs/skills)):
+
+```bash
+npx skills add shadcn/ui --skill shadcn -a claude-code antigravity   # ใช้แค่ Claude Code ให้ตัด antigravity
+npx skills update shadcn                                             # อัปเดตภายหลัง
+```
+
+- ได้ไฟล์จริงใน `.agents/skills/shadcn/`, symlink `.claude/skills/shadcn` และ `skills-lock.json` ที่จด commit ของต้นทาง ให้ commit ทั้งสามอย่าง ทุกเครื่องจะได้รุ่นเดียวกัน
+- ชื่อ skill คือ `shadcn` (เดิม `int:shadcn`)
+- `.agents/skills/` เป็นของ skills CLI ไม่ใช่ไฟล์ที่ `/int:init tool=both` สร้าง
+- CLI ส่งข้อมูลการใช้งานแบบไม่ระบุตัวตน ปิดด้วย `DISABLE_TELEMETRY=1`
+- อ่านไฟล์ที่ได้ก่อน commit เพราะ skill ทำงานด้วยสิทธิ์ของ agent
+- ความเสี่ยง: `SKILL.md` ของต้นทางมี dynamic context `` !`npx shadcn@latest info --json` `` ซึ่ง Claude Code **รันอัตโนมัติทุกครั้งที่โหลด skill** และ `allowed-tools` อนุญาต `npx shadcn@latest *`, `pnpm dlx shadcn@latest *`, `bunx --bun shadcn@latest *` โดยไม่ถาม ทั้งหมดไม่ล็อกเวอร์ชัน แพ็กเกจ npm รุ่นใหม่ถึงทุกเครื่องทันทีที่ shadcn publish (supply chain) ต้องต่อเน็ต ไม่มีเน็ตคำสั่งจะล้มแต่ทำงานต่อได้
 
 ### nextjs-better-auth, nextjs-prisma, nextjs-rbac
 
@@ -327,7 +341,7 @@ skill ออกแบบหน้าจอ ใช้ได้ทุก stack ไ
 
 4. ถ้าจะอัปเดต owasp-top-10: หา commit ใหม่ด้วย `gh api "repos/microsoft/hve-core/commits?path=.github/skills/security/owasp-top-10&per_page=1" --jq '.[0].sha'` ลบ `plugins/int/skills/owasp-top-10/references/` เดิม แล้วคัด `SKILL.md` และ `references/*` ของ commit นั้นมาแทน (ห้ามแก้เนื้อหา) ด้วย `C=<sha>; B=.github/skills/security/owasp-top-10; D=plugins/int/skills/owasp-top-10; for f in SKILL.md $(gh api "repos/microsoft/hve-core/contents/$B/references?ref=$C" --jq '.[].name' | sed 's#^#references/#'); do gh api "repos/microsoft/hve-core/contents/$B/$f?ref=$C" --jq .content | base64 -d > "$D/$f"; done` แก้ commit ใน `ATTRIBUTION.md` ใน release เดียวกัน ตรวจว่าสัญญาอนุญาตยังเป็น CC BY-SA 4.0 แล้วรันข้อ 3 ซ้ำ
 5. ถ้าจะอัปเดต modern-web-guidance: หา commit ของ tag ใหม่ด้วย `gh api repos/GoogleChrome/modern-web-guidance/git/ref/tags/<tag> --jq .object.sha` (ถ้า `.object.type` เป็น `tag` ให้ตามต่อไปที่ commit) แล้วแก้ `ref` ของ `googlechrome` ใน `plugins/int/templates/base/.claude/settings.json` และใน JSON ของ `source/10-claude-project-standard.md` และเลขเวอร์ชันในตาราง plugin ของ source/10 ใน release เดียวกัน แล้วรันข้อ 3 ซ้ำ
-6. ถ้าจะอัปเดต shadcn หรือ web-design-guidelines: หา commit ใหม่ด้วย `gh api "repos/<owner/repo>/commits?path=skills/<name>&per_page=1" --jq '.[0].sha'` ลบไฟล์เดิมในโฟลเดอร์ยกเว้น `ATTRIBUTION.md` แล้วคัดทั้งโฟลเดอร์ของ commit นั้นมาแทน (ห้ามแก้เนื้อหา) ด้วย `gh api repos/<owner/repo>/tarball/<sha> | tar -xz --strip-components=3 -C plugins/int/skills/<name> --wildcards '*/skills/<name>/*'` อ่าน diff ทั้งหมดก่อน commit (โดยเฉพาะ dynamic context `` !` `` และ `allowed-tools`) แก้ commit ใน `ATTRIBUTION.md` ใน release เดียวกัน ตรวจว่าสัญญาอนุญาตยังเป็น MIT แล้วรันข้อ 3 ซ้ำ
+6. ถ้าจะอัปเดต web-design-guidelines: หา commit ใหม่ด้วย `gh api "repos/<owner/repo>/commits?path=skills/<name>&per_page=1" --jq '.[0].sha'` ลบไฟล์เดิมในโฟลเดอร์ยกเว้น `ATTRIBUTION.md` แล้วคัดทั้งโฟลเดอร์ของ commit นั้นมาแทน (ห้ามแก้เนื้อหา) ด้วย `gh api repos/<owner/repo>/tarball/<sha> | tar -xz --strip-components=3 -C plugins/int/skills/<name> --wildcards '*/skills/<name>/*'` อ่าน diff ทั้งหมดก่อน commit (โดยเฉพาะ dynamic context `` !` `` และ `allowed-tools`) แก้ commit ใน `ATTRIBUTION.md` ใน release เดียวกัน ตรวจว่าสัญญาอนุญาตยังเป็น MIT แล้วรันข้อ 3 ซ้ำ
 7. รวมเข้า `main` แล้วติด tag ด้วย `claude plugin tag plugins/int`
 
 ### ผู้ใช้อัปเดตอย่างไร
