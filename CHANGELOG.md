@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.38.0 - 2027-01-02
+
+มีอะไรใหม่:
+
+- Antigravity (`agy`) (#41): `/int:init tool=both` สร้างตัวบล็อก `int-guard` ที่ปฏิเสธคำสั่งและการอ่านไฟล์ตามรายการห้าม (`permissions.deny`) ของ repo มี `GEMINI.md` แปลคำสั่ง `/int:*` ให้ และแบ่งไฟล์กฎที่ใหญ่เกินกว่า `agy` จะอ่านได้
+- แก้ปัญหาที่เจอตอนอัปเดต 0.37.0 (#41): ขั้นอัปเดตใน README ใช้ได้ใน git worktree และ `/int:doctor` เตือน `ENTRY-BEHIND`, คอมเมนต์ใน hook ไม่ถูกนับเป็นการห้ามเขียน `settings.json`, ไม่เพิ่ม allow ของ e2e ที่โปรเจ็คไม่มี script และยกเว้นสคริปต์ check ชุดกลางได้ด้วยบรรทัด override ใน `AGENTS.md`
+- `int.md` ที่โหลดทุก session เล็กลงจาก 34,673 เหลือ 22,441 bytes (#42, #43) กฎที่ใช้เฉพาะบางขั้นย้ายไป `int-plan.md`, `int-local.md` และ `int-override.md` ซึ่งเปิดเฉพาะตอนใช้
+- `/int:verify` รัน Check กับ Build ครั้งเดียว โดย verifier บนโค้ดสุดท้าย (#43)
+- plan เขียนเฉพาะกฎที่ขัดหรือเกี่ยวข้อง และมีบรรทัด `ตรวจแล้ว:` (#43)
+- `/int:build` หยุดเป็น `BLOCKED` เพื่อถาม เมื่อแก้อาการเดิมไม่ผ่านครบ 3 รอบ (#43)
+- สคริปต์ `plan-step.sh` (#43): หาขั้นของงาน ติ๊ก story และเขียน `ผลตรวจ:` จากการรันจริง ไม่ติ๊ก Gate
+- skill ของ nextjs (`nextjs-prisma`, `nextjs-better-auth`) สั้นลง และเอา `int:shadcn` ออกจาก plugin (#43)
+
+สิ่งที่ต้องทำตอนอัปเดต:
+
+- ก่อนอัปเดต: ถ้า `int.md` มี override ยาวหลายบรรทัด ให้ใส่ `>` หน้าทุกบรรทัด บรรทัดที่ไม่มี `>` ไม่ถูกย้ายตามไป
+- อัปเดต plugin ตาม README หัวข้อ "ผู้ใช้อัปเดตอย่างไร" ปิดและเปิด session ใหม่ แล้วรัน `/int:init` ในแต่ละโปรเจ็ค
+- โปรเจ็คที่มีบรรทัด override ใน `int.md`: ตอน `/int:init` เลือก "ทับและย้าย" จึงจะได้ชุดกฎใหม่ (เลือกข้าม หรือรันแบบ `overwrite=unchanged` จะคงชุดกฎเดิมไว้)
+- โปรเจ็คที่ใช้ `agy`: ติดตั้ง plugin ใน `agy` ซ้ำ และรัน `/int:init tool=both` เพื่อสร้างไฟล์ของ `agy` ใหม่
+- โปรเจ็คที่ใช้ skill `int:shadcn`: หลังอัปเดตจะไม่มี skill นี้จนกว่าจะติดตั้งจากต้นทางเอง รันที่ราก repo ที่มี `components.json` แล้ว commit `.agents/skills/shadcn/`, `.claude/skills/shadcn` และ `skills-lock.json` (component ในโปรเจ็คไม่ต้องแก้ และชื่อ skill เปลี่ยนเป็น `shadcn`):
+
+  ```bash
+  npx skills add shadcn/ui --skill shadcn -a claude-code antigravity   # ใช้แค่ Claude Code ให้ตัด antigravity
+  ```
+
+- plan เดิมที่ตาราง "ก่อนออกแบบ" ไม่ครบ 3 แถวและไม่มีบรรทัด `ตรวจแล้ว:` จะไม่ผ่านตัวตรวจเพิ่ม 1 ข้อ
+
+ข้อจำกัดที่รู้แล้ว:
+
+- `int-guard` กันการเผลออ่านไฟล์ลับหรือเผลอรันคำสั่งห้าม ไม่ใช่ตัวกันคนที่ตั้งใจหลบ ต้องมี `bash` กับ `jq` (Windows ที่ไม่มี bash ยังไม่ได้ลอง) บางคำสั่งปกติอาจถูกบล็อกเกิน รายละเอียดใน README หัวข้อ Antigravity
+- ใน `agy`: `/int:release` ยังลองไม่จบ, `/int:init`, `/int:verify`, `/int:pr` ลองได้บางส่วน และยังไม่ได้ลองหน้าจอโต้ตอบกับ Antigravity IDE
+- `plan-step.sh` ใช้ได้กับ repo ที่ branch หลักชื่อ `main` นอกนั้นต้องทำด้วยมือ คำสั่งตรวจต้องตรงกับ `AGENTS.md` บน `main` ที่ merge แล้ว และอาจปฏิเสธคำสั่งที่เขียนทับไฟล์ที่ track ไว้ระหว่างรัน
+- skill `shadcn` ของต้นทางรัน `npx shadcn@latest` เองตอนโหลด โดยไม่ล็อกเวอร์ชัน อ่านความเสี่ยงใน README หัวข้อ shadcn ก่อนติดตั้ง
+
 ## 0.37.0 - 2027-01-01
 
 - `/int:analyze` เรียก agent น้อยลง (#39): เพิ่ม `plan-check.sh` ตรวจรูปแบบ plan (bash + awk ไม่พึ่ง dependency) รันก่อนและหลังแก้ และเรียก agent Plan ตรวจเนื้อหาเพียงรอบเดียว พร้อมตาราง `### สิ่งที่แก้หลัง analyze`
