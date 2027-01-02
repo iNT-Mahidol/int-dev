@@ -159,7 +159,9 @@ Check ของ repo นี้ = `claude plugin validate --strict plugins/int`, 
   - ตาม: `> override: lefthook` ที่ `K/doctor/doctor.sh` ข้อ 5 และ `K/init/SKILL.md:187-190`
   - ไม่ทำ: เลือกยกเว้นทีละ check, เพิ่มข้อความใน `T/base/.claude/rules/int.md` (โหลดทุก session)
   - ผลตรวจ: validate 2/2, diff 12/12; `doctor.sh` ข้อ 12 กับ `AGENTS.md` 3 แบบ: มีเหตุผลพิมพ์ `int-checks=override …` อย่างเดียว, ไม่มีเหตุผลพิมพ์ `INT-CHECKS-OVERRIDE-NO-REASON`, ไม่มีบรรทัดพิมพ์ `MISSING` เหมือนเดิม; คำสั่ง staging ของ init พิมพ์ `INT-CHECKS-OVERRIDE` และเหลือ 0 ไฟล์
-- [ ] **T-M1** เจ้าของตรวจแล้ว เขียน test: `K/init/int-guard.test.sh` (ใหม่ ใช้กรณีของ `deny.test.sh` ร่วม), เพิ่มกรณีใน `antigravity.test.sh`, `merge-settings.test.sh` (รวม `stack-allow.sh`), `doctor.test.sh` และเพิ่ม `int-guard.test.sh` กับ `merge-settings.test.sh` ในหัวข้อ Verify ของ `CLAUDE.md`
+- [x] **T-M1** เจ้าของตรวจแล้ว เขียน test: `K/init/int-guard.test.sh` (ใหม่ ใช้กรณีของ `deny.test.sh` ร่วม), เพิ่มกรณีใน `antigravity.test.sh`, `merge-settings.test.sh` (รวม `stack-allow.sh`), `doctor.test.sh` และเพิ่ม `int-guard.test.sh` กับ `merge-settings.test.sh` ในหัวข้อ Verify ของ `CLAUDE.md`
+  - ตรวจโดย: หม่อน 2027-01-02 (สั่ง test)
+  - ผลตรวจ: `int-guard.test.sh` 250/250, `antigravity.test.sh` 42/42, `merge-settings.test.sh` 80/80, `doctor.test.sh` 69/69, validate 2/2, diff 12/12; `antigravity.test.sh` เดิมล้มเพราะยังคาดว่ากฎหนึ่งไฟล์มี wrapper เดียว ปรับ assertion ตาม R1 (ไฟล์ที่ถูกแบ่ง)
 - [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
 
 ## Risks
