@@ -67,7 +67,7 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
 
 | # | ที่ | เปลี่ยน |
 | --- | --- | --- |
-| R1 | `T/base/.claude/rules/int.md` | 34,673 → 21,424 bytes (เพดาน 24,000) |
+| R1 | `T/base/.claude/rules/int.md` | 34,673 → 21,344 bytes (เพดาน 24,000) |
 | R2 | ตารางเทียบกฎ | 132 แถวครบทุกบรรทัดเดิม: คงไว้ 82, ย่อ 16, ย้าย 28, ตัด 6 |
 | R3 | `int.md` หัวข้อ "ห้าม", "5 ขั้น", "เปิดระบบบนเครื่อง" | ข้อห้ามด้านความปลอดภัย 17 ข้อ (หัวข้อ "ข้อห้ามที่ต้องอยู่ใน int.md") อยู่ใน `int.md` ตัดเฉพาะ 6 ข้อในหัวข้อ "รายการที่เสนอตัด" |
 | R4 | `int-plan.md`, `int-local.md`, `int-override.md` ใน `T/base/.claude/rules/` (ใหม่) | รับเนื้อที่ย้าย มีต้นฉบับที่เดียว และตารางต้นไฟล์ `int.md` บอกว่าก่อนทำอะไรต้องอ่านไฟล์ไหน |
@@ -77,7 +77,7 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
 
 ## ไฟล์กฎชุดใหม่
 
-ร่างเต็มอยู่ที่ `.claude/plans/2027-01-01-int-dev-slim-int-md-draft/` ตารางเทียบอยู่ที่ `.claude/plans/2027-01-01-int-dev-slim-int-md-rules.md`
+S1 ย้ายร่างไปที่จริงแล้ว: ต้นฉบับสามไฟล์ใหม่อยู่ที่ `source/20-rules-base/` และ `int.md` อยู่ที่ template ตารางเทียบอยู่ที่ `.claude/plans/2027-01-01-int-dev-slim-int-md-rules.md`
 
 | ไฟล์ | เนื้อหา | โหลดเมื่อไร |
 | --- | --- | --- |
@@ -106,15 +106,14 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
 
 | จุด | ก่อน | หลัง |
 | --- | --- | --- |
-| `int.md` ที่โหลดทุก session | 34,673 | 21,424 |
-| ทุก session รวม `AGENTS.md`, `CLAUDE.md`, `agents.md` จาก template | 47,518 | 34,269 |
-| กฎ int ใน intent, clarify, plan, analyze, verify, pr, flow (`int.md` + `int-plan.md`) | 34,673 | 30,730 |
-| กฎ int ใน build (+ `int-local.md`) | 34,673 | 32,888 |
-| กฎ int ใน init, doctor และตอนแก้ไฟล์กฎ (`int.md` + `int-override.md`) | 34,673 | 23,170 |
-| agent ของ analyze อ่านเป็น constitution (`int.md` + `int-plan.md`) | 34,673 | 30,730 |
-| กรณีโหลดครบทั้งสี่ไฟล์ (เช่น build ที่เปิดไฟล์ใน `.claude/rules/` ด้วย) | 34,673 | 34,634 |
+| `int.md` ที่โหลดทุก session | 34,673 | 21,344 |
+| กฎ int ใน intent, clarify, plan, analyze, verify, pr, flow (`int.md` + `int-plan.md`) | 34,673 | 30,625 |
+| กฎ int ใน build (+ `int-local.md`) | 34,673 | 32,855 |
+| กฎ int ใน init, doctor และตอนแก้ไฟล์กฎ (`int.md` + `int-override.md`) | 34,673 | 23,132 |
+| agent ของ analyze อ่านเป็น constitution (`int.md` + `int-plan.md`) | 34,673 | 30,625 |
+| กรณีโหลดครบทั้งสี่ไฟล์ (เช่น build ที่เปิดไฟล์ใน `.claude/rules/` ด้วย) | 34,673 | 34,643 |
 
-ขั้นไหนเปิดไฟล์ใน `.claude/rules/` ด้วย บวก `int-override.md` อีก 1,746 ซึ่งยังไม่เกินของเดิมทุกขั้น
+ขั้นไหนเปิดไฟล์ใน `.claude/rules/` ด้วย บวก `int-override.md` อีก 1,788 ซึ่งยังไม่เกินของเดิมทุกขั้น
 
 ### Constitution check และ analyze อ่านอะไร
 
@@ -167,10 +166,13 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
 
 ## Milestone M1: int.md เล็กลง กฎเท่าเดิม
 
-- [ ] **S1 วางกฎชุดใหม่และแก้ทุกจุดที่อ้างถึง** (M) (R1, R2, R3, R4, R5, R7) ทดสอบแยก: `python3 .claude/plans/2027-01-01-int-dev-slim-int-md-check.py`, (ตรวจตาราง, ข้อห้าม 17 ข้อ, ทุกการอ้าง "หัวข้อ" กับไฟล์กฎใน `plugins/int` และขนาด), `diff` ของไฟล์ใหม่ 3 ไฟล์ระหว่าง `source/20-rules-base/` กับ `T/base/.claude/rules/`, `claude plugin validate --strict plugins/int` และ `wc -c` ของ SKILL.md 8 ขั้นก่อนและหลัง Done: สคริปต์พิมพ์ `OK` กับ 132 แถว, ไม่มีการอ้างหัวข้อที่ไม่มีจริง, กฎ int บวก SKILL.md ของแต่ละขั้นไม่เกินก่อนแก้
+- [x] **S1 วางกฎชุดใหม่และแก้ทุกจุดที่อ้างถึง** (M) (R1, R2, R3, R4, R5, R7) ทดสอบแยก: `python3 .claude/plans/2027-01-01-int-dev-slim-int-md-check.py`, (ตรวจตาราง, ข้อห้าม 17 ข้อ, ทุกการอ้าง "หัวข้อ" กับไฟล์กฎใน `plugins/int` และขนาด), `diff` ของไฟล์ใหม่ 3 ไฟล์ระหว่าง `source/20-rules-base/` กับ `T/base/.claude/rules/`, `claude plugin validate --strict plugins/int` และ `wc -c` ของ SKILL.md 8 ขั้นก่อนและหลัง Done: สคริปต์พิมพ์ `OK` กับ 132 แถว, ไม่มีการอ้างหัวข้อที่ไม่มีจริง, กฎ int บวก SKILL.md ของแต่ละขั้นไม่เกินก่อนแก้
   - ไฟล์: ย้ายร่างด้วย `git mv` ไป `source/20-rules-base/` (`int-plan.md`, `int-local.md`, `int-override.md`) แล้วคัดเข้า `T/base/.claude/rules/`, ร่าง `int.md` ทับ `T/base/.claude/rules/int.md`, `T/base/.claude/rules/agents.md:30`, `T/base/.claude/plans/TEMPLATE.md:20` กับ `source/12-plan-template.md:20`, `K/flow/SKILL.md:30,36`, `K/verify/SKILL.md:21`, `K/clarify/SKILL.md:16,20`, `K/plan/SKILL.md:16,20,31`, `K/build/SKILL.md:16,53`, `K/analyze/SKILL.md:18,31,33`, `K/intent/SKILL.md:10`, `K/pr/SKILL.md:23`, `K/ui-brief/SKILL.md:102`, `K/nextjs-prisma/SKILL.md:199`, `CLAUDE.md` หัวข้อ Verify (เพิ่ม `diff` 3 บรรทัด)
   - ตาม: การอ้าง path สำรองของ plugin ที่ `K/analyze/SKILL.md:33`, frontmatter `paths:` ของ `T/base/.claude/rules/data-protection.md:1-12`
   - ไม่ทำ: เปลี่ยนความหมายของกฎ, แก้ `agents.md` ส่วนอื่น
+  - ผลตรวจ: `python3 …-check.py` → `OK`, 132 แถว, อ้างหัวข้อ 35 จุด · `diff` ต้นฉบับกับ template 4 คู่ตรง · `claude plugin validate --strict` ผ่านทั้ง `plugins/int` และ repo · กฎ int + SKILL.md ทั้ง 8 ขั้นเล็กลง (เช่น plan 42,714 → 38,936, build 45,676 → 44,190) (commit 45ff926)
+  - อ่านเทียบด้วยมือตอน build แก้ความหมายที่เพี้ยนจากร่าง Gate 1: ขนาดใหญ่ขึ้น "แก้เองได้" → "ให้แก้เอง" · การหั่น story กลับเป็น "story ขนาด L" · กฎ Clarify กลับเข้าหัวข้อ Plan (constitution check นับ) · ก่อนเปิดระบบครั้งแรกตรวจ port `127.0.0.1` ด้วย · คนบันทึก `PR ของ L:` คือ `/int:pr` · คำขยาย "(ไม่รู้ หรือรอคนอื่นตัดสิน)" · คนรันคำสั่งตอน release คือ `/int:release` · ขอคิว migration จากผู้ประสานงาน · บรรทัด override ใช้เพิ่มกฎได้
+  - ตัดตัวชี้ซ้ำกับตารางต้น `int.md` 3 จุด และบรรทัด "กฎอยู่ใน `int.md`" ใน `int-plan.md` เพื่อให้สี่ไฟล์รวมกันไม่เกินของเดิม · แก้ `K/doctor/SKILL.md` บรรทัดที่ชี้หัวข้อ Plan เพิ่มจากรายการ
 - [ ] **S2 `/int:init` ย้าย override ไม่ให้หาย** (M) (R6, R5) ทดสอบแยก: รัน `override-check.sh` กับ repo ตัวอย่างที่สร้างในโฟลเดอร์ชั่วคราว ใช้ `int.md` จาก `git show v0.37.0:` ใส่ override 6 แบบ (ใต้กฎที่คงไว้, ใต้กฎที่ย้าย, ใต้กฎที่ตัด, รูปแบบเก่า 0.10.0, เยื้องใต้ bullet, สองบรรทัดต่อกัน) กับ staging ที่ใส่ครบ, ขาดหนึ่งบรรทัด, มีข้อความซ้ำสองบรรทัดแต่ใส่กลับบรรทัดเดียว และแก้เนื้อกฎ แล้วลอง skill จริงด้วย `claude -p --plugin-dir plugins/int` ใน repo ตัวอย่าง 3 แบบ: `overwrite=unchanged` กับ `int.md` ที่แก้เนื้อโดยไม่มี override, `overwrite=unchanged` กับ `int.md` ที่มี override, และโหมดถามที่ตอบ "ทับและย้าย" Done: `list` ได้ 7 บรรทัดพร้อมหัวข้อ, ครบ exit 0, ขาดหรือซ้ำไม่ครบได้ `LOST` exit 1, แก้เนื้อได้ `EDITED` exit 1, ส่วนการลอง skill: repo ที่ไม่ทับ `int.md` ไม่มีไฟล์ `int-*.md` ใหม่ และ repo ที่เลือกทับและย้ายมี override ครบใต้กฎเดิม
   - ไฟล์: `K/init/override-check.sh` (ใหม่), `K/init/SKILL.md:20-31` (โหมด `overwrite=unchanged`), `:198-223` (ขั้นเทียบ, กติกาการถาม, ตารางหัวข้อเดิมกับไฟล์ใหม่) และหัวข้อสรุป
   - ตาม: `K/init/merge-settings.sh` (สคริปต์อ่านอย่างเดียว พิมพ์ผลให้ skill ตัดสิน) และ `K/init/SKILL.md:204,219`
@@ -183,7 +185,7 @@ repo นี้เป็นต้นทางของมาตรฐาน จ�
   - ไฟล์: `STD:109`, `:120` (รายชื่อหัวข้อที่เป็น constitution), `:509` (brief analyze อ่านสองไฟล์), `:228-237`, `:239-244`, `:270`, `:435-449`, README `:77,245,258-260`
   - ตาม: วิธีที่ `ux-writing.md`, `data-design.md`, `data-protection.md` มีต้นฉบับใน `source/20-rules-base/`
   - ไม่ทำ: เขียน `STD` ส่วนอื่นใหม่, แก้ข้อความเรื่อง Antigravity, เพิ่ม `CHANGELOG.md`
-- [ ] **T-M1** เจ้าของตรวจแล้ว เขียน test: `K/init/int-rules.test.sh` (ใหม่: `int.md` ไม่เกิน 24,000 bytes, การตรวจข้อห้าม 17 ข้อและการอ้างหัวข้อชุดเดียวกับสคริปต์ของ plan, ทุกไฟล์ในตารางต้น `int.md` มีจริง, กรณีของ `override-check.sh`), เพิ่มกรณีใน `doctor.test.sh` และ `antigravity.test.sh` (`int-plan.md` เป็น `trigger: glob`), เพิ่ม `int-rules.test.sh` ในหัวข้อ Verify ของ `CLAUDE.md` แล้วรันสถานการณ์ตัวอย่าง 19 ข้อก่อนและหลัง
+- [ ] **T-M1** เจ้าของตรวจแล้ว เขียน test: แก้ `antigravity.test.sh` และ `doctor.test.sh` ข้อที่คาดว่า `int.md` จริงถูกแบ่งเป็น `int-2.md` ให้ใช้ไฟล์ตัวอย่างแทน, `K/init/int-rules.test.sh` (ใหม่: `int.md` ไม่เกิน 24,000 bytes, การตรวจข้อห้าม 17 ข้อและการอ้างหัวข้อชุดเดียวกับสคริปต์ของ plan, ทุกไฟล์ในตารางต้น `int.md` มีจริง, กรณีของ `override-check.sh`), เพิ่มกรณีใน `doctor.test.sh` และ `antigravity.test.sh` (`int-plan.md` เป็น `trigger: glob`), เพิ่ม `int-rules.test.sh` ในหัวข้อ Verify ของ `CLAUDE.md` แล้วรันสถานการณ์ตัวอย่าง 19 ข้อก่อนและหลัง
 - [ ] **G2-M1** Gate 2: `/int:verify` แล้ว PO อ่าน findings และผลรันจริง
 
 ## Risks
