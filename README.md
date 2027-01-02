@@ -334,6 +334,7 @@ skill ออกแบบหน้าจอ ใช้ได้ทุก stack ไ
    diff -r source/26-rules-event-landing plugins/int/templates/stacks/event-landing/.claude/rules/stack
    bash plugins/int/skills/analyze/plan-check.test.sh
    bash plugins/int/skills/doctor/doctor.test.sh
+   bash plugins/int/skills/flow/plan-step.test.sh
    bash plugins/int/skills/init/antigravity.test.sh
    bash plugins/int/skills/init/deny.test.sh
    bash plugins/int/skills/init/int-rules.test.sh

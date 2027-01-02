@@ -37,6 +37,8 @@ write_valid_m() {
 ไม่มี
 
 ## Constitution check
+ตรวจแล้ว: กฎทุกหัวข้อและข้อก่อนออกแบบ 3 ข้อ ไม่ขัดนอกจากในตาราง
+
 | กฎ (`int.md`) | ผล |
 | --- | --- |
 | ข้อ 1 | ✅ ครบ |
@@ -96,6 +98,8 @@ write_valid_l() {
 ไม่มี
 
 ## Constitution check
+ตรวจแล้ว: กฎทุกหัวข้อและข้อก่อนออกแบบ 3 ข้อ ไม่ขัดนอกจากในตาราง
+
 | กฎ (`int.md`) | ผล |
 | --- | --- |
 | ข้อ 1 | ✅ ครบ |
@@ -205,6 +209,7 @@ minimal="$tmp/.claude/plans/minimal-template.plan.md"
       print "| R1 | a | b |"
       next
     }
+    /^## Constitution check$/ { print; print "ตรวจแล้ว: กฎทุกหัวข้อ ไม่ขัด"; next }
     /^## / || /^### / { print; print "ไม่มี" }
   ' "$tpl"
 } > "$minimal"
@@ -428,6 +433,59 @@ nit4b="$tmp/.claude/plans/nit4b-intent-missing-prd.plan.md"
 sed 's/ok\.prd\.md/missing.prd.md/' "$valid_m" > "$nit4b"
 expect_fail "nit 4b: missing PRD link in ## Intent still fails" "$nit4b" "missing.prd.md"
 
+# --- 7. Constitution check: the ตรวจแล้ว: line and the ไม่เกี่ยว: list
+drop_sections() { # file heading... : remove each heading and its body
+  local f=$1 h
+  shift
+  for h in "$@"; do
+    awk -v h="$h" '$0 == h { skip = 1; next } /^##/ { skip = 0 } !skip' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+  done
+}
+not_related() { # file names: put them after ไม่เกี่ยว: on the ตรวจแล้ว: line
+  sed "s/^ตรวจแล้ว:.*/& · ไม่เกี่ยว: $2/" "$1" > "$1.tmp" && mv "$1.tmp" "$1"
+}
+optional=('### Complexity Tracking' '## ผลกระทบต่อ data model' '## ระดับข้อมูล' '## Risks' '## ตัดสินใจเอง (technical, decided)')
+
+f="$tmp/.claude/plans/r2-short.plan.md"
+sed 's/❌ แยกชัด/✅/' "$valid_m" > "$f"
+drop_sections "$f" "${optional[@]}"
+not_related "$f" "Complexity Tracking, ผลกระทบต่อ data model, ระดับข้อมูล, Risks, ตัดสินใจเอง"
+expect_ok "R2: every optional heading dropped and listed" "$f" "SUMMARY fail=0 warn=0"
+
+f="$tmp/.claude/plans/r2-unlisted.plan.md"
+cp "$valid_m" "$f"
+drop_sections "$f" '## Risks'
+expect_fail "R2: dropped heading that is not listed fails" "$f" "ขาดหัวข้อ ## Risks"
+
+f="$tmp/.claude/plans/r2-unknown.plan.md"
+cp "$valid_m" "$f"
+not_related "$f" "Requirements"
+expect_fail "R2: ไม่เกี่ยว: naming a required heading fails" "$f" "ข้ามไม่ได้: Requirements"
+
+f="$tmp/.claude/plans/r2-conflict.plan.md"
+sed 's/^## Risks$/## Risks\n- อาจพัง/' "$valid_m" > "$f"
+not_related "$f" "Risks"
+expect_fail "R2: listed heading that has content fails" "$f" "ขัดกันเอง หัวข้อ Risks"
+
+f="$tmp/.claude/plans/r2-data.plan.md"
+sed 's/^## ผลกระทบต่อ data model$/&\nเพิ่มคอลัมน์ users.note/' "$valid_m" > "$f"
+drop_sections "$f" '## ระดับข้อมูล'
+not_related "$f" "ระดับข้อมูล"
+run_check "$f"
+if [ "$last_rc" -eq 0 ] && printf '%s\n' "$last_out" | grep -qF "WARN " && printf '%s\n' "$last_out" | grep -qxF "SUMMARY fail=0 warn=1"; then
+  ok "R2: data model has content but ระดับข้อมูล is listed warns"
+else
+  bad "R2: ระดับข้อมูล warn (rc=$last_rc out=$last_out)"
+fi
+
+f="$tmp/.claude/plans/r2-forgot.plan.md"
+sed '/^ตรวจแล้ว:/d' "$valid_m" > "$f"
+expect_fail "R2: no ตรวจแล้ว: line and fewer than 3 ก่อนออกแบบ rows fails" "$f" "ลืมตรวจ"
+
+f="$tmp/.claude/plans/r2-old.plan.md"
+sed -e '/^ตรวจแล้ว:/d' -e 's/^| integration ก่อน | ✅ |$/&\n| เจ้าของตรวจก่อน test | ✅ |/' "$valid_m" > "$f"
+expect_ok "R2: old plan with all 3 ก่อนออกแบบ rows still passes" "$f" "SUMMARY fail=0 warn=0"
+
 # --- 9. Identical output and exit code across mawk and gawk
 if command -v mawk >/dev/null 2>&1 && command -v gawk >/dev/null 2>&1; then
   multi_bad="$tmp/.claude/plans/multi-bad.plan.md"
@@ -441,7 +499,7 @@ if command -v mawk >/dev/null 2>&1 && command -v gawk >/dev/null 2>&1; then
     { prev=$0; print }
     /^## Risks$/ { print "- ตัวอย่าง `.claude/prds/sample.prd.md`" }
   ' "$valid_m" > "$nit_parity"
-  for label_path in "valid-m:$valid_m" "valid-l:$valid_l" "multi-bad:$multi_bad" "history:$hist" "nit1a:$nit1a" "nit2a:$nit2a" "nit-parity:$nit_parity"; do
+  for label_path in "valid-m:$valid_m" "valid-l:$valid_l" "multi-bad:$multi_bad" "history:$hist" "nit1a:$nit1a" "nit2a:$nit2a" "nit-parity:$nit_parity" "r2-unknown:$tmp/.claude/plans/r2-unknown.plan.md" "r2-data:$tmp/.claude/plans/r2-data.plan.md"; do
     lbl=${label_path%%:*}
     p=${label_path#*:}
     run_check "$p" mawk; out_m=$last_out; rc_m=$last_rc
