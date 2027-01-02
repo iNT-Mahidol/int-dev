@@ -318,8 +318,8 @@ skill ออกแบบหน้าจอ ใช้ได้ทุก stack ไ
 
      ```bash
      claude plugin marketplace update int-dev
-     claude plugin uninstall int@int-dev --scope project --keep-data   # หรือ --scope local
-     claude plugin install int@int-dev --scope project
+     claude plugin uninstall int@int-dev --scope <scope> --keep-data   # <scope> คือ project หรือ local ตามที่ติดตั้งไว้
+     claude plugin install int@int-dev --scope <scope>
      git diff .claude/settings.json
      ```
 
